@@ -267,6 +267,13 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .csp{position:fixed;transform:translate(-50%,14px);z-index:5;text-align:center;width:clamp(96px,26vw,160px);height:76px;box-sizing:border-box;justify-content:center;padding:6px 8px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
 .tap{margin-top:16px;font-size:16px;color:#e8dcc4;letter-spacing:.2em;animation:tapb 1.6s ease-in-out infinite}@keyframes tapb{50%{opacity:.35}}
 #csm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000a}#csm .cm{width:min(340px,88vw);padding:20px 20px 16px;background:linear-gradient(#1e1812,#0e0b08);border:1px solid #6a5838;border-radius:8px;box-shadow:0 10px 40px #000c;text-align:center;color:#e8dcc4}#csm .ct{display:block;font:22px var(--disp);color:var(--gold2);margin-bottom:10px}#csm p{font-size:13px;line-height:1.6;color:#b8a888;margin:0 0 10px}#csm p b{color:#f0dca8}#csm input{width:100%;box-sizing:border-box;height:42px;padding:0 10px;font-size:17px;text-align:center;background:#0a0806;color:#f0e4c8;border:1px solid #6a5838;border-radius:5px}#csm .er{height:18px;font-size:12px;color:#e07a60;margin:4px 0}#csm .bt{display:flex;gap:8px}#csm .bt button{flex:1;height:44px;margin:0;font-size:15px}#csm .bt button.dl{color:#ff9a80;border-color:#8a3a2a}
+@media (max-height:460px){
+#top{top:6px;left:8px;padding:3px 10px 4px 8px}#floor{font-size:16px}#goldt{font-size:11px;margin-top:0}#goldt::before{width:8px;height:8px}
+#quest{margin-top:3px;padding-top:3px;max-width:190px;font-size:10.5px;line-height:1.35}#quest .sqh{margin-top:3px}
+#title.sel #cshd{font-size:22px;margin-top:0}#title.sel .orn{display:none}
+.csp{height:54px;width:clamp(90px,20vw,130px);padding:3px 6px}.csp b{font-size:14px}.csp span{font-size:11px}.csp small{display:none}
+#title.sel .csb button{height:36px;font-size:13px;width:clamp(76px,17vw,120px)}#title.sel .csb button.big{font-size:14px}
+}
 #loadov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#060508}#loadov div{text-align:center;color:#e8dcc4}#loadov b{display:block;font:28px var(--disp);color:var(--gold2);margin-bottom:10px}#loadov span{font-size:15px;letter-spacing:.2em;animation:tapb 1.4s ease-in-out infinite}
 #tbtn{display:inline-flex;flex-direction:column;align-items:stretch;min-width:300px}#tbtn .big{margin:6px 0}
 #title p{text-shadow:0 1px 4px #000,0 0 2px #000}
@@ -1648,13 +1655,13 @@ const MSTY = {
   '무너진 마을': { floor: 'grave', fr: [.5, .5], wall: 'ruin', wc: 0x9a8a78, fc: 0x8a7e70, wh: .42, torch: .02, decor: graveDecor, props: ['dead_tree_trunk'], mons: ['ghoul', 'ghoul', 'flagel', 'bat', 'caster', 'brute'],
     named: { t: 'flagel', k: 'blink', n: '불탄 촌장 오스릭', tint: 0xd08a60 },
     lt: { amb: 0x7a5a48, hemi: 0xa07a5a, torch: 0xff8a40, fog: 0x140a06, ai: .55, hi: .4 } },
-  '구호소 지하 2층': { floor: 'floor', wall: 'plaster', wc: 0x8a7a6a, fc: 0x7e7468, decor: monaDecor, torch: .025, mons: ['monk', 'flagel', 'flagel', 'caster', 'caster', 'wraith'],
+  '구호소 지하 2층': { hk: 1.25, dk: 1.3, floor: 'floor', wall: 'plaster', wc: 0x8a7a6a, fc: 0x7e7468, decor: monaDecor, torch: .025, mons: ['monk', 'flagel', 'flagel', 'caster', 'caster', 'wraith'],
     named: { t: 'caster', k: 'summon', n: '해부실장 그레타', tint: 0xb0d0c0 },
     lt: { amb: 0x5a4a40, hemi: 0x8a7060, torch: 0xff9050, fog: 0x080504, ai: .4, hi: .26 } },
   '구호소 지하': { floor: 'floor', wall: 'plaster', wc: 0xa89a88, fc: 0x9a9088, decor: monaDecor, torch: .03, mons: ['monk', 'monk', 'flagel', 'flagel', 'caster', 'ghoul'],
     named: { t: 'monk', k: 'blink', n: '피 묻은 의사 엘라', tint: 0xe0d8d0 },
     lt: { amb: 0x6a5a48, hemi: 0xa08a70, torch: 0xffa860, fog: 0x0a0704, ai: .45, hi: .3 } },
-  '납골당': { floor: 'crypt', wall: 'bone', wc: 0xb4aa96, fc: 0x8a867e, decor: ossuDecor, torch: .02, mons: ['bonebug', 'brute', 'flagel', 'flagel', 'wraith', 'ghoul'],
+  '납골당': { hk: 1.25, dk: 1.3, floor: 'crypt', wall: 'bone', wc: 0xb4aa96, fc: 0x8a867e, decor: ossuDecor, torch: .02, mons: ['bonebug', 'brute', 'flagel', 'flagel', 'wraith', 'ghoul'],
     named: { t: 'brute', k: 'brood', n: '뼈더미 군주', tint: 0xe0d0b0 },
     lt: { amb: 0x5a5a48, hemi: 0x8a8a6a, torch: 0xffc070, fog: 0x070806, ai: .42, hi: .28 } },
   '닫힌 병동': { floor: 'floor', wall: 'wall', wc: 0x7a6a80, fc: 0x6a6070, decor: sanctDecor, torch: .03, mons: ['monk', 'caster', 'wraith', 'flagel', 'brute'],
@@ -2766,6 +2773,7 @@ function spawn(type, x, z, elite) {
   const mesh = d.make(); mesh.position.set(x, 0, z); mesh.rotation.y = rnd(0, 6.28); scene.add(mesh);
   const m = { type, d, mesh, r: d.r, hp: Math.round(d.hp * mul), dmg: d.dmg.map(v => v * (1 + .24 * (f - 1)) * (1 + .048 * (f - 1)) * (.95 + .05 * ez) * (allyOn() ? PARTY_DM : 1)), spd: d.spd, range: d.range, cd: d.cd, cdT: rnd(0, 1),
     xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
+  { const ms = mapSty(); if (ms.hk) { m.hp = Math.round(m.hp * ms.hk); m.dmg = m.dmg.map(v => v * ms.dk); } } // 맵별 세기 (1막 중반 두 맵: 봇 최저 체력 93~94%라 올림)
   { const df = Math.min(3, (P.run && P.run.df) || 0); if (df) { m.hp = Math.round(m.hp * (1 + .2 * df)); m.dmg = m.dmg.map(v => v * (1 + .1 * df)); } }
   if (elite) {
     m.hp = Math.round(m.hp * 3.5); m.dmg = m.dmg.map(v => v * 1.5); m.xp *= 4; m.r *= 1.3; m.name = `${pick(RN1)} ${d.n}`;
@@ -4935,6 +4943,8 @@ function csPick(k) {
 }
 function csTick(dt) {
   if (!CS) return; CS.py = Math.max(...CS.m.map(o => toScreen({ x: o.g.position.x, z: pl.mesh.position.z + .8 }, 0)[1])); // 이름표는 한 줄로
+  { const b = $('tbtn').getBoundingClientRect(), h = (CS.m[0] && CS.m[0].el.offsetHeight) || 76; if (b.height) CS.py = Math.min(CS.py, b.top - h - 14 - 8); }
+  if (CS.m.length > 1) { const xs = CS.m.map(o => toScreen(o.g.position, 0)[0]), gap = Math.min(...xs.slice(1).map((x, i) => Math.abs(x - xs[i]))), w = Math.max(70, Math.min(160, gap - 10)) + 'px'; CS.m.forEach(o => { if (o.el.style.width !== w) o.el.style.width = w; }); } // 이름표끼리 안 겹치게 // 낮은 화면(핸드폰 가로)에서 아래 버튼과 안 겹치게
   CS.m.forEach(o => { if (o.mix) o.mix.update(dt); const on = o.k === selSlot && o.sv, tz = on ? .8 : 0, sc = on ? 1.06 : .94; o.z += (tz - o.z) * Math.min(1, dt * 6);
     o.g.position.z = pl.mesh.position.z + o.z; o.g.scale.setScalar(o.g.scale.x + (sc - o.g.scale.x) * Math.min(1, dt * 6));
     const [x] = toScreen(o.g.position, 0); o.el.style.left = x + 'px'; o.el.style.top = CS.py + 'px';
