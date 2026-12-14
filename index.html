@@ -266,6 +266,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #title.sel #tbtn{position:fixed;left:50%;bottom:max(2vh,10px);transform:translateX(-50%);z-index:6}
 .csp{position:fixed;transform:translate(-50%,14px);z-index:5;text-align:center;width:clamp(96px,26vw,160px);height:76px;box-sizing:border-box;justify-content:center;padding:6px 8px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
 .tap{margin-top:16px;font-size:16px;color:#e8dcc4;letter-spacing:.2em;animation:tapb 1.6s ease-in-out infinite}@keyframes tapb{50%{opacity:.35}}
+#loadov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#060508}#loadov div{text-align:center;color:#e8dcc4}#loadov b{display:block;font:28px var(--disp);color:var(--gold2);margin-bottom:10px}#loadov span{font-size:15px;letter-spacing:.2em;animation:tapb 1.4s ease-in-out infinite}
 #tbtn{display:inline-flex;flex-direction:column;align-items:stretch;min-width:300px}#tbtn .big{margin:6px 0}
 #title p{text-shadow:0 1px 4px #000,0 0 2px #000}
 .big{display:block;margin:10px auto;min-width:260px;padding:12px 26px;background:var(--noise),linear-gradient(#2c2219,#16110c);border:0;box-shadow:var(--frame),0 6px 16px #000;color:var(--ink);font:22px var(--disp);letter-spacing:.04em}
@@ -2814,6 +2815,7 @@ function enterFloorNow() { snd('portal');
   if (!ARENA) arenaUI(false);
   banner(ARENA ? '수련장' : zoneName(P.floor)); save(); questReach(); questHud(); storyEnter();
   allyEnsure(); if (ally) { allyPlace(); ally.pots = 2; ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
+  { const lo = $('loadov'); if (lo) setTimeout(() => lo.remove(), 250); }
   if (P.floor === -1 && P.backAct) { const a = P.backAct; P.backAct = 0; save(); setTimeout(() => townCheer(a), 1500); }
 }
 let arrivedT = 0;
@@ -4936,11 +4938,11 @@ function toTitle() {
   pl.mesh.position.set(rooms[0].cx * TS, 0, rooms[0].cy * TS); Object.assign(pl, { path: null, target: null, sk: null, act: 0 }); makeShowcase(); showTitle();
 }
 // 고른 캐릭터가 땅을 내리찍고 들어감
-function enterChar() {
-  if (titleBusy || !P) return; csClose(); titleBusy = true; SAVE = slotKey(selSlot);
-  $('tbtn').querySelectorAll('button').forEach(b => b.disabled = true);
-  pl.sk = { id: 'leap', t: 0, dur: .9, hitAt: .62, hit: () => { const q = pl.mesh.position; impact(q, 0xffb060, 3); crack(q, 2, 4); flare(q, 0xffd890, 5, .35); shakeT = .5; } };
-  setTimeout(() => { titleBusy = false; pl.sk = null; start(P); }, 1500);
+function enterChar() { // 고르면 메인 화면을 다시 보이지 않고 바로 '불러오는 중'
+  if (titleBusy || !P) return; titleBusy = true; SAVE = slotKey(selSlot);
+  const lo = document.createElement('div'); lo.id = 'loadov'; lo.innerHTML = `<div><b>${esc(P.nick || '순례자')}</b><span>불러오는 중…</span></div>`; document.body.appendChild(lo);
+  csClose(); $('title').style.display = 'none';
+  setTimeout(() => { titleBusy = false; pl.sk = null; start(P); }, 60);
 }
 function start(s) {
   if (s) P = s; else newChar();
