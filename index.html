@@ -354,7 +354,8 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .coin i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c8,#d4ae62 50%,#6a4a16);box-shadow:0 0 0 1px #000}
 .wsn{display:flex;align-items:center;gap:4px;font:700 12px var(--num)}.wsn i{width:12px;height:6px;border-radius:2px;box-shadow:0 0 0 1px #000}
 .sk.gear::after{content:'장비';position:absolute;right:1px;bottom:1px;left:auto;top:auto;width:auto;height:auto;padding:0 3px;font-size:9px;line-height:12px;white-space:nowrap;writing-mode:horizontal-tb;color:#1a140d;background:#c9a84cdd;border-radius:2px;pointer-events:none;z-index:2}
-.cur .fbtn{margin:0 0 0 auto;float:none;padding:4px 10px;background:#1a140d;border:1px solid #5a4628;border-radius:4px;color:#d8c8a8;font-size:12px;cursor:pointer}.cur .fbtn.on{border-color:#c9a84c;color:#f0dca8;background:#3a2a14}
+.cur .fbtn{margin:0 0 0 auto;float:none;padding:4px 10px;background:#1a140d;border:1px solid #5a4628;border-radius:4px;color:#d8c8a8;font-size:12px;cursor:pointer}.bi.ms{outline:2px solid #e8c050;outline-offset:-2px;background-color:#4a3a1888}.bi.ms::after{content:'✓';position:absolute;right:2px;top:0;color:#ffd870;font-size:13px;text-shadow:0 0 3px #000}.cur .fbtn+.fbtn{margin-left:6px}
+.cur .fbtn.on{border-color:#c9a84c;color:#f0dca8;background:#3a2a14}
 .bagbox{flex:1;min-height:0;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding:7px 12px 12px}
 #panel.two #bagg{width:auto;aspect-ratio:auto;border-radius:2px;background-color:transparent;background-image:linear-gradient(90deg,#3a2c1866 1px,transparent 1px),linear-gradient(#3a2c1866 1px,transparent 1px),radial-gradient(120% 100% at 50% 0%,#15110c,#080605);box-shadow:0 0 0 1px #4a3920,inset 0 0 20px #000}
 #panel.two .bi{padding:2px;background:none !important;box-shadow:none !important}
@@ -4736,17 +4737,21 @@ function renderBag() {
       <div class="bot2">${sock('weapon', 'w')}<div class="med"><div class="md"><small>피해</small><b>${s.min.toLocaleString()}–${s.max.toLocaleString()}</b><span>초당 ${dps.toLocaleString()}</span></div><div class="md"><small>방어</small><b>${s.armor.toLocaleString()}</b><span>피해 −${Math.round(100 - 6000 / (60 + s.armor))}%</span></div><div class="md"><small>생명력</small><b>${s.maxHp.toLocaleString()}</b><span>마나 ${s.maxMp}</span></div></div></div>
     </div>`;
   const tabs = npc ? '<div class="tabs"><b class="on">소지품</b></div>' : `<div class="tabs">${[['bag', '소지품'], ['stat', '능력치'], ['up', '강화 현황']].map(([k, n]) => `<b class="${invTab === k ? 'on' : ''}" data-itab="${k}">${n}</b>`).join('')}</div>`;
-  const bag = P.inv.map((it, i) => { const [w, h] = isz(it); return `<div class="bi q${it.r}${it.anc ? ' an' : ''}${canWear(it) ? '' : ' nw'}${selIt && selIt.bag === it ? ' on' : ''}" data-bi="${i}" style="left:${it.pos.x * 10}%;top:${it.pos.y * 100 / BAG_H}%;width:${w * 10}%;height:${h * 100 / BAG_H}%"><div>${iconOf(it)}</div>${better(it) ? '<i class="bt">▲</i>' : ''}</div>`; }).join('');
+  const bag = P.inv.map((it, i) => { const [w, h] = isz(it); return `<div class="bi q${it.r}${it.anc ? ' an' : ''}${canWear(it) ? '' : ' nw'}${selIt && selIt.bag === it ? ' on' : ''}${mSel.has(it) ? ' ms' : ''}" data-bi="${i}" style="left:${it.pos.x * 10}%;top:${it.pos.y * 100 / BAG_H}%;width:${w * 10}%;height:${h * 100 / BAG_H}%"><div>${iconOf(it)}</div>${better(it) ? '<i class="bt">▲</i>' : ''}</div>`; }).join('');
   const ws = (P.ws || [0, 0, 0]).map((n, i) => `<span class="wsn" title="${WS[i].n}"><i style="background:#${WS[i].col.toString(16).padStart(6, '0')}"></i>${n}</span>`).join('');
   const tab = npc ? 'bag' : invTab;
   const right = tab === 'stat' ? statsHTML2(s) : tab === 'up' ? upHTML()
-    : `<div class="cur"><span class="coin"><i></i>${P.gold.toLocaleString()}</span>${ws}<button class="fbtn${P.hideN ? ' on' : ''}" id="hideN" title="바닥에 떨어진 일반(흰색) 아이템을 안 보이게 합니다">바닥 일반템 숨기기 ${P.hideN ? '켬' : '끔'}</button></div><div class="bagbox"><div class="bag" id="bagg">${bag}</div></div>`;
+    : `<div class="cur"><span class="coin"><i></i>${P.gold.toLocaleString()}</span>${ws}<button class="fbtn${mMode ? ' on' : ''}" id="mMode" title="눌러 둔 동안 아이템을 여러 개 고를 수 있습니다 (PC는 Ctrl+클릭)">여러 개 고르기</button><button class="fbtn${P.hideN ? ' on' : ''}" id="hideN" title="바닥에 떨어진 일반(흰색) 아이템을 안 보이게 합니다">바닥 일반템 숨기기 ${P.hideN ? '켬' : '끔'}</button></div><div class="bagbox"><div class="bag" id="bagg">${bag}</div></div>`;
   let card = '';
   if (sel) {
     const inBag = !!selIt.bag, other = !!(selIt.shop || selIt.st), cmp = inBag || other ? EQ()[eqSlotFor(sel)] || null : undefined;
-    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button>' : inBag ? `<button data-act="eq">${AW ? '동료에게 입히기' : '착용'}</button>${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
+    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button>' : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료에게 입히기</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
+    }
+    { for (const it of [...mSel]) if (!P.inv.includes(it)) mSel.delete(it); // 여러 개 고름: 한꺼번에 버리기·팔기
+      if (mSel.size && panelMode !== 'stash') { const L = [...mSel], sum = L.reduce((a, it) => a + it.val, 0), hi = L.filter(it => it.r >= 2).length;
+        card = `<div class="card dc pop"><b>${L.length}개 고름</b><div class="vs">${hi ? `<span class="r2">희귀 이상 ${hi}개 포함</span> · ` : ''}판매가 합계 ${sum.toLocaleString()}</div><div class="row">${panelMode === 'smith' ? `<button data-act="msell">${L.length}개 판매 ${sum.toLocaleString()}</button>` : ''}<button class="s" data-act="mdrop">${mDropOk ? '한 번 더 누르면 버립니다' : L.length + '개 버리기'}</button><button class="s" data-act="mclr">고르기 풀기</button></div></div>`; }
   }
-  const cardLeft = sel && (selIt.bag || selIt.eq && false);
+  const cardLeft = (sel && (selIt.bag || selIt.eq && false)) || (mSel.size && panelMode !== "stash");
   pn.innerHTML = `<div class="pw"><div class="pl fr">${CNR}${left}${cardLeft ? card : ''}</div><div class="pr fr">${CNR}<div class="hd2">${tabs}<button class="x2" id="pclose">✕</button></div><div class="prb">${right}</div>${sel && !cardLeft ? card : ''}</div></div>`;
   mountDoll(); layoutPanel();
 }
@@ -4813,13 +4818,19 @@ $('panel').addEventListener('click', e => {
   else if (b.id === 'sellAll') { P.inv = P.inv.filter(it => { if (it.r === 0) { P.gold += it.val; return false; } return true; }); }
   else if (b.id === 'swapB') { swapWeapon(); }
   else if (b.dataset.slot) { const k = b.dataset.slot; selIt = EQ()[k] && !(selIt && selIt.eq === k) ? { eq: k } : null; }
-  else if (b.dataset.bi != null) { const it = P.inv[+b.dataset.bi]; selIt = selIt && selIt.bag === it ? null : { bag: it }; }
+  else if (b.dataset.bi != null) { const it = P.inv[+b.dataset.bi]; mDropOk = 0;
+    if (e.ctrlKey || e.metaKey || mMode) { if (mSel.has(it)) mSel.delete(it); else mSel.add(it); if (selIt && selIt.bag && !mSel.size) selIt = null; else if (selIt && selIt.bag) { mSel.add(selIt.bag); selIt = null; } } // Ctrl(핸드폰은 '여러 개 고르기')로 여러 개
+    else { mSel.clear(); selIt = selIt && selIt.bag === it ? null : { bag: it }; } }
+  else if (b.id === 'mMode') { mMode = !mMode; if (!mMode) mSel.clear(); }
+  else if (b.dataset.act === 'mclr') { mSel.clear(); mDropOk = 0; }
+  else if (b.dataset.act === 'msell' && mSel.size) { let g = 0; for (const it of mSel) { const i = P.inv.indexOf(it); if (i >= 0) { g += it.val; P.inv.splice(i, 1); } } P.gold += g; snd('coin'); msg(`${mSel.size}개 판매 — ${g.toLocaleString()} 골드`); mSel.clear(); }
+  else if (b.dataset.act === 'mdrop' && mSel.size) { if ([...mSel].some(it => it.r >= 2) && !mDropOk) { mDropOk = 1; return renderPanel(); } const n = mSel.size; for (const it of mSel) { const i = P.inv.indexOf(it); if (i >= 0) P.inv.splice(i, 1); } msg(`${n}개 버림`); mSel.clear(); mDropOk = 0; }
   else if (b.dataset.shop != null) { const it = shopInv[+b.dataset.shop]; selIt = selIt && selIt.shop === it ? null : { shop: it }; }
   else if (b.dataset.st != null) { const it = P.stash[+b.dataset.st]; selIt = selIt && selIt.st === it ? null : { st: it }; }
   else if (b.dataset.act && sel) {
     const a = b.dataset.act;
     if (a === 'close') selIt = null;
-    else if (a === 'eq') equipFromBag(sel);
+    else if (a === 'eq' || a === 'eqa') { const w = invWho; invWho = a === 'eqa' ? 'ally' : 'me'; try { equipFromBag(sel); } finally { invWho = w; } } // 어느 탭에서든 나·동료 둘 다 고를 수 있게
     else if (a === 'eq2') equipFromBag(sel, 'weapon2');
     else if (a === 'sell') { P.gold += sel.val; P.inv.splice(P.inv.indexOf(sel), 1); selIt = null; }
     else if (a === 'uneq') unequip(selIt.eq);
@@ -4831,6 +4842,7 @@ $('panel').addEventListener('click', e => {
   save(); renderPanel();
 });
 // 버리기: 그 자리에서 없어짐 (나중에 여럿이 할 때 넘겨주기는 거래 창으로만)
+let mSel = new Set(), mMode = false, mDropOk = 0; // 가방 여러 개 고르기
 function trashItem(it, from) { if (from) { EQ()[from] = null; eqChanged(); } else { const i = P.inv.indexOf(it); if (i < 0) return; P.inv.splice(i, 1); } msg(`버림: <span class="r${it.r}">${esc(it.name)}</span>`); }
 // PC: 마우스로 끌어서 가방 안 옮기기·장착·벗기 · 창 밖으로 끌면 버리기
 let drag = null, dragJustEnded = false;
