@@ -266,6 +266,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #title.sel #tbtn{position:fixed;left:50%;bottom:max(2vh,10px);transform:translateX(-50%);z-index:6}
 .csp{position:fixed;transform:translate(-50%,14px);z-index:5;text-align:center;width:clamp(96px,26vw,160px);height:76px;box-sizing:border-box;justify-content:center;padding:6px 8px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
 .tap{margin-top:16px;font-size:16px;color:#e8dcc4;letter-spacing:.2em;animation:tapb 1.6s ease-in-out infinite}@keyframes tapb{50%{opacity:.35}}
+#csm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000a}#csm .cm{width:min(340px,88vw);padding:20px 20px 16px;background:linear-gradient(#1e1812,#0e0b08);border:1px solid #6a5838;border-radius:8px;box-shadow:0 10px 40px #000c;text-align:center;color:#e8dcc4}#csm .ct{display:block;font:22px var(--disp);color:var(--gold2);margin-bottom:10px}#csm p{font-size:13px;line-height:1.6;color:#b8a888;margin:0 0 10px}#csm p b{color:#f0dca8}#csm input{width:100%;box-sizing:border-box;height:42px;padding:0 10px;font-size:17px;text-align:center;background:#0a0806;color:#f0e4c8;border:1px solid #6a5838;border-radius:5px}#csm .er{height:18px;font-size:12px;color:#e07a60;margin:4px 0}#csm .bt{display:flex;gap:8px}#csm .bt button{flex:1;height:44px;margin:0;font-size:15px}#csm .bt button.dl{color:#ff9a80;border-color:#8a3a2a}
 #loadov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#060508}#loadov div{text-align:center;color:#e8dcc4}#loadov b{display:block;font:28px var(--disp);color:var(--gold2);margin-bottom:10px}#loadov span{font-size:15px;letter-spacing:.2em;animation:tapb 1.4s ease-in-out infinite}
 #tbtn{display:inline-flex;flex-direction:column;align-items:stretch;min-width:300px}#tbtn .big{margin:6px 0}
 #title p{text-shadow:0 1px 4px #000,0 0 2px #000}
@@ -2764,7 +2765,7 @@ function spawn(type, x, z, elite) {
   const d = MON[type], f = P.floor, gk = 1 + .042 * (f - 1), ez = Math.min(1, (f - 1) / 9), mul = (1 + .32 * (f - 1)) * gk * (.78 + .22 * ez) * (allyOn() ? PARTY_HP : 1); // 동료와 함께면 더 단단하게
   const mesh = d.make(); mesh.position.set(x, 0, z); mesh.rotation.y = rnd(0, 6.28); scene.add(mesh);
   const m = { type, d, mesh, r: d.r, hp: Math.round(d.hp * mul), dmg: d.dmg.map(v => v * (1 + .24 * (f - 1)) * (1 + .048 * (f - 1)) * (.95 + .05 * ez) * (allyOn() ? PARTY_DM : 1)), spd: d.spd, range: d.range, cd: d.cd, cdT: rnd(0, 1),
-    xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
+    xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
   { const df = Math.min(3, (P.run && P.run.df) || 0); if (df) { m.hp = Math.round(m.hp * (1 + .2 * df)); m.dmg = m.dmg.map(v => v * (1 + .1 * df)); } }
   if (elite) {
     m.hp = Math.round(m.hp * 3.5); m.dmg = m.dmg.map(v => v * 1.5); m.xp *= 4; m.r *= 1.3; m.name = `${pick(RN1)} ${d.n}`;
@@ -2885,7 +2886,7 @@ function kill(m) {
   if (m.clone) { m.dead = true; m.gone = true; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null; burst(m.mesh.position, 0x4a6a30, 16, { spd: 3, up: 3, y: 1, life: .7 }); return; }
   if (m.boss) bossDown(m);
   m.dead = true; m.deadT = 0; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null;
-  gainXp(m.xp); questKill();
+  gainXp(m.xp * XPK * xpGap(P.lvl - (m.lv || P.lvl))); questKill();
   if (pl.avT > 0 && hasLp('avatarx')) pl.avT += .5;
   if (m.boss && P.run && !P.run.bk) runClear(m);
   { const b = rank(curWt(), 'bless'); if (b) pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * (1 + b) / 100); }
@@ -2901,6 +2902,8 @@ function kill(m) {
   if (m.elite) { dropItem(p, makeItem(dropLv(P.floor + 1), 2)); dropGold(p, ri(20, 40) * Math.max(1, P.floor)); if (Math.random() < .6) dropItem(p, makeItem(dropLv(P.floor + 1), 1)); dropPotion(p); msg(`<span class="r2">${esc(m.name)}</span>을(를) 쓰러뜨렸습니다!`); }
   else { if (Math.random() < .45) dropGold(p, ri(3, 9) * Math.max(1, P.floor)); if (Math.random() < .2) dropItem(p, makeItem(dropLv(P.floor))); if (Math.random() < .12) dropPotion(p); }
 }
+const XPK = .55; // 동료와 다니면 너무 빨리 올라 막 끝 레벨이 몬스터보다 5 넘게 높았음 (1막 끝 16 → 목표 11~12)
+const xpGap = d => d <= 2 ? 1 : d === 3 ? .7 : d === 4 ? .45 : d === 5 ? .28 : .15; // 몬스터보다 레벨이 3 넘게 높으면 경험치 줄어듦
 function gainXp(v) {
   if (P.lvl >= MAX_LV) { P.xp = 0; return; }
   P.xp += v;
@@ -3698,11 +3701,12 @@ function dropItem(p, it) {
 }
 function dropGold(p, v) { addDrop(p, 'gold', v, 0xe8c040, `${v} 골드`, 'rg'); }
 function dropPotion(p) { addDrop(p, 'pot', 1, 0xd82020, '생명력 물약', 'rp'); }
-function takeDrop(d) {
+let fullT = 0; function fullNote(t) { const n = performance.now(); if (n - fullT < 1500) return; fullT = n; num({ x: pl.mesh.position.x, y: 0, z: pl.mesh.position.z }, t, '#ff9a80', true); } // 머리 위에 크게
+function takeDrop(d, quiet) {
   if (d.kind === 'gold') { const v = Math.round(d.data * (1 + P.s.gf / 100)); P.gold += v; snd('coin'); ecoGain(v); }
-  else if (d.kind === 'pot') { if (P.potions >= 9) return false; P.potions++; }
+  else if (d.kind === 'pot') { if (P.potions >= 9) { if (!quiet) fullNote('물약이 가득 찼습니다 (9개)'); return false; } P.potions++; }
   else if (d.kind === 'ws') { P.ws = P.ws || [0, 0, 0]; P.ws[d.data]++; msg(`주움: <span class="${WS[d.data].c}">${WS[d.data].n}</span> (${P.ws[d.data]}개)`); }
-  else { if (!bagAdd(d.data)) { msg('가방이 가득 찼습니다. (I 키로 판매)'); return false; } msg(`주움: <span class="r${d.data.r}">${esc(d.data.name)}</span>`); if (panelOpen) renderPanel(); }
+  else { if (!bagAdd(d.data)) { fullNote('가방이 가득 찼습니다'); msg('가방이 가득 찼습니다. (I 가방에서 팔거나 버리세요)'); return false; } msg(`주움: <span class="r${d.data.r}">${esc(d.data.name)}</span>`); if (panelOpen) renderPanel(); }
   scene.remove(d.mesh); d.el.remove(); drops.splice(drops.indexOf(d), 1); save(); return true;
 }
 function drinkPotion() {
@@ -3847,7 +3851,7 @@ function updatePlayer(dt) {
   if (pl.itemTarget) {
     const d = pl.itemTarget;
     if (!drops.includes(d)) pl.itemTarget = null;
-    else if (Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < 1.1) { takeDrop(d); pl.itemTarget = null; pl.path = null; }
+    else { const dd = Math.hypot(d.pos.x - p.x, d.pos.z - p.z); if (dd < 1.1 || (!pl.path && dd < 2.8)) { takeDrop(d); pl.itemTarget = null; pl.path = null; } else if (!pl.path) { pl.itemTarget = null; msg('닿을 수 없는 곳에 떨어졌습니다.'); } } // 벽 옆에 떨어져 못 다가가도 근처면 주움
   }
   if (pl.act > 0 && !busy) {
     pl.act += dt / pl.actDur;
@@ -3868,7 +3872,7 @@ function updatePlayer(dt) {
   // 자동 줍기(골드·물약)
   for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; if (d.kind === 'item' || (d.kind === 'pot' && P.potions >= 9)) continue;
     const dx = p.x - d.pos.x, dz = p.z - d.pos.z, l = Math.hypot(dx, dz);
-    if (l < .55) takeDrop(d); else if (l < 3.2) { const v = Math.min(l, (6 + (3.2 - l) * 6) * dt); d.pos.x += dx / l * v; d.pos.z += dz / l * v; d.pos.y = .1 + Math.sin(Math.min(1, (3.2 - l) / 2.6) * Math.PI) * .5; } }
+    if (l < .55) { if (!takeDrop(d, 1)) d.skipT = 3; } else if (l < 3.2) { const v = Math.min(l, (6 + (3.2 - l) * 6) * dt); d.pos.x += dx / l * v; d.pos.z += dz / l * v; d.pos.y = .1 + Math.sin(Math.min(1, (3.2 - l) / 2.6) * Math.PI) * .5; } }
   // 재생
   pl.hp = Math.min(s.maxHp, pl.hp + (.4 + s.regen) * dt); pl.mp = Math.min(s.maxMp, pl.mp + (1.4 + P.lvl * .08) * dt);
   // 계단
@@ -4346,7 +4350,7 @@ function updateAlly(dt) {
 function allyLoot(a, dt, dpl) {
   const p = a.mesh.position, pp = pl.mesh.position;
   if (!a.lt || a.lt.mesh.parent !== scene || a.lt.skip) { a.lt = null; if (dpl > 9) return false; let bs = 7;
-    drops.forEach(d => { if (d.skip) return; const ds = Math.hypot(d.pos.x - p.x, d.pos.z - p.z); if (ds < bs && Math.hypot(d.pos.x - pp.x, d.pos.z - pp.z) < 10) { bs = ds; a.lt = d; } }); }
+    drops.forEach(d => { if (d.skip || (d.kind === 'item' && d.data.r === 0)) return; const ds = Math.hypot(d.pos.x - p.x, d.pos.z - p.z); if (ds < bs && Math.hypot(d.pos.x - pp.x, d.pos.z - pp.z) < 10) { bs = ds; a.lt = d; } }); }
   const d = a.lt; if (!d) return false;
   if (Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < .9) { a.lt = null; a.path = null; a.moving = false; const k = d.kind, r = d.data && d.data.r;
     if (!takeDrop(d)) { d.skip = 1; return false; } if (k === 'item' && r >= 2) allyTalk('loot', true); return true; }
@@ -4409,7 +4413,10 @@ function updateMonsters(dt) {
       const rg = m.d.rage ? 1 + 1.3 * (1 - m.hp / m.maxHp) : 1, sp = m.spd * rg * (m.slowT > 0 ? .45 : 1);
       if (d < m.range && (see || d < 2)) { m.path = null; m.moving = false; face(m, pp.x - p.x, pp.z - p.z); if (m.cdT <= 0) { m.cdT = m.cd / rg; m.act = .01; m.hitDone = false; } }
       else if (m.d.ghost) { const dx = pp.x - p.x, dz = pp.z - p.z, dd = Math.hypot(dx, dz) || 1; p.x += dx / dd * sp * dt; p.z += dz / dd * sp * dt; m.moving = true; m.vNow = sp; face(m, dx, dz); }
-      else { if (m.repath <= 0) { m.repath = rnd(.4, .8); pathTo(m, pp.x, pp.z, 1200); } followPath(m, dt, sp); }
+      else { if (m.repath <= 0) { m.repath = rnd(.4, .8); pathTo(m, pp.x, pp.z, 1200); } followPath(m, dt, sp);
+        if (!m.path || !m.path.length) { // 길을 못 찾으면(기둥 모서리에 낌 등) 그 자리에 서 있지 말고 곧장·옆으로 비집고 다가감
+          const dx = pp.x - p.x, dz = pp.z - p.z, dd = Math.hypot(dx, dz) || 1, st = sp * dt, ux = dx / dd, uz = dz / dd;
+          for (const [vx, vz] of [[ux, uz], [ux, 0], [0, uz], [uz, -ux], [-uz, ux]]) { const nx = p.x + vx * st, nz = p.z + vz * st; if ((vx || vz) && free(nx, nz, m.r * .6)) { p.x = nx; p.z = nz; m.moving = true; m.vNow = sp; face(m, dx, dz); break; } } } }
     } else {
       m.wander -= dt;
       if (m.wander <= 0) { m.wander = rnd(2, 5); const x = p.x + rnd(-3, 3), z = p.z + rnd(-3, 3); if (los(p.x, p.z, x, z, m.r)) m.path = [{ x, z }]; }
@@ -4901,18 +4908,24 @@ function csButtons() {
   $('tbtn').innerHTML = `<div class="csb"><button class="big" id="cont">시작하기</button><button class="sm" id="cren">별명 바꾸기</button><button class="sm dl" id="cdel">지우기</button><button class="sm" id="cbk">뒤로</button></div>`;
   $('cont').onclick = e => { e.stopPropagation(); enterChar(); };
   $('cbk').onclick = e => { e.stopPropagation(); showTitle(); };
-  $('cren').onclick = e => { e.stopPropagation(); csClose(); nickForm(P.nick || '', '별명 바꾸기', v => { P.nick = v; localStorage.setItem(slotKey(selSlot), JSON.stringify(P)); csOpen(); }, () => csOpen()); };
+  $('cren').onclick = e => { e.stopPropagation(); csModal({ t: '별명 바꾸기', v: P.nick || '', ph: '별명 (2~8자)', ok: '바꾸기',
+    chk: v => v.length < 2 ? '두 글자 이상 적어 주세요' : null,
+    done: v => { P.nick = v; localStorage.setItem(slotKey(selSlot), JSON.stringify(P)); const o = CS && CS.m[selSlot]; if (o && o.el.querySelector('b')) { o.sv.nick = v; o.el.querySelector('b').textContent = v; } } }); };
   $('cdel').onclick = e => { e.stopPropagation(); csDelForm(); };
 }
 function csDelForm() { // 지우기: 별명을 그대로 적어야 지움 (실수 방지)
   const nk = P.nick || '순례자';
-  $('tbtn').innerHTML = `<div class="nf"><small>지우면 되돌릴 수 없습니다. 지우려면 별명 <b>${esc(nk)}</b> 을(를) 그대로 적으세요</small><input id="dnick" maxlength="8" placeholder="${esc(nk)}" autocomplete="off"><div class="csb"><button class="big dl" id="dok">지우기</button><button class="sm" id="dbk">취소</button></div><div id="nerr"></div></div>`;
-  const inp = $('dnick'); setTimeout(() => inp.focus(), 50);
-  const go = () => { if (inp.value.trim() !== nk) { $('nerr').textContent = '별명이 맞지 않습니다'; return; }
-    localStorage.removeItem(slotKey(selSlot)); newChar(); recalc(); pl.mesh.userData.setWeapon(curWt()); const S = slots();
-    if (!S.some(Boolean)) { csClose(); selSlot = 0; return showTitle(); } selSlot = S.findIndex(Boolean); pickSlot(selSlot, S, true); csOpen(); };
-  $('dok').onclick = e => { e.stopPropagation(); go(); }; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); };
-  $('dbk').onclick = e => { e.stopPropagation(); csButtons(); }; inp.onclick = e => e.stopPropagation();
+  csModal({ t: '캐릭터 지우기', d: `지우면 되돌릴 수 없습니다.<br>지우려면 별명 <b>${esc(nk)}</b> 을(를) 그대로 적으세요.`, ph: nk, ok: '지우기', dl: 1,
+    chk: v => v !== nk ? '별명이 맞지 않습니다' : null,
+    done: () => { localStorage.removeItem(slotKey(selSlot)); newChar(); recalc(); pl.mesh.userData.setWeapon(curWt()); const S = slots();
+      if (!S.some(Boolean)) { csClose(); selSlot = 0; return showTitle(); } selSlot = S.findIndex(Boolean); pickSlot(selSlot, S, true); csOpen(); } });
+}
+function csModal(o) { // 캐릭터 선택 화면 위에 뜨는 작은 창
+  const w = document.createElement('div'); w.id = 'csm'; w.innerHTML = `<div class="cm"><b class="ct">${o.t}</b>${o.d ? `<p>${o.d}</p>` : ''}<input maxlength="8" placeholder="${esc(o.ph || '')}" value="${esc(o.v || '')}" autocomplete="off"><div class="er"></div><div class="bt"><button class="${o.dl ? 'dl' : ''}">${o.ok}</button><button>취소</button></div></div>`;
+  document.body.appendChild(w); const inp = w.querySelector('input'), [bo, bc] = w.querySelectorAll('.bt button'); setTimeout(() => { inp.focus(); inp.select(); }, 50);
+  const close = () => w.remove(), go = () => { const v = inp.value.trim().replace(/[<>&"]/g, ''), er = o.chk && o.chk(v); if (er) { w.querySelector('.er').textContent = er; return; } close(); o.done(v); };
+  w.onpointerdown = e => { e.stopPropagation(); if (e.target === w) close(); }; w.onclick = e => e.stopPropagation();
+  bo.onclick = go; bc.onclick = close; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); else if (e.key === 'Escape') close(); };
 }
 function csPick(k) {
   if (!CS || titleBusy) return; const o = CS.m[k];
