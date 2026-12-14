@@ -262,8 +262,9 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#b48c4a)}.orn::after{transform:scaleX(-1)}
 .orn svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.6}
 .scr p{color:#b5aa92;max-width:520px;margin:8px auto 14px;font-size:16px}
-#title.sel #tworker,#title.sel #tcrack,#title.sel .orn,#title.sel .tbox p{display:none}#title.sel .tbox h1{font-size:clamp(26px,4vw,40px)}#title.sel .tbox{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding:2vh 0 3vh}
-.csp{position:fixed;transform:translate(-50%,-100%);z-index:5;text-align:center;min-width:110px;padding:6px 10px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
+#title.sel #tworker,#title.sel #tcrack,#title.sel .orn,#title.sel .tbox p{display:none}#title.sel .tbox h1{font-size:clamp(26px,4vw,40px)}#title.sel .tbox{align-self:stretch;padding:2vh 0 0}#title.sel .csb{display:flex;gap:8px;align-items:stretch;justify-content:center}#title.sel .csb button{flex:0 0 auto;width:clamp(84px,21vw,140px);height:48px;margin:0;padding:0 6px;font-size:15px;line-height:1.2;letter-spacing:0}#title.sel .csb button.big{font-size:17px}
+#title.sel #tbtn{position:fixed;left:50%;bottom:max(2vh,10px);transform:translateX(-50%);z-index:6}
+.csp{position:fixed;transform:translate(-50%,14px);z-index:5;text-align:center;min-width:110px;padding:6px 10px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
 .tap{margin-top:16px;font-size:16px;color:#e8dcc4;letter-spacing:.2em;animation:tapb 1.6s ease-in-out infinite}@keyframes tapb{50%{opacity:.35}}
 #tbtn{display:inline-flex;flex-direction:column;align-items:stretch;min-width:300px}#tbtn .big{margin:6px 0}
 #title p{text-shadow:0 1px 4px #000,0 0 2px #000}
@@ -4854,15 +4855,15 @@ function csOpen() {
   csClose(); const S = slots(), p = pl.mesh.position, n = SLOT_MAX; CS = { m: [], S };
   $('title').classList.add('sel'); pl.mesh.visible = false; showcase.forEach(g => g.visible = false);
   for (let k = 0; k < n; k++) { const sv = S[k], x = p.x + (k - (n - 1) / 2) * 1.9;
-    const m = T.SkeletonUtils.clone(KN3D.scene); m.scale.setScalar(KSCALE); const g = new T.Group(); g.add(m); g.position.set(x, 0, p.z); blob(g, .5);
-    m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
-    if (sv) { try { applyLook(m, sv.eq); } catch (e) {} } else m.traverse(o => { if (o.isMesh) o.material = new T.MeshBasicMaterial({ color: 0x6a5a48, transparent: true, opacity: .28, depthWrite: false }); });
-    const mix = new T.AnimationMixer(m), cl = KN3D.animations.find(c => c.name === 'idle') || KN3D.animations[0]; mix.clipAction(cl).play(); mix.update(k * .7);
+    const g = new T.Group(); g.position.set(x, 0, p.z); let m = null, mix = null;
+    if (sv) { m = T.SkeletonUtils.clone(KN3D.scene); m.scale.setScalar(KSCALE); g.add(m); blob(g, .5); m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); try { applyLook(m, sv.eq); } catch (e) {}
+      mix = new T.AnimationMixer(m); const cl = KN3D.animations.find(c => c.name === 'idle') || KN3D.animations[0]; mix.clipAction(cl).play(); mix.update(k * .7); }
+    else { const r = new T.Mesh(new T.RingGeometry(.45, .55, 32), new T.MeshBasicMaterial({ color: 0x8a7458, transparent: true, opacity: .45, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.y = .03; g.add(r); } // 빈 자리: 바닥 고리만
     scene.add(g); const el = document.createElement('div'); el.className = 'csp' + (sv ? '' : ' nw');
     el.innerHTML = sv ? `<b>${esc(sv.nick || '순례자')}</b><span>${sv.lvl}레벨 · ${WT[(sv.eq.weapon && sv.eq.weapon.wt) || 'ss'] || ''}</span><small>${esc(zoneName(sv.floor, sv.run))}</small>` : '<b>＋</b><span>새 캐릭터</span>';
     el.onclick = e => { e.stopPropagation(); csPick(k); }; $('title').appendChild(el);
     CS.m.push({ g, m, mix, el, k, sv, z: 0 }); }
-  const sp = new T.SpotLight(0xffe2b8, 7, 14, .3, .7, 1.4); sp.position.set(p.x, 7, p.z + 2.5); scene.add(sp, sp.target); CS.sp = sp;
+  const sp = new T.SpotLight(0xffe2b8, 2.2, 12, .32, .8, 2); sp.position.set(p.x, 7, p.z + 2.5); scene.add(sp, sp.target); CS.sp = sp;
   camLock = () => { const port = innerWidth < innerHeight, D = port ? 13 : 7.6; camera.position.set(p.x, port ? 2.6 : 2.2, p.z + D); camera.lookAt(p.x, port ? 1.4 : 1.15, p.z); };
   csButtons();
 }
@@ -4876,7 +4877,17 @@ function csButtons() {
   $('cont').onclick = e => { e.stopPropagation(); enterChar(); };
   $('cbk').onclick = e => { e.stopPropagation(); showTitle(); };
   $('cren').onclick = e => { e.stopPropagation(); csClose(); nickForm(P.nick || '', '별명 바꾸기', v => { P.nick = v; localStorage.setItem(slotKey(selSlot), JSON.stringify(P)); csOpen(); }, () => csOpen()); };
-  $('cdel').onclick = e => { e.stopPropagation(); const b = $('cdel'); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = `정말 ${P.nick || ''} 지울까요?`; return; } localStorage.removeItem(slotKey(selSlot)); newChar(); recalc(); pl.mesh.userData.setWeapon(curWt()); selSlot = 0; const S = slots(); if (!S.some(Boolean)) { csClose(); return showTitle(); } selSlot = S.findIndex(Boolean); pickSlot(selSlot, S, true); csOpen(); };
+  $('cdel').onclick = e => { e.stopPropagation(); csDelForm(); };
+}
+function csDelForm() { // 지우기: 별명을 그대로 적어야 지움 (실수 방지)
+  const nk = P.nick || '순례자';
+  $('tbtn').innerHTML = `<div class="nf"><small>지우면 되돌릴 수 없습니다. 지우려면 별명 <b>${esc(nk)}</b> 을(를) 그대로 적으세요</small><input id="dnick" maxlength="8" placeholder="${esc(nk)}" autocomplete="off"><div class="csb"><button class="big dl" id="dok">지우기</button><button class="sm" id="dbk">취소</button></div><div id="nerr"></div></div>`;
+  const inp = $('dnick'); setTimeout(() => inp.focus(), 50);
+  const go = () => { if (inp.value.trim() !== nk) { $('nerr').textContent = '별명이 맞지 않습니다'; return; }
+    localStorage.removeItem(slotKey(selSlot)); newChar(); recalc(); pl.mesh.userData.setWeapon(curWt()); const S = slots();
+    if (!S.some(Boolean)) { csClose(); selSlot = 0; return showTitle(); } selSlot = S.findIndex(Boolean); pickSlot(selSlot, S, true); csOpen(); };
+  $('dok').onclick = e => { e.stopPropagation(); go(); }; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); };
+  $('dbk').onclick = e => { e.stopPropagation(); csButtons(); }; inp.onclick = e => e.stopPropagation();
 }
 function csPick(k) {
   if (!CS || titleBusy) return; const o = CS.m[k];
@@ -4886,10 +4897,10 @@ function csPick(k) {
 }
 function csTick(dt) {
   if (!CS) return;
-  CS.m.forEach(o => { o.mix.update(dt); const on = o.k === selSlot && o.sv, tz = on ? .8 : 0, sc = on ? 1.06 : .94; o.z += (tz - o.z) * Math.min(1, dt * 6);
+  CS.m.forEach(o => { if (o.mix) o.mix.update(dt); const on = o.k === selSlot && o.sv, tz = on ? .8 : 0, sc = on ? 1.06 : .94; o.z += (tz - o.z) * Math.min(1, dt * 6);
     o.g.position.z = pl.mesh.position.z + o.z; o.g.scale.setScalar(o.g.scale.x + (sc - o.g.scale.x) * Math.min(1, dt * 6));
-    const [x, y] = toScreen(o.g.position, 2.55); o.el.style.left = x + 'px'; o.el.style.top = y + 'px';
-    if (on) { CS.sp.position.x = o.g.position.x; CS.sp.target.position.set(o.g.position.x, 0, o.g.position.z); } });
+    const [x, y] = toScreen(o.g.position, 0); o.el.style.left = x + 'px'; o.el.style.top = y + 'px';
+    if (on) { CS.sp.position.set(o.g.position.x, 7, o.g.position.z + .6); CS.sp.target.position.set(o.g.position.x, 0, o.g.position.z); } });
 }
 function pickSlot(i, S = slots(), quiet) {
   selSlot = i; const s = S[i];
