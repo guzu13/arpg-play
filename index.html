@@ -246,7 +246,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 @keyframes dlgnb{50%{opacity:.45;transform:translateX(3px)}}
 #dlg .nm{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#dlg .nm button{float:none;margin:0;flex:1 1 auto;min-width:92px;padding:9px 12px;font:15px var(--disp);color:#efd9a6;background:linear-gradient(#2c2218,#17110c);border:1px solid #6a5232;box-shadow:inset 0 1px 0 #ffffff14,0 2px 6px #0008;cursor:pointer}
 #dlg .nm button:hover,#dlg .nm button:active{border-color:#d8b064;color:#fff0c8;box-shadow:inset 0 1px 0 #ffffff22,0 0 10px #ffc85a55}
-#dlg .nm button.x{flex:0 0 auto;min-width:0;opacity:.7;white-space:nowrap}
+#dlg .nm button{flex:1 1 0}#dlg .nm button.x{white-space:nowrap} /* 닫기도 같은 크기 */
 @media(max-height:500px){#dlg{bottom:112px;padding:20px 18px 10px;font-size:14.5px}}
 .lbl.npc.q::before{content:'!';display:inline-block;margin-right:5px;color:#ffd84a;font-weight:900;text-shadow:0 0 6px #ffb000}
 .nickh{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:#c8b088;font-size:13px}.nickh b{font:700 16px var(--disp);color:#f0dcaa}.nickh .sm{margin-left:auto;background:none;border:1px solid #4a3f2c;color:#a89a7c;padding:4px 9px;font:600 12px var(--body);cursor:pointer}
@@ -274,6 +274,11 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .csp{height:54px;width:clamp(90px,20vw,130px);padding:3px 6px}.csp b{font-size:14px}.csp span{font-size:11px}.csp small{display:none}
 #title.sel .csb button{height:36px;font-size:13px;width:clamp(76px,17vw,120px)}#title.sel .csb button.big{font-size:14px}
 }
+/* 대장장이 탭·운에 맡기기 칸: 어두운 판 */
+.stab button,.gam button{background:linear-gradient(#2c2218,#17110c);border:1px solid #5a4628;color:#d8c8a8;border-radius:4px}
+.stab button.on{background:linear-gradient(#4a3618,#24190c);color:#f0dca8}.gam button:hover,.stab button:hover{border-color:#c9a84c;color:#fff0c8}
+.gam button i{font-style:normal;color:var(--gold2);font-family:var(--num)}.gam img{height:44px;object-fit:contain}
+.cur .fbtn{white-space:nowrap}
 #loadov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#060508}#loadov div{text-align:center;color:#e8dcc4}#loadov b{display:block;font:28px var(--disp);color:var(--gold2);margin-bottom:10px}#loadov span{font-size:15px;letter-spacing:.2em;animation:tapb 1.4s ease-in-out infinite}
 #tbtn{display:inline-flex;flex-direction:column;align-items:stretch;min-width:300px}#tbtn .big{margin:6px 0}
 #title p{text-shadow:0 1px 4px #000,0 0 2px #000}
@@ -383,7 +388,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .card .req{color:var(--dim);font-size:11.5px;margin-top:6px}.card .req.nw{color:#ff5a4a}
 .card .vs{padding:6px 14px 0;font-size:12px;color:var(--dim)}
 #panel .card.pop .row{padding:8px 12px 0;gap:6px;flex-wrap:wrap}
-#panel .card.pop .row button{flex:1;min-width:60px;padding:7px 0;font:14px var(--disp);border:1px solid #6a5028;background:linear-gradient(#3a2a16,#1a130c);color:var(--gold2)}
+#panel .card.pop .row button{flex:1;min-width:60px;padding:7px 4px;white-space:nowrap;letter-spacing:-.02em;font:14px var(--disp);border:1px solid #6a5028;background:linear-gradient(#3a2a16,#1a130c);color:var(--gold2)}
 #panel .card.pop .row button.s{border-color:#3a2c18;background:#0008;color:var(--dim)}
 /* 단독 패널(기술·비석)도 같은 금테 */
 #panel:not(.two){box-shadow:-1px 0 0 #000,-2px 0 0 #5a4526,-3px 0 0 #0a0806,-4px 0 0 #4a3920,-14px 0 30px #000}
@@ -802,7 +807,7 @@ function buildArena() {
 // 고르는 판·결과 카드
 const arenaBox = () => $('arenaP') || (() => { const d = document.createElement('div'); d.id = 'arenaP'; document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation()); return d; })();
 function arenaUI(show, res) {
-  const d = arenaBox(); if (!show) { d.style.display = 'none'; return; } d.style.display = 'grid'; const R = P.rec || {}, f = n => Math.round(n).toLocaleString();
+  const d = arenaBox(); if (!show || TEST) { d.style.display = 'none'; return; } /* 측정 중엔 창 안 띄움 */ d.style.display = 'grid'; const R = P.rec || {}, f = n => Math.round(n).toLocaleString();
   const best = `최고 &nbsp;공격 ${R.atk && R.atk.f30 ? f(R.atk.v) : '—'} · 버티기 ${R.def ? R.def.v + '초' : '—'}`;
   const hist = (R.hist || []).slice(-5).reverse().map(h => `<div>${h.k === 'atk' ? '공격' : '버티기'} <b>${h.k === 'atk' ? f(h.v) : h.v + '초'}</b> <small>${h.d}</small></div>`).join('') || '<div><small>아직 없음</small></div>';
   let body;
@@ -817,7 +822,7 @@ function arenaUI(show, res) {
   d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; arenaUI(false);
     if (a === 'atk' || a === 'def') testStart(a); else if (a === 'menu') arenaUI(true); else if (a === 'out') leaveArena(); });
 }
-function testStart(kind) {
+function testStart(kind) { arenaUI(false);
   if (!arenaMon) return; const n = npcs.find(o => o.mode === 'arena');
   pl.mesh.position.set(n.spot.x, 0, n.spot.z); face(pl, arenaMon.mesh.position.x - n.spot.x, arenaMon.mesh.position.z - n.spot.z);
   Object.assign(pl, { path: null, target: null, itemTarget: null, act: 0, pending: null, sk: null, cds: {} }); pl.hp = P.s.maxHp; pl.mp = P.s.maxMp; pl.avT = pl.stormT = 0;
@@ -1154,6 +1159,14 @@ function itemHTML(it, cmp) { // 카드: 등급색 머리 · 주 성능 큰 숫�
   if (it.set) { const S = SETS[it.set], n = P && P.s ? P.s.set || 0 : 0;
     s += `<div class="setb">${S.n} (${n}/${Object.keys(S.p).length})</div>` + S.b.map(([k, t]) => `<div class="setb ${n >= k ? '' : 'off'}">(${k}) ${esc(t)}</div>`).join(''); }
   return s + `<div class="req${canWear(it) ? '' : ' nw'}">착용 레벨 ${it.ilvl}</div></div>`;
+}
+// 동료가 입은 것과 비교 (카드에 한 줄: 동료에게 입히기 전에 좋은지 나쁜지)
+function allyVs(it) {
+  if (!it.slot || it.slot === 'weapon2') return ''; const G = allyGear(), sl = it.slot === 'ring' ? (!G.ring ? 'ring' : !G.ring2 ? 'ring2' : iVal(G.ring) <= iVal(G.ring2) ? 'ring' : 'ring2') : it.slot, c = G[sl];
+  const u = it.slot === 'weapon' ? '피해' : cat(it.slot) === 'armor' ? '방어' : '', v = x => it.slot === 'weapon' ? (x.min + x.max) / 2 : x.ar;
+  let tag; if (!c) tag = '<span class="up">▲ 빈 칸</span>'; else if (u) { const d = Math.round(v(it) - v(c)); tag = d > 0 ? `<span class="up">▲ ${u} +${d}</span>` : d < 0 ? `<span class="dn">▼ ${u} ${d}</span>` : '<span>＝ 같음</span>'; }
+  else tag = iVal(it) > iVal(c) ? '<span class="up">▲ 더 좋음</span>' : iVal(it) < iVal(c) ? '<span class="dn">▼ 더 나쁨</span>' : '<span>＝ 비슷함</span>';
+  return `<div class="vs">동료 착용: ${c ? `<span class="r${c.r}">${esc(itName(c))}</span>` : '없음'} ${tag}</div>`;
 }
 // 가방 템이 지금 낀 것보다 나은지 (무기는 평균 피해, 방어구는 방어, 장신구는 등급·레벨; 반지는 둘 중 약한 쪽과 비교)
 function iVal(it) { return it.slot === 'weapon' ? (it.min + it.max) / 2 : cat(it.slot) === 'armor' ? it.ar : it.r * 1000 + it.ilvl; }
@@ -1890,7 +1903,8 @@ function makeNPC(name, mode, tint, x, z, face) {
   el.addEventListener('pointerdown', e => { e.stopPropagation(); if (state !== 'play') return; talkTo(n); });
   npcs.push(n); return n;
 }
-function talkTo(n) { pl.npcTarget = n; pl.target = null; pl.itemTarget = null; pl.autoAtk = false; pathTo(pl, n.pos.x, n.pos.z); }
+function talkTo(n) { if (ARENA && TEST) { if (arenaMon && TEST.t >= 0) { pl.target = arenaMon; pl.npcTarget = null; pl.itemTarget = null; } return; } // 측정 중엔 창 대신 공격
+  pl.npcTarget = n; pl.target = null; pl.itemTarget = null; pl.autoAtk = false; pathTo(pl, n.pos.x, n.pos.z); }
 function openNpc(n) { hideTip(); selIt = null; panelOpen = true; panelMode = n.mode; $('panel').style.display = 'block'; renderPanel(); }
 function restockShop() { shopInv = []; const lv = clampLv(P.lvl); for (let i = 0; i < 9; i++) bagAdd(makeItem(lv, Math.random() < .25 ? 1 : 0), shopInv); }
 function buildTown() {
@@ -2436,7 +2450,7 @@ function buildGear(root, eq) {
   const old = []; root.traverse(o => { if (o.userData.gearSock) old.push(o); }); old.forEach(o => o.parent.remove(o));
   gx(root).cape = null; gx(root).shield = null;
   if (!Object.keys(KREST).length) return false;
-  if (eq.helm) buildHelm(root, eq.helm);
+  if (eq.helm) { buildHelm(root, eq.helm); const S = gx(root).bones && gx(root).bones.Head; if (S) S.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (m.side !== T.DoubleSide) { m.side = T.DoubleSide; m.needsUpdate = true; } }); }); } // 투구 뒤 뚫려 보이던 것: 안쪽 면도 그림
   if (eq.armor) buildArmor(root, eq.armor);
   if (eq.gloves) buildGloves(root, eq.gloves);
   if (eq.boots) buildBoots(root, eq.boots);
@@ -4217,14 +4231,8 @@ function makeAllyMesh(col) {
   const mixer = new T.AnimationMixer(m), A = {}, w = {}; for (const c of KN3D.animations) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A[c.name] = a; w[c.name] = 0; }
   const eq = allyGear();
   try { applyLook(m, eq); } catch (e) {}
+  { const tc = new T.Color(col); m.traverse(o => { if (!o.isMesh) return; o.material = [].concat(o.material).map(q => { const c = q.clone(); if (c.color) c.color.lerp(tc, .42); return c; }); if (o.material.length === 1) o.material = o.material[0]; }); } // 한눈에 구분: 몸 전체를 성향 색으로 물들임
   m.traverse(o => { if (!o.isMesh) return; for (const q of [].concat(o.material)) { if (q.emissive) { q.userData.e = q.emissive.getHex(); mats.push(q); } } });
-  const p = kParts(m); if (p.body) p.body.material.color.multiply(new T.Color(col)).multiplyScalar(1.25);
-  { // 한눈에 구분: 성향 색 망토 + 허리띠 (주인공과 같은 모델이라)
-    const cm = new T.MeshStandardMaterial({ color: new T.Color(col).multiplyScalar(.5), roughness: .9, side: T.DoubleSide });
-    const cg = new T.PlaneGeometry(.78, 1.35, 1, 6), pos = cg.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i); pos.setZ(i, -Math.pow(Math.max(0, .675 - y) / 1.35, 1.6) * .38 - Math.abs(x) * .14); pos.setX(i, x * (1 + Math.max(0, .675 - y) * .3)); } cg.computeVertexNormals();
-    const cape = new T.Mesh(cg, cm); cape.position.set(0, 1.12, -.3); cape.castShadow = true; g.add(cape); g.userData.cape = cape;
-    const sash = new T.Mesh(new T.TorusGeometry(.3, .05, 6, 18), cm); sash.rotation.x = Math.PI / 2; sash.scale.set(1, 1.1, 1); sash.position.y = 1.12; g.add(sash);
-  }
   g.userData = { kind: 'mixamo', inner: m, mixer, A, w, mats, phase: 0, lastAtk: null, setWeapon() {} };
   return g;
 }
@@ -4559,7 +4567,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   if (state !== 'play') return; setRay(e); const g = groundPt(); if (!g) return;
   if (e.button === 2) { useSkill(0, g.x, g.z); return; }
-  const nn = npcs.find(n => Math.hypot(n.pos.x - g.x, n.pos.z - g.z) < 1.4); if (nn) { talkTo(nn); return; }
+  const nn = !(ARENA && TEST) && npcs.find(n => Math.hypot(n.pos.x - g.x, n.pos.z - g.z) < 1.4); if (nn) { talkTo(nn); return; } // 측정 중엔 창 안 띄움
   const m = pickMon(g);
   if (m) { pl.target = m; pl.itemTarget = null; pl.repath = 0; ring(m.mesh.position, 0xff5544, .25); return; }
   const it = drops.find(d => Math.hypot(d.pos.x - g.x, d.pos.z - g.z) < .7);
@@ -4784,7 +4792,7 @@ function renderBag() {
   let card = '';
   if (sel) {
     const inBag = !!selIt.bag, other = !!(selIt.shop || selIt.st), cmp = inBag || other ? EQ()[eqSlotFor(sel)] || null : undefined;
-    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button>' : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료에게 입히기</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
+    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}${inBag && allyOn() && panelMode === 'bag' ? allyVs(sel) : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button>' : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료에게 입히기</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
     }
     { for (const it of [...mSel]) if (!P.inv.includes(it)) mSel.delete(it); // 여러 개 고름: 한꺼번에 버리기·팔기
       if (mSel.size && panelMode !== 'stash') { const L = [...mSel], sum = L.reduce((a, it) => a + it.val, 0), hi = L.filter(it => it.r >= 2).length;
