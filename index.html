@@ -262,6 +262,9 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#b48c4a)}.orn::after{transform:scaleX(-1)}
 .orn svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.6}
 .scr p{color:#b5aa92;max-width:520px;margin:8px auto 14px;font-size:16px}
+#title.sel #tworker,#title.sel #tcrack,#title.sel .orn,#title.sel .tbox p{display:none}#title.sel .tbox h1{font-size:clamp(26px,4vw,40px)}#title.sel .tbox{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding:2vh 0 3vh}
+.csp{position:fixed;transform:translate(-50%,-100%);z-index:5;text-align:center;min-width:110px;padding:6px 10px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
+.tap{margin-top:16px;font-size:16px;color:#e8dcc4;letter-spacing:.2em;animation:tapb 1.6s ease-in-out infinite}@keyframes tapb{50%{opacity:.35}}
 #tbtn{display:inline-flex;flex-direction:column;align-items:stretch;min-width:300px}#tbtn .big{margin:6px 0}
 #title p{text-shadow:0 1px 4px #000,0 0 2px #000}
 .big{display:block;margin:10px auto;min-width:260px;padding:12px 26px;background:var(--noise),linear-gradient(#2c2219,#16110c);border:0;box-shadow:var(--frame),0 6px 16px #000;color:var(--ink);font:22px var(--disp);letter-spacing:.04em}
@@ -340,7 +343,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .coin{display:flex;align-items:center;gap:5px;font:700 15px var(--num);color:var(--gold2)}
 .coin i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c8,#d4ae62 50%,#6a4a16);box-shadow:0 0 0 1px #000}
 .wsn{display:flex;align-items:center;gap:4px;font:700 12px var(--num)}.wsn i{width:12px;height:6px;border-radius:2px;box-shadow:0 0 0 1px #000}
-.cur .fbtn{margin:0 0 0 auto;float:none}
+.cur .fbtn{margin:0 0 0 auto;float:none;padding:4px 10px;background:#1a140d;border:1px solid #5a4628;border-radius:4px;color:#d8c8a8;font-size:12px;cursor:pointer}.cur .fbtn.on{border-color:#c9a84c;color:#f0dca8;background:#3a2a14}
 .bagbox{flex:1;min-height:0;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding:7px 12px 12px}
 #panel.two #bagg{width:auto;aspect-ratio:auto;border-radius:2px;background-color:transparent;background-image:linear-gradient(90deg,#3a2c1866 1px,transparent 1px),linear-gradient(#3a2c1866 1px,transparent 1px),radial-gradient(120% 100% at 50% 0%,#15110c,#080605);box-shadow:0 0 0 1px #4a3920,inset 0 0 20px #000}
 #panel.two .bi{padding:2px;background:none !important;box-shadow:none !important}
@@ -548,7 +551,7 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); ca
 /* ---------- 저장 데이터 ---------- */
 let P = null;
 function newChar() {
-  P = { lvl: 1, xp: 0, gold: 0, potions: 3, floor: -1, deepest: 0, q: { i: 0, n: 0 }, stash: [], inv: [], eq: Object.fromEntries(EQ_SLOTS.map(k => [k, null])), sk: { gs: {}, ss: {} } };
+  P = { mv: 2, lvl: 1, xp: 0, gold: 0, potions: 3, floor: -1, deepest: 0, q: { i: 0, n: 0 }, stash: [], inv: [], eq: Object.fromEntries(EQ_SLOTS.map(k => [k, null])), sk: { gs: {}, ss: {} } };
   P.eq.weapon = makeItem(1, 0, 'weapon', 0, 'ss'); P.eq.armor = makeItem(1, 0, 'armor', 0);
 }
 /* ---------- 이야기 · 퀘스트 ---------- */
@@ -681,6 +684,8 @@ const MAP_LINE = {
   '잿빛 황야': '재가 눈처럼 내리네… 출근길 미세먼지보다 심하다.',
   '버려진 묘지': '무덤 몇 개가 파헤쳐져 있다. 안 좋은 예감이 드는데.',
   '구호소 지하': '녹슨 침대가 줄지어 있다… 야근하다 실려 간 응급실이 생각나네.',
+  '무너진 마을': '불탄 집들뿐이다. 여기 사람들은 다 어디 간 거지.',
+  '구호소 지하 2층': '아래층은 더 춥다. 침대마다 묶는 끈이 달려 있다.',
   '납골당': '벽이 전부 해골이다… 이 사람들도 나처럼 떨어진 걸까.',
   '닫힌 병동': '소독약 냄새랑 피 냄새. 문 너머에서 누가 웃고 있다.'
 };
@@ -907,7 +912,10 @@ function save() { try { localStorage.setItem(SAVE, JSON.stringify(P)); } catch (
 function loadSave(k = SAVE) { try { const s = JSON.parse(localStorage.getItem(k)); if (s && s.lvl && s.eq) return migrate(s); } catch (e) {} return null; }
 const slots = () => Array.from({ length: SLOT_MAX }, (_, i) => loadSave(slotKey(i)));
 function migrate(s) {
-  s.stash = s.stash || []; s.q = s.q || { i: 0, n: 0 }; if (!s.wp) { // 옛 던전 저장 → 액트 구조: 레벨에 맞춰 열어 둠
+  s.stash = s.stash || []; s.q = s.q || { i: 0, n: 0 };
+  if (s.wp && (s.mv || 1) < 2) { const f = o => o <= 1 ? o : o === 2 ? 3 : o === 3 ? 5 : o + 2; // 2026-12-15 1막 7맵
+    s.wp = s.wp.map(c => c > 0 ? f(c - 1) + 1 : 0); if (s.run && s.run.df < 3 && s.run.g != null) s.run.g = f(s.run.g); } s.mv = 2;
+  if (!s.wp) { // 옛 던전 저장 → 액트 구조: 레벨에 맞춰 열어 둠
     const L = s.lvl || 1; s.wp = [1, 0, 0]; s.dfo = 0; s.floor = -1; s.run = null;
     if (L >= 30) { s.wp[0] = MAPS.length; s.dfo = 1; s.wp[1] = 1; } else s.wp[0] = Math.max(1, MAPS.findIndex(m => mapLv(0, m.g) > L)) || MAPS.length;
     if (L >= 50) { s.wp[1] = MAPS.length; s.dfo = 2; s.wp[2] = 1; }
@@ -1262,12 +1270,13 @@ function genDungeon() {
   do {
     grid = []; for (let y = 0; y < GH; y++) grid.push(new Uint8Array(GW));
     rooms = [];
-    for (let t = 0; t < 300 && rooms.length < 11; t++) {
+    const A1 = (curMap() || {}).a === 0, RMAX = A1 ? 14 : 11; // 1막은 방을 더 많이
+    for (let t = 0; t < 300 && rooms.length < RMAX; t++) {
       const w = ri(5, 9), h = ri(5, 9), x = ri(1, GW - w - 2), y = ri(1, GH - h - 2);
       if (rooms.some(r => x < r.x + r.w + 2 && x + w + 2 > r.x && y < r.y + r.h + 2 && y + h + 2 > r.y)) continue;
       rooms.push({ x, y, w, h, cx: Math.floor(x + w / 2), cy: Math.floor(y + h / 2) });
     }
-  } while (rooms.length < 6);
+  } while (rooms.length < ((curMap() || {}).a === 0 ? 9 : 6));
   rooms.forEach(r => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) grid[y][x] = 1; });
   const order = [rooms[0]], left = rooms.slice(1);
   while (left.length) { const l = order[order.length - 1]; let bi = 0, bd = 1e9; left.forEach((r, i) => { const d = Math.abs(r.cx - l.cx) + Math.abs(r.cy - l.cy); if (d < bd) { bd = d; bi = i; } }); order.push(left.splice(bi, 1)[0]); }
@@ -1609,6 +1618,12 @@ const MSTY = {
   '버려진 묘지': { floor: 'grave', fr: [.5, .5], wall: 'ruin', wc: 0x8a8680, fc: 0x7e766e, wh: .42, torch: 0, decor: graveDecor, props: ['dead_tree_trunk'], mg: ['crawler'], mons: ['ghoul', 'ghoul', 'wraith', 'wraith', 'bat'],
     named: { t: 'ghoul', k: 'dig', n: '도굴꾼 두목 크레그', tint: 0xc0a070 },
     lt: { amb: 0x6a7a96, hemi: 0x8a9ab8, torch: 0xc8d4ff, fog: 0x0b0f16, ai: .62, hi: .5 } },
+  '무너진 마을': { floor: 'grave', fr: [.5, .5], wall: 'ruin', wc: 0x9a8a78, fc: 0x8a7e70, wh: .42, torch: .02, decor: graveDecor, props: ['dead_tree_trunk'], mons: ['ghoul', 'ghoul', 'flagel', 'bat', 'caster', 'brute'],
+    named: { t: 'flagel', k: 'blink', n: '불탄 촌장 오스릭', tint: 0xd08a60 },
+    lt: { amb: 0x7a5a48, hemi: 0xa07a5a, torch: 0xff8a40, fog: 0x140a06, ai: .55, hi: .4 } },
+  '구호소 지하 2층': { floor: 'floor', wall: 'plaster', wc: 0x8a7a6a, fc: 0x7e7468, decor: monaDecor, torch: .025, mons: ['monk', 'flagel', 'flagel', 'caster', 'caster', 'wraith'],
+    named: { t: 'caster', k: 'summon', n: '해부실장 그레타', tint: 0xb0d0c0 },
+    lt: { amb: 0x5a4a40, hemi: 0x8a7060, torch: 0xff9050, fog: 0x080504, ai: .4, hi: .26 } },
   '구호소 지하': { floor: 'floor', wall: 'plaster', wc: 0xa89a88, fc: 0x9a9088, decor: monaDecor, torch: .03, mons: ['monk', 'monk', 'flagel', 'flagel', 'caster', 'ghoul'],
     named: { t: 'monk', k: 'blink', n: '피 묻은 의사 엘라', tint: 0xe0d8d0 },
     lt: { amb: 0x6a5a48, hemi: 0xa08a70, torch: 0xffa860, fog: 0x0a0704, ai: .45, hi: .3 } },
@@ -1624,7 +1639,7 @@ const mapSty = () => { const M = P && P.floor !== -1 && curMap(); return (M && M
    난이도 노멀·하드·헬(df 0~2), 헬을 깨면 끝없는 계단(df 3, 단계 t). 맵은 앞에서부터 하나씩 열림(P.wp[df] = 열린 맵 수) */
 const ACTS = [
   { n: '잿빛 황야', th: [0x5b5249, 0x4a4038], mons: ['ghoul', 'ghoul', 'bat', 'caster', 'brute'], lt: null, maps: [
-    { n: '잿빛 황야', k: 'field' }, { n: '버려진 묘지' }, { n: '구호소 지하' }, { n: '납골당' },
+    { n: '잿빛 황야', k: 'field' }, { n: '버려진 묘지' }, { n: '무너진 마을' }, { n: '구호소 지하' }, { n: '구호소 지하 2층' }, { n: '납골당' },
     { n: '닫힌 병동', boss: { id: 'b1', t: 'caster', n: '타락한 병원장', hp: 30, dm: 3, sc: 1.5, e: 0x2a0c3a } }] },
   { n: '모래에 묻힌 왕국', th: [0x8a7048, 0x6e5636], mons: ['bat', 'bat', 'ghoul', 'brute', 'caster'], lt: { fog: 0x161006, amb: 0x7a6440, hemi: 0xc0a070, torch: 0xffb050 }, maps: [
     { n: '메마른 협곡' }, { n: '모래 폐허 도시' }, { n: '묻힌 신전' }, { n: '왕의 묘실' },
@@ -1638,7 +1653,7 @@ const ACTS = [
     { n: '군주의 옥좌', boss: { id: 'b5', t: 'brute', n: '심연의 군주', hp: 110, sc: 2.2, dm: 3.6, e: 0x5a0000, fin: 1 } }] }
 ];
 const DIFF = ['노멀', '야근', '철야', '끝없는 계단'];
-const LVR = [[[1, 8], [8, 16], [16, 23], [23, 30]], [[30, 35], [35, 40], [40, 45], [45, 50]], [[50, 54], [54, 58], [58, 62], [62, 65]]];
+const LVR = [[[1, 11], [11, 17], [16, 23], [23, 30]], [[30, 35], [35, 40], [40, 45], [45, 50]], [[50, 54], [54, 58], [58, 62], [62, 65]]];
 const MAPS = []; ACTS.forEach((A, a) => A.maps.forEach((m, i) => MAPS.push(Object.assign(m, { a, i, g: MAPS.length }))));
 const ENDLESS = [{ n: '끝없는 계단', a: 3, i: 0 }, { n: '끝없는 계단', a: 3, i: 1 }, { n: '계단의 바닥', a: 3, i: 2, boss: { id: 'e', t: 'brute', n: '계단의 그림자', hp: 30, dm: 2, sc: 1.7, e: 0x200820 } }];
 const curMap = (R = P && P.run) => !R ? null : R.df === 3 ? ENDLESS[R.i] : MAPS[R.g];
@@ -2766,7 +2781,8 @@ function spawnMonsters() {
     for (let k = 0; k < n; k++) { const t = pick(types), x = (r.x + rnd(.6, r.w - 1.6)) * TS, z = (r.y + rnd(.6, r.h - 1.6)) * TS; if (MON[t].swarm) for (let j = 0; j < 3; j++) spawn(t, x + rnd(-.8, .8), z + rnd(-.8, .8)); else spawn(t, x, z); }
   }
   const L = rooms[rooms.length - 1], ex = (L.cx + 2) * TS * .5 + L.cx * TS * .5, ez = L.cy * TS + 2;
-  if (!bossMap()) { if (SY.named) spawnNamed(SY.named, ex, ez); else spawn(pick(['ghoul', 'brute', 'caster']), ex, ez, true); }
+  if (!bossMap()) { if (SY.named) spawnNamed(SY.named, ex, ez); else spawn(pick(['ghoul', 'brute', 'caster']), ex, ez, true);
+    if (M && M.a === 0 && rooms.length > 3) { const r = rooms[Math.floor(rooms.length / 2)]; spawn(pick(types.filter(t => !MON[t].swarm)), r.cx * TS, r.cy * TS, true); } } // 1막: 중간 방에 정예 하나 더
   for (let k = 0; k < Math.min(df, 3); k++) { const r = rooms[ri(1, rooms.length - 1)]; if (r) spawn(pick(types), r.cx * TS, r.cy * TS, true); } // 높은 난이도: 정예 더
 }
 function clearLevel() {
@@ -4681,7 +4697,7 @@ function renderBag() {
   const ws = (P.ws || [0, 0, 0]).map((n, i) => `<span class="wsn" title="${WS[i].n}"><i style="background:#${WS[i].col.toString(16).padStart(6, '0')}"></i>${n}</span>`).join('');
   const tab = npc ? 'bag' : invTab;
   const right = tab === 'stat' ? statsHTML2(s) : tab === 'up' ? upHTML()
-    : `<div class="cur"><span class="coin"><i></i>${P.gold.toLocaleString()}</span>${ws}<button class="fbtn" id="hideN">일반 숨김 ${P.hideN ? '켬' : '끔'}</button></div><div class="bagbox"><div class="bag" id="bagg">${bag}</div></div>`;
+    : `<div class="cur"><span class="coin"><i></i>${P.gold.toLocaleString()}</span>${ws}<button class="fbtn${P.hideN ? ' on' : ''}" id="hideN" title="바닥에 떨어진 일반(흰색) 아이템을 안 보이게 합니다">바닥 일반템 숨기기 ${P.hideN ? '켬' : '끔'}</button></div><div class="bagbox"><div class="bag" id="bagg">${bag}</div></div>`;
   let card = '';
   if (sel) {
     const inBag = !!selIt.bag, other = !!(selIt.shop || selIt.st), cmp = inBag || other ? EQ()[eqSlotFor(sel)] || null : undefined;
@@ -4826,7 +4842,52 @@ function showTitle() {
   $('title').style.display = 'grid'; $('hud').style.display = 'none'; $('top').style.display = $('mini').style.display = 'none';
   const S = slots(); if (!S[selSlot]) selSlot = Math.max(0, S.findIndex(Boolean));
   if (!S.some(Boolean)) return newCharForm(0, true);
-  pickSlot(selSlot, S, true);
+  pickSlot(selSlot, S, true); csClose();
+  $('tbtn').innerHTML = '<div class="tap">화면을 누르세요</div>'; // 누르면 캐릭터 선택
+}
+/* ---------- 캐릭터 선택: 저장 칸마다 지금 장비 그대로 3D 기사 ---------- */
+let CS = null;
+$('title').addEventListener('click', e => { if (!CS && !titleBusy && state === 'title' && $('tbtn').querySelector('.tap')) csOpen(); });
+function csOpen() {
+  csClose(); const S = slots(), p = pl.mesh.position, n = SLOT_MAX; CS = { m: [], S };
+  $('title').classList.add('sel'); pl.mesh.visible = false; showcase.forEach(g => g.visible = false);
+  for (let k = 0; k < n; k++) { const sv = S[k], x = p.x + (k - (n - 1) / 2) * 1.9;
+    const m = T.SkeletonUtils.clone(KN3D.scene); m.scale.setScalar(KSCALE); const g = new T.Group(); g.add(m); g.position.set(x, 0, p.z); blob(g, .5);
+    m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
+    if (sv) { try { applyLook(m, sv.eq); } catch (e) {} } else m.traverse(o => { if (o.isMesh) o.material = new T.MeshBasicMaterial({ color: 0x6a5a48, transparent: true, opacity: .28, depthWrite: false }); });
+    const mix = new T.AnimationMixer(m), cl = KN3D.animations.find(c => c.name === 'idle') || KN3D.animations[0]; mix.clipAction(cl).play(); mix.update(k * .7);
+    scene.add(g); const el = document.createElement('div'); el.className = 'csp' + (sv ? '' : ' nw');
+    el.innerHTML = sv ? `<b>${esc(sv.nick || '순례자')}</b><span>${sv.lvl}레벨 · ${WT[(sv.eq.weapon && sv.eq.weapon.wt) || 'ss'] || ''}</span><small>${esc(zoneName(sv.floor, sv.run))}</small>` : '<b>＋</b><span>새 캐릭터</span>';
+    el.onclick = e => { e.stopPropagation(); csPick(k); }; $('title').appendChild(el);
+    CS.m.push({ g, m, mix, el, k, sv, z: 0 }); }
+  const sp = new T.SpotLight(0xffe2b8, 7, 14, .3, .7, 1.4); sp.position.set(p.x, 7, p.z + 2.5); scene.add(sp, sp.target); CS.sp = sp;
+  camLock = () => { const port = innerWidth < innerHeight, D = port ? 13 : 7.6; camera.position.set(p.x, port ? 2.6 : 2.2, p.z + D); camera.lookAt(p.x, port ? 1.4 : 1.15, p.z); };
+  csButtons();
+}
+function csClose() {
+  if (!CS) return; CS.m.forEach(o => { scene.remove(o.g); o.el.remove(); }); scene.remove(CS.sp, CS.sp.target); CS = null; camLock = null;
+  $('title').classList.remove('sel'); pl.mesh.visible = true; showcase.forEach(g => g.visible = true);
+}
+function csButtons() {
+  CS.m.forEach(o => o.el.classList.toggle('on', o.k === selSlot && !!o.sv));
+  $('tbtn').innerHTML = `<div class="csb"><button class="big" id="cont">시작하기</button><button class="sm" id="cren">별명 바꾸기</button><button class="sm dl" id="cdel">지우기</button><button class="sm" id="cbk">뒤로</button></div>`;
+  $('cont').onclick = e => { e.stopPropagation(); enterChar(); };
+  $('cbk').onclick = e => { e.stopPropagation(); showTitle(); };
+  $('cren').onclick = e => { e.stopPropagation(); csClose(); nickForm(P.nick || '', '별명 바꾸기', v => { P.nick = v; localStorage.setItem(slotKey(selSlot), JSON.stringify(P)); csOpen(); }, () => csOpen()); };
+  $('cdel').onclick = e => { e.stopPropagation(); const b = $('cdel'); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = `정말 ${P.nick || ''} 지울까요?`; return; } localStorage.removeItem(slotKey(selSlot)); newChar(); recalc(); pl.mesh.userData.setWeapon(curWt()); selSlot = 0; const S = slots(); if (!S.some(Boolean)) { csClose(); return showTitle(); } selSlot = S.findIndex(Boolean); pickSlot(selSlot, S, true); csOpen(); };
+}
+function csPick(k) {
+  if (!CS || titleBusy) return; const o = CS.m[k];
+  if (!o.sv) { csClose(); return newCharForm(k); }
+  if (k === selSlot) return enterChar();
+  selSlot = k; P = o.sv; recalc(); pl.mesh.userData.setWeapon(curWt()); sparks({ x: o.g.position.x, y: 0, z: o.g.position.z }, 0xffd890, 10, 4, 1); csButtons();
+}
+function csTick(dt) {
+  if (!CS) return;
+  CS.m.forEach(o => { o.mix.update(dt); const on = o.k === selSlot && o.sv, tz = on ? .8 : 0, sc = on ? 1.06 : .94; o.z += (tz - o.z) * Math.min(1, dt * 6);
+    o.g.position.z = pl.mesh.position.z + o.z; o.g.scale.setScalar(o.g.scale.x + (sc - o.g.scale.x) * Math.min(1, dt * 6));
+    const [x, y] = toScreen(o.g.position, 2.55); o.el.style.left = x + 'px'; o.el.style.top = y + 'px';
+    if (on) { CS.sp.position.x = o.g.position.x; CS.sp.target.position.set(o.g.position.x, 0, o.g.position.z); } });
 }
 function pickSlot(i, S = slots(), quiet) {
   selSlot = i; const s = S[i];
@@ -4851,7 +4912,7 @@ function nickForm(v, title, ok, back) {
 }
 function newCharForm(i, first) {
   newChar(); recalc(); pl.mesh.userData.setWeapon(curWt());
-  nickForm('', first ? '이 세계에서 불릴 이름은?' : '새 캐릭터의 별명', v => { newChar(); P.nick = v; SAVE = slotKey(i); selSlot = i; save(); pickSlot(i); }, first ? false : undefined);
+  nickForm('', first ? '이 세계에서 불릴 이름은?' : '새 캐릭터의 별명', v => { newChar(); P.nick = v; SAVE = slotKey(i); selSlot = i; save(); pickSlot(i, slots(), true); csOpen(); }, first ? false : undefined);
 }
 function toTitle() {
   says.forEach(x => x.el.remove()); says = [];
@@ -4861,7 +4922,7 @@ function toTitle() {
 }
 // 고른 캐릭터가 땅을 내리찍고 들어감
 function enterChar() {
-  if (titleBusy || !P) return; titleBusy = true; SAVE = slotKey(selSlot);
+  if (titleBusy || !P) return; csClose(); titleBusy = true; SAVE = slotKey(selSlot);
   $('tbtn').querySelectorAll('button').forEach(b => b.disabled = true);
   pl.sk = { id: 'leap', t: 0, dur: .9, hitAt: .62, hit: () => { const q = pl.mesh.position; impact(q, 0xffb060, 3); crack(q, 2, 4); flare(q, 0xffd890, 5, .35); shakeT = .5; } };
   setTimeout(() => { titleBusy = false; pl.sk = null; start(P); }, 1500);
@@ -4897,7 +4958,7 @@ function loop(now) {
   if (rotBlock.matches || zoneLoading) return;
   if (state === 'talk') { animate(pl, dt); updateMonsters(0); }
   if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); updateMonsters(gdt); updateAlly(gdt); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT) evtTick(gdt); }
-  else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); }
+  else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); csTick(dt); }
   else if (state === 'dead') animate(pl, dt);
   if (state !== 'play' && ally) { if (state === 'title') allyRemove(); else { allyLabel(dt); animate(ally, dt); } }
   updateFx(dt); dollTick(dt);
