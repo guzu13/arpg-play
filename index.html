@@ -3909,7 +3909,9 @@ function updatePlayer(dt) {
   }
   else if (arrivedT <= 0 && isField() && townGate && Math.hypot(townGate.x - p.x, townGate.z - p.z) < 1.4) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
   // 마을 사람에게 다가가면 화면 열기
-  if (pl.npcTarget) { const n = pl.npcTarget; if (Math.hypot(n.pos.x - p.x, n.pos.z - p.z) < (n.mode === 'arena' ? 4.2 : 2.2)) { pl.npcTarget = null; pl.path = null; { const q = curQ(); if (q && q.npc === n.mode) { dialog(q.talk, questDone); return; } } if (n.use) { n.use(n); return; } if (n.mode === 'arena' && ARENA) { arenaUI(true); return; } { const id = sqOf(n.mode); if (id && sqSt(id)) { sqTalk(id, n); return; } } if (n.mode === 'wp') openNpc(n); else if (NPC_MENU[n.mode]) npcMenu(n); } }
+  if (pl.npcTarget) { const n = pl.npcTarget, nd = Math.hypot(n.pos.x - p.x, n.pos.z - p.z), mv = Math.hypot(p.x - (pl.nlx ?? p.x), p.z - (pl.nlz ?? p.z)); pl.nlx = p.x; pl.nlz = p.z;
+    pl.nStk = mv < .004 ? (pl.nStk || 0) + dt : 0; // 상자·탁자에 막혀 제자리 달리기 하면 그 자리에서 말 걸기
+    if (nd < (n.mode === 'arena' ? 4.2 : 2.2) || (nd < 5 && ((!pl.path || !pl.path.length) || pl.nStk > .35))) { pl.nStk = 0; pl.moving = false; pl.npcTarget = null; pl.path = null; { const q = curQ(); if (q && q.npc === n.mode) { dialog(q.talk, questDone); return; } } if (n.use) { n.use(n); return; } if (n.mode === 'arena' && ARENA) { arenaUI(true); return; } { const id = sqOf(n.mode); if (id && sqSt(id)) { sqTalk(id, n); return; } } if (n.mode === 'wp') openNpc(n); else if (NPC_MENU[n.mode]) npcMenu(n); } }
   // 귀환: 3초 동안 가만히 버티면 쉼터로
   if (pl.recallT > 0) { if (pl.moving || pl.sk) { pl.recallT = 0; msg('귀환이 끊겼습니다.'); } else { const o = pl.recallT; pl.recallT -= dt; if (Math.floor(o * 2) !== Math.floor(pl.recallT * 2)) ring(p, 0x6ab0ff, 1.3); if (pl.recallT <= 0) { P.retFloor = P.floor; P.floor = -1; enterFloor(); } } }
   // 탐험
