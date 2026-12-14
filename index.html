@@ -1567,22 +1567,22 @@ const mapSty = () => { const M = P && P.floor !== -1 && curMap(); return (M && M
 const ACTS = [
   { n: '잿빛 황야', th: [0x5b5249, 0x4a4038], mons: ['ghoul', 'ghoul', 'bat', 'caster', 'brute'], lt: null, maps: [
     { n: '잿빛 황야', k: 'field' }, { n: '버려진 묘지' }, { n: '구호소 지하' }, { n: '납골당' },
-    { n: '닫힌 병동', boss: { id: 'b1', t: 'caster', n: '타락한 병원장', hp: 30, dm: 2, sc: 1.5, e: 0x2a0c3a } }] },
+    { n: '닫힌 병동', boss: { id: 'b1', t: 'caster', n: '타락한 병원장', hp: 30, dm: 3, sc: 1.5, e: 0x2a0c3a } }] },
   { n: '모래에 묻힌 왕국', th: [0x8a7048, 0x6e5636], mons: ['bat', 'bat', 'ghoul', 'brute', 'caster'], lt: { fog: 0x161006, amb: 0x7a6440, hemi: 0xc0a070, torch: 0xffb050 }, maps: [
     { n: '메마른 협곡' }, { n: '모래 폐허 도시' }, { n: '묻힌 신전' }, { n: '왕의 묘실' },
-    { n: '황금 옥좌', boss: { id: 'b2', t: 'brute', n: '모래의 왕', hp: 5, sc: 1.6, e: 0x3a2800 } }] },
+    { n: '황금 옥좌', boss: { id: 'b2', t: 'brute', n: '모래의 왕', hp: 18, dm: 2, sc: 1.6, e: 0x3a2800 } }] },
   { n: '썩은 늪', th: [0x3e4a34, 0x2e3a2a], mons: ['caster', 'caster', 'bat', 'ghoul', 'brute'], lt: { fog: 0x07110a, amb: 0x4a5e48, hemi: 0x80a080, torch: 0x9fe070 }, maps: [
     { n: '안개 늪' }, { n: '거미 굴' }, { n: '가라앉은 성채' },
-    { n: '마녀의 둥지', boss: { id: 'b3', t: 'caster', n: '독안개 마녀', hp: 6, sc: 1.6, e: 0x0c3a10 } }] },
+    { n: '마녀의 둥지', boss: { id: 'b3', t: 'caster', n: '독안개 마녀', hp: 110, dm: 3, sc: 1.6, e: 0x0c3a10 } }] },
   { n: '심연', th: [0x5a2a22, 0x3a1a16], mons: ['brute', 'ghoul', 'caster', 'bat', 'brute'], lt: { fog: 0x160404, amb: 0x6a3a30, hemi: 0xa05040, torch: 0xff5030 }, maps: [
     { n: '심연의 문' }, { n: '불타는 계단' }, { n: '피의 회랑' },
-    { n: '문지기의 다리', boss: { id: 'b4', t: 'brute', n: '심연의 문지기', hp: 6, sc: 1.75, e: 0x3a0a00 } },
-    { n: '군주의 옥좌', boss: { id: 'b5', t: 'brute', n: '심연의 군주', hp: 12, sc: 2.2, dm: 1.6, e: 0x5a0000, fin: 1 } }] }
+    { n: '문지기의 다리', boss: { id: 'b4', t: 'brute', n: '심연의 문지기', hp: 45, dm: 3.5, sc: 1.75, e: 0x3a0a00 } },
+    { n: '군주의 옥좌', boss: { id: 'b5', t: 'brute', n: '심연의 군주', hp: 110, sc: 2.2, dm: 3.6, e: 0x5a0000, fin: 1 } }] }
 ];
 const DIFF = ['노멀', '야근', '철야', '끝없는 계단'];
 const LVR = [[[1, 8], [8, 16], [16, 23], [23, 30]], [[30, 35], [35, 40], [40, 45], [45, 50]], [[50, 54], [54, 58], [58, 62], [62, 65]]];
 const MAPS = []; ACTS.forEach((A, a) => A.maps.forEach((m, i) => MAPS.push(Object.assign(m, { a, i, g: MAPS.length }))));
-const ENDLESS = [{ n: '끝없는 계단', a: 3, i: 0 }, { n: '끝없는 계단', a: 3, i: 1 }, { n: '계단의 바닥', a: 3, i: 2, boss: { id: 'e', t: 'brute', n: '계단의 그림자', hp: 6, sc: 1.7, e: 0x200820 } }];
+const ENDLESS = [{ n: '끝없는 계단', a: 3, i: 0 }, { n: '끝없는 계단', a: 3, i: 1 }, { n: '계단의 바닥', a: 3, i: 2, boss: { id: 'e', t: 'brute', n: '계단의 그림자', hp: 30, dm: 2, sc: 1.7, e: 0x200820 } }];
 const curMap = (R = P && P.run) => !R ? null : R.df === 3 ? ENDLESS[R.i] : MAPS[R.g];
 const mapLv = (df, g) => { const m = MAPS[g], [lo, hi] = LVR[df][m.a]; return Math.round(lo + (hi - lo) * m.i / (ACTS[m.a].maps.length - 1)); };
 const runLv = R => R.df === 3 ? 63 + R.t * 2 + R.i : mapLv(R.df, R.g);
