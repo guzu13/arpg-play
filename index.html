@@ -4198,7 +4198,7 @@ const ALLY_PER = {
 const PARTY_HP = 2.2, PARTY_DM = 1.3; // 동료 화력이 주인공의 60% 쯤이라 몬스터 생명력 +60%, 피해 +10%
 const ALLY_COLS = [0xc06a4a, 0x6a8ac0, 0x9ab04a, 0x8a6ab0, 0xd8c8a0];
 let ally = null;
-const allyOn = () => !!(P && allyCfg().on);
+const allyOn = () => !!(P && allyCfg().on && !ARENA); // 수련장은 혼자 (측정도 혼자 기준)
 function allyCfg() { P.ally = P.ally || { on: 1, name: '한결', per: 'joker', col: 2 }; return P.ally; }
 function allyStats() { if (!ally) return; const C = ALLY_PER[allyCfg().per], s = calcStats(allyGear(), true), r = ally.hp / (ally.maxHp || 1); ally.s = s; // 동료가 입은 장비로 계산
   ally.maxHp = Math.round(s.maxHp * C.hpm); ally.hp = Math.max(1, Math.min(ally.maxHp, r * ally.maxHp)); ally.dmg = [s.min * C.dm, s.max * C.dm]; ally.armor = s.armor; ally.crit = s.crit; ally.iv = Math.max(.55, s.interval * 1.1); ally.spd = P.s.move * .95; }
@@ -4221,7 +4221,7 @@ function makeAllyMesh(col) {
   const p = kParts(m); if (p.body) p.body.material.color.multiply(new T.Color(col)).multiplyScalar(1.25);
   { // 한눈에 구분: 성향 색 망토 + 허리띠 (주인공과 같은 모델이라)
     const cm = new T.MeshStandardMaterial({ color: new T.Color(col).multiplyScalar(.5), roughness: .9, side: T.DoubleSide });
-    const cg = new T.PlaneGeometry(.78, 1.35, 1, 6), pos = cg.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i); pos.setZ(i, -Math.pow((.67 - y) / 1.35, 1.6) * .38 - Math.abs(x) * .14); pos.setX(i, x * (1 + (.67 - y) * .3)); } cg.computeVertexNormals();
+    const cg = new T.PlaneGeometry(.78, 1.35, 1, 6), pos = cg.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i); pos.setZ(i, -Math.pow(Math.max(0, .675 - y) / 1.35, 1.6) * .38 - Math.abs(x) * .14); pos.setX(i, x * (1 + Math.max(0, .675 - y) * .3)); } cg.computeVertexNormals();
     const cape = new T.Mesh(cg, cm); cape.position.set(0, 1.12, -.3); cape.castShadow = true; g.add(cape); g.userData.cape = cape;
     const sash = new T.Mesh(new T.TorusGeometry(.3, .05, 6, 18), cm); sash.rotation.x = Math.PI / 2; sash.scale.set(1, 1.1, 1); sash.position.y = 1.12; g.add(sash);
   }
