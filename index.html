@@ -448,6 +448,7 @@ body.chat #bChat{border-color:#c8a060}
 #allyp .apg{display:grid;grid-template-columns:1fr 1fr;gap:6px}#allyp .apc{text-align:left;padding:8px;background:#1a140d;border:1px solid #3a3022;border-radius:6px;color:#e8dcc4}
 #allyp .apc b{display:block;font-size:14px;margin-bottom:3px}#allyp .apc small{font-size:11.5px;color:#a89878;line-height:1.35}#allyp .apc.on{border-color:#d8b060;background:#2a2010}
 #allyp .apcol{display:flex;gap:8px}#allyp .apcol button{width:30px;height:30px;border-radius:50%;border:2px solid #0000}#allyp .apcol button.on{border-color:#fff}
+#allyp .apeq{display:flex;gap:6px;flex-wrap:wrap}#allyp .apeq button{padding:6px 8px;background:#1a140d;border:1px solid #3a3022;border-radius:6px;font-size:13px}#allyp .apeq button.on{border-color:#c9a84c}#allyp .apst{font-size:13px;color:#d8c8a8;margin:4px 0}#allyp .apcard{margin-top:6px}#allyp .apit{padding:10px 12px;background:#0e0b08;border:1px solid #3a3022;border-radius:6px;font-size:13px}
 #allyp .aptip{margin-top:12px;font-size:12px;color:#a89878;line-height:1.5}
 </style>
 </head>
@@ -2802,7 +2803,7 @@ function gainXp(v) {
   P.xp += v;
   while (P.lvl < MAX_LV && P.xp >= xpNext(P.lvl)) {
     P.xp -= xpNext(P.lvl); P.lvl++; recalc(); pl.hp = P.s.maxHp; pl.mp = P.s.maxMp;
-    banner(`레벨 ${P.lvl}`); snd('level'); setTimeout(() => allyTalk('lvl'), 1200); msg(`<span class="rg">레벨 업! 무기별 스킬 포인트 +1 (S)</span>`);
+    banner(`레벨 ${P.lvl}`); snd('level'); setTimeout(() => { if (ally && clampLv(P.lvl) - ((allyCfg().eq || {}).lv || 0) >= 5) { allyGear(); allyEnsure(); } allyTalk('lvl'); }, 1200); msg(`<span class="rg">레벨 업! 무기별 스킬 포인트 +1 (S)</span>`);
     ring(pl.mesh.position, 0xffd870, 3); save();
   }
 }
@@ -4076,18 +4077,26 @@ const ALLY_PER = {
       low: ['…긁혔을 뿐.', '물러난다.'], plow: ['피. 마셔.', '빠져.'], lvl: ['나쁘지 않군.'], loot: ['쓸 만하겠군.'], down: ['…방심했다.'], revive: ['다시 간다.'], pot: ['…'], heal: [],
       idle: ['…', '바람이 바뀌었다.', '너, 원래 세계로 돌아가고 싶나.'], clear: ['끝.'], kills: [] } }
 };
-const PARTY_HP = 1.6, PARTY_DM = 1.1; // 동료 화력이 주인공의 60% 쯤이라 몬스터 생명력 +60%, 피해 +10%
+const PARTY_HP = 2.2, PARTY_DM = 1.3; // 동료 화력이 주인공의 60% 쯤이라 몬스터 생명력 +60%, 피해 +10%
 const ALLY_COLS = [0xc06a4a, 0x6a8ac0, 0x9ab04a, 0x8a6ab0, 0xd8c8a0];
 let ally = null;
 const allyOn = () => !!(P && allyCfg().on);
 function allyCfg() { P.ally = P.ally || { on: 1, name: '한결', per: 'joker', col: 2 }; return P.ally; }
 function allyStats() { if (!ally) return; const C = ALLY_PER[allyCfg().per], s = P.s, r = ally.hp / (ally.maxHp || 1);
-  ally.maxHp = Math.round(s.maxHp * .85 * C.hpm); ally.hp = Math.max(1, Math.min(ally.maxHp, r * ally.maxHp)); ally.dmg = [s.min * .6 * C.dm, s.max * .6 * C.dm]; ally.armor = s.armor; ally.iv = Math.max(.55, s.interval * 1.1); ally.spd = s.move * .95; }
+  ally.maxHp = Math.round(s.maxHp * 1.0 * C.hpm); ally.hp = Math.max(1, Math.min(ally.maxHp, r * ally.maxHp)); ally.dmg = [s.min * .85 * C.dm, s.max * .85 * C.dm]; ally.armor = s.armor; ally.iv = Math.max(.55, s.interval * 1.1); ally.spd = s.move * .95; }
+// 동료 장비: 저장해 두고, 주인공 레벨이 5 넘게 앞서면 새로 갖춤
+function allyGear() {
+  const C = allyCfg(), lv = clampLv(P.lvl);
+  if (!C.eq || !C.eq.weapon || lv - (C.eq.lv || 0) >= 5) {
+    C.eq = { lv, weapon: makeItem(lv, 1 + (Math.random() < .3 ? 1 : 0), 'weapon', 0, 'ss'), armor: makeItem(lv, 1 + (Math.random() < .3 ? 1 : 0), 'armor', 0), helm: makeItem(lv, Math.random() < .5 ? 1 : 0, 'helm', 0) };
+    if (ally) msg(`${esc(C.name)}이(가) 장비를 새로 갖췄습니다.`); save(); }
+  return C.eq;
+}
 function makeAllyMesh(col) {
   const m = T.SkeletonUtils.clone(KN3D.scene); m.scale.setScalar(KSCALE); const g = new T.Group(); blob(g, .5); g.add(m); const mats = [];
   m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; });
   const mixer = new T.AnimationMixer(m), A = {}, w = {}; for (const c of KN3D.animations) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A[c.name] = a; w[c.name] = 0; }
-  const lv = clampLv(P.lvl), eq = { weapon: makeItem(lv, 1, 'weapon', 0, 'ss'), armor: makeItem(lv, 1, 'armor', 0), helm: makeItem(lv, 0, 'helm', 0) };
+  const eq = allyGear();
   try { applyLook(m, eq); } catch (e) {}
   m.traverse(o => { if (!o.isMesh) return; for (const q of [].concat(o.material)) { if (q.emissive) { q.userData.e = q.emissive.getHex(); mats.push(q); } } });
   const p = kParts(m); if (p.body) p.body.material.color.multiply(new T.Color(col)).multiplyScalar(1.25);
@@ -4096,11 +4105,11 @@ function makeAllyMesh(col) {
 }
 function allyEnsure() {
   if (!allyOn() || !KN3D || state === 'title') { allyRemove(); return; }
-  const C = allyCfg(); if (ally && ally.cfgKey === C.per + C.col) { ally.el.firstChild.textContent = C.name; return; } allyRemove();
+  const C = allyCfg(); if (ally && ally.cfgKey === C.per + C.col + '/' + (C.eq && C.eq.lv)) { ally.el.firstChild.textContent = C.name; return; } allyRemove();
   const mesh = makeAllyMesh(ALLY_COLS[C.col] || ALLY_COLS[0]); scene.add(mesh);
   const el = document.createElement('div'); el.className = 'lbl ally'; el.innerHTML = `<span></span><i><b></b></i>`; el.firstChild.textContent = C.name; $('labels').appendChild(el);
   el.addEventListener('pointerdown', e => { e.stopPropagation(); chatOpen(true); });
-  ally = { mesh, r: .45, hp: 1, maxHp: 1, sk: null, act: 0, combo: 0, atkT: 0, castT: 0, hitT: 0, path: null, repath: 0, rt: 0, skT: 3, healT: 4, down: 0, cmd: 'auto', cmdT: 0, pots: 2, el, bub: null, chatT: 8, cfgKey: C.per + C.col, kills: 0 };
+  ally = { mesh, r: .45, hp: 1, maxHp: 1, sk: null, act: 0, combo: 0, atkT: 0, castT: 0, hitT: 0, path: null, repath: 0, rt: 0, skT: 3, healT: 4, down: 0, cmd: 'auto', cmdT: 0, pots: 2, el, bub: null, chatT: 8, cfgKey: C.per + C.col + '/' + (C.eq && C.eq.lv), kills: 0 };
   allyStats(); ally.hp = ally.maxHp; allyPlace();
 }
 function allyRemove() { if (!ally) return; scene.remove(ally.mesh); ally.el.remove(); if (ally.bub) ally.bub.el.remove(); ally = null; }
@@ -4151,6 +4160,8 @@ function chatLocal(text, silent, replyOnly) {
   const C = ALLY_PER[allyCfg().per], per = allyCfg().per, t = text.replace(/\s/g, ''), has = (...w) => w.some(x => t.includes(x));
   const R = (o) => { if (silent) return; const v = typeof o === 'string' ? o : (o[per] || o.all); setTimeout(() => allySay(Array.isArray(v) ? pick(v) : v), 500); };
   if (ally.down > 0) return R({ all: ['…(쓰러져 있다)'] });
+  if (has('줍지마', '줍지말', '그만주', '주우지마', '줍기꺼')) { allyCfg().nl = 1; save(); ally.lt = null; return R({ brave: '알았어, 싸움만 할게!', guard: '줍지 않겠습니다.', joker: '줍줍 금지 접수~', hunter: '줍기 멈춤.' }); }
+  if (has('주워', '줍줍', '챙겨', '줍기켜', '루팅')) { allyCfg().nl = 0; save(); return R({ brave: '떨어진 건 내가 챙긴다!', guard: '떨어진 것은 제가 챙기겠습니다.', joker: '줍줍 모드 온! 가방은 형 거~', hunter: '보이는 건 챙긴다.' }); }
   if (has('따라', '붙어', '이리와', '여기로', '와줘', '모여')) { ally.cmd = 'follow'; return R({ brave: '알았어, 붙어 다닌다!', guard: '곁에 붙겠습니다.', joker: '네네 졸졸 따라갑니다~', hunter: '따라간다.' }); }
   if (has('공격', '돌격', '쳐', '잡아', '싸워', '죽여', '가자', '때려')) { ally.cmd = 'auto'; ally.rt = 0; return R({ brave: '그래, 이거지! 돌격!', guard: '알겠습니다. 함께 싸우죠.', joker: '출동~! 야근 수당 줘!', hunter: '사냥 시작.' }); }
   if (has('기다', '멈춰', '대기', '서있', '가만')) { ally.cmd = 'wait'; ally.path = null; return R({ brave: '…알았어, 여기 있을게. 근질근질하네.', guard: '여기서 기다리겠습니다.', joker: '얼음! …땡은 언제 해 줘?', hunter: '대기.' }); }
@@ -4219,11 +4230,22 @@ function updateAlly(dt) {
         setTimeout(() => { if (!ally || ally.down > 0) return; mons.forEach(m => { if (!m.dead && Math.hypot(m.mesh.position.x - p.x, m.mesh.position.z - p.z) < 2.8 + m.r) { hitMonster(m, Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * 1.5)), false, 'ally'); if (m.dead) allyKill(); } }); shock(p, 0xffc080, 2.8, .35); sparks(p, 0xffd070, 10, 6, .8); snd('swing', .6); }, 250); }
       else if (a.atkT <= 0) { a.atkT = a.iv; a.act = .01; a.hitDone = false; a.combo = ((a.combo || 0) + 1) % 3; } }
     else { if ((a.repath -= dt) <= 0) { a.repath = .35; pathTo(a, tg.mesh.position.x, tg.mesh.position.z, 1200); } followPath(a, dt, a.spd); } }
+  else if (a.cmd !== 'wait' && !allyCfg().nl && allyLoot(a, dt, dpl)) { }
   else { const fd = C.fol; if (a.cmd !== 'wait' && dpl > fd) { if ((a.repath -= dt) <= 0) { a.repath = .45; const ang = pl.mesh.rotation.y + Math.PI * .8, x = pp.x + Math.sin(ang) * 1.6, z = pp.z + Math.cos(ang) * 1.6; pathTo(a, free(x, z, .4) ? x : pp.x, free(x, z, .4) ? z : pp.z, 1200); } followPath(a, dt, dpl > fd + 4 ? a.spd * 1.35 : a.spd); }
     else { a.moving = false; a.path = null; } }
   { const dx = p.x - pp.x, dz = p.z - pp.z, dd = Math.hypot(dx, dz); if (dd > 0 && dd < .95) { const k = (.95 - dd) * .5, nx = p.x + dx / dd * k, nz = p.z + dz / dd * k; if (free(nx, nz, .3)) { p.x = nx; p.z = nz; } } }
   animate(a, dt);
   if ((a.chatT -= dt) <= 0) { a.chatT = C.chat * rnd(.7, 1.3); if (!mons.some(m => !m.dead && m.aggro)) allyTalk('idle'); }
+}
+// 동료가 근처 전리품 줍기 (주인공 가방으로)
+function allyLoot(a, dt, dpl) {
+  const p = a.mesh.position, pp = pl.mesh.position;
+  if (!a.lt || a.lt.mesh.parent !== scene || a.lt.skip) { a.lt = null; if (dpl > 9) return false; let bs = 7;
+    drops.forEach(d => { if (d.skip) return; const ds = Math.hypot(d.pos.x - p.x, d.pos.z - p.z); if (ds < bs && Math.hypot(d.pos.x - pp.x, d.pos.z - pp.z) < 10) { bs = ds; a.lt = d; } }); }
+  const d = a.lt; if (!d) return false;
+  if (Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < .9) { a.lt = null; a.path = null; a.moving = false; const k = d.kind, r = d.data && d.data.r;
+    if (!takeDrop(d)) { d.skip = 1; return false; } if (k === 'item' && r >= 2) allyTalk('loot', true); return true; }
+  if ((a.repath -= dt) <= 0) { a.repath = .35; pathTo(a, d.pos.x, d.pos.z, 1200); } followPath(a, dt, a.spd); return true;
 }
 function allyKill() { if (!ally) return; ally.kills++; if (ally.kills % 5 === 0) allyTalk('kills'); }
 // 동료 설정 창
@@ -4234,11 +4256,14 @@ function allyPanel(show) {
     <div class="apr"><span>이름</span><input id="apn" maxlength="8" value="${esc(C.name)}"></div>
     <div class="apr"><span>성향</span></div><div class="apg">${Object.entries(ALLY_PER).map(([k, v]) => `<button class="apc ${C.per === k ? 'on' : ''}" data-per="${k}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>
     <div class="apr"><span>옷 색</span><div class="apcol">${ALLY_COLS.map((c, i) => `<button class="${C.col === i ? 'on' : ''}" data-col="${i}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div></div>
-    <div class="aptip">동료 이름표를 누르거나 💬 버튼으로 말을 걸 수 있습니다. "따라와", "공격", "기다려", "후퇴", "힐", "출구 어디?" 같은 말을 알아듣습니다.</div></div>`;
+    ${ally ? `<div class="apr"><span>장비</span></div><div class="apst">생명력 ${Math.round(ally.hp)}/${ally.maxHp} · 공격 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])} · 방어 ${Math.round(ally.armor)}</div>
+    <div class="apeq">${['weapon', 'armor', 'helm'].map(k => { const it = (allyCfg().eq || {})[k]; return it ? `<button data-eq="${k}" class="r${it.r}">${SLOTN[k]} · ${esc(itName(it))}</button>` : ''; }).join('')}</div><div class="apcard" id="apcard"></div>` : ''}
+    <div class="aptip">동료 이름표를 누르거나 💬 버튼으로 말을 걸 수 있습니다. "따라와", "공격", "기다려", "후퇴", "힐", "출구 어디?", "줍지 마", "주워" 같은 말을 알아듣습니다.</div></div>`;
   $('apx').onclick = () => allyPanel(false);
   $('apon').onchange = e => { C.on = e.target.checked ? 1 : 0; save(); allyEnsure(); if (ally) allyTalk('enter', true); };
   $('apn').onchange = e => { C.name = (e.target.value || '').trim().slice(0, 8) || '한결'; save(); if (ally) ally.el.firstChild.textContent = C.name; };
   d.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { C.per = b.dataset.per; save(); allyEnsure(); if (ally) allyTalk('enter', true); allyPanel(true); });
+  d.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const on = b.classList.contains('on'); d.querySelectorAll('[data-eq]').forEach(x => x.classList.remove('on')); $('apcard').innerHTML = on ? '' : '<div class="apit">' + itemHTML(allyCfg().eq[b.dataset.eq]) + '</div>'; if (!on) { b.classList.add('on'); $('apcard').scrollIntoView({ block: 'nearest' }); } });
   d.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { C.col = +b.dataset.col; save(); allyEnsure(); allyPanel(true); });
 }
 function updateMonsters(dt) {
