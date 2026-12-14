@@ -2904,6 +2904,7 @@ function kill(m) {
     if (m.boss) { dropWs(p, 1); if (R() < .1 * k) dropWs(p, 2); }
     else if (m.elite) { if (R() < .1 * k) dropWs(p, 0); if (R() < .03 * k) dropWs(p, 1); if (df >= 2 && R() < .005 * k) dropWs(p, 2); }
     else if (R() < .01 * k) dropWs(p, 0); }
+  if (!m.minion && !m.evt) allyOwnLoot(m);
   if (m.named === 'dig') sqGo('ring');
   for (const id in SQ) if (SQ[id].kill && SQ[id].kill === m.name) sqGo(id);
   if (m.named) { dropItem(p, makeItem(dropLv(P.floor + 1), 2, null, Math.random() < .3 ? 3 : 2)); dropGold(p, ri(40, 80) * Math.max(1, P.floor)); }
@@ -4355,14 +4356,28 @@ function updateAlly(dt) {
   animate(a, dt);
   if ((a.chatT -= dt) <= 0) { a.chatT = C.chat * rnd(.7, 1.3); if (!mons.some(m => !m.dead && m.aggro)) allyTalk('idle'); }
 }
+// 동료 몫 전리품: 플레이어마다 떨어지는 템이 따로 (경쟁 없음). 동료 몫은 바로 받아 나으면 입고, 아니면 버림
+function allyWearIt(it) {
+  if (!it.slot || it.slot === 'weapon2' || (it.slot === 'weapon' && it.wt && !WT_ON.includes(it.wt))) return false;
+  const G = allyGear(), sl = it.slot === 'ring' ? (!G.ring ? 'ring' : !G.ring2 ? 'ring2' : iVal(G.ring) <= iVal(G.ring2) ? 'ring' : 'ring2') : it.slot;
+  if (!EQ_SLOTS.includes(sl) || it.ilvl > P.lvl) return false; const cur = G[sl];
+  if (cur && iVal(it) <= iVal(cur) * 1.001) return false;
+  G[sl] = it; allyStats(); allyEnsure(); msg(`<span class="rg">${esc(allyCfg().name)}</span>: 제 몫으로 <span class="r${it.r}">${esc(itName(it))}</span>을(를) 주워 입었습니다.`);
+  if (it.r >= 2) allyTalk('loot', true); save(); return true;
+}
+function allyOwnLoot(m) { // 몬스터가 쓰러질 때 동료 몫 굴림 (내 몫과 따로)
+  if (!allyOn() || !ally || ally.down > 0) return; const R = Math.random(), lv = dropLv(P.floor + (m.elite || m.named || m.boss ? 1 : 0));
+  const it = m.boss ? makeItem(lv, 2) : m.named ? makeItem(lv, 2) : m.elite ? (R < .7 ? makeItem(lv, 1) : null) : R < .08 ? makeItem(lv) : null;
+  if (it) allyWearIt(it);
+}
 // 동료가 근처 전리품 줍기 (주인공 가방으로)
 function allyLoot(a, dt, dpl) {
   const p = a.mesh.position, pp = pl.mesh.position;
   if (!a.lt || a.lt.mesh.parent !== scene || a.lt.skip) { a.lt = null; if (dpl > 9) return false; let bs = 7;
-    drops.forEach(d => { if (d.skip || (d.kind === 'item' && d.data.r === 0)) return; const ds = Math.hypot(d.pos.x - p.x, d.pos.z - p.z); if (ds < bs && Math.hypot(d.pos.x - pp.x, d.pos.z - pp.z) < 10) { bs = ds; a.lt = d; } }); }
+    drops.forEach(d => { if (d.skip || d.kind === 'item') return; const ds = Math.hypot(d.pos.x - p.x, d.pos.z - p.z); if (ds < bs && Math.hypot(d.pos.x - pp.x, d.pos.z - pp.z) < 10) { bs = ds; a.lt = d; } }); }
   const d = a.lt; if (!d) return false;
   if (Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < .9) { a.lt = null; a.path = null; a.moving = false; const k = d.kind, r = d.data && d.data.r;
-    if (!takeDrop(d)) { d.skip = 1; return false; } if (k === 'item' && r >= 2) allyTalk('loot', true); return true; }
+    if (!takeDrop(d)) { d.skip = 1; return false; } return true; }
   if ((a.repath -= dt) <= 0) { a.repath = .35; pathTo(a, d.pos.x, d.pos.z, 1200); } followPath(a, dt, a.spd); return true;
 }
 function allyKill() { if (!ally) return; ally.kills++; if (ally.kills % 5 === 0) allyTalk('kills'); }
@@ -4375,7 +4390,7 @@ function allyPanel(show) {
     <div class="apr"><span>성향</span></div><div class="apg">${Object.entries(ALLY_PER).map(([k, v]) => `<button class="apc ${C.per === k ? 'on' : ''}" data-per="${k}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>
     <div class="apr"><span>옷 색</span><div class="apcol">${ALLY_COLS.map((c, i) => `<button class="${C.col === i ? 'on' : ''}" data-col="${i}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div></div>
     ${ally ? `<div class="apr"><span>능력</span></div><div class="apst2">${(() => { const q = ally.s || {}, r = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`; return r('생명력', `${Math.round(ally.hp)} / ${ally.maxHp}`) + r('피해', `${Math.round(ally.dmg[0])}–${Math.round(ally.dmg[1])}`) + r('초당 공격', (1 / ally.iv).toFixed(2)) + r('방어', `${Math.round(ally.armor)} (−${Math.round(100 - 6000 / (60 + ally.armor))}%)`) + r('치명타', `${Math.round(ally.crit || 5)}%`) + r('회피', `${q.dodge || 0}%`) + r('물약', ally.pots + '개') + r('처치', ally.kills || 0); })()}</div><div class="apeqs">${EQ_SLOTS.filter(k => k !== 'weapon2').map(k => { const it = allyGear()[k]; return `<div class="q${it ? it.r : ''}" title="${SLOTN[k]}${it ? ' · ' + esc(itName(it)) : ''}">${it ? iconOf(it) : `<small>${SLOTN[k]}</small>`}</div>`; }).join('')}</div><button class="apgo" id="apgo">장비 보기·넘겨주기 (I 가방 → 동료)</button>` : ''}
-    <div class="aptip">동료 이름표를 누르거나 💬 버튼으로 말을 걸 수 있습니다. "따라와", "공격", "기다려", "후퇴", "힐", "출구 어디?", "줍지 마", "주워" 같은 말을 알아듣습니다.</div></div>`;
+    <div class="aptip">동료 이름표를 누르거나 💬 버튼으로 말을 걸 수 있습니다. "따라와", "공격", "기다려", "후퇴", "힐", "출구 어디?", "줍지 마", "주워" 같은 말을 알아듣습니다. 아이템은 각자 몫이 따로 떨어지고, 동료는 제 몫을 알아서 입습니다. 골드·물약은 주워 줍니다.</div></div>`;
   $('apx').onclick = () => allyPanel(false);
   $('apon').onchange = e => { C.on = e.target.checked ? 1 : 0; save(); allyEnsure(); if (ally) allyTalk('enter', true); };
   $('apn').onchange = e => { C.name = (e.target.value || '').trim().slice(0, 8) || '한결'; save(); if (ally) ally.el.firstChild.textContent = C.name; };
