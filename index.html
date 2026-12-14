@@ -4463,7 +4463,7 @@ function updateMonsters(dt) {
     else if (m.act > 0) {
       m.act += dt / .55; m.moving = false; face(m, pp.x - p.x, pp.z - p.z);
       if (m.d.ranged && m.act < .55 && Math.random() < .85) { const f = m.mesh.rotation.y, h = { x: p.x + Math.sin(f) * .6, z: p.z + Math.cos(f) * .6 }; pfx('glow', { n: 1, p: h, y: 1.4, r: 1, spd: [2.6, 3.4], inward: 1, life: [.28, .34], s: [.12, .4], c: [0x6cff3a, 0xffffff], a: [.25, 1] }); if (Math.random() < .3) pfx('glow', { n: 1, p: h, y: 1.4, life: [.15, .2], s: [.5 + m.act, .7 + m.act * 1.5], c: [0x6cff3a, 0x9cff6a], a: [.6, 0] }); }
-      if (m.act >= .55 && !m.hitDone) { m.hitDone = true; if (m.d.ranged) monShoot(m); else if (d < m.range + .7) { if (tg === ally) hurtAlly(rnd(m.dmg[0], m.dmg[1]), m); else hurtPlayer(rnd(m.dmg[0], m.dmg[1]), m); if (m.d.onHit && state === 'play') m.d.onHit(m); } }
+      if (m.act >= .55 && !m.hitDone) { m.hitDone = true; if (m.d.ranged) monShoot(m); else if (d < m.range + .7 + (m.reach || 0)) { if (tg === ally) hurtAlly(rnd(m.dmg[0], m.dmg[1]), m); else hurtPlayer(rnd(m.dmg[0], m.dmg[1]), m); if (m.d.onHit && state === 'play') m.d.onHit(m); } }
       if (m.act >= 1) m.act = 0;
     } else if (m.aggro && state === 'play') {
       const rg = m.d.rage ? 1 + 1.3 * (1 - m.hp / m.maxHp) : 1, sp = m.spd * rg * (m.slowT > 0 ? .45 : 1);
@@ -4478,6 +4478,12 @@ function updateMonsters(dt) {
       if (m.wander <= 0) { m.wander = rnd(2, 5); const x = p.x + rnd(-3, 3), z = p.z + rnd(-3, 3); if (los(p.x, p.z, x, z, m.r)) m.path = [{ x, z }]; }
       followPath(m, dt, m.spd * .4);
     }
+    // 끼임 풀기: 쫓는데 1초 넘게 제자리면 조금 떨어져도 공격, 3초 넘으면 빈자리로 빠져나옴 (기둥·탁자 사이)
+    if (m.aggro && state === 'play' && !(m.act > 0) && !m.chain && !m.boss) { const mv = Math.hypot(p.x - (m.lx ?? p.x), p.z - (m.lz ?? p.z)); m.lx = p.x; m.lz = p.z;
+      if (d < m.range || mv > m.spd * dt * .3) { m.stk = 0; m.reach = 0; } else { m.stk = (m.stk || 0) + dt;
+        if (m.stk > 1 && d < m.range + 2 && m.cdT <= 0) { m.reach = 1.6; face(m, pp.x - p.x, pp.z - p.z); m.cdT = m.cd; m.act = .01; m.hitDone = false; }
+        if (m.stk > 3) { m.stk = 0; const dx = pp.x - p.x, dz = pp.z - p.z, dd = Math.hypot(dx, dz) || 1; let ok = false;
+          for (let r = .8; r <= 3 && !ok; r += .4) for (let a = 0; a < 12 && !ok; a++) { const an = Math.atan2(dz, dx) + (a % 2 ? 1 : -1) * Math.ceil(a / 2) * .5, nx = p.x + Math.cos(an) * r, nz = p.z + Math.sin(an) * r; if (free(nx, nz, m.r * .8)) { p.x = nx; p.z = nz; ok = true; dustRing(p, .6, 4); } } } } }
     // 겹침 방지
     const push = (o, r) => { const dx = p.x - o.x, dz = p.z - o.z, dd = Math.hypot(dx, dz); if (dd > 0 && dd < r) { const k = (r - dd) * .5, nx = p.x + dx / dd * k, nz = p.z + dz / dd * k; if (m.d.ghost || free(nx, nz, m.r * .7)) { p.x = nx; p.z = nz; } } };
     push(pp0, m.r + pl.r); if (ally && ally.down <= 0) push(ally.mesh.position, m.r + ally.r);
