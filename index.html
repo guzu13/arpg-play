@@ -262,9 +262,9 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#b48c4a)}.orn::after{transform:scaleX(-1)}
 .orn svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.6}
 .scr p{color:#b5aa92;max-width:520px;margin:8px auto 14px;font-size:16px}
-#title.sel #tworker,#title.sel #tcrack,#title.sel .orn,#title.sel .tbox p{display:none}#title.sel .tbox h1{font-size:clamp(26px,4vw,40px)}#title.sel .tbox{align-self:stretch;padding:2vh 0 0}#title.sel .csb{display:flex;gap:8px;align-items:stretch;justify-content:center}#title.sel .csb button{flex:0 0 auto;width:clamp(84px,21vw,140px);height:48px;margin:0;padding:0 6px;font-size:15px;line-height:1.2;letter-spacing:0}#title.sel .csb button.big{font-size:17px}
+#title.sel #tworker,#title.sel #tcrack,#title.sel .tbox p{display:none}#title.sel .tbox h1{font-size:clamp(40px,6.5vw,64px)}#title.sel .orn{margin:0 auto}#title.sel .tbox{align-self:stretch;padding:2vh 0 0}#title.sel .csb{display:flex;gap:8px;align-items:stretch;justify-content:center}#title.sel .csb button{flex:0 0 auto;width:clamp(84px,21vw,140px);height:48px;margin:0;padding:0 6px;font-size:15px;line-height:1.2;letter-spacing:0}#title.sel .csb button.big{font-size:17px}
 #title.sel #tbtn{position:fixed;left:50%;bottom:max(2vh,10px);transform:translateX(-50%);z-index:6}
-.csp{position:fixed;transform:translate(-50%,14px);z-index:5;text-align:center;min-width:110px;padding:6px 10px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
+.csp{position:fixed;transform:translate(-50%,14px);z-index:5;text-align:center;width:clamp(96px,26vw,160px);height:76px;box-sizing:border-box;justify-content:center;padding:6px 8px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
 .tap{margin-top:16px;font-size:16px;color:#e8dcc4;letter-spacing:.2em;animation:tapb 1.6s ease-in-out infinite}@keyframes tapb{50%{opacity:.35}}
 #tbtn{display:inline-flex;flex-direction:column;align-items:stretch;min-width:300px}#tbtn .big{margin:6px 0}
 #title p{text-shadow:0 1px 4px #000,0 0 2px #000}
@@ -4898,10 +4898,10 @@ function csPick(k) {
   selSlot = k; P = o.sv; recalc(); pl.mesh.userData.setWeapon(curWt()); sparks({ x: o.g.position.x, y: 0, z: o.g.position.z }, 0xffd890, 10, 4, 1); csButtons();
 }
 function csTick(dt) {
-  if (!CS) return;
+  if (!CS) return; CS.py = Math.max(...CS.m.map(o => toScreen({ x: o.g.position.x, z: pl.mesh.position.z + .8 }, 0)[1])); // 이름표는 한 줄로
   CS.m.forEach(o => { if (o.mix) o.mix.update(dt); const on = o.k === selSlot && o.sv, tz = on ? .8 : 0, sc = on ? 1.06 : .94; o.z += (tz - o.z) * Math.min(1, dt * 6);
     o.g.position.z = pl.mesh.position.z + o.z; o.g.scale.setScalar(o.g.scale.x + (sc - o.g.scale.x) * Math.min(1, dt * 6));
-    const [x, y] = toScreen(o.g.position, 0); o.el.style.left = x + 'px'; o.el.style.top = y + 'px';
+    const [x] = toScreen(o.g.position, 0); o.el.style.left = x + 'px'; o.el.style.top = CS.py + 'px';
     if (on) { CS.sp.position.set(o.g.position.x, 7, o.g.position.z + .6); CS.sp.target.position.set(o.g.position.x, 0, o.g.position.z); } });
 }
 function pickSlot(i, S = slots(), quiet) {
