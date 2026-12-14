@@ -3415,9 +3415,9 @@ function ambSet(kind) {
     fs.forEach(f => [-4, 4].forEach(d => { const o = actx.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(); nodes.push(o); })); lp.connect(pg).connect(g); };
   const wind = (cut, vol) => { const n = actx.createBufferSource(), f = actx.createBiquadFilter(), wg = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain(); n.buffer = noiseBuf(4); n.loop = true; f.type = 'bandpass'; f.Q.value = .7; f.frequency.value = cut; lfo.frequency.value = .09; lg.gain.value = cut * .5; lfo.connect(lg).connect(f.frequency); wg.gain.value = vol; n.connect(f).connect(wg).connect(g); n.start(); lfo.start(); nodes.push(n, lfo); };
   if (kind === 'town') { if (!hasM) pad([110, 164.8, 220, 277.2], 'triangle', 700, .035); A.iv = setInterval(() => { if (Math.random() < .7) hiss(.03, 'bandpass', 1800 + Math.random() * 2500, .05 + Math.random() * .05, null, Math.random() * .3, 2, g); }, 260); }
-  else if (kind === 'field') { wind(500, hasM ? .05 : .1); if (!hasM) pad([73.4, 110], 'sine', 300, .04); }
+  else if (kind === 'field') { if (!hasM) wind(500, .06); /* 배경음이 있으면 바람 잡음은 안 깜 (찌익 소리 지적) */ if (!hasM) pad([73.4, 110], 'sine', 300, .04); }
   else if (kind === 'boss') { if (!hasM) pad([46.2, 69.3], 'sawtooth', 220, .06); if (!hasM) A.iv = setInterval(() => { tone(55, 'sine', .5, .35, 35, 0, g); hiss(.25, 'lowpass', 220, .25, 80, 0, 1, g); }, 1200); }
-  else { if (!hasM) pad([55, 82.4, 103.8], 'sawtooth', 260, .04); wind(260, .04); A.iv = setInterval(() => { if (Math.random() < .3) { const f = [220, 233, 196, 261][Math.floor(Math.random() * 4)]; tone(f, 'sine', 3, .025, f * .98, 0, g); } else if (Math.random() < .2) hiss(.5, 'bandpass', 900, .04, 400, 0, 4, g); }, 2500); }
+  else { if (!hasM) { pad([55, 82.4, 103.8], 'sawtooth', 260, .04); wind(260, .03); } A.iv = setInterval(() => { if (Math.random() < .3) { const f = [220, 233, 196, 261][Math.floor(Math.random() * 4)]; tone(f, 'sine', 3, .025, f * .98, 0, g); } else if (!hasM && Math.random() < .2) hiss(.5, 'bandpass', 900, .04, 400, 0, 4, g); }, 2500); }
   AMB = A;
 }
 function ambAuto() { if (!actx) return; ambSet(state === 'title' ? null : P.floor === -1 ? 'town' : isField() ? 'field' : (bossMap() && mons.some(m => m.boss && !m.dead && m.aggro)) ? 'boss' : 'dun'); }
