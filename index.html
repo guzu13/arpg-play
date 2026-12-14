@@ -343,6 +343,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .coin{display:flex;align-items:center;gap:5px;font:700 15px var(--num);color:var(--gold2)}
 .coin i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c8,#d4ae62 50%,#6a4a16);box-shadow:0 0 0 1px #000}
 .wsn{display:flex;align-items:center;gap:4px;font:700 12px var(--num)}.wsn i{width:12px;height:6px;border-radius:2px;box-shadow:0 0 0 1px #000}
+.sk.gear::after{content:'장비';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:0 4px;font-size:9px;line-height:13px;color:#1a140d;background:#c9a84c;border-radius:3px;pointer-events:none}
 .cur .fbtn{margin:0 0 0 auto;float:none;padding:4px 10px;background:#1a140d;border:1px solid #5a4628;border-radius:4px;color:#d8c8a8;font-size:12px;cursor:pointer}.cur .fbtn.on{border-color:#c9a84c;color:#f0dca8;background:#3a2a14}
 .bagbox{flex:1;min-height:0;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;padding:7px 12px 12px}
 #panel.two #bagg{width:auto;aspect-ratio:auto;border-radius:2px;background-color:transparent;background-image:linear-gradient(90deg,#3a2c1866 1px,transparent 1px),linear-gradient(#3a2c1866 1px,transparent 1px),radial-gradient(120% 100% at 50% 0%,#15110c,#080605);box-shadow:0 0 0 1px #4a3920,inset 0 0 20px #000}
@@ -1241,7 +1242,8 @@ function recalc() { const s = calcStats(P.eq); P.s = s; syncGearSlots(); if (pl)
 function syncGearSlots() {
   const now = Object.keys(P.s.gsk), prev = P.gskSeen || [];
   if (P.slots) Object.values(P.slots).forEach(sl => sl && sl.forEach((id, i) => { if (GSK[id] && !P.s.gsk[id]) sl[i] = null; }));
-  now.filter(id => !prev.includes(id)).forEach(id => { const sl = slotsOf(curWt()); if (!sl.includes(id)) { const e = sl.indexOf(null); if (e >= 0) sl[e] = id; } });
+  now.filter(id => !prev.includes(id)).forEach(id => { const sl = slotsOf(curWt()); if (!sl.includes(id)) { const e = sl.indexOf(null); if (e >= 0) sl[e] = id; }
+    const g = P.s.gsk[id], it = g && g.it; if (state === 'play' && it) msg(`<span class="r2">장비 기술 · ${GSK[id].n}</span> — ${esc(it.name)}에 붙은 기술이라 버튼에 넣었습니다. 벗으면 빠집니다.`); });
   P.gskSeen = now;
 }
 // 휘두르는 동작 길이: 공격 간격을 거의 채워서 '휘두름-멈춤-휘두름'으로 끊기지 않게
@@ -4437,7 +4439,7 @@ function updateHud() {
   { const ab = $('bAtk'), w = curWt(); if (ab.dataset.w !== w) { ab.dataset.w = w; ab.firstChild.innerHTML = ic(w); } }
     sl.forEach((id, i) => { const b = $('bS' + i), sk = skDef(wt, id) || { id: '', n: '', cd: 1 }, r = sk.id ? skRank(wt, sk.id) : 0;
       if (b.dataset.id !== sk.id) { b.dataset.id = sk.id; b.firstChild.innerHTML = sk.id ? ic(sk.id) : ''; b.title = sk.id ? `${sk.n} (${SLOTK[i]})` : `빈 칸 (${SLOTK[i]})`; }
-      b.classList.toggle('off', !r); b.classList.toggle('cd', !!r && pl.cds[sk.id] > 0);
+      b.classList.toggle('off', !r); b.classList.toggle('gear', !!GSK[sk.id]); b.classList.toggle('cd', !!r && pl.cds[sk.id] > 0);
       const c = r && pl.cds[sk.id] > 0 ? Math.min(1, pl.cds[sk.id] / ((pl.cdMax && pl.cdMax[sk.id]) || sk.cd)) : 0;
       b.children[1].textContent = c && pl.cds[sk.id] >= .95 ? Math.ceil(pl.cds[sk.id]) : '';
       b.children[1].style.background = c ? `conic-gradient(#000c ${c * 360}deg, transparent 0)` : ''; });
