@@ -610,9 +610,24 @@ const SQ = {
     d1: '납골당에서 쓰러진 순례자 찾기', d2: '창고지기 모르덴에게 쪽지 보여 주기',
     found: ['<b>쪽지</b> …눈을 뜨니 여기였다. 마지막 기억은 퇴근길 지하철 계단.', '<b>쪽지</b> 이 뼈들은 나 같은 사람들일까. 돌아간 사람은 없는 걸까.', '<b>쪽지</b> 혹시 이걸 읽는 당신도 그쪽 세상 사람이라면 — 포기하지 마. 군주 너머에 문이 있다고 들었어.', '<b>나</b> …나만 그런 게 아니었구나.'],
     done: ['<b>모르덴</b> …그렇군. 결국 그리 됐나.', '<b>모르덴</b> 문이라… 그자는 끝까지 믿었구먼. 자네도 그 믿음을 이어 가게. 이건 그자가 맡겨 둔 걸세.'],
-    reward: () => { P.bonusSp = (P.bonusSp || 0) + 1; P.gold += 200 * Math.max(1, P.lvl); return '기술 점수 1 · 골드'; } }
+    reward: () => { P.bonusSp = (P.bonusSp || 0) + 1; P.gold += 200 * Math.max(1, P.lvl); return '기술 점수 1 · 골드'; } },
+  osric: { npc: 'herb', n: '불탄 마을의 촌장', map: '무너진 마을', kill: '불탄 촌장 오스릭',
+    ask: ['<b>이렌</b> 제 고향이 무너진 마을이에요. 불이 난 밤, 촌장님이 마을 사람들을 집 안에 가두고 문을 잠갔대요.', '<b>이렌</b> 지금도 불탄 채로 마을을 돌아다닌다고… 그분을 쉬게 해 주세요. 사라졌다 나타났다 한대요, 조심하세요.'],
+    d1: '무너진 마을의 불탄 촌장 오스릭 쓰러뜨리기', d2: '약초상 이렌에게 알리기',
+    done: ['<b>이렌</b> …그랬군요. 이제 다들 편히 쉬겠죠.', '<b>이렌</b> 엄마가 남긴 목걸이예요. 저보다 당신한테 더 필요할 거예요.'],
+    reward: () => { P.potions += 3; bagAdd(makeItem(dropLv(Math.max(P.lvl, 4)), 2, 'amulet', 2)) || msg('가방이 가득 찼습니다.'); return '물약 3개 · 희귀 목걸이'; } },
+  badge: { npc: 'stash', n: '타다 남은 사원증', map: '무너진 마을', need: 4, pick: '타다 남은 사원증', col: 0x8ac0ff,
+    ask: ['<b>모르덴</b> 무너진 마을 잿더미에서 이상한 패가 나온다더군. 얼굴 그림이 박힌 작은 판때기라는데.', '<b>모르덴</b> 자네가 가진 것과 비슷하지 않나? 떨어진 자들의 물건일지도 모르네. 넷만 모아 와 보게.'],
+    d1: '무너진 마을에서 타다 남은 사원증 줍기', d2: '창고지기 모르덴에게 사원증 보여 주기',
+    done: ['<b>나</b> …사원증이다. 회사 이름도, 얼굴도 다 다른데 날짜가 전부 월요일이야.', '<b>모르덴</b> 월요일이라. 자네들 세상엔 무서운 날이 있나 보군. 이건 보관료 대신 받아 두게.'],
+    reward: () => { P.ws = P.ws || [0, 0, 0]; P.ws[0] += 3; P.gold += 250 * Math.max(1, P.lvl); return '거친 숫돌 3개 · 골드'; } },
+  greta: { npc: 'smith', n: '해부실장의 칼', map: '구호소 지하 2층', kill: '해부실장 그레타',
+    ask: ['<b>하르반</b> 구호소 아래층에 해부실장이 산다더군. 시체를 꿰매 다시 일으킨다지.', '<b>하르반</b> 그자가 쓰는 칼이 별의 쇠로 만든 거라네. 가져오면 자네 무기로 다시 벼려 주지. 부하를 불러내니 그자부터 노리게.'],
+    d1: '구호소 지하 2층의 해부실장 그레타 쓰러뜨리기', d2: '대장장이 하르반에게 칼 가져가기',
+    done: ['<b>하르반</b> 이거야, 이 결! 손에 쥐어만 봐도 차갑지.', '<b>하르반</b> 자네 손에 맞게 벼렸네. 잘 쓰게.'],
+    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 6)), 2, 'weapon', 2)) || msg('가방이 가득 찼습니다.'); P.gold += 120 * Math.max(1, P.lvl); return '희귀 무기 · 골드'; } }
 };
-const sqOf = mode => { if (!P || !P.q || P.q.i < 2) return null; P.sq = P.sq || {}; for (const id in SQ) { const q = SQ[id], st = P.sq[id]; if (q.npc === mode && (!st || st.s === 2)) return id; } return null; };
+const sqOf = mode => { if (!P || !P.q || P.q.i < 2) return null; P.sq = P.sq || {}; for (const id in SQ) { const q = SQ[id], st = P.sq[id]; if (q.npc !== mode || (st && st.s === 3)) continue; if (!st || st.s === 2) return id; return null; } return null; }; // 한 사람 부탁은 하나씩 차례로
 const sqSt = id => P.sq && P.sq[id];
 function sqGo(id) { const st = sqSt(id); if (st && st.s === 1) { st.s = 2; banner(`${SQ[id].n} — 돌아가 알리자`); sfx('set'); save(); questHud(); } }
 function sqTalk(id, n) {
@@ -640,6 +655,11 @@ function mapExtras(force) {
       const sh = new T.Mesh(geo('shard', () => new T.TetrahedronGeometry(.28)), new T.MeshStandardMaterial({ color: 0xd8c070, metalness: .8, roughness: .3, emissive: 0x6a5010 })); sh.position.y = .5; sh.onBeforeRender = () => { sh.rotation.y += .03; sh.position.y = .5 + Math.sin(performance.now() / 400) * .08; }; g.add(sh);
       const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xffd060, transparent: true, opacity: .6, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(1.4); gl.position.y = .5; g.add(gl);
       mapObj('빛나는 쇳조각', p.x, p.z, g, o => { dropObj(o); st.n++; sparks(o.pos, 0xffd060, 14, 5, .5); msg(`쇳조각 ${st.n}/${SQ.shards.need}`); if (st.n >= SQ.shards.need) sqGo('shards'); else { save(); questHud(); } }); } }
+  for (const id in SQ) { const Q = SQ[id], st = sqSt(id); if (!Q.pick || Q.map !== M.n || !st || st.s !== 1) continue;
+    for (let i = st.n; i < Q.need; i++) { const p = roomPt(rooms[1 + (i * 2 + 1) % (rooms.length - 1)]), g = new T.Group();
+      const c = new T.Mesh(geo('badge', () => new T.BoxGeometry(.32, .44, .04)), new T.MeshStandardMaterial({ color: 0xe8e0d0, roughness: .6, emissive: 0x202830 })); c.position.y = .45; c.onBeforeRender = () => { c.rotation.y += .03; }; g.add(c);
+      const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: Q.col, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(1.3); gl.position.y = .45; g.add(gl);
+      mapObj(Q.pick, p.x, p.z, g, o => { dropObj(o); st.n++; sparks(o.pos, Q.col, 14, 5, .5); msg(`${Q.pick} ${st.n}/${Q.need}`); if (st.n >= Q.need) sqGo(id); else { save(); questHud(); } }); } }
   if (M.n === '납골당' && sqSt('pilgrim') && sqSt('pilgrim').s === 1) {
     const p = roomPt(rooms[rooms.length - 2] || rooms[1]), b = makeNPC('쓰러진 순례자', 'corpse', 0x6a6460, p.x, p.z, rnd(0, 6)); b.el.remove(); npcs = npcs.filter(o => o !== b);
     b.mesh.rotation.z = Math.PI / 2; b.mesh.position.y = .25; b.mixer = null;
@@ -2875,6 +2895,7 @@ function kill(m) {
     else if (m.elite) { if (R() < .1 * k) dropWs(p, 0); if (R() < .03 * k) dropWs(p, 1); if (df >= 2 && R() < .005 * k) dropWs(p, 2); }
     else if (R() < .01 * k) dropWs(p, 0); }
   if (m.named === 'dig') sqGo('ring');
+  for (const id in SQ) if (SQ[id].kill && SQ[id].kill === m.name) sqGo(id);
   if (m.named) { dropItem(p, makeItem(dropLv(P.floor + 1), 2, null, Math.random() < .3 ? 3 : 2)); dropGold(p, ri(40, 80) * Math.max(1, P.floor)); }
   if (m.minion) { if (Math.random() < .1) dropGold(p, ri(2, 5) * Math.max(1, P.floor)); return; }
   if (m.elite) { dropItem(p, makeItem(dropLv(P.floor + 1), 2)); dropGold(p, ri(20, 40) * Math.max(1, P.floor)); if (Math.random() < .6) dropItem(p, makeItem(dropLv(P.floor + 1), 1)); dropPotion(p); msg(`<span class="r2">${esc(m.name)}</span>을(를) 쓰러뜨렸습니다!`); }
