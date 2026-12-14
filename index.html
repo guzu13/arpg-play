@@ -2844,7 +2844,7 @@ function enterFloorNow() { snd('portal');
   if (arenaBack) { arenaBack = 0; const n = npcs.find(o => o.mode === 'arena'); if (n) pl.mesh.position.set(n.spot.x, 0, n.spot.z); }
   if (!ARENA) arenaUI(false);
   banner(ARENA ? '수련장' : zoneName(P.floor)); save(); questReach(); questHud(); storyEnter();
-  allyEnsure(); if (ally) { allyPlace(); ally.pots = 2; ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
+  allyEnsure(); if (ally) { allyPlace(); if (ally.sold) { msg(`<span class="rg">${esc(allyCfg().name)}</span>: 지난번 제 몫 남는 템 팔아서 ${ally.sold.toLocaleString()} 골드 보냈어요.`); ally.sold = 0; } ally.pots = Math.max(ally.pots || 0, 3); ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
   { const lo = $('loadov'); if (lo) setTimeout(() => lo.remove(), 250); }
   if (P.floor === -1 && P.backAct) { const a = P.backAct; P.backAct = 0; save(); setTimeout(() => townCheer(a), 1500); }
 }
@@ -4219,6 +4219,12 @@ function makeAllyMesh(col) {
   try { applyLook(m, eq); } catch (e) {}
   m.traverse(o => { if (!o.isMesh) return; for (const q of [].concat(o.material)) { if (q.emissive) { q.userData.e = q.emissive.getHex(); mats.push(q); } } });
   const p = kParts(m); if (p.body) p.body.material.color.multiply(new T.Color(col)).multiplyScalar(1.25);
+  { // 한눈에 구분: 성향 색 망토 + 허리띠 (주인공과 같은 모델이라)
+    const cm = new T.MeshStandardMaterial({ color: new T.Color(col).multiplyScalar(.5), roughness: .9, side: T.DoubleSide });
+    const cg = new T.PlaneGeometry(.78, 1.35, 1, 6), pos = cg.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i); pos.setZ(i, -Math.pow((.67 - y) / 1.35, 1.6) * .38 - Math.abs(x) * .14); pos.setX(i, x * (1 + (.67 - y) * .3)); } cg.computeVertexNormals();
+    const cape = new T.Mesh(cg, cm); cape.position.set(0, 1.12, -.3); cape.castShadow = true; g.add(cape); g.userData.cape = cape;
+    const sash = new T.Mesh(new T.TorusGeometry(.3, .05, 6, 18), cm); sash.rotation.x = Math.PI / 2; sash.scale.set(1, 1.1, 1); sash.position.y = 1.12; g.add(sash);
+  }
   g.userData = { kind: 'mixamo', inner: m, mixer, A, w, mats, phase: 0, lastAtk: null, setWeapon() {} };
   return g;
 }
@@ -4277,7 +4283,9 @@ function chatSend(text) {
 }
 function chatLocal(text, silent, replyOnly) {
   const C = ALLY_PER[allyCfg().per], per = allyCfg().per, t = text.replace(/\s/g, ''), has = (...w) => w.some(x => t.includes(x));
-  const R = (o) => { if (silent) return; const v = typeof o === 'string' ? o : (o[per] || o.all); setTimeout(() => allySay(Array.isArray(v) ? pick(v) : v), 500); };
+  const R = (o) => { if (silent) return; const v = typeof o === 'string' ? o : (o[per] || o.all); let L = Array.isArray(v) ? v : [v]; if (L.length > 1) L = L.filter(x => x !== ally.lastLoc) ; const x = pick(L.length ? L : [v].flat()); ally.lastLoc = x; ally.lastTopic = topic; setTimeout(() => allySay(x), 500); };
+  let topic = '';
+  const M = (P.floor === -1 ? '쉼터' : (curMap() || {}).n) || '여기', hp = Math.round(ally.hp / ally.maxHp * 100), q = curQ(), G = allyGear(), nG = EQ_SLOTS.filter(k => G[k] && !G[k].auto).length;
   if (ally.down > 0) return R({ all: ['…(쓰러져 있다)'] });
   if (has('줍지마', '줍지말', '그만주', '주우지마', '줍기꺼')) { allyCfg().nl = 1; save(); ally.lt = null; return R({ brave: '알았어, 싸움만 할게!', guard: '줍지 않겠습니다.', joker: '줍줍 금지 접수~', hunter: '줍기 멈춤.' }); }
   if (has('주워', '줍줍', '챙겨', '줍기켜', '루팅')) { allyCfg().nl = 0; save(); return R({ brave: '떨어진 건 내가 챙긴다!', guard: '떨어진 것은 제가 챙기겠습니다.', joker: '줍줍 모드 온! 가방은 형 거~', hunter: '보이는 건 챙긴다.' }); }
@@ -4299,8 +4307,23 @@ function chatLocal(text, silent, replyOnly) {
   if (has('이름', '누구', '너뭐')) return R({ all: [`나? ${allyCfg().name}. ${C.n}이라고 불러.`] });
   if (has('심심', '농담', '웃겨', '재밌')) return R({ joker: ['부장님이 던전에 오면? …던전이 퇴근함.', '몬스터가 왜 줄 서 있게? 번호표 뽑았대.'], all: ['농담은 저 수다쟁이한테나 해.', '…싸움이나 하자.'] });
   if (has('집', '돌아', '현실', '회사', '출근', '퇴근', '월요일')) return R({ brave: '돌아갈 길? 끝판왕 때려잡으면 열리겠지!', guard: '꼭 돌아가실 수 있을 겁니다. 제가 돕겠습니다.', joker: '돌아가면 월요일이야… 천천히 가자.', hunter: '끝까지 가면 답이 있다.' });
-  if (has('ㅋㅋ', 'ㅎㅎ', '하하')) return R({ all: ['ㅋㅋ', '뭐가 그렇게 웃겨?'] });
-  return R({ brave: '응? 뭐라고? 일단 때리고 생각하자!', guard: '…잘 못 알아들었습니다. 다시 말씀해 주시겠어요?', joker: '음… 그건 내 업무 범위가 아닌데?', hunter: '…?' });
+  if (has('대답', '못알아', '말귀', '바보', '멍청', '답답', '이상해', '왜그래', '로봇', '대화가안', '말이안')) { topic = 'dumb'; return R({ brave: ['미안! 머리보단 몸이 먼저라서!', '말보다 칼이 빠른 편이라… 하하.', '쉬운 말로 해 줘! 따라와, 공격, 후퇴 그런 거!'], guard: ['송구합니다. 아직 배우는 중입니다.', '제가 부족했습니다. 짧게 말씀해 주시면 더 잘 알아듣습니다.', '죄송합니다. 따라와·공격·기다려 같은 말은 확실히 알아듣습니다.'], joker: ['헉 들켰다… 사실 나 신입이야. 수습 기간 봐 줘~', '내 머리가 8비트라 그래. 짧게 말해 주면 잘해!', '야근 3일째라 그래… 말 대신 몸으로 보여 줄게!', '대답 못 하는 게 더 많다니… 팩트라 반박을 못 하겠네 ㅋㅋ'], hunter: ['…말은 서툴다.', '짧게 말해라.', '…싸움으로 보여 주지.'] }); }
+  if (/^(응|ㅇㅇ|어|그래|맞아|맞지|그치|그렇지|인정|낫지|당연|오케이|ㅇㅋ|ok|굿)[!.~ㅋㅎ]*$/i.test(t) || has('ㅇㅈ', '인정')) { topic = 'agree'; const lt = ally.lastTopic;
+    return R(lt === 'work' ? { joker: ['그치? 여기선 적어도 보고서는 안 쓰잖아.', '여기선 칼 맞아도 부장님 잔소리보단 덜 아파.', '근데 야근 수당은 여기도 없더라 ㅋㅋ'], all: ['그렇지. 계속 가자.', '그래, 여기가 차라리 단순하지.'] }
+      : { brave: ['그렇지! 계속 가자!', '좋아, 그 기세야!'], guard: ['네, 그렇습니다.', '저도 같은 생각입니다.'], joker: ['역시 우리 통하네~', '오 맞장구 좋아. 다음 판 가자!', '그치그치~ 우리 케미 좋다.'], hunter: ['…그래.', '음.'] }); }
+  if (has('힘들', '피곤', '졸려', '지쳐', '지친', '쉬고', '귀찮')) { topic = 'tired'; return R({ brave: ['조금만 더! 끝나면 푹 쉬자!', '힘들 땐 내가 앞에 설게!'], guard: ['무리하지 마세요. 쉼터에서 잠시 쉬어도 됩니다.', '제가 지키겠습니다. 숨 돌리세요.'], joker: ['나도… 퇴근하고 싶다…', '쉼터 모닥불 앞에서 멍때리기 추천. 무료임.', '힘들면 내가 업어 줄… 수는 없고 응원은 해 줄게!'], hunter: ['쉬어라. 내가 망본다.', '…무리하지 마.'] }); }
+  if (has('무서', '무섭', '겁나', '쫄려', '쫄았')) { topic = 'fear'; return R({ brave: ['무섭긴! 내가 있잖아!', '겁나면 내 뒤에 서!'], guard: ['제가 앞에 서겠습니다.', '괜찮습니다. 함께라면 이깁니다.'], joker: ['나도 무서워… 손잡을래? …아 갑옷이라 차갑네.', '괜찮아, 무서운 건 월요일 아침이 더 무서워.'], hunter: ['두려움은 감을 날카롭게 한다.', '…붙어 있어라.'] }); }
+  if (has('배고', '밥', '먹을', '치킨', '라면', '커피')) { topic = 'food'; return R({ joker: ['여기 치킨집 있으면 소원이 없겠다…', '커피… 커피 마시고 싶다. 아메리카노 아이스로.', '물약 맛이 딸기맛이면 좋겠는데 쇠맛임.'], brave: ['싸우고 나서 먹는 밥이 제일 맛있지!'], guard: ['쉼터에 가면 따뜻한 것이 있을 겁니다.'], hunter: ['사냥이 끝나면 먹자.'] }); }
+  if (has('뭐해야', '뭐하지', '할일', '퀘스트', '다음엔', '어디가', '목표', '부탁')) { topic = 'quest'; return R(q ? { all: [`지금은 「${q.n}」 — ${q.d}.`, `${q.d}. 그게 먼저야.`], guard: `지금 할 일은 「${q.n}」입니다. ${q.d}.` } : { all: ['큰일은 다 했어. 비석에서 더 높은 난이도로 가 보자!'] }); }
+  if (has('장비', '뭐입', '뭐끼', '템', '무기', '갑옷', '세졌', '강해', '능력', '스탯')) { topic = 'gear'; return R({ brave: [`내 장비? ${nG}칸 챙겼어! 더 좋은 거 나오면 알아서 입을게!`, `생명력 ${ally.maxHp}, 피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}! 든든하지?`], guard: [`장비는 ${nG}칸 갖췄습니다. P 창에서 보실 수 있습니다.`, `생명력 ${ally.maxHp}, 방어 ${Math.round(ally.armor)}입니다.`], joker: [`옷장 공개! ${nG}칸 착용 중. P 누르면 나 구경 가능~`, `피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}. 연봉도 이만큼 오르면 좋겠다.`], hunter: [`${nG}칸. 충분하다.`, `피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}.`] }); }
+  if (has('몇마리', '처치', '킬', '많이잡')) { topic = 'kills'; return R({ all: [`난 ${ally.kills || 0}마리 잡았어!`], joker: `${ally.kills || 0}마리! 실적 보고 끝~`, hunter: `${ally.kills || 0}.` }); }
+  if (has('여기어디', '여긴어디', '무슨곳', '어떤곳')) { topic = 'where'; return R({ all: [`여긴 ${M}. ${MAP_LINE[M] || '조심해서 가자.'}`] }); }
+  if (has('좋아해', '사랑', '친구', '동료', '최애', '고마워너')) { topic = 'love'; return R({ brave: ['하하! 나도 너랑 싸우는 게 좋아!', '전우지! 끝까지 간다!'], guard: ['…영광입니다. 끝까지 지키겠습니다.', '저도 함께해서 다행입니다.'], joker: ['어머 고백이야? 던전에서? 로맨틱하네~', '우린 같은 회사 동기 같은 거지! 야근 동기.', '나도 너 좋아! 근데 물약은 안 줌 ㅋㅋ'], hunter: ['…그래.', '…나쁘지 않다.'] }); }
+  if (has('야근', '일하', '회사', '업무', '부장', '상사', '보고서', '출근', '퇴근', '월급')) { topic = 'work'; return R({ joker: ['야근보다는 낫지 않냐? …아닌가?', '여기 몬스터가 부장님보단 착해. 말은 안 하잖아.', '보고서 대신 괴물 잡는 직장. 은근 체질인데?', '월급은 골드로 받는 중~'], brave: ['일보다 싸움이 쉽지!', '회사? 그게 뭔데? 여긴 칼이 법이야!'], guard: ['돌아가실 곳이 있다는 건 좋은 일입니다.', '그곳의 일도 꼭 다시 하실 수 있을 겁니다.'], hunter: ['여기선 살아남는 게 일이다.'] }); }
+  if (has('ㅋㅋ', 'ㅎㅎ', '하하', 'ㅋ')) { topic = 'laugh'; return R({ joker: ['ㅋㅋㅋ 내 개그 먹혔다!', '웃었으니 입장료 내~', 'ㅋㅋ 너 웃음 소리 좋다'], all: ['ㅋㅋ', '뭐가 그렇게 웃겨?', '하하, 기분 좋네!'], hunter: ['…훗.'] }); }
+  if (/[?？]$/.test(text.trim()) || has('뭐야', '왜', '어떻게', '언제', '뭐지')) { topic = 'q'; return R({ brave: ['글쎄! 그건 싸우면서 생각해 보자!', '어려운 질문이네! 일단 앞으로!'], guard: ['그건 잘 모르겠습니다. 모르덴 어르신께 물어보면 어떨까요?', '확실하지 않습니다. 대신 길은 지키겠습니다.'], joker: ['오 철학적 질문… 답은 42. 아님 말고~', '그건 나도 궁금해! 같이 알아보자.', '음… 그건 시험 범위 밖이야 ㅋㅋ'], hunter: ['…모른다.', '알 필요 없다. 나아가자.'] }); }
+  topic = 'unk';
+  return R({ brave: ['응? 뭐라고? 일단 때리고 생각하자!', '하하, 무슨 말인진 몰라도 좋아!', `그것보다 ${M} 마저 쓸어 버리자!`], guard: ['…잘 못 알아들었습니다. 다시 말씀해 주시겠어요?', `그렇군요. ${M}에서는 조심해서 가시죠.`, '말씀 새겨듣겠습니다.'], joker: ['음… 그건 내 업무 범위가 아닌데?', '오, 그래? 그 얘기 더 해 줘. 듣는 척은 잘해!', `그건 그렇고 ${M} 분위기 장난 아니지 않냐?`, '메모해 둘게… (안 함)', `피 ${hp}%인 나한테 너무 어려운 얘기다~`], hunter: ['…?', '…그래서?', '조용히. 뭔가 온다.'] });
 }
 // 몬스터가 누구를 노릴지: 동료가 훨씬 가깝거나 동료에게 맞았으면 동료
 function monTarget(m) {
@@ -4368,7 +4391,8 @@ function allyWearIt(it) {
 function allyOwnLoot(m) { // 몬스터가 쓰러질 때 동료 몫 굴림 (내 몫과 따로)
   if (!allyOn() || !ally || ally.down > 0) return; const R = Math.random(), lv = dropLv(P.floor + (m.elite || m.named || m.boss ? 1 : 0));
   const it = m.boss ? makeItem(lv, 2) : m.named ? makeItem(lv, 2) : m.elite ? (R < .7 ? makeItem(lv, 1) : null) : R < .08 ? makeItem(lv) : null;
-  if (it) allyWearIt(it);
+  if (it && !allyWearIt(it)) { const g = Math.round(it.val * (1 + P.s.gf / 100)); P.gold += g; ecoGain && ecoGain(g); ally.sold = (ally.sold || 0) + g; } // 안 입는 건 알아서 팔고 골드는 내 몫으로
+  if (ally.pots < 5 && Math.random() < (m.boss || m.named ? 1 : m.elite ? .5 : .1)) ally.pots++; // 물약도 제 몫으로 챙김
 }
 // 동료가 근처 전리품 줍기 (주인공 가방으로)
 function allyLoot(a, dt, dpl) {
