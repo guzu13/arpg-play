@@ -217,6 +217,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .upe{display:grid;gap:3px;margin:0 0 6px;font-size:13px;color:#c9a0ff}.upe button{margin:0 0 0 6px;padding:1px 6px;font-size:11.5px}
 .wss{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0}.wss button{margin:0;padding:5px 4px;font-size:13px;opacity:.6;display:flex;flex-direction:column;align-items:center}.wss button i{font-style:normal;font-size:11px;color:var(--dim)}.wss button.on{opacity:1;border-color:#c9a45a}.wss button:disabled{opacity:.25}
 .mats{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0;font-size:14px}.mats b{color:#fff}.cfh{margin:10px 0 4px;font:15px var(--disp);color:var(--gold2)}.cfh i{font-size:12px;color:#a8987a;font-style:normal}.cft{display:flex;flex-wrap:wrap;gap:5px}.cft button{flex:1 1 30%;min-width:0;margin:0;padding:6px 4px;font-size:13px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#2c2218,#17110c);border:1px solid #5a4628;border-radius:4px;color:#d8c8a8}.cft button i{font-size:11px;color:#a8987a;font-style:normal}.cft button:disabled{opacity:.4}.lpb{display:flex;flex-direction:column;gap:4px;font-size:12px;max-height:150px;overflow:auto}.lpb i{color:#a8987a;font-style:normal}.rr{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid #3a2e1e}.rr>i{font-size:12px;color:#a8987a;font-style:normal}.rr button{margin:0;text-align:left;font-size:13px;padding:5px 8px;word-break:keep-all}
+#trialHud{display:none;position:fixed;top:calc(50px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;background:rgba(10,7,4,.78);border:1px solid #8a6a30;border-radius:4px;padding:4px 14px;text-align:center;font:600 14px var(--disp);color:#f0dca8;white-space:nowrap}#trialHud span{font-size:20px;margin-left:8px;color:#fff}#trialHud span.lo{color:#ff6a4a}#trialHud i{display:block;font-style:normal;font-size:12px;color:#c8b088}.dg.tri{border-color:#a0702a}
 .stab{display:flex;gap:4px;margin:10px 0 6px}.stab button{flex:1;margin:0;padding:7px 4px;font-size:15px;opacity:.55}.stab button.on{opacity:1;border-color:#c9a45a}
 .gam{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gam button{margin:0;min-width:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}.gam img{width:44px;height:44px;object-fit:contain}.gam i{font-style:normal;color:#e8c46a;font-size:12px}
 .upb{display:grid;gap:4px;padding:10px;background:#0006;box-shadow:inset 0 0 0 1px #3a3022}.upb b{font-size:16px}.upb .big{margin:6px 0 0;min-width:0}
@@ -542,7 +543,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 <canvas id="mini" class="ov" width="150" height="150"></canvas>
 <div id="tgt" class="ov"><b id="tgtn"></b><div class="bar"><i id="tgtb"></i></div></div>
 <div id="log" class="ov"></div>
-<div id="banner" class="ov gt"></div><div id="bossbar" class="ov"><b id="bbn"></b><div class="bbar"><em id="bbd"></em><i id="bbi"></i></div></div><div id="bossT" class="ov"></div><div id="actc" class="ov"></div><div id="cbar"><i></i><i></i></div><div id="vign" class="ov"></div>
+<div id="banner" class="ov gt"></div><div id="trialHud"></div><div id="bossbar" class="ov"><b id="bbn"></b><div class="bbar"><em id="bbd"></em><i id="bbi"></i></div></div><div id="bossT" class="ov"></div><div id="actc" class="ov"></div><div id="cbar"><i></i><i></i></div><div id="vign" class="ov"></div>
 <div id="hud" class="ov">
   <div class="orbw" title="생명력"><div class="orb" id="hpo"><i><u></u></i><em></em><span></span></div></div>
   <div id="mid">
@@ -2277,17 +2278,38 @@ const HIDDEN = [
   { n: '무너진 우물', from: '무너진 마을', a: 0, i: 0, hint: '우물 밑에서 찬 바람이 올라온다.' },
   { n: '도굴꾼 굴', from: '버려진 묘지', a: 0, i: 0, hint: '무덤 사이로 누가 판 굴이 보인다.' },
   { n: '버려진 예배당', from: '구호소 지하 3층', a: 0, i: 0, hint: '벽 너머에서 종소리가 난다.' }];
-const curMap = (R = P && P.run) => !R ? null : R.df === 3 ? ENDLESS[R.i] : R.hid != null ? HIDDEN[R.hid] : MAPS[R.g];
+// 시련의 문: 전설 정수 1개로 여는 시간제 던전. 몬스터 절반(최대 45) 처치 → 문지기 → 보상. 단계가 오를수록 2레벨씩 셈
+const TRIALM = [0, 1, 2].map(a => ({ n: '시련의 문', a, i: 1 })), TRIAL_T = 300;
+const curMap = (R = P && P.run) => !R ? null : R.trial ? TRIALM[R.ta] : R.df === 3 ? ENDLESS[R.i] : R.hid != null ? HIDDEN[R.hid] : MAPS[R.g];
 const mapLv = (df, g) => { const m = MAPS[g], [lo, hi] = LVR[df][m.a]; return Math.round(lo + (hi - lo) * m.i / (ACTS[m.a].maps.length - 1)); };
-const runLv = R => R.df === 3 ? 63 + R.t * 2 + R.i : R.hid != null ? mapLv(0, MAPS.findIndex(m => m.n === HIDDEN[R.hid].from)) + 2 : mapLv(R.df, R.g);
+const runLv = R => R.trial ? R.lv : R.df === 3 ? 63 + R.t * 2 + R.i : R.hid != null ? mapLv(0, MAPS.findIndex(m => m.n === HIDDEN[R.hid].from)) + 2 : mapLv(R.df, R.g);
 function hidGo(k) { const g = MAPS.findIndex(m => m.n === HIDDEN[k].from); P.hid = P.hid || {}; P.hid[k] = Math.max(P.hid[k] || 0, 1); P.run = { df: 0, g, hid: k }; P.retFloor = null; P.floor = runLv(P.run); enterFloor(); }
 const curKind = () => P.floor === -1 ? 'town' : (curMap() || {}).k || 'dun';
 const isField = () => curKind() === 'field';
 const bossMap = () => !!(P.run && P.floor !== -1 && curMap() && curMap().boss);
 const endOfAct = R => R.df === 3 ? R.i === ENDLESS.length - 1 : MAPS[R.g].i === ACTS[MAPS[R.g].a].maps.length - 1;
-const zoneName = (f, R = P && P.run) => f === -1 ? (P && P.camp ? '모래바람 야영지' : '순례자의 쉼터') : R && curMap(R) ? (R.df === 3 ? `${curMap(R).n} · ${R.t}단계` : curMap(R).n + (R.df ? ` · ${DIFF[R.df]}` : '')) : `심연 ${f}층`;
+const zoneName = (f, R = P && P.run) => f === -1 ? (P && P.camp ? '모래바람 야영지' : '순례자의 쉼터') : R && curMap(R) ? (R.trial ? `시련의 문 · ${R.trial}단계` : R.df === 3 ? `${curMap(R).n} · ${R.t}단계` : curMap(R).n + (R.df ? ` · ${DIFF[R.df]}` : '')) : `심연 ${f}층`;
 function openMap(df, g) { P.wp = P.wp || [1, 0, 0]; P.wp[df] = Math.min(MAPS.length, Math.max(P.wp[df] || 0, g + 1)); }
 function startMap(df, g, t) { P.run = df === 3 ? { df, t, i: 0 } : { df, g }; if (df < 3) openMap(df, g); P.retFloor = null; P.floor = runLv(P.run); enterFloor(); }
+const trialLv = t => clampLv(Math.max(P.lvl, 1) + (t - 1) * 2);
+function trialGo(t) { const M = mats(); if ((M.ess || 0) < 1) { msg('전설 정수가 모자랍니다 (1개)'); return false; } M.ess--; const ta = P.lvl >= 50 ? 2 : P.lvl >= 30 ? 1 : 0;
+  P.run = { df: 0, g: MAPS.findIndex(m => m.a === ta), trial: t, ta, lv: trialLv(t), tT: TRIAL_T, kc: 0 }; P.retFloor = null; P.floor = P.run.lv; enterFloor(); return true; }
+function trialStart() { const R = P.run, first = !R.need; if (first) { R.need = Math.max(6, Math.min(45, Math.ceil(mons.filter(m => !m.dead).length * .5))); R.kc = 0; } R.gk = 0; // 되살아나 다시 들어오면 처치 수·남은 시간 이어감
+  mons.forEach(m => { const k = 1 + (R.trial - 1) * .06; m.hp = m.maxHp = Math.round(m.maxHp * k); });
+  stairs.locked = true; if (stairs.ring) stairs.ring.visible = false; stairLight.intensity = 0; if (R.done && !R.fail) { stairs.locked = false; if (stairs.ring) stairs.ring.visible = true; stairLight.intensity = 2; } if (first) setTimeout(() => banner(`시련 ${R.trial}단계 — ${Math.floor(TRIAL_T / 60)}분 안에 ${R.need}마리 처치`), 1800); }
+function trialKill(m) { const R = P.run; if (!R || !R.trial || R.done) return; if (m.trialBoss) return trialWin(m); if (R.gk) return; if (++R.kc >= R.need) { R.gk = 1; const p = pl.mesh.position;
+  let x = p.x + 3, z = p.z; for (let k = 0; k < 12 && !free(x, z, .6); k++) { const a = k / 12 * 6.28; x = p.x + Math.cos(a) * 3; z = p.z + Math.sin(a) * 3; }
+  const g = spawn(pick(['brute', 'ghoul']), x, z, true); g.hp = g.maxHp = Math.round(g.maxHp * (5 + R.trial * .6)); g.dmg = g.dmg.map(v => v * 1.3); g.name = '시련의 문지기'; g.trialBoss = 1; g.aggro = true; g.mesh.scale.multiplyScalar(1.3); g.r *= 1.2;
+  riseFx({ x, z }); shock({ x, z }, 0xff8a30, 4, .5); flashAt({ x, z }, 0xff8a30, 5, .4, 2); shakeT = .4; banner('시련의 문지기가 나타났다'); } }
+function trialWin(m) { const R = P.run, q = { x: m.mesh.position.x, z: m.mesh.position.z }, t = R.trial, il = clampLv(R.lv + 2), M = mats(); R.done = 1;
+  P.trialMax = Math.max(P.trialMax || 0, t); dropItem(q, makeItem(il, 2)); dropItem(q, makeItem(il, 2)); dropItem(q, Math.random() < .25 + t * .04 ? makeItem(il, 0, null, Math.random() < .5 ? 3 : 4) : makeItem(il, 2)); dropGold(q, Math.round(ri(150, 250) * Math.max(1, R.lv) * (1 + t * .1)));
+  const gc = 1 + Math.floor(t / 2), gd = 6 + t; M.cry = (M.cry || 0) + gc; M.dust = (M.dust || 0) + gd; let ex = ''; if (t >= 3) { P.ws = P.ws || [0, 0, 0]; P.ws[1]++; ex = ' · 고운 숫돌'; } if (t >= 5 && Math.random() < .5) { M.ess = (M.ess || 0) + 1; ex += ' · 전설 정수'; }
+  msg(`시련 보상: <span class="r2">빛 결정 ${gc}</span> · 쇳가루 ${gd}${ex}`); banner(`시련 ${t}단계 통과! 남은 시간 ${Math.floor(R.tT / 60)}:${String(Math.floor(R.tT % 60)).padStart(2, '0')}`);
+  sparks(q, 0xffd060, 30, 7, .8); shock(q, 0xffd060, 5, .5); stairs.locked = false; if (stairs.ring) stairs.ring.visible = true; stairLight.intensity = 2; save(); }
+function trialTick(dt) { const R = P.run, el = $('trialHud'); if (!R || !R.trial || P.floor === -1) { if (el) el.style.display = 'none'; return; }
+  if (!R.done) { R.tT -= dt; if (R.tT <= 0) { R.done = 1; R.fail = 1; banner('시간 초과 — 시련 실패'); setTimeout(() => { if (P.run === R) { P.run = null; P.floor = -1; enterFloor(); } }, 3500); } }
+  if (!el) return; el.style.display = 'block'; const s = Math.max(0, R.tT);
+  el.innerHTML = `<b>시련 ${R.trial}단계</b> <span class="${s < 30 && !R.done ? 'lo' : ''}">${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}</span><i>${R.done ? (R.fail ? '실패' : '통과 — 계단으로 나가기') : R.gk ? '문지기를 쓰러뜨려라' : `처치 ${R.kc}/${R.need}`}</i>`; }
 function startRun(a) { startMap(0, MAPS.findIndex(m => m.a === (a || 0))); }
 function nextRunFloor() { const R = P.run; if (R.df === 3) R.i++; else { R.g++; openMap(R.df, R.g); } R.bk = 0; R.done = 0; P.floor = runLv(R); enterFloor(); }
 function actLight() { // 액트마다 안개·빛 색
@@ -3579,7 +3601,7 @@ function enterFloorNow() { snd('portal');
   if (TEST) { TEST = null; testDraw(); } arenaMon = null;
   clearLevel(); stairLight.color.setHex(0xff5a20); if (P.floor === -1 && ARENA) { genArena(); buildArena(); } else if (P.floor === -1) { ARENA = 0; genTown(); buildTown(); } else if (isField()) { genField(); buildField(); } else { genDungeon(); buildLevel(); }
   if (P.floor !== -1) { npcs.forEach(n => n.el.remove()); npcs = []; }
-  zoneLight(P.floor === -1 || isField()); if (P.floor === -1) { amb.intensity = 1; hemi.intensity = .9; } actLight(); if (P.floor !== -1) { spawnMonsters(); if (bossMap() && !P.run.bk) spawnBoss(); mapExtras(); } else EVT = null; pl.recallT = 0; pl.npcTarget = null;
+  zoneLight(P.floor === -1 || isField()); if (P.floor === -1) { amb.intensity = 1; hemi.intensity = .9; } actLight(); if (P.floor !== -1) { spawnMonsters(); if (bossMap() && !P.run.bk) spawnBoss(); mapExtras(); if (P.run && P.run.trial) trialStart(); } else EVT = null; pl.recallT = 0; pl.npcTarget = null;
   const s = rooms[0]; pl.mesh.position.set(s.cx * TS, 0, s.cy * TS);
   Object.assign(pl, { path: null, target: null, itemTarget: null, act: 0, pending: null });
   P.deepest = Math.max(P.deepest, P.floor); arrivedT = 1.5;
@@ -3642,6 +3664,7 @@ function flyStep(m, dt) { // 날아가는 시체: 포물선, 벽에 막히면 �
 function kill(m) {
   if (m.clone) { m.dead = true; m.gone = true; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null; burst(m.mesh.position, 0x4a6a30, 16, { spd: 3, up: 3, y: 1, life: .7 }); return; }
   if (m.boss) bossDown(m);
+  if (P.run && P.run.trial) trialKill(m);
   if (pl && pl.bzT > 0 && m.lastBy !== 'ally' && hasLp('bloodlust')) { pl.bzT += 1; pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * .05); num(pl.mesh.position, '+5%', '#ff6a5a'); }
   m.dead = true; m.deadT = 0; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null;
   gainXp(m.xp * XPK * xpGap(P.lvl - (m.lv || P.lvl))); questKill(); btyKill(m); cdxKill(m);
@@ -5278,6 +5301,7 @@ function updatePlayer(dt) {
     if (pl.bzT <= 0 && pl.bzFx) { pl.mesh.remove(pl.bzFx); pl.bzFx = null; } }
   if (pl.ohT > 0) { pl.ohT -= dt; if ((pl.ohP = (pl.ohP || 0) - dt) <= 0) { pl.ohP = .1; pfx('smoke', { add: false, n: 1, p, y: 1.6, r: .3, spd: [.2, .6], up: [.8, 1.6], drag: 1, life: [.6, 1], s: [.4, 1], c: [0x8a8078, 0x5a5048], a: [.4, 0] }); burst({ x: p.x + rnd(-.4, .4), z: p.z + rnd(-.4, .4) }, 0xff8a30, 1, { spd: .3, up: 2.4, y: .4, g: -2, life: .6 }); }
     if (pl.ohFx) { pl.ohFx.rotation.y += dt * 4; pl.ohFx.children[1].material.opacity = .09 + Math.sin(pl.ohT * 11) * .04; } if (pl.ohT <= 0 && pl.ohFx) { pl.mesh.remove(pl.ohFx); pl.ohFx = null; } }
+  trialTick(dt);
   if (pl.tempT > 0) { pl.tempT -= dt;
     if ((pl.tempN = (pl.tempN || 0) - dt) <= 0) { pl.tempN = .25; aoeHit(p.x, p.z, 3.4, pl.tempM || 1); { const a0 = Math.random() * 6.283; slashArc(p, a0, 3.3, 1.2, 0xffc860, { w: .45, dur: .24, y: rnd(.6, 1.5), dir: Math.random() < .5 ? 1 : -1 }); slashArc(p, a0 + 3.1, 2.6, 1, 0xffe0a0, { w: .4, dur: .2, y: rnd(.6, 1.5) }); } shock(p, 0xffe0b0, 3.6, .25, .45);
       const a = Math.random() * 6.283, rr = rnd(1.2, 3), cq = { x: p.x + Math.sin(a) * rr, z: p.z + Math.cos(a) * rr }; crack(cq, .9, 5); burst(cq, 0x5a4a40, 4, { rock: 1, spd: 6, up: 7, y: .3, life: 1.8, g: 20 }); }
@@ -5341,6 +5365,7 @@ function updatePlayer(dt) {
   if (arrivedT <= 0 && !stairs.locked && Math.hypot(stairs.x - p.x, stairs.z - p.z) < 1.1) {
     if (P.floor === -1 && ARENA) { if (!TEST) leaveArena(); }
     else if (P.floor === -1) { arrivedT = 2.5; pl.path = null; openNpc({ mode: 'wp' }); }
+    else if (P.run && P.run.trial) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
     else if (P.run && P.run.hid != null) { msg('지상으로 돌아갑니다…'); const g = P.run.g; P.run = { df: 0, g }; P.floor = runLv(P.run); enterFloor(); }
     else if (!P.run || P.run.done) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
     else if (P.run.df < 3 && MAPS[P.run.g + 1] && MAPS[P.run.g + 1].boss && P.lvl < recLv(P.run.g + 1) && !P.run.warn) { P.run.warn = 1; arrivedT = 3; pl.path = null; say(`이 너머는 위험하다. 권장 ${recLv(P.run.g + 1)}레벨 — 그래도 가려면 다시 밟자`, 4); }
@@ -6272,6 +6297,8 @@ function npcSection() {
   return '';
 }
 let wpDf = null;
+function trialRow() { const top = Math.min(30, (P.trialMax || 0) + 1), ts = []; for (let t = Math.max(1, top - 3); t <= top; t++) ts.push(t); const e = mats().ess || 0;
+  return `<div class="dg tri"><b>⧗ 시련의 문</b><small>전설 정수 1개 (가진 것 ${e}) · ${Math.floor(TRIAL_T / 60)}분 안에 몰려든 적을 쓸고 문지기를 쓰러뜨리면 장비·재료${P.trialMax ? ` · ${P.trialMax}단계까지 깸` : ''}</small><div class="dt">${ts.map(t => `<button class="big" data-trial="${t}" ${e ? '' : 'disabled'}>${t}단계<i>레벨 ${trialLv(t)}</i></button>`).join('')}</div></div>`; }
 function renderWp() {
   P.wp = P.wp || [1, 0, 0]; const dfo = P.dfo || 0; if (wpDf == null || wpDf > dfo) wpDf = Math.min(dfo, P.run ? P.run.df : dfo);
   const tabs = `<div class="stab">${DIFF.map((n, d) => d > dfo ? `<button disabled>🔒 ${n}</button>` : `<button class="${d === wpDf ? 'on' : ''}" data-wdf="${d}">${n}</button>`).join('')}</div>`;
@@ -6285,7 +6312,7 @@ function renderWp() {
     return `<div class="dg"><b>액트 ${a + 1} · ${A.n}${got === bs.length ? ' ✓' : ''}</b><small>${A.maps.length}개 맵 · 끝에 ${bs.map(m => m.boss.n).join(', ')}</small><div class="dt">${ms.map(m => `<button class="big" data-map="${wpDf},${m.g}">${m.boss ? '☠ ' : ''}${m.n}<i>레벨 ${mapLv(wpDf, m.g)}</i></button>`).join('')}</div></div>`;
   }).join('');
   $('panel').innerHTML = `<h2><span class="gt">순례자의 비석</span><button class="x" id="pclose">✕</button></h2>${tabs}
-  <p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${rows}</div>`;
+  <p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${trialRow()}${rows}</div>`;
 }
 
 /* ---------- 가방 패널 ---------- */
@@ -6407,6 +6434,7 @@ $('panel').addEventListener('click', e => {
   const sel = selItem();
   if (b.dataset.wdf != null) { wpDf = +b.dataset.wdf; return renderPanel(); }
   if (b.id === 'toTitle') { save(); panelOpen = false; $('panel').style.display = 'none'; toTitle(); return; }
+  if (b.dataset.trial != null) { panelOpen = false; $('panel').style.display = 'none'; if (!trialGo(+b.dataset.trial)) { panelOpen = true; $('panel').style.display = ''; renderPanel(); } return; }
   if (b.dataset.map != null) { const [df, g, t] = b.dataset.map.split(',').map(Number); panelOpen = false; $('panel').style.display = 'none'; startMap(df, g, t); return; }
   if (b.id === 'buyPot' || b.id === 'buyPotAll') { const c = potPrice(); let n = b.id === 'buyPot' ? 1 : 9 - P.potions; if (P.potions >= 9) msg('물약은 9개까지 들 수 있습니다.'); else if (P.gold < c) msg('골드가 부족합니다.'); else { while (n-- > 0 && P.gold >= c && P.potions < 9) { P.gold -= c; P.potions++; } } }
   else if (b.id === 'hideN') P.hideN = !P.hideN;
