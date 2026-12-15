@@ -6572,7 +6572,7 @@ function statsHTML(s) {
   return `<div class="st st2"><span>피해</span><span>${s.min}–${s.max}</span><span>초당 공격</span><span>${(1 / s.interval).toFixed(2)}</span><span>방어</span><span>${s.armor} (−${Math.round(100 - 6000 / (60 + s.armor))}%)</span><span>생명력</span><span>${s.maxHp}</span>${s.cdr ? `<span>재사용 대기</span><span>−${s.cdr}%</span>` : ''}<span>치명타</span><span>${s.crit}%</span><span>막기</span><span>${s.block}%</span><span>회피</span><span>${s.dodge}%</span>${s.ls ? `<span>생명력 흡수</span><span>${s.ls}%</span>` : ''}${s.gf ? `<span>골드 획득</span><span>+${s.gf}%</span>` : ''}${s.speed ? `<span>이동 속도</span><span>+${s.speed}%</span>` : ''}<span>최고 기록</span><span>${P.deepest ? `심연 ${P.deepest}층` : '—'}</span></div>`;
 }
 // 가방 아이템을 장착할 칸: 반지는 빈 반지 칸 먼저
-const eqSlotFor = it => it.slot === 'ring' ? (!EQ().ring ? 'ring' : !EQ().ring2 ? 'ring2' : 'ring') : it.slot;
+const eqSlotFor = it => it.slot === 'ring' ? (!EQ().ring ? 'ring' : !EQ().ring2 ? 'ring2' : iVal(EQ().ring2) < iVal(EQ().ring) ? 'ring2' : 'ring') : it.slot; /* 둘 다 끼었으면 약한 쪽을 바꿈 (▲ 비교와 같은 기준) */
 let invTab = 'bag';
 const SK_L = ['helm', 'armor', 'gloves', 'belt'], SK_R = ['amulet', 'ring', 'ring2', 'boots'];
 function renderBag() {
