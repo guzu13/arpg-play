@@ -1204,17 +1204,25 @@ const BASES = {
   weapon: [{ n: '대검', wt: 'gs', min: 11, max: 19, spd: .7 }, { n: '처형인의 대검', wt: 'gs', min: 17, max: 28, spd: .67 }, { n: '클레이모어', wt: 'gs', min: 24, max: 38, spd: .64 }, // 대검: 느리지만 한 방이 큼(양손, 막기 없음)
     { n: '기사검·방패', wt: 'ss', min: 5, max: 9, spd: 1.15, ar: 6 }, { n: '군용 장검·방패', wt: 'ss', min: 8, max: 13, spd: 1.1, ar: 10 }, { n: '성전사의 검·방패', wt: 'ss', min: 11, max: 18, spd: 1.05, ar: 15 },
     { n: '부싯돌 권총·휴대포', wt: 'gun', min: 6, max: 11, spd: 1.05, ar: 3 }, { n: '장인의 권총·청동포', wt: 'gun', min: 9, max: 16, spd: 1.02, ar: 5 }, { n: '참나무 지팡이', wt: 'mg', min: 7, max: 13, spd: 1 }, { n: '수정 지팡이', wt: 'mg', min: 10, max: 18, spd: .97 }, { n: '대마법사의 지팡이', wt: 'mg', min: 14, max: 25, spd: .94 }, { n: '뼈 지팡이·낡은 주문서', wt: 'sm', min: 6, max: 11, spd: 1 }, { n: '해골 지팡이·검은 주문서', wt: 'sm', min: 9, max: 16, spd: .97 }, { n: '리치의 지팡이·금지된 주문서', wt: 'sm', min: 13, max: 23, spd: .94 }, { n: '용 문양 권총·대포', wt: 'gun', min: 13, max: 22, spd: 1, ar: 8 }], // 총과 포: 멀리서 쏨, 3타는 어깨 포
-  armor: [{ n: '누빈 옷', ar: 4 }, { n: '가죽 갑옷', ar: 9 }, { n: '사슬 갑옷', ar: 15 }, { n: '판금 흉갑', ar: 24 }],
+  // 방어구 계열 fam: pl 판금(검·방패·대검) · le 가죽(총·포) · cl 천(지팡이) — 2026-12-15 사용자: 무기에 맞는 장비(로브·마법 장화)
+  armor: [{ n: '쇠미늘 조끼', ar: 10, fam: 'pl' }, { n: '사슬 갑옷', ar: 15, fam: 'pl' }, { n: '판금 흉갑', ar: 24, fam: 'pl' },
+    { n: '누빈 옷', ar: 4, fam: 'le' }, { n: '가죽 갑옷', ar: 9, fam: 'le' }, { n: '사냥꾼 외투', ar: 14, fam: 'le' }, { n: '총잡이 가죽 코트', ar: 19, fam: 'le' },
+    { n: '수련생 로브', ar: 3, fam: 'cl' }, { n: '마법사 로브', ar: 7, fam: 'cl' }, { n: '현자의 로브', ar: 11, fam: 'cl' }, { n: '대마법사 로브', ar: 15, fam: 'cl' }],
   ring: [{ n: '반지' }],
-  helm: [{ n: '가죽 두건', ar: 2 }, { n: '철모', ar: 5 }, { n: '기사 투구', ar: 9 }],
-  gloves: [{ n: '가죽 장갑', ar: 1 }, { n: '사슬 장갑', ar: 3 }, { n: '판금 건틀릿', ar: 5 }],
-  belt: [{ n: '가죽 허리띠', ar: 1 }, { n: '사슬 허리띠', ar: 3 }],
-  boots: [{ n: '가죽 장화', ar: 2 }, { n: '판금 장화', ar: 5 }],
+  helm: [{ n: '철모', ar: 5, fam: 'pl' }, { n: '기사 투구', ar: 9, fam: 'pl' }, { n: '가죽 두건', ar: 2, fam: 'le' }, { n: '삼각모', ar: 4, fam: 'le' }, { n: '마법 두건', ar: 2, fam: 'cl' }, { n: '별 고깔 모자', ar: 4, fam: 'cl' }],
+  gloves: [{ n: '사슬 장갑', ar: 3, fam: 'pl' }, { n: '판금 건틀릿', ar: 5, fam: 'pl' }, { n: '가죽 장갑', ar: 1, fam: 'le' }, { n: '사격 장갑', ar: 2, fam: 'le' }, { n: '비단 장갑', ar: 1, fam: 'cl' }, { n: '룬 새긴 장갑', ar: 2, fam: 'cl' }],
+  belt: [{ n: '사슬 허리띠', ar: 3, fam: 'pl' }, { n: '가죽 허리띠', ar: 1, fam: 'le' }, { n: '탄띠', ar: 2, fam: 'le' }, { n: '장식 띠', ar: 1, fam: 'cl' }, { n: '부적 띠', ar: 2, fam: 'cl' }],
+  boots: [{ n: '판금 장화', ar: 5, fam: 'pl' }, { n: '가죽 장화', ar: 2, fam: 'le' }, { n: '여행 장화', ar: 3, fam: 'le' }, { n: '마법 장화', ar: 1, fam: 'cl' }, { n: '바람결 신', ar: 2, fam: 'cl' }],
   amulet: [{ n: '목걸이' }]
 };
 // 부위 → 옵션 계열(투구·장갑·허리띠·장화는 갑옷처럼, 목걸이·반지2는 반지처럼)
 const CAT = { helm: 'armor', gloves: 'armor', belt: 'armor', boots: 'armor', amulet: 'ring', ring2: 'ring' }, cat = s => CAT[s] || s;
 const ARMOR_SLOTS = ['armor', 'helm', 'gloves', 'belt', 'boots'];
+const FAMN = { pl: '판금', le: '가죽', cl: '천' }, WFAM = { ss: 'pl', gs: 'pl', gun: 'le', mg: 'cl', sm: 'cl' }, FAMB = {};
+Object.values(BASES).forEach(L => L.forEach(b => { if (b.fam) FAMB[b.n] = b.fam; }));
+const famOf = it => (it && FAMB[it.base]) || 'pl';
+const FB = { pl: [[3, '방어 +10%'], [5, '받는 피해 −8%']], le: [[3, '공격 속도 +6%'], [5, '치명타 확률 +5%']], cl: [[3, '재사용 대기시간 −8%'], [5, '스킬 피해 +15%']] }; // 무기와 맞는 계열을 입은 부위 수
+const LOOK = { '사냥꾼 외투': '가죽 갑옷', '총잡이 가죽 코트': '가죽 갑옷', '쇠미늘 조끼': '사슬 갑옷', '사격 장갑': '가죽 장갑', '탄띠': '가죽 허리띠', '여행 장화': '가죽 장화' }; // 새 이름 → 같은 모양
 const EQ_SLOTS = ['weapon', 'weapon2', 'armor', 'helm', 'gloves', 'belt', 'boots', 'ring', 'ring2', 'amulet'];
 // 가방 격자(10×4)에서 차지하는 칸 [가로, 세로]
 const ISZ = { armor: [2, 3], helm: [2, 2], gloves: [2, 2], boots: [2, 2], belt: [2, 1], ring: [1, 1], amulet: [1, 1] };
@@ -1236,7 +1244,17 @@ const AFF = [
   { k: 'fire', suf: '위력', v: [10, 40], f: v => `스킬 피해 +${v}%`, s: ['weapon', 'ring', 'armor'] },
   { k: 'regen', suf: '재생', v: [1, 3], f: v => `초당 생명력 +${v}`, s: ['armor', 'ring'] },
   { k: 'dodge', suf: '바람', v: [2, 5], f: v => `회피 확률 +${v}%`, s: ['boots', 'gloves', 'belt'] },
-  { k: 'speed', suf: '질주', v: [5, 15], f: v => `이동 속도 +${v}%`, s: ['armor', 'ring'] }
+  { k: 'speed', suf: '질주', v: [5, 15], f: v => `이동 속도 +${v}%`, s: ['armor', 'ring'] },
+  // 계열 전용 (fam 이 맞는 방어구에만 붙음)
+  { k: 'melA', pre: '전사의', v: [6, 20], f: v => `근접 피해 +${v}%`, s: ['armor'], fam: 'pl' },
+  { k: 'drA', suf: '철벽', v: [2, 6], f: v => `받는 피해 −${v}%`, s: ['armor'], fam: 'pl' },
+  { k: 'blockA', suf: '방벽', v: [2, 6], f: v => `막기 확률 +${v}%`, s: ['armor'], fam: 'pl' },
+  { k: 'gunA', pre: '사수의', v: [6, 20], f: v => `사격 피해 +${v}%`, s: ['armor'], fam: 'le' },
+  { k: 'critA', pre: '예리한', v: [2, 6], f: v => `치명타 확률 +${v}%`, s: ['armor'], fam: 'le' },
+  { k: 'aspdA', suf: '속사', v: [3, 10], f: v => `공격 속도 +${v}%`, s: ['armor'], fam: 'le' },
+  { k: 'spA', pre: '비전의', v: [8, 25], f: v => `주문 피해 +${v}%`, s: ['armor'], fam: 'cl' },
+  { k: 'minA', pre: '망자의', v: [8, 25], f: v => `소환물 생명력·피해 +${v}%`, s: ['armor'], fam: 'cl' },
+  { k: 'curA', suf: '저주', v: [10, 30], f: v => `저주 시간·세기 +${v}%`, s: ['armor'], fam: 'cl' }
 ];
 // 전설: 기술 모양을 바꾸는 고유 효과 (장착하면 켜짐, 보조 무기 칸은 제외)
 const LEG = [
@@ -1383,7 +1401,8 @@ function makeItem(ilvl, minR, slot, forceR, forceWt) {
   if (r === 4) { const c = Object.entries(SETS.pal.p).filter(([q]) => !slot || q === slot); if (c.length) { SP = pick(c); slot = SP[0]; } else r = 2; }
   slot = slot || pick(['weapon', 'weapon', 'armor', 'armor', 'ring', 'helm', 'helm', 'gloves', 'belt', 'boots', 'amulet']);
   r = Math.max(r, minR || 0); if (cat(slot) === 'ring') r = Math.max(r, 1);
-  let list = BASES[slot]; if (slot === 'weapon') { const wt = WT_ON.includes(forceWt) ? forceWt : pick(WT_ON); list = list.filter(x => x.wt === wt); }
+  let list = BASES[slot]; if (ARMOR_SLOTS.includes(slot)) { const f = r === 4 ? 'pl' : Math.random() < .6 ? (WFAM[P && P.eq ? curWt() : 'ss'] || 'pl') : pick(['pl', 'le', 'cl']), L2 = list.filter(x => x.fam === f); if (L2.length) list = L2; } // 든 무기에 맞는 계열이 60%
+  if (slot === 'weapon') { const wt = WT_ON.includes(forceWt) ? forceWt : pick(WT_ON); list = list.filter(x => x.wt === wt); }
   const E = ilvl + rBonus(ilvl, r); // 등급만큼 몇 레벨 위처럼
   const bi = Math.min(list.length - 1, Math.floor(r >= 3 ? E / (slot === 'weapon' ? 3.5 : 2.5) : rnd(0, 1 + E / (slot === 'weapon' ? 3.5 : 2.5))));
   const anc = r >= 3 && Math.random() < .1; // 태고: 수치가 더 높은 드문 판
@@ -1392,7 +1411,7 @@ function makeItem(ilvl, minR, slot, forceR, forceWt) {
   it.nv = 1; if (anc) it.anc = 1; if (L) it.lp = L.id; if (SP) it.set = 'pal'; if (r === 2) it.gs = pick(GRARE);
   if (slot === 'weapon') { it.min = Math.round(b.min * sc); it.max = Math.round(b.max * sc); it.spd = b.spd; it.wt = b.wt; if (b.ar) it.ar = Math.round(b.ar * sc); if (r === 2 && b.wt === 'gs') it.gs = pick(GRARE_GS); if (r === 2 && b.wt === 'gun') it.gs = pick(GRARE_GUN); if (r === 2 && b.wt === 'mg') it.gs = pick(GRARE_MG); if (r === 2 && b.wt === 'sm') it.gs = pick(GRARE_SM); }
   if (cat(slot) === 'armor') it.ar = Math.round(b.ar * sc);
-  const pool = AFF.filter(a => a.s.includes(cat(slot)));
+  const pool = AFF.filter(a => a.s.includes(cat(slot)) && (!a.fam || a.fam === b.fam));
   const n = r === 0 ? 0 : r === 1 ? ri(1, 2) : r === 2 ? ri(3, 4) : r === 3 ? 3 : 2;
   let pre = null, suf = null;
   while (it.aff.length < n && pool.length) {
@@ -1418,6 +1437,8 @@ function itemHTML(it, cmp) { // 카드: 등급색 머리 · 주 성능 큰 숫�
   let s = `<div class="ch q${it.r}"><b class="r${it.r}">${it.anc ? '<span class="anc">태고</span> ' : ''}${esc(itName(it))}</b><small>${rn} · ${SLOTN[it.slot]}${it.r >= 2 ? ' · ' + esc(it.base) : ''}</small></div><div class="cb">`;
   if (it.slot === 'weapon') s += `<div class="bigv">${it.min}–${it.max}<small>피해</small>${cmpTag(cmp, (it.min + it.max) / 2, c => (c.min + c.max) / 2)}</div><div class="s">${WT[it.wt || 'gs']} · 속도 ${it.spd}${it.ar ? ` · 방패 방어 ${it.ar}` : ''}${it.wt === 'gs' ? ' · 양손: 막기 없음, 휘두르면 앞의 적 모두 벰' : it.wt === 'gun' ? ' · 멀리서 쏨: 권총 두 발 → 어깨 포 한 방(폭발), 막기 없음' : ''}</div>`;
   if (cat(it.slot) === 'armor') s += `<div class="bigv">${it.ar}<small>방어</small>${cmpTag(cmp, it.ar, c => c.ar)}</div>`;
+  if (ARMOR_SLOTS.includes(it.slot)) { const f = famOf(it), on = P && P.eq && WFAM[curWt()] === f; s += `<div class="s">${FAMN[f]} 계열${on ? ' · 지금 무기와 맞음' : ''}</div>`;
+    if (on && P.s) s += FB[f].map(([k, t]) => `<div class="setb ${P.s.famN >= k ? '' : 'off'}">(${k}부위) ${esc(t)}</div>`).join(''); }
   it.aff.forEach(a => s += `<div class="a">${esc(affText(a))} <i class="pc">${affPct(a, it)}%</i></div>`);
   if (it.lp) { const L = LEG.find(l => l.id === it.lp); if (L) s += `<div class="lp">◆ ${esc(L.d)}</div>`; }
   { const g = gsOf(it); if (g) s += `<div class="gsk">★ 기술 「${GSK[g].n} ${GSTN[gSt(it)]}」 ${esc(gDesc(g, gPow(it), gSt(it)))}</div>`; }
@@ -1619,19 +1640,22 @@ function canLearn(wt, sk) {
 }
 function calcStats(EQ, noUp) { // noUp: 동료 — 내 칸 강화·버프 빼고
   const uk = sl => noUp ? 1 : upK(sl);
-  const s = { min: 2, max: 4, spd: 1.1, armor: 2, hp: 0, mp: 0, cdr: 0, aspd: 0, ls: 0, crit: 5, gf: 0, dmgPct: 0, fire: 0, regen: 0, speed: 0, arm: 0, dodge: 0 };
+  const s = { min: 2, max: 4, spd: 1.1, armor: 2, hp: 0, mp: 0, cdr: 0, aspd: 0, ls: 0, crit: 5, gf: 0, dmgPct: 0, fire: 0, regen: 0, speed: 0, arm: 0, dodge: 0, melA: 0, drA: 0, blockA: 0, gunA: 0, critA: 0, aspdA: 0, spA: 0, minA: 0, curA: 0 };
   const w = EQ.weapon; if (w) { s.min = w.min * uk('weapon'); s.max = w.max * uk('weapon'); s.spd = w.spd; }
   ARMOR_SLOTS.forEach(k => { if (EQ[k]) s.armor += (EQ[k].ar || 0) * uk(k); });
   if (w && w.ar) s.armor += w.ar * uk('weapon');
   Object.entries(EQ).forEach(([k, it]) => k !== 'weapon2' && it && it.aff.forEach(a => s[a.k] += upCat(k) === 'j' ? a.v * uk(k) : a.v));
   const E = noUp ? {} : upeCount(); s.dr = 0; s.thn = E.thn || 0; s.boom = E.boom || 0;
   s.dmgPct += 12 * (E.dmx || 0); s.aspd += 8 * (E.asp || 0); s.ls += 2 * (E.lsx || 0) + (E.lsj || 0); s.crit += 4 * (E.crx || 0) + 3 * (E.crj || 0); s.speed += 5 * (E.mvx || 0); s.regen += 3 * (E.rgx || 0); s.fire += 15 * (E.skx || 0); s.cdr += 4 * (E.cdx || 0); s.gf += 20 * (E.gfx || 0); s.dr = Math.min(40, 4 * (E.drx || 0));
+  { const wf = WFAM[(w && w.wt) || 'ss'] || 'pl'; s.fam = wf; s.famN = ARMOR_SLOTS.filter(k => EQ[k] && famOf(EQ[k]) === wf).length; // 무기와 맞는 계열
+    s.dr += s.drA; s.crit += s.critA; s.aspd += s.aspdA; if (wf === 'pl') s.dmgPct += s.melA; if (wf === 'le') s.dmgPct += s.gunA; if (wf === 'cl') s.fire += s.spA;
+    if (s.famN >= 3) { if (wf === 'le') s.aspd += 6; if (wf === 'cl') s.cdr += 8; } if (s.famN >= 5) { if (wf === 'pl') s.dr += 8; if (wf === 'le') s.crit += 5; if (wf === 'cl') s.fire += 15; } s.dr = Math.min(50, s.dr); }
   s.lp = {}; s.set = 0; Object.entries(EQ).forEach(([k, it]) => { if (k === 'weapon2' || !it) return; if (it.lp) s.lp[it.lp] = 1; if (it.set) s.set++; });
   if (s.set >= 4) s.cdr += 20; if (s.set >= 6) s.fire += 100;
   const wt = (w && w.wt) || 'ss', Rk = id => rank(wt, id);
   s.dmgPct += 8 * Rk('gsm'); s.ls += .3 * Rk('thirst'); s.crit += 2 * Rk('gunm'); s.aspd += 4 * Rk('ammo'); s.arm += 3 * Rk('iron'); s.crit += 3 * Rk('exec'); s.critMul = 2 + .2 * Rk('exec') + .3 * (E.cdm || 0);
-  s.block = (wt === 'ss' ? 5 : 0) + Math.min(45, 4 * Rk('counter')); s.regen += .5 * Rk('bless'); s.aspd += 4 * Rk('combo'); s.dodge = Math.min(30, s.dodge);
-  s.armor += s.arm; s.armor = Math.round(s.armor * (1 + .1 * Rk('bless')));
+  s.block = (wt === 'ss' ? 5 : 0) + Math.min(45, 4 * Rk('counter')) + s.blockA; s.regen += .5 * Rk('bless'); s.aspd += 4 * Rk('combo'); s.dodge = Math.min(30, s.dodge);
+  s.armor += s.arm; s.armor = Math.round(s.armor * (1 + .1 * Rk('bless'))); if (s.fam === 'pl' && s.famN >= 3) s.armor = Math.round(s.armor * 1.1);
   s.maxHp = Math.round((60 + P.lvl * 12 + s.hp) * (1 + .06 * Rk('iron')));
   if (s.set >= 2) { s.armor = Math.round(s.armor * 1.3); s.maxHp = Math.round(s.maxHp * 1.15); } s.maxMp = 25 + P.lvl * 5 + s.mp;
   s.maxHp = Math.round(s.maxHp * (1 + .08 * (E.hpx || 0))); s.armor = Math.round(s.armor * (1 + .1 * (E.arx || 0))); s.maxMp = Math.round(s.maxMp * (1 + .15 * (E.mpx || 0)));
@@ -2617,7 +2641,8 @@ function animSprite(e, dt) {
 /* ---------- 실시간 3D 기사 (Mixamo, 무기별 동작 세트) ---------- */
 /* ---------- 장비 외형: 몸(갑옷)·투구·검·방패 부위별 색, 등급별 은은한 빛 ---------- */
 const TIERC = { '기사검·방패': 0xffffff, '군용 장검·방패': 0xbfc4cc, '성전사의 검·방패': 0xffdc98, '대검': 0xd0d0d0, '처형인의 대검': 0xa8a0a0, '클레이모어': 0xe0e4ff,
-  '누빈 옷': 0x8a7860, '가죽 갑옷': 0xa88a66, '사슬 갑옷': 0xc2c6ce, '판금 흉갑': 0xffffff, '가죽 두건': 0x9a7c5c, '철모': 0xb8bcc4, '기사 투구': 0xffffff };
+  '누빈 옷': 0x8a7860, '가죽 갑옷': 0xa88a66, '사슬 갑옷': 0xc2c6ce, '판금 흉갑': 0xffffff, '가죽 두건': 0x9a7c5c, '철모': 0xb8bcc4, '기사 투구': 0xffffff,
+  '쇠미늘 조끼': 0xa8acb4, '사냥꾼 외투': 0x9a7a56, '총잡이 가죽 코트': 0x6a4a34, '수련생 로브': 0x6a6a80, '마법사 로브': 0x4a5aa0, '현자의 로브': 0x6a4a8a, '대마법사 로브': 0x3a3a6a };
 const RGLOW = [0, 0x0a1238, 0x2c2006, 0x6a3006, 0x0c6424];
 const RTINT = [0, 0, 0, 0xfff0c8, 0xfff8e8]; const RGLOWM = [0, 0, 0, 0x3a2208, 0x2c3418]; // 전설·세트는 갑옷 무늬를 따라 안에서 빛남 // 전설 금빛 · 세트 녹금빛 (기본 재질 색에 곱함)
 // 모델 파일의 부위 이름이 뒤섞여 있어서 모양으로 가림: 정점 가장 많은 것 = 몸, 나머지는 위치(가장 높음 = 투구, 왼쪽 +X = 방패, 오른쪽 = 검)
@@ -2718,6 +2743,7 @@ function gmesh(root, parent, key, r, o = {}) {
 }
 
 function buildHelm(root, it) {
+  if (famOf(it) === 'cl' || it.base === '삼각모') return buildSoftHat(root, it);
   const S = sock(root, 'Head'); if (!S) return; const r = it.r, b = it.base, y = 2.6;
   { const hk = b === '가죽 두건' ? 'h_hood' : b === '철모' ? 'h_kettle' : r >= 4 ? 'h_wing' : r === 3 ? (it.lp === 'trismite' ? 'h_crown' : 'h_horn') : 'h_great';
     if (gmesh(root, S, hk, r, { shell: r === 3 ? (it.lp === 'stormx' ? 0x4a90ff : 0xff8a20) : r >= 4 ? 0xfff0b0 : 0, sk: 1.04 })) { if (r >= 3) { S.add(pc(gSph(.03), M_GLOW(root, RGEM[r], 1.3), [0, y + .1, .24])); S.add(pc(gTor(.16, .013), M_GLOW(root, r === 3 ? 0xffa040 : 0xfff0b0, 1.4), [0, y + .36, -.02], [Math.PI / 2, 0, 0])); } return; } }
@@ -2751,7 +2777,8 @@ function buildHelm(root, it) {
 }
 
 function buildArmor(root, it) {
-  const r = it.r, b = it.base, tm = TRIM(r);
+  if (famOf(it) === 'cl') return buildRobe(root, it); if (it.base === '사냥꾼 외투' || it.base === '총잡이 가죽 코트') coatTails(root, it);
+  const r = it.r, b = LOOK[it.base] || it.base, tm = TRIM(r);
   const pk = b === '가죽 갑옷' ? 'p_leather' : b === '사슬 갑옷' ? 'p_steel' : b === '판금 흉갑' ? (r === 3 ? 'p_spike' : 'p_steel') : null, useM = pk && GM[pk + '_L'];
   for (const [bone, sx] of [['LeftArm', 1], ['RightArm', -1]]) {
     const S = sock(root, bone); if (!S) continue; const x = sx * .33, y = 2.37, z = -.08;
@@ -2780,7 +2807,8 @@ function buildArmor(root, it) {
 }
 
 function buildGloves(root, it) {
-  const r = it.r, b = it.base, tm = TRIM(r);
+  if (famOf(it) === 'cl') return buildClothGloves(root, it);
+  const r = it.r, b = LOOK[it.base] || it.base, tm = TRIM(r);
   for (const [bone, sx] of [['LeftForeArm', 1], ['RightForeArm', -1]]) {
     const S = sock(root, bone); if (!S) continue; const x = sx * .93, y = 2.31, z = -.08, rz = [0, 0, Math.PI / 2];
     { const vk = b === '가죽 장갑' ? 'v_leather' : r === 3 ? 'v_dark' : 'v_steel', f = GXF[vk];
@@ -2797,7 +2825,8 @@ function buildGloves(root, it) {
 }
 
 function buildBoots(root, it) {
-  const r = it.r, b = it.base, tm = TRIM(r);
+  if (famOf(it) === 'cl') return buildClothBoots(root, it);
+  const r = it.r, b = LOOK[it.base] || it.base, tm = TRIM(r);
   for (const [bone, sx] of [['LeftLeg', 1], ['RightLeg', -1]]) {
     const S = sock(root, bone); if (!S) continue; const x = sx * .16, z = 0;
     { const lk = b === '가죽 장화' ? 'l_leather' : r === 3 ? 'l_dark' : 'l_steel', f = GXF[lk];
@@ -2813,13 +2842,56 @@ function buildBoots(root, it) {
 }
 
 function buildBelt(root, it) {
-  const S = sock(root, 'Hips'); if (!S) return; const r = it.r, y = 1.62;
+  if (famOf(it) === 'cl') return buildSash(root, it);
+  const S = sock(root, 'Hips'); if (!S) return; const r = it.r, y = 1.62; it = Object.assign({}, it, { base0: it.base, base: LOOK[it.base] || it.base });
+
   S.add(pc(gTor(.2, it.base === '사슬 허리띠' ? .035 : .025), it.base === '사슬 허리띠' ? M_IRON() : M_LEA2(), [0, y, 0], [Math.PI / 2, 0, 0], [1, .8, 1]));
   if (it.base === '사슬 허리띠') for (const a of [-.9, 0, .9]) S.add(pc(gBox(.13, .2, .02), r >= 4 ? M_WG() : M_IRON(), [Math.sin(a) * .2, y - .13, Math.cos(a) * .17], [-.15, a, 0]));
   if (!gmesh(root, S, it.base === '사슬 허리띠' ? 't_steel' : 't_leather', r, { tint: r >= 4 ? 0xfff6e0 : undefined, shell: r === 3 ? 0xff7a20 : r >= 4 ? 0xfff0b0 : 0 })) S.add(pc(gBox(.08, .07, .025), TRIM(r) || M_IRON(), [0, y, .17]));
+  if (it.base0 === '탄띠') for (let i = -3; i <= 3; i++) S.add(pc(gCyl(.014, .014, .07, 6), M_GOLD(), [Math.sin(i * .28) * .21, y, Math.cos(i * .28) * .18]));
   if (r >= 3) S.add(pc(gSph(.028), M_GLOW(root, it.lp === 'healnova' ? 0xfff2a0 : RGEM[r], 1.3), [0, y, .19]));
 }
 
+
+// 천 계열 모양: 로브(허리 아래 자락·어깨 망토·넓은 소매) · 두건/고깔 · 비단 장갑 · 장식 띠 · 마법 장화 / 가죽 삼각모·외투 자락
+const CLOTHC = { '수련생 로브': 0x5a5a72, '마법사 로브': 0x34449a, '현자의 로브': 0x5e3484, '대마법사 로브': 0x24285a, '마법 두건': 0x34449a, '별 고깔 모자': 0x262a66,
+  '비단 장갑': 0x44448a, '룬 새긴 장갑': 0x3a2a5a, '장식 띠': 0x8a3434, '부적 띠': 0x5a3a7a, '마법 장화': 0x34345e, '바람결 신': 0x2e5e62 };
+const M_CL = it => gm('cl' + it.base + it.r, () => { const c = new T.Color(CLOTHC[it.base] || 0x44446a); if (it.r >= 4) c.lerp(new T.Color(0xe8f0d0), .45); else if (it.r === 3) c.lerp(new T.Color(0x7a2a10), .3); return stdM(c.getHex(), 0, .85, { side: T.DoubleSide }); });
+function buildRobe(root, it) {
+  const r = it.r, cm = M_CL(it), tm = TRIM(r), H = sock(root, 'Hips'); if (!H) return;
+  H.add(pc(geo('robeSk', () => new T.CylinderGeometry(.24, .4, 1.12, 22, 3, true)), cm, [0, 1.06, -.02]));
+  if (tm) H.add(pc(gTor(.4, .018), tm, [0, .5, -.02], [Math.PI / 2, 0, 0]));
+  H.add(pc(gTor(.225, .03), tm || M_LEA2(), [0, 1.6, 0], [Math.PI / 2, 0, 0], [1, .85, 1]));
+  const S = sock(root, 'Spine2'); if (S) { S.add(pc(geo('robeCape', () => new T.CylinderGeometry(.2, .36, .34, 18, 1, true)), cm, [0, 2.27, -.03]));
+    if (tm) S.add(pc(gTor(.2, .016), tm, [0, 2.44, -.03], [Math.PI / 2, 0, 0]));
+    if (r >= 1) S.add(pc(gSph(.035), M_GLOW(root, r >= 3 ? RGEM[r] : r === 2 ? 0xffd870 : 0x6a8aff, 1.2), [0, 2.2, .21])); }
+  for (const [bone, sx] of [['LeftArm', 1], ['RightArm', -1]]) { const A = sock(root, bone); if (A) A.add(pc(geo('robeSl', () => new T.CylinderGeometry(.1, .16, .46, 12, 1, true)), cm, [sx * .6, 2.35, -.08], [0, 0, sx * Math.PI / 2])); }
+}
+function coatTails(root, it) { const H = sock(root, 'Hips'); if (!H) return; const lm = it.base === '총잡이 가죽 코트' ? M_LEA2() : M_LEA();
+  H.add(pc(geo('coatT', () => new T.CylinderGeometry(.25, .36, .75, 18, 1, true, Math.PI * .15, Math.PI * 1.7)), gm('coatm' + it.base, () => { const m = lm.clone(); m.side = T.DoubleSide; return m; }), [0, 1.24, -.02], [0, Math.PI, 0])); }
+function buildSoftHat(root, it) {
+  const S = sock(root, 'Head'); if (!S) return; const y = 2.6, r = it.r, tm = TRIM(r);
+  if (it.base === '삼각모') { const lm = M_LEA2(); S.add(pc(gCyl(.19, .205, .17, 16), lm, [0, y + .13, -.02])); S.add(pc(geo('tri', () => new T.CylinderGeometry(.36, .36, .03, 3)), lm, [0, y + .06, -.02]));
+    if (tm) S.add(pc(gTor(.2, .014), tm, [0, y + .07, -.02], [Math.PI / 2, 0, 0])); if (r >= 2) S.add(pc(gBox(.03, .16, .02), M_GOLD(), [.12, y + .2, .14], [0, 0, -.5])); return; }
+  const cm = M_CL(it);
+  if (it.base === '마법 두건') { S.add(pc(geo('hood', () => new T.SphereGeometry(.2, 18, 12, Math.PI / 2 + .95, Math.PI * 2 - 1.9, 0, Math.PI * .7)), cm, [0, y - .03, -.04], [-.15, 0, 0], [1.15, 1.2, 1.2]));
+    S.add(pc(gCone(.17, .32), cm, [0, y - .22, -.13], [.35, 0, 0])); if (tm) S.add(pc(gTor(.2, .012), tm, [0, y + .02, .02], [Math.PI / 2 + .3, 0, 0])); }
+  else { S.add(pc(geo('wbrim', () => new T.CylinderGeometry(.36, .36, .02, 28)), cm, [0, y + .1, -.02]));
+    S.add(pc(geo('wcone', () => new T.ConeGeometry(.2, .62, 18)), cm, [0, y + .42, -.06], [-.22, 0, 0]));
+    if (tm) S.add(pc(gTor(.2, .016), tm, [0, y + .13, -.02], [Math.PI / 2, 0, 0]));
+    S.add(pc(gSph(.035), M_GLOW(root, r >= 3 ? RGEM[r] : 0xffe070, 1.3), [0, y + .7, -.18])); }
+}
+function buildClothGloves(root, it) { const r = it.r, tm = TRIM(r), cm = M_CL(it);
+  for (const [bone, sx] of [['LeftForeArm', 1], ['RightForeArm', -1]]) { const S = sock(root, bone); if (!S) continue; const x = sx * .93, y = 2.31, z = -.08;
+    S.add(pc(gCyl(.072, .1, .2, 12), cm, [x, y, z], [0, 0, Math.PI / 2])); if (tm) S.add(pc(gTor(.1, .012), tm, [x - sx * .09, y, z], [0, Math.PI / 2, 0]));
+    if (r >= 2 || it.base === '룬 새긴 장갑') S.add(pc(gSph(.022), M_GLOW(root, r >= 3 ? RGEM[r] : 0x8ab0ff, 1.2), [x, y, z + .09])); } }
+function buildClothBoots(root, it) { const r = it.r, tm = TRIM(r), cm = M_CL(it), wind = it.base === '바람결 신';
+  for (const [bone, sx] of [['LeftLeg', 1], ['RightLeg', -1]]) { const S = sock(root, bone); if (!S) continue; const x = sx * .16, z = 0;
+    S.add(pc(gCyl(.09, .082, .3, 12), cm, [x, .46, z])); S.add(pc(gTor(.092, .02), tm || cm, [x, .61, z + .01], [Math.PI / 2, 0, 0]));
+    if (wind) S.add(pc(gTor(.1, .01), M_GLOW(root, 0x8affe8, 1), [x, .32, z], [Math.PI / 2, 0, 0])); } }
+function buildSash(root, it) { const S = sock(root, 'Hips'); if (!S) return; const r = it.r, y = 1.62, cm = M_CL(it);
+  S.add(pc(gTor(.2, .04), cm, [0, y, 0], [Math.PI / 2, 0, 0], [1, .82, 1])); S.add(pc(gBox(.07, .34, .012), cm, [.1, y - .2, .17], [-.12, 0, .1]));
+  if (it.base === '부적 띠' || r >= 2) S.add(pc(gBox(.06, .08, .015), M_GLOW(root, r >= 3 ? RGEM[r] : 0xd8b0ff, 1), [-.09, y - .07, .18])); }
 function buildAmulet(root, it) {
   const S = sock(root, 'Spine2'); if (!S) return; const r = it.r;
   S.add(pc(gTor(.11, .006), M_GOLD(), [0, 2.3, .05], [Math.PI / 2 - .5, 0, 0]));
@@ -4443,7 +4515,7 @@ function mgAim(root, X) { // 매 프레임: 지팡이 축 = 위 + 팔뚝 방향 
 }
 /* ---------- 소환사 지팡이·주문서 (wt 'sm', 검·방패처럼 한 묶음) — 소환물이 따라다니며 싸움, 저주로 약하게, 계약으로 소환물을 쓰고 바꿈 ---------- */
 let mins = [];
-const smmK = () => 1 + .08 * rank('sm', 'smm'), curK = () => 1 + .1 * rank('sm', 'curm');
+const smmK = () => (1 + .08 * rank('sm', 'smm')) * (1 + ((P.s && P.s.minA) || 0) / 100), curK = () => (1 + .1 * rank('sm', 'curm')) * (1 + ((P.s && P.s.curA) || 0) / 100);
 const skelMax = () => Math.min(8, 2 + Math.floor(rank('sm', 'skel') / 4) + (hasLp('lichtome') ? 2 : 0));
 const MINK = {
   skel: { mk: () => MON.ghoul.make(), tint: 0xdfeedd, hp: 1.2, dm: .25, spd: 3.6, range: 1.5, cd: 1.1, r: .45, sc: 1 },
