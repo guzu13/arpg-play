@@ -5175,6 +5175,12 @@ function addDrop(p, kind, data, color, label, cls) {
   const d = { kind, data, mesh, el, pos: mesh.position };
   el.addEventListener('pointerdown', e => { e.stopPropagation(); if (state !== 'play') return; pl.itemTarget = d; pl.target = null; pathTo(pl, d.pos.x, d.pos.z); });
   drops.push(d);
+  if (kind === 'item') { // 튀어나와 떨어짐 — 전설·세트는 높이 솟았다가 빛기둥과 함께 꽂힘
+    const sx = p.x, sz = p.z, hi = data.r >= 3, H = hi ? 2.8 : data.r === 2 ? 1.6 : 1.1, D = hi ? .8 : .45, sp = rnd(6, 10) * (Math.random() < .5 ? 1 : -1); mesh.position.set(sx, .1, sz); d.fly = 1; const bm = mesh.children[0]; if (bm) bm.visible = false;
+    addTfx(null, D, k => { if (!drops.includes(d)) return; mesh.position.x = sx + (q.x - sx) * k; mesh.position.z = sz + (q.z - sz) * k; mesh.position.y = .1 + Math.sin(k * Math.PI) * H; mesh.rotation.x = k * sp; },
+      () => { d.fly = 0; if (bm) bm.visible = true; if (!drops.includes(d)) return; mesh.position.set(q.x, .1, q.z); mesh.rotation.x = 0; dustRing(q, .5, 3);
+        if (hi) { const c = vivid(RCOL[data.r]); pillar(q, c, 1.2, 9, .6); shock(q, c, 3.2, .5); glowDecal(q, c, 1.4, 2.5, .8); sparks(q, c, 18, 7, .4); flare(q, c, 4, .3, .6); shakeT = Math.max(shakeT, .15); }
+        else if (data.r === 2) { shock(q, RCOL[2], 1.4, .3); sparks(q, RCOL[2], 6, 4, .3); } }); }
 }
 function dropItem(p, it) {
   addDrop(p, 'item', it, RCOL[it.r], (it.anc ? '태고 ' : '') + it.name, 'r' + it.r + (it.anc ? ' an' : ''));
