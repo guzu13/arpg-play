@@ -1576,6 +1576,15 @@ function bagFix(inv) { inv = inv || P.inv; const BH = inv === P.stash ? STASH_H 
   for (const it of inv) { const [w, h] = isz(it), p = it.pos; if (p && p.x >= 0 && p.y >= 0 && p.x + w <= BAG_W && p.y + h <= BH && !ok.some(o => p.x < o.pos.x + isz(o)[0] && p.x + w > o.pos.x && p.y < o.pos.y + isz(o)[1] && p.y + h > o.pos.y)) ok.push(it); else it.pos = null; }
   if (ok.length === inv.length) return; for (const it of inv.filter(o => !o.pos)) { const q = bagFit(it, inv); if (q) { it.pos = q; continue; }
     inv.splice(inv.indexOf(it), 1); if (inv === P.inv && bagAdd(it, P.stash)) msg(`가방 자리가 없어 창고로: <span class="r${it.r}">${esc(it.name)}</span>`); else if (pl) dropItem({ x: pl.mesh.position.x, z: pl.mesh.position.z }, it); } }
+// 자동 정렬: 종류(무기→방어구→장신구) · 등급 높은 순 · 템 레벨 높은 순으로 왼쪽 위부터. 안 들어가면 큰 것부터 다시, 그래도 안 되면 그대로 둠
+const SORT_SL = ['weapon', 'weapon2', 'helm', 'armor', 'gloves', 'belt', 'boots', 'amulet', 'ring'];
+function bagSort(inv) { inv = inv || P.inv; const old = inv.map(it => it.pos), si = it => { const i = SORT_SL.indexOf(it.slot); return i < 0 ? 99 : i; };
+  const place = L => { inv.forEach(it => it.pos = null); for (const it of L) { const [w, h] = isz(it), BH = inv === P.stash ? STASH_H : BAG_H; let q = null;
+      for (let y = 0; y <= BH - h && !q; y++) for (let x = 0; x <= BAG_W - w && !q; x++) if (bagFree(x, y, w, h, it, inv)) q = { x, y }; if (!q) return false; it.pos = q; } return true; };
+  const L = [...inv].sort((a, b) => si(a) - si(b) || b.r - a.r || (b.ilvl || 0) - (a.ilvl || 0) || (a.name || '').localeCompare(b.name || ''));
+  if (place(L)) { inv.splice(0, inv.length, ...L); return true; }
+  const L2 = [...L].sort((a, b) => isz(b)[0] * isz(b)[1] - isz(a)[0] * isz(a)[1]); if (place(L2)) { inv.splice(0, inv.length, ...L2); return true; }
+  inv.forEach((it, i) => it.pos = old[i]); return false; }
 function bagAdd(it, inv) { inv = inv || P.inv; const q = bagFit(it, inv); if (!q) return false; it.pos = q; if (!inv.includes(it)) inv.push(it); return true; }
 const affText = a => AFF.find(x => x.k === a.k).f(a.v);
 // 옵션 수치가 그 옵션 범위의 어디쯤인지(%)
@@ -6509,7 +6518,7 @@ function npcSection() {
     return tabs + `${grid(shopInv, 'shop', BAG_H)}<div class="row" style="display:flex;gap:6px;margin-top:6px"><button class="big" style="min-width:0;flex:1;font-size:15px" id="sellAll">일반 등급 모두 판매</button></div>`;
   }
   if (panelMode === 'herb') return `<h3>약초상</h3><div class="row" style="display:flex;gap:6px"><button class="big" style="min-width:0;flex:1;font-size:15px" id="buyPot">물약 1개 (${potPrice()} 골드)</button><button class="big" style="min-width:0;flex:1;font-size:15px" id="buyPotAll">가득 채우기</button></div><p class="tnote">물약 ${P.potions} / 9</p>`;
-  if (panelMode === 'stash') return `<h3>창고</h3>${grid(P.stash, 'st', STASH_H)}`;
+  if (panelMode === 'stash') return `<h3>창고 <button class="fbtn" id="stSort" style="float:right">정렬</button></h3>${grid(P.stash, 'st', STASH_H)}`;
   return '';
 }
 let wpDf = null;
@@ -6533,7 +6542,7 @@ function renderWp() {
 
 /* ---------- 가방 패널 ---------- */
 let panelOpen = false, panelMode = 'bag', skTab = null;
-function togglePanel(mode) { if (state === 'title') return; hideTip(); mode = mode || panelMode; if (panelOpen && mode === panelMode) panelOpen = false; else { panelOpen = true; panelMode = mode; skTab = null; } $('panel').style.display = panelOpen ? 'block' : 'none'; if (panelOpen) renderPanel(); }
+function togglePanel(mode) { if (state === 'title') return; hideTip(); mode = mode || panelMode; if (panelOpen && mode === panelMode) panelOpen = false; else { if (!panelOpen) { mMode = false; mSel.clear(); } /* 창을 새로 열면 여러 개 고르기는 꺼진 채로 */ panelOpen = true; panelMode = mode; skTab = null; } $('panel').style.display = panelOpen ? 'block' : 'none'; if (panelOpen) renderPanel(); }
 function renderPanel() {
   $('panel').classList.remove('two');
   if (panelMode === 'skill') return renderSkills();
@@ -6572,7 +6581,7 @@ function renderBag() {
   const ws = (P.ws || [0, 0, 0]).map((n, i) => `<span class="wsn" title="${WS[i].n}"><i style="background:#${WS[i].col.toString(16).padStart(6, '0')}"></i>${n}</span>`).join('');
   const tab = npc ? 'bag' : invTab;
   const right = tab === 'stat' ? statsHTML2(s) : tab === 'up' ? upHTML()
-    : `<div class="cur"><span class="coin"><i></i>${P.gold.toLocaleString()}</span>${ws}<button class="fbtn${mMode ? ' on' : ''}" id="mMode" title="눌러 둔 동안 아이템을 여러 개 고를 수 있습니다 (PC는 Ctrl+클릭)">여러 개 고르기</button><button class="fbtn${P.hideN ? ' on' : ''}" id="hideN" title="바닥에 떨어진 일반(흰색) 아이템을 안 보이게 합니다">바닥 일반템 숨기기 ${P.hideN ? '켬' : '끔'}</button></div><div class="bagbox"><div class="bag" id="bagg">${bag}</div></div>`;
+    : `<div class="cur"><span class="coin"><i></i>${P.gold.toLocaleString()}</span>${ws}<button class="fbtn${mMode ? ' on' : ''}" id="mMode" title="눌러 둔 동안 아이템을 여러 개 고를 수 있습니다 (PC는 Ctrl+클릭)">여러 개 고르기</button><button class="fbtn" id="bagSort">정렬</button><button class="fbtn${P.hideN ? ' on' : ''}" id="hideN" title="바닥에 떨어진 일반(흰색) 아이템을 안 보이게 합니다">바닥 일반템 숨기기 ${P.hideN ? '켬' : '끔'}</button></div><div class="bagbox"><div class="bag" id="bagg">${bag}</div></div>`;
   let card = '';
   if (sel) {
     const inBag = !!selIt.bag, other = !!(selIt.shop || selIt.st), cmp = inBag || other ? EQ()[eqSlotFor(sel)] || null : undefined;
@@ -6657,6 +6666,7 @@ $('panel').addEventListener('click', e => {
   if (b.dataset.map != null) { const [df, g, t] = b.dataset.map.split(',').map(Number); panelOpen = false; $('panel').style.display = 'none'; startMap(df, g, t); return; }
   if (b.id === 'buyPot' || b.id === 'buyPotAll') { const c = potPrice(); let n = b.id === 'buyPot' ? 1 : 9 - P.potions; if (P.potions >= 9) msg('물약은 9개까지 들 수 있습니다.'); else if (P.gold < c) msg('골드가 부족합니다.'); else { while (n-- > 0 && P.gold >= c && P.potions < 9) { P.gold -= c; P.potions++; } } }
   else if (b.id === 'hideN') P.hideN = !P.hideN;
+  else if (b.id === 'bagSort' || b.id === 'stSort') { const inv = b.id === 'stSort' ? P.stash : P.inv; selIt = null; mSel.clear(); if (!bagSort(inv)) msg('자리가 빠듯해 정렬하지 못했습니다.'); }
   else if (b.id === 'sellAll') { P.inv = P.inv.filter(it => { if (it.r === 0) { P.gold += it.val; return false; } return true; }); }
   else if (b.id === 'swapB') { swapWeapon(); }
   else if (b.dataset.slot) { const k = b.dataset.slot; selIt = EQ()[k] && !(selIt && selIt.eq === k) ? { eq: k } : null; }
