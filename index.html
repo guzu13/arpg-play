@@ -299,6 +299,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #title.sel #tbtn{position:fixed;left:50%;bottom:max(2vh,10px);transform:translateX(-50%);z-index:6}
 .csp{position:fixed;transform:translate(-50%,14px);z-index:5;text-align:center;width:clamp(96px,26vw,160px);height:76px;box-sizing:border-box;justify-content:center;padding:6px 8px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
 .tap{margin-top:16px;font-size:16px;color:#e8dcc4;letter-spacing:.2em;animation:tapb 1.6s ease-in-out infinite}@keyframes tapb{50%{opacity:.35}}
+#csm .cm.wd{width:min(520px,94vw);max-height:90vh;display:flex;flex-direction:column}#csm .cm>input+input{margin-top:8px}#csm .bt+.bt{margin-top:8px}#csm .bt button.sm2{height:36px;font-size:13px}#csm .nl{overflow:auto;min-height:90px;max-height:50vh;margin:4px 0;text-align:left;border-top:1px solid #3a3020}#csm .nl p{text-align:center;margin:18px 0}#csm .nr{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid #3a302088;font-size:14px}#csm .nr b{flex:1;min-width:0;color:#f0dcaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#csm .nr i{width:22px;font:600 13px var(--num);color:#a89878;font-style:normal;text-align:right}#csm .nr span,#csm .nr small{color:#a89878;font-size:12px;white-space:nowrap}#csm .nr em{font:700 14px var(--num);color:#ffd870;font-style:normal;white-space:nowrap}#csm .nr.me{background:#5a441a66}#csm .nr.me b{color:#ffe08a}#csm .nr button{height:32px;padding:0 12px;margin:0;font-size:13px}#csm .nr button:disabled{opacity:.4}#csm .rtab{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0 6px}#csm .rtab button{height:30px;padding:0 10px;margin:0;background:#0c0a08;border:1px solid #4a3f2c;color:#a89a7c;font:600 12.5px var(--body);cursor:pointer}#csm .rtab button.on{border-color:#e8b830;color:#ffd870}.csb.mm{flex-direction:column}.csb.mm .big{min-width:220px}.mm2{display:flex;gap:8px}.mmu{color:#a89878;font-size:12px;margin-top:6px;text-align:center}@media (max-height:560px){#csm .cm.wd{padding:12px 14px 10px}#csm .nl{max-height:44vh}#csm .ct{margin-bottom:4px}.csb.mm{flex-direction:row;flex-wrap:wrap}}
 #csm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000a}#csm .cm{width:min(340px,88vw);padding:20px 20px 16px;background:linear-gradient(#1e1812,#0e0b08);border:1px solid #6a5838;border-radius:8px;box-shadow:0 10px 40px #000c;text-align:center;color:#e8dcc4}#csm .ct{display:block;font:22px var(--disp);color:var(--gold2);margin-bottom:10px}#csm p{font-size:13px;line-height:1.6;color:#b8a888;margin:0 0 10px}#csm p b{color:#f0dca8}#csm input{width:100%;box-sizing:border-box;height:42px;padding:0 10px;font-size:17px;text-align:center;background:#0a0806;color:#f0e4c8;border:1px solid #6a5838;border-radius:5px}#csm .er{height:18px;font-size:12px;color:#e07a60;margin:4px 0}#csm .bt{display:flex;gap:8px}#csm .bt button{flex:1;height:44px;margin:0;font-size:15px}#csm .bt button.dl{color:#ff9a80;border-color:#8a3a2a}
 @media (max-height:460px){
 #top{top:6px;left:8px;padding:3px 10px 4px 8px}#floor{font-size:16px}#goldt{font-size:11px;margin-top:0}#goldt::before{width:8px;height:8px}
@@ -590,7 +591,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 const T = THREE, $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rnd(a, b + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
 const TS = 2, GW = 50, GH = 50, INV_MAX = 20, SLOT_MAX = 3; let SAVE = 'abyss.save.v1';
-const slotKey = i => i ? 'abyss.save.v1.' + i : 'abyss.save.v1';
+const slotKey = i => NET.on ? 'abyss.net.' + ((NET.chars[i] || {}).id || 'x') : i ? 'abyss.save.v1.' + i : 'abyss.save.v1';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- 렌더러 ---------- */
@@ -1196,11 +1197,12 @@ function testEnd() {
   if (T0.kind === 'atk' && !T0.hits) { pl.hp = P.s.maxHp; arenaMon.aggro = false; if (ally) ally.cmd = 'auto'; msg('한 번도 맞히지 못해 기록하지 않았습니다.'); arenaUI(true); return; }
   if (T0.kind === 'atk') { const v = Math.round(T0.sum), old = P.rec.atk && P.rec.atk.f30 ? P.rec.atk.v : null;
     if (old == null || v > old) P.rec.atk = { v, t: 30, dps: Math.round(v / 30), wt: curWt(), eq, f30: 1 };
+    { const W = P.rec.w = P.rec.w || {}, w = W[curWt()] = W[curWt()] || {}; if (!(w.atk >= v)) w.atk = v; }
     const wt = curWt(), nm = id => id === '기본 공격' || id === '동료' ? id : ((skDef(wt, id) || {}).n || id);
     res = { k: 'atk', v, prev: old, hits: T0.hits, crits: T0.crits, mx: T0.mx || 0, by: Object.entries(T0.by).sort((a, b) => b[1] - a[1]).map(([k, x]) => [nm(k), x]) };
-  } else { const v = +T0.t.toFixed(1), old = P.rec.def ? P.rec.def.v : null; if (old == null || v > old) P.rec.def = { v, wt: curWt(), eq }; res = { k: 'def', v, prev: old, D: T0.D, tk: T0.tk, bk: T0.bk, dg: T0.dg }; }
+  } else { const v = +T0.t.toFixed(1), old = P.rec.def ? P.rec.def.v : null; if (old == null || v > old) P.rec.def = { v, wt: curWt(), eq }; { const W = P.rec.w = P.rec.w || {}, w = W[curWt()] = W[curWt()] || {}; if (!(w.def >= v)) w.def = v; } res = { k: 'def', v, prev: old, D: T0.D, tk: T0.tk, bk: T0.bk, dg: T0.dg }; }
   P.rec.hist.push({ k: res.k, v: res.v, d }); P.rec.hist = P.rec.hist.slice(-20);
-  pl.hp = P.s.maxHp; pl.cds = {}; arenaMon.aggro = false; if (ally) ally.cmd = 'auto'; save(); sfx(res.prev == null || res.v > res.prev ? 'leg' : 'rare'); arenaUI(true, res);
+  pl.hp = P.s.maxHp; pl.cds = {}; arenaMon.aggro = false; if (ally) ally.cmd = 'auto'; save(); if (netId()) netFlush(); sfx(res.prev == null || res.v > res.prev ? 'leg' : 'rare'); arenaUI(true, res);
 }
 function showRec() {
   const R = P.rec || {}, eqL = e => e ? EQ_SLOTS.filter(k => e[k]).map(k => `<span class="r${e[k].r}">${esc(e[k].n)}</span>`).join(', ') : '';
@@ -1291,9 +1293,9 @@ async function intro() {
   P.intro = 1; save(); questHud();
   say('…여긴 어디지? 이거, 옛날에 밤새 하던 그 게임 아냐?', 5);
 }
-function save() { try { localStorage.setItem(SAVE, JSON.stringify(P)); } catch (e) {} }
+function save() { const nid = netId(); try { if (nid) P._ts = Date.now(); localStorage.setItem(SAVE, JSON.stringify(P)); } catch (e) {} if (nid) netDirty(); }
 function loadSave(k = SAVE) { try { const s = JSON.parse(localStorage.getItem(k)); if (s && s.lvl && s.eq) return migrate(s); } catch (e) {} return null; }
-const slots = () => Array.from({ length: SLOT_MAX }, (_, i) => loadSave(slotKey(i)));
+const slots = () => NET.on ? Array.from({ length: Math.min(NET_MAX, NET.chars.length + 1) }, (_, i) => NET.chars[i] ? NET.chars[i].sv : null) : Array.from({ length: SLOT_MAX }, (_, i) => loadSave(slotKey(i)));
 function migrate(s) {
   s.stash = s.stash || []; s.q = s.q || { i: 0, n: 0 };
   if ((s.qv || 1) < 2) { if (s.q.i >= 3) { s.q.i += 6; s.camp = 1; } else if (s.q.i === 2) s.q.n = 0; s.qv = 2; } // 2026-12-16 1막 맵별 메인 퀘스트 5개 + 2막 야영지
@@ -6618,7 +6620,7 @@ function layoutPanel() { // 화면 높이에 맞춰 장비 칸·가방 칸 크�
 addEventListener('resize', () => { if (panelOpen) layoutPanel(); });
 function statsHTML2(s) {
   const row = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`, h = t => `<h4>${t}</h4>`;
-  const AWs = EQ() !== P.eq; return `<div class="nickh"><b>${AWs ? esc(allyName()) + ' (동료)' : esc(P.nick || '순례자')}</b> · 레벨 ${P.lvl}${P.floor === -1 ? '<button class="sm" id="toTitle">캐릭터 선택</button>' : ''}</div><div class="st3">${h('공격')}${row('피해', `${s.min.toLocaleString()}–${s.max.toLocaleString()}`)}${row('초당 공격', (1 / s.interval).toFixed(2))}${row('치명타 확률', s.crit + '%')}${row('치명타 피해', '+' + Math.round((s.critMul - 1) * 100) + '%')}${row('스킬 피해', '+' + s.fire + '%')}${row('생명력 흡수', s.ls + '%')}
+  const AWs = EQ() !== P.eq; return `<div class="nickh"><b>${AWs ? esc(allyName()) + ' (동료)' : esc(P.nick || '순례자')}</b> · 레벨 ${P.lvl}${P.floor === -1 ? '<button class="sm" id="toTitle">캐릭터 선택</button>' : ''}<button class="sm" id="rankB">랭크</button></div><div class="st3">${h('공격')}${row('피해', `${s.min.toLocaleString()}–${s.max.toLocaleString()}`)}${row('초당 공격', (1 / s.interval).toFixed(2))}${row('치명타 확률', s.crit + '%')}${row('치명타 피해', '+' + Math.round((s.critMul - 1) * 100) + '%')}${row('스킬 피해', '+' + s.fire + '%')}${row('생명력 흡수', s.ls + '%')}
   ${h('방어')}${row('방어', s.armor.toLocaleString())}${row('받는 피해', '−' + Math.round(100 - 6000 / (60 + s.armor) * (1 - (s.dr || 0) / 100)) + '%')}${row('최대 생명력', s.maxHp.toLocaleString())}${row('초당 생명력', '+' + (.4 + s.regen).toFixed(1))}${row('회피 확률', (s.dodge || 0) + '%')}${row('막기 확률', s.block + '%')}${row('최대 마나', s.maxMp)}
   ${h('기타')}${row('재사용 대기', '−' + s.cdr + '%')}${row('이동 속도', '+' + s.speed + '%')}${row('골드 획득', '+' + s.gf + '%')}${row('최고 기록', P.dfo ? DIFF[Math.min(3, P.dfo)] + ' 열림' : '노멀')}</div>`;
 }
@@ -6669,6 +6671,7 @@ $('panel').addEventListener('click', e => {
   if (b.dataset.slot2 != null) { const i = +b.dataset.slot2; if (slotSel === i) { slotsOf(skTab || curWt())[i] = null; slotSel = -1; save(); } else slotSel = i; return renderPanel(); }
   const sel = selItem();
   if (b.dataset.wdf != null) { wpDf = +b.dataset.wdf; return renderPanel(); }
+  if (b.id === 'rankB') return rankUI();
   if (b.id === 'toTitle') { save(); panelOpen = false; $('panel').style.display = 'none'; toTitle(); return; }
   if (b.id === 'wpTown') { panelOpen = false; $('panel').style.display = 'none'; goTownKeep(); return; }
   if (b.dataset.trial != null) { panelOpen = false; $('panel').style.display = 'none'; if (!trialGo(+b.dataset.trial)) { panelOpen = true; $('panel').style.display = ''; renderPanel(); } return; }
@@ -6763,17 +6766,16 @@ let selSlot = 0, titleBusy = false;
 function showTitle() {
   $('title').style.display = 'grid'; $('hud').style.display = 'none'; $('top').style.display = $('mini').style.display = 'none';
   const S = slots(); if (!S[selSlot]) selSlot = Math.max(0, S.findIndex(Boolean));
-  if (!S.some(Boolean)) return newCharForm(0, true);
-  pickSlot(selSlot, S, true); csClose();
+  if (S[selSlot]) pickSlot(selSlot, S, true); csClose();
   $('tbtn').innerHTML = '<div class="tap">화면을 누르세요</div>'; // 누르면 캐릭터 선택
 }
 /* ---------- 캐릭터 선택: 저장 칸마다 지금 장비 그대로 3D 기사 ---------- */
 let CS = null;
-$('title').addEventListener('click', e => { if (!CS && !titleBusy && state === 'title' && $('tbtn').querySelector('.tap')) csOpen(); });
+$('title').addEventListener('click', e => { if (!CS && !titleBusy && state === 'title' && $('tbtn').querySelector('.tap')) { $('tbtn').innerHTML = ''; NET.p ? NET.p.then(modeMenu, modeMenu) : modeMenu(); } });
 function csOpen() {
-  csClose(); const S = slots(), p = pl.mesh.position, n = SLOT_MAX; CS = { m: [], S };
+  csClose(); const S = slots(), p = pl.mesh.position, n = S.length, gp = n > 3 ? 1.6 : 1.9; CS = { m: [], S };
   $('title').classList.add('sel'); pl.mesh.visible = false; showcase.forEach(g => g.visible = false);
-  for (let k = 0; k < n; k++) { const sv = S[k], x = p.x + (k - (n - 1) / 2) * 1.9;
+  for (let k = 0; k < n; k++) { const sv = S[k], x = p.x + (k - (n - 1) / 2) * gp;
     const g = new T.Group(); g.position.set(x, 0, p.z); let m = null, mix = null;
     if (sv) { m = T.SkeletonUtils.clone(KN3D.scene); m.scale.setScalar(KSCALE); g.add(m); blob(g, .5); m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); try { applyLook(m, sv.eq); } catch (e) {}
       mix = new T.AnimationMixer(m); const swt = sv.eq && sv.eq.weapon && sv.eq.weapon.wt, cl = KN3D.animations.find(c => c.name === (swt === 'gs' || swt === 'gun' || swt === 'mg' ? swt + '_idle' : swt === 'sm' ? 'mg_idle' : 'idle')) || KN3D.animations[0]; mix.clipAction(cl).play(); mix.update(k * .7); mix.root = m; }
@@ -6783,7 +6785,7 @@ function csOpen() {
     el.onclick = e => { e.stopPropagation(); csPick(k); }; $('title').appendChild(el);
     CS.m.push({ g, m, mix, el, k, sv, z: 0 }); }
   const sp = new T.SpotLight(0xffe2b8, 2.2, 12, .32, .8, 2); sp.position.set(p.x, 7, p.z + 2.5); scene.add(sp, sp.target); CS.sp = sp;
-  camLock = () => { const port = innerWidth < innerHeight, D = port ? 13 : 7.6; camera.position.set(p.x, port ? 2.6 : 2.2, p.z + D); camera.lookAt(p.x, port ? 1.4 : 1.15, p.z); };
+  camLock = () => { const port = innerWidth < innerHeight, D = (port ? 13 : 7.6) * Math.max(1, (n - 1) * gp / 4.75); camera.position.set(p.x, port ? 2.6 : 2.2, p.z + D); camera.lookAt(p.x, port ? 1.4 : 1.15, p.z); };
   csButtons();
 }
 function csClose() {
@@ -6792,19 +6794,20 @@ function csClose() {
 }
 function csButtons() {
   CS.m.forEach(o => o.el.classList.toggle('on', o.k === selSlot && !!o.sv));
-  $('tbtn').innerHTML = `<div class="csb"><button class="big" id="cont">시작하기</button><button class="sm" id="cren">별명 바꾸기</button><button class="sm dl" id="cdel">지우기</button><button class="sm" id="cbk">뒤로</button></div>`;
+  $('tbtn').innerHTML = `<div class="csb"><button class="big" id="cont">시작하기</button><button class="sm" id="cren">별명 바꾸기</button><button class="sm dl" id="cdel">지우기</button>${NET.on ? '<button class="sm" id="cimp">기기 저장</button><button class="sm" id="crk">랭크</button>' : ''}<button class="sm" id="cbk">뒤로</button></div>`;
+  if (NET.on) { $('cimp').onclick = e => { e.stopPropagation(); importForm(); }; $('crk').onclick = e => { e.stopPropagation(); rankUI(); }; }
   $('cont').onclick = e => { e.stopPropagation(); enterChar(); };
   $('cbk').onclick = e => { e.stopPropagation(); showTitle(); };
   $('cren').onclick = e => { e.stopPropagation(); csModal({ t: '별명 바꾸기', v: P.nick || '', ph: '별명 (2~8자)', ok: '바꾸기',
     chk: v => v.length < 2 ? '두 글자 이상 적어 주세요' : null,
-    done: v => { P.nick = v; localStorage.setItem(slotKey(selSlot), JSON.stringify(P)); const o = CS && CS.m[selSlot]; if (o && o.el.querySelector('b')) { o.sv.nick = v; o.el.querySelector('b').textContent = v; } } }); };
+    done: v => { P.nick = v; localStorage.setItem(slotKey(selSlot), JSON.stringify(P)); if (NET.on && NET.chars[selSlot]) netFlush(NET.chars[selSlot].id, P); const o = CS && CS.m[selSlot]; if (o && o.el.querySelector('b')) { o.sv.nick = v; o.el.querySelector('b').textContent = v; } } }); };
   $('cdel').onclick = e => { e.stopPropagation(); csDelForm(); };
 }
 function csDelForm() { // 지우기: 별명을 그대로 적어야 지움 (실수 방지)
   const nk = P.nick || '순례자';
   csModal({ t: '캐릭터 지우기', d: `지우면 되돌릴 수 없습니다.<br>지우려면 별명 <b>${esc(nk)}</b> 을(를) 그대로 적으세요.`, ph: nk, ok: '지우기', dl: 1,
     chk: v => v !== nk ? '별명이 맞지 않습니다' : null,
-    done: () => { localStorage.removeItem(slotKey(selSlot)); newChar(); recalc(); pl.mesh.userData.setWeapon(curWt()); const S = slots();
+    done: async () => { if (NET.on) { if (!await netDel()) return; } else localStorage.removeItem(slotKey(selSlot)); newChar(); recalc(); pl.mesh.userData.setWeapon(curWt()); const S = slots();
       if (!S.some(Boolean)) { csClose(); selSlot = 0; return showTitle(); } selSlot = S.findIndex(Boolean); pickSlot(selSlot, S, true); csOpen(); } });
 }
 function csModal(o) { // 캐릭터 선택 화면 위에 뜨는 작은 창
@@ -6852,9 +6855,10 @@ function nickForm(v, title, ok, back) {
 }
 function newCharForm(i, first) {
   newChar(); recalc(); pl.mesh.userData.setWeapon(curWt());
-  nickForm('', first ? '이 세계에서 불릴 이름은?' : '새 캐릭터의 별명', v => { newChar(); P.nick = v; SAVE = slotKey(i); selSlot = i; save(); pickSlot(i, slots(), true); csOpen(); }, first ? false : undefined);
+  nickForm('', first ? '이 세계에서 불릴 이름은?' : '새 캐릭터의 별명', v => { if (NET.on) return netNew(v); newChar(); P.nick = v; SAVE = slotKey(i); selSlot = i; save(); pickSlot(i, slots(), true); csOpen(); });
 }
 function toTitle() {
+  if (NET.on) { netFlush(); netLeave(); }
   says.forEach(x => x.el.remove()); says = [];
   npcs.forEach(n => n.el.remove()); npcs = []; clearLevel(); $('quest').style.display = 'none'; state = 'title';
   const k = P; newChar(); P.floor = 1; genDungeon(); buildLevel(); P = k; recalc(); pl.mesh.userData.setWeapon(curWt()); zoneLight(false); actLight();
@@ -6862,7 +6866,7 @@ function toTitle() {
 }
 // 고른 캐릭터가 땅을 내리찍고 들어감
 function enterChar() { // 고르면 메인 화면을 다시 보이지 않고 바로 '불러오는 중'
-  if (titleBusy || !P) return; titleBusy = true; SAVE = slotKey(selSlot);
+  if (titleBusy || !P) return; if (NET.on && !NET.room) return roomUI(); titleBusy = true; SAVE = slotKey(selSlot);
   const lo = document.createElement('div'); lo.id = 'loadov'; lo.innerHTML = `<div><b>${esc(P.nick || '순례자')}</b><span>불러오는 중…</span></div>`; document.body.appendChild(lo);
   csClose(); $('title').style.display = 'none';
   setTimeout(() => { titleBusy = false; pl.sk = null; start(P); }, 60);
@@ -6877,6 +6881,196 @@ function start(s) {
   if (!P.intro) intro(); else questHud();
 }
 $('revive').onclick = () => { P.gold = Math.floor(P.gold * .9); recalc(); pl.hp = P.s.maxHp; pl.mp = P.s.maxMp; $('dead').style.display = 'none'; state = 'play'; enterFloor(); };
+
+/* ---------- 온라인: 로그인 · 서버 캐릭터 · 방 · 랭크 (Supabase) ---------- */
+const SB_URL = 'https://pklbfinpctcujfviqene.supabase.co', SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBrbGJmaW5wY3RjdWpmdmlxZW5lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMzI4NzksImV4cCI6MjExMjkwODg3OX0.BLJZnJ24mNEXDn2hTp1B2SU2IG4pb65lTiQg1cKP9sg';
+const NET_MAX = 6, NET = { p: null, sb: null, user: null, on: false, chars: [], room: null, hb: 0, ch: null, dirty: false, tmr: 0, rk: {} };
+const netId = () => NET.on && SAVE.startsWith('abyss.net.') ? SAVE.slice(10) : null;
+function netLoad() { // 서버 도구는 필요할 때만 받아 옴 (혼자 하기는 없어도 됨)
+  if (NET.p) return NET.p;
+  NET.p = new Promise((ok, no) => {
+    const go = () => { try { NET.sb = window.supabase.createClient(SB_URL, SB_KEY); NET.sb.auth.onAuthStateChange((e, s) => { NET.user = s ? s.user : null; });
+      NET.sb.auth.getSession().then(({ data }) => { NET.user = data && data.session ? data.session.user : null; ok(NET.sb); }, no); } catch (e) { no(e); } };
+    if (window.supabase && window.supabase.createClient) return go();
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+    s.onload = go; s.onerror = () => no(new Error('load')); document.head.appendChild(s);
+  }).catch(e => { NET.p = null; throw e; });
+  return NET.p;
+}
+if (Object.keys(localStorage).some(k => k.startsWith('sb-')) || /access_token|[?&]code=/.test(location.href)) netLoad().catch(() => {});
+function netErr(e) {
+  const m = String((e && (e.message || e.code)) || e || '');
+  if (/Invalid login/i.test(m)) return '이메일이나 비밀번호가 맞지 않습니다';
+  if (/not confirmed/i.test(m)) return '메일함의 확인 링크를 먼저 누르세요';
+  if (/already registered|already been registered/i.test(m)) return '이미 가입된 이메일입니다';
+  if (/at least|weak/i.test(m)) return '비밀번호는 6자 이상';
+  if (/rate limit|too many/i.test(m)) return '잠시 후 다시 해 주세요';
+  if (/6개까지/.test(m)) return '캐릭터는 6개까지';
+  if (/PGRST20|does not exist|schema cache/i.test(m)) return '서버 준비 중입니다';
+  return '연결할 수 없습니다';
+}
+function netBox(html, wide) { // 화면 위 작은 창 (로그인·방·랭크)
+  netShut(); const w = document.createElement('div'); w.id = 'csm'; w.className = 'nb';
+  w.innerHTML = `<div class="cm${wide ? ' wd' : ''}">${html}</div>`; document.body.appendChild(w);
+  w.onpointerdown = e => e.stopPropagation(); w.onclick = e => e.stopPropagation(); w.onkeydown = e => e.stopPropagation(); return w;
+}
+function netShut() { const w = document.querySelector('#csm.nb'); if (w) w.remove(); if (NET.ch && NET.sb) { NET.sb.removeChannel(NET.ch); NET.ch = null; } }
+function netAlert(t, d) { netBox(`<b class="ct">${t}</b><p>${d}</p><div class="bt"><button id="nok2">확인</button></div>`); $('nok2').onclick = netShut; }
+/* 타이틀 → 로그인 / 혼자 하기 / 랭크 */
+function modeMenu() {
+  const u = NET.user;
+  $('tbtn').innerHTML = `<div class="csb mm"><button class="big" id="mOn">${u ? '온라인' : '로그인'}</button><button class="big" id="mSolo">혼자 하기</button><div class="mm2"><button class="sm" id="mRank">랭크</button>${u ? '<button class="sm" id="mOut">로그아웃</button>' : ''}</div></div>${u ? `<div class="mmu">${esc(u.email || '')}</div>` : ''}`;
+  $('mOn').onclick = e => { e.stopPropagation(); u ? netEnter() : loginForm(); };
+  $('mSolo').onclick = e => { e.stopPropagation(); soloGo(); };
+  $('mRank').onclick = e => { e.stopPropagation(); rankUI(); };
+  if ($('mOut')) $('mOut').onclick = async e => { e.stopPropagation(); try { await NET.sb.auth.signOut(); } catch (er) {} NET.user = null; NET.on = false; NET.chars = []; modeMenu(); };
+}
+function soloGo() {
+  NET.on = false; const S = slots(); if (!S.some(Boolean)) return newCharForm(0, true);
+  if (!S[selSlot]) selSlot = S.findIndex(Boolean); SAVE = slotKey(selSlot); pickSlot(selSlot, S, true); csOpen();
+}
+function loginForm() {
+  netBox(`<b class="ct">로그인</b><input id="lem" type="email" placeholder="이메일" autocomplete="email" maxlength="80"><input id="lpw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" maxlength="72"><div class="er" id="ler"></div><div class="bt"><button id="lgo">로그인</button><button id="lsu">가입하기</button></div><div class="bt"><button id="lbk" class="sm2">뒤로</button></div>`);
+  const er = t => { $('ler').textContent = t; }, em = $('lem'), pw = $('lpw'); setTimeout(() => em.focus(), 50);
+  let busy = false;
+  const run = async up => {
+    if (busy) return; const a = em.value.trim(), b = pw.value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)) return er('이메일을 적어 주세요'); if (b.length < 6) return er('비밀번호는 6자 이상');
+    busy = true; er(up ? '가입하는 중…' : '들어가는 중…');
+    try { const sb = await netLoad();
+      const r = up ? await sb.auth.signUp({ email: a, password: b, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email: a, password: b });
+      if (r.error) throw r.error;
+      if (!r.data.session) { busy = false; return er('메일함의 확인 링크를 누른 뒤 로그인하세요'); }
+      NET.user = r.data.session.user; netShut(); modeMenu(); netEnter();
+    } catch (e) { busy = false; er(netErr(e)); }
+  };
+  $('lgo').onclick = () => run(false); $('lsu').onclick = () => run(true); $('lbk').onclick = netShut;
+  pw.onkeydown = em.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') run(false); else if (e.key === 'Escape') netShut(); };
+}
+/* 서버 캐릭터 불러오기 → 3D 캐릭터 고르기 */
+async function netEnter() {
+  netBox('<b class="ct">불러오는 중…</b>');
+  try { const sb = await netLoad(); if (!NET.user) { netShut(); return loginForm(); }
+    const { data, error } = await sb.from('characters').select('id,nick,lvl,wt,data,updated_at').order('created_at'); if (error) throw error;
+    NET.chars = data.map(c => { let s = c.data; try { const l = JSON.parse(localStorage.getItem('abyss.net.' + c.id)); if (l && (l._ts || 0) > Date.parse(c.updated_at)) s = l; } catch (e) {} /* 서버에 못 올린 기기 기록이 더 새것이면 그것 */
+      s = s && s.lvl && s.eq ? migrate(s) : null; return s ? { id: c.id, sv: s } : null; }).filter(Boolean);
+    NET.on = true; netShut(); selSlot = 0;
+    if (!NET.chars.length) return newCharForm(0);
+    SAVE = slotKey(0); pickSlot(0, slots(), true); csOpen();
+  } catch (e) { NET.on = false; netAlert('연결 실패', netErr(e)); }
+}
+function netDirty() { NET.dirty = true; if (!NET.tmr) NET.tmr = setTimeout(() => netFlush(), 10000); }
+async function netFlush(id, s) { // 기기 저장은 그대로, 서버에는 10초에 한 번 몰아서
+  clearTimeout(NET.tmr); NET.tmr = 0; id = id || netId(); s = s || P; if (!id || !NET.sb || !NET.user || !s) return; NET.dirty = false;
+  try { const { error } = await NET.sb.from('characters').update({ nick: s.nick || '순례자', lvl: s.lvl, wt: (s.eq.weapon && s.eq.weapon.wt) || 'ss', data: s, updated_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error; await netRanks(id, s); } catch (e) { NET.dirty = true; }
+}
+addEventListener('visibilitychange', () => { if (document.hidden && NET.dirty) netFlush(); });
+function rankRows(id, s) {
+  const R = s.rec || {}, nk = (s.nick || '순례자').slice(0, 12), mw = (s.eq.weapon && s.eq.weapon.wt) || 'ss', W = {};
+  Object.entries(R.w || {}).forEach(([k, v]) => { W[k] = Object.assign({}, v); });
+  if (R.atk && R.atk.wt) { const w = W[R.atk.wt] = W[R.atk.wt] || {}; if (!(w.atk >= R.atk.v)) w.atk = R.atk.v; }
+  if (R.def && R.def.wt) { const w = W[R.def.wt] = W[R.def.wt] || {}; if (!(w.def >= R.def.v)) w.def = R.def.v; }
+  const rows = [{ char_id: id, wt: '*', nick: nk, lvl: s.lvl, main_wt: mw, atk: R.atk ? R.atk.v : null, def: R.def ? R.def.v : null }];
+  Object.entries(W).forEach(([wt, w]) => { if (WT[wt]) rows.push({ char_id: id, wt, nick: nk, lvl: s.lvl, main_wt: mw, atk: w.atk || null, def: w.def || null }); });
+  return rows;
+}
+async function netRanks(id, s) {
+  const rows = rankRows(id, s), k = JSON.stringify(rows); if (NET.rk[id] === k) return;
+  const t = new Date().toISOString(); rows.forEach(r => { r.updated_at = t; });
+  const { error } = await NET.sb.from('ranks').upsert(rows); if (!error) NET.rk[id] = k;
+}
+async function netNew(nick, from) { // 새 캐릭터(또는 기기 저장 옮기기)를 서버에 만들기
+  netBox('<b class="ct">만드는 중…</b>');
+  try { let s = from; if (!s) { newChar(); P.nick = nick; s = P; } delete s._ts;
+    const { data, error } = await NET.sb.from('characters').insert({ nick: (s.nick || '순례자').slice(0, 12), lvl: s.lvl, wt: (s.eq.weapon && s.eq.weapon.wt) || 'ss', data: s }).select('id').single();
+    if (error) throw error;
+    NET.chars.push({ id: data.id, sv: s }); const i = NET.chars.length - 1; selSlot = i; SAVE = slotKey(i); P = s; save(); netRanks(data.id, s).catch(() => {});
+    netShut(); pickSlot(i, slots(), true); csOpen();
+  } catch (e) { netAlert('만들지 못했습니다', netErr(e)); }
+}
+async function netDel() {
+  const c = NET.chars[selSlot]; if (!c) return false;
+  try { const { error } = await NET.sb.from('characters').delete().eq('id', c.id); if (error) throw error; } catch (e) { netAlert('지우지 못했습니다', netErr(e)); return false; }
+  NET.chars.splice(selSlot, 1); localStorage.removeItem('abyss.net.' + c.id); return true;
+}
+function localSlots() { return Array.from({ length: SLOT_MAX }, (_, i) => loadSave(i ? 'abyss.save.v1.' + i : 'abyss.save.v1')); }
+function importForm() { // 이 기기 저장 → 서버 캐릭터로 복사 (기기 쪽은 그대로 남음)
+  const L = localSlots();
+  if (NET.chars.length >= NET_MAX) return netAlert('기기 저장 옮기기', '캐릭터는 6개까지');
+  if (!L.some(Boolean)) return netAlert('기기 저장 옮기기', '이 기기에 저장된 캐릭터가 없습니다');
+  netBox(`<b class="ct">기기 저장 옮기기</b><p>고른 캐릭터를 계정으로 복사합니다</p><div class="nl">${L.map((s, i) => s ? `<div class="nr"><b>${esc(s.nick || '순례자')}</b><span>${s.lvl}레벨 · ${WT[(s.eq.weapon && s.eq.weapon.wt) || 'ss'] || ''}</span><button data-i="${i}">옮기기</button></div>` : '').join('')}</div><div class="bt"><button id="ibk">닫기</button></div>`, 1);
+  $('ibk').onclick = netShut;
+  document.querySelectorAll('#csm.nb .nr button').forEach(b => b.onclick = () => { const s = localSlots()[+b.dataset.i]; if (s) { csClose(); netNew(null, s); } });
+}
+/* 방: 지금은 들어가면 각자 플레이, 나중에 같은 방 파티 */
+async function roomUI() {
+  if (!NET.chars[selSlot]) return;
+  netBox(`<b class="ct">방 목록</b><div class="nl" id="rl"><p>불러오는 중…</p></div><div class="er" id="rer"></div><div class="bt"><button id="rmk">방 만들기</button><button id="rbk">뒤로</button></div>`, 1);
+  $('rbk').onclick = netShut; $('rmk').onclick = roomMake;
+  roomLoad();
+  try { NET.ch = NET.sb.channel('rooms-list').on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, () => roomLoad()).on('postgres_changes', { event: '*', schema: 'public', table: 'room_members' }, () => roomLoad()).subscribe(); } catch (e) {}
+}
+let roomLT = 0;
+async function roomLoad() {
+  if (!$('rl')) return; const t = ++roomLT;
+  try { const since = new Date(Date.now() - 15 * 60e3).toISOString();
+    const { data, error } = await NET.sb.from('rooms').select('id,name,host_nick,zone,max_players,room_members(count)').eq('is_open', true).gt('seen_at', since).order('created_at', { ascending: false }).limit(30);
+    if (error) throw error; if (t !== roomLT || !$('rl')) return;
+    $('rl').innerHTML = data.length ? data.map(r => { const n = r.room_members && r.room_members[0] ? r.room_members[0].count : 0;
+      return `<div class="nr"><b>${esc(r.name)}</b><span>${n}/${r.max_players}</span><small>${esc(r.zone || '')}</small><button data-r="${r.id}"${n >= r.max_players ? ' disabled' : ''}>들어가기</button></div>`; }).join('') : '<p>열린 방이 없습니다</p>';
+    $('rl').querySelectorAll('button[data-r]').forEach(b => b.onclick = () => roomJoin(b.dataset.r, false));
+  } catch (e) { if ($('rer')) $('rer').textContent = netErr(e); }
+}
+function roomMake() {
+  const nm = `${(P.nick || '순례자').slice(0, 12)}의 방`;
+  netBox(`<b class="ct">방 만들기</b><input id="rnm" maxlength="20" value="${esc(nm)}" autocomplete="off"><div class="er" id="rer"></div><div class="bt"><button id="rgo">만들기</button><button id="rbk">취소</button></div>`);
+  const inp = $('rnm'); setTimeout(() => { inp.focus(); inp.select(); }, 50); let busy = false;
+  const go = async () => { if (busy) return; const v = inp.value.trim().replace(/[<>&"]/g, ''); if (!v) return; busy = true;
+    try { const { data, error } = await NET.sb.from('rooms').insert({ name: v, host_nick: (P.nick || '순례자').slice(0, 12), zone: zoneName(P.floor, P.run), max_players: 4 }).select('id').single();
+      if (error) throw error; roomJoin(data.id, true); } catch (e) { busy = false; $('rer').textContent = netErr(e); } };
+  $('rgo').onclick = go; $('rbk').onclick = roomUI; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); };
+}
+async function roomJoin(rid, host) {
+  const c = NET.chars[selSlot], uid = NET.user && NET.user.id; if (!c || !uid) return;
+  try { await NET.sb.from('room_members').delete().eq('user_id', uid);
+    await NET.sb.from('rooms').delete().eq('host_id', uid).neq('id', rid); /* 전에 만든 내 방은 정리 */
+    const { error } = await NET.sb.from('room_members').insert({ room_id: rid, char_id: c.id, nick: (P.nick || '순례자').slice(0, 12), lvl: P.lvl, wt: curWt() });
+    if (error) throw error;
+    NET.room = { id: rid, host }; clearInterval(NET.hb);
+    if (host) NET.hb = setInterval(() => { if (NET.room) NET.sb.from('rooms').update({ seen_at: new Date().toISOString(), zone: zoneName(P.floor, P.run) }).eq('id', NET.room.id).then(() => {}, () => {}); }, 60e3);
+    netShut(); enterChar();
+  } catch (e) { if ($('rer')) $('rer').textContent = netErr(e); else netAlert('들어가지 못했습니다', netErr(e)); }
+}
+function netLeave() {
+  const r = NET.room; NET.room = null; clearInterval(NET.hb); if (!r || !NET.sb || !NET.user) return;
+  NET.sb.from('room_members').delete().eq('room_id', r.id).eq('user_id', NET.user.id).then(() => {}, () => {});
+  if (r.host) NET.sb.from('rooms').delete().eq('id', r.id).then(() => {}, () => {});
+}
+/* 랭크: 공격력 · 버티기 · 레벨, 무기별 */
+const RK = { k: 'atk', w: '*' };
+function rankUI() {
+  netBox(`<b class="ct">랭크</b><div class="rtab" id="rk1">${[['atk', '공격력'], ['def', '버티기'], ['lvl', '레벨']].map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('')}</div><div class="rtab" id="rk2">${[['*', '전체']].concat(Object.entries(WT)).map(([k, n]) => `<button data-w="${k}">${n}</button>`).join('')}</div><div class="nl" id="rkl"></div><div class="bt"><button id="rkb">닫기</button></div>`, 1);
+  $('rkb').onclick = netShut;
+  document.querySelectorAll('#rk1 button').forEach(b => b.onclick = () => { RK.k = b.dataset.k; rankLoad(); });
+  document.querySelectorAll('#rk2 button').forEach(b => b.onclick = () => { RK.w = b.dataset.w; rankLoad(); });
+  rankLoad();
+}
+let rankLT = 0;
+async function rankLoad() {
+  document.querySelectorAll('#rk1 button').forEach(b => b.classList.toggle('on', b.dataset.k === RK.k));
+  document.querySelectorAll('#rk2 button').forEach(b => b.classList.toggle('on', b.dataset.w === RK.w));
+  const L = $('rkl'); if (!L) return; L.innerHTML = '<p>불러오는 중…</p>'; const t = ++rankLT;
+  try { const sb = await netLoad(), col = RK.k;
+    let q = sb.from('ranks').select('char_id,nick,lvl,main_wt,atk,def');
+    q = col === 'lvl' ? q.eq('wt', '*') : q.eq('wt', RK.w).not(col, 'is', null);
+    if (col === 'lvl' && RK.w !== '*') q = q.eq('main_wt', RK.w);
+    const { data, error } = await q.order(col, { ascending: false }).order('updated_at').limit(50); if (error) throw error;
+    if (t !== rankLT || !$('rkl')) return;
+    const mine = new Set(NET.chars.map(c => c.id)), val = r => col === 'atk' ? r.atk.toLocaleString() : col === 'def' ? `${(+r.def).toFixed(1)}초` : `${r.lvl}레벨`;
+    L.innerHTML = data.length ? data.map((r, i) => `<div class="nr${mine.has(r.char_id) ? ' me' : ''}"><i>${i + 1}</i><b>${esc(r.nick)}</b><span>${col === 'lvl' ? WT[r.main_wt] || '' : `${r.lvl}레벨`}</span><em>${val(r)}</em></div>`).join('') : '<p>아직 기록이 없습니다</p>';
+  } catch (e) { if (t === rankLT && $('rkl')) L.innerHTML = `<p>${netErr(e)}</p>`; }
+}
 
 /* ---------- 메인 루프 ---------- */
 function boot() { const bl = document.getElementById('bootl'); if (bl) bl.remove(); makePlayer(); newChar(); recalc(); genDungeon(); buildLevel(); pl.mesh.position.set(rooms[0].cx * TS, 0, rooms[0].cy * TS); pl.walkT = 0; makeShowcase(); showTitle(); requestAnimationFrame(loop); }
