@@ -1134,7 +1134,7 @@ function arenaUI(show, res) {
       ${A && res.by.length ? `<div class="bars">${res.by.map(([n, v]) => `<div><span>${esc(n)}</span><i><b style="width:${Math.max(2, v / res.v * 100)}%"></b></i><em>${Math.round(v / res.v * 100)}%</em></div>`).join('')}</div>` : ''}
       <div class="cm">강점 <b>${srt[0][0]}</b> · 약점 <b>${srt[5][0]}</b> — ${HEXTIP[srt[5][0]]}</div>
       ${past.length ? `<div class="past">지난 기록 &nbsp;${past.join(' · ')}</div>` : ''}</div></div>`;
-    body += `<div class="row"><button data-a="${res.k}">한 번 더</button><button data-a="out" class="s">나가기</button></div><button class="lk" data-a="menu">다른 측정 고르기</button>`;
+    body += `<div class="row"><button data-a="${res.k}">한 번 더</button><button data-a="${A ? 'def' : 'atk'}">${A ? '버티기로' : '공격력으로'}</button><button data-a="out" class="s">나가기</button></div>`;
   } else body = `<h3>수련장</h3><button class="pick" data-a="atk"><b>공격력</b><small>30초 동안 넣은 피해 합계</small></button><button class="pick" data-a="def"><b>버티기</b><small>물약 없이, 점점 세지는 공격을 막기·회피·방어로만</small></button>
     <div class="best">${best}</div><details><summary>최근 5회</summary>${hist}</details><div class="row"><button data-a="x">둘러보기</button><button data-a="out" class="s">나가기</button></div>`;
   d.innerHTML = `<div class="ab${res ? ' rep' : ''}">${body}</div>`; if (res) countUp(d.querySelector('.bn[data-v]'));
