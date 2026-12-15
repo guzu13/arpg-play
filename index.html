@@ -6299,7 +6299,7 @@ function renderBag() {
   let card = '';
   if (sel) {
     const inBag = !!selIt.bag, other = !!(selIt.shop || selIt.st), cmp = inBag || other ? EQ()[eqSlotFor(sel)] || null : undefined;
-    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}${inBag && allyOn() && panelMode === 'bag' ? allyVs(sel) : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button>' : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료 착용</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
+    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}${inBag && allyOn() && panelMode === 'bag' ? allyVs(sel) : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button><button class="s" data-act="dropst">버리기</button>' : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료 착용</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button><button class="s" data-act="dropeq">버리기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
     }
     { for (const it of [...mSel]) if (!P.inv.includes(it)) mSel.delete(it); // 여러 개 고름: 한꺼번에 버리기·팔기
       if (mSel.size && panelMode !== 'stash') { const L = [...mSel], sum = L.reduce((a, it) => a + it.val, 0), hi = L.filter(it => it.r >= 2).length;
@@ -6389,6 +6389,8 @@ $('panel').addEventListener('click', e => {
     else if (a === 'sell') { P.gold += sel.val; P.inv.splice(P.inv.indexOf(sel), 1); selIt = null; }
     else if (a === 'uneq') unequip(selIt.eq);
     else if (a === 'drop') { trashItem(sel, null); selIt = null; }
+    else if (a === 'dropeq') { trashItem(sel, selIt.eq); selIt = null; }
+    else if (a === 'dropst') { const i = P.stash.indexOf(sel); if (i >= 0) { P.stash.splice(i, 1); msg(`버림: <span class="r${sel.r}">${esc(sel.name)}</span>`); } selIt = null; }
     else if (a === 'buy') { const c = sel.val * 4; if (P.gold < c) msg('골드가 부족합니다.'); else { const q = sel.pos; if (bagAdd(sel)) { shopInv.splice(shopInv.indexOf(sel), 1); P.gold -= c; selIt = { bag: sel }; } else { sel.pos = q; msg('가방에 자리가 없습니다.'); } } }
     else if (a === 'stash') { const q = sel.pos; if (bagAdd(sel, P.stash)) { P.inv.splice(P.inv.indexOf(sel), 1); selIt = null; } else { sel.pos = q; msg('창고에 자리가 없습니다.'); } }
     else if (a === 'unstash') { const q = sel.pos; if (bagAdd(sel)) { P.stash.splice(P.stash.indexOf(sel), 1); selIt = { bag: sel }; } else { sel.pos = q; msg('가방에 자리가 없습니다.'); } }
