@@ -3608,7 +3608,7 @@ function enterFloorNow() { snd('portal');
   if (TEST) { TEST = null; testDraw(); } arenaMon = null;
   clearLevel(); stairLight.color.setHex(0xff5a20); if (P.floor === -1 && ARENA) { genArena(); buildArena(); } else if (P.floor === -1) { ARENA = 0; genTown(); buildTown(); } else if (isField()) { genField(); buildField(); } else { genDungeon(); buildLevel(); }
   if (P.floor !== -1) { npcs.forEach(n => n.el.remove()); npcs = []; }
-  zoneLight(P.floor === -1 || isField()); if (P.floor === -1) { amb.intensity = 1; hemi.intensity = .9; } actLight(); if (P.floor !== -1) { spawnMonsters(); if (bossMap() && !P.run.bk) spawnBoss(); mapExtras(); mapGates(); if (P.run && P.run.trial) trialStart(); } else EVT = null; pl.recallT = 0; pl.npcTarget = null;
+  zoneLight(P.floor === -1 || isField()); if (P.floor === -1) { amb.intensity = 1; hemi.intensity = .9; } actLight(); if (P.floor !== -1) { spawnMonsters(); if (bossMap() && !P.run.bk) spawnBoss(); mapExtras(); mapGates(); crewExtras(); if (P.run && P.run.trial) trialStart(); } else EVT = null; pl.recallT = 0; pl.npcTarget = null;
   const s = rooms[0]; pl.mesh.position.set(s.cx * TS, 0, s.cy * TS); stairAsk(false); stairGo = false; townPortal();
   if (P.run && P.run.back && P.floor !== -1) { P.run.back = 0; let ok = 0; for (let r = 2; r < 5 && !ok; r += .5) for (let a = 0; a < 6.28; a += .4) { const x = stairs.x + Math.sin(a) * r, z = stairs.z + Math.cos(a) * r; if (free(x, z, .6)) { pl.mesh.position.set(x, 0, z); ok = 1; break; } } }
   Object.assign(pl, { path: null, target: null, itemTarget: null, act: 0, pending: null });
@@ -3616,7 +3616,7 @@ function enterFloorNow() { snd('portal');
   if (arenaBack) { arenaBack = 0; const n = npcs.find(o => o.mode === 'arena'); if (n) pl.mesh.position.set(n.spot.x, 0, n.spot.z); }
   if (!ARENA) arenaUI(false);
   banner(ARENA ? '수련장' : zoneName(P.floor)); save(); questReach(); questHud(); storyEnter();
-  allyEnsure(); if (ally) { allyPlace(); if (ally.sold) { msg(`<span class="rg">${esc(allyCfg().name)}</span>: 지난번 제 몫 남는 템 팔아서 ${ally.sold.toLocaleString()} 골드 보냈어요.`); ally.sold = 0; } ally.pots = Math.max(ally.pots || 0, 3); ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
+  allyEnsure(); if (ally) { allyPlace(); if (ally.sold) { msg(`<span class="rg">${esc(allyName())}</span>: 지난번 제 몫 남는 템 팔아서 ${ally.sold.toLocaleString()} 골드 보냈어요.`); ally.sold = 0; } ally.pots = Math.max(ally.pots || 0, 3); ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
   { const lo = $('loadov'); if (lo) setTimeout(() => lo.remove(), 250); }
   if (P.floor === -1 && P.backAct) { const a = P.backAct; P.backAct = 0; save(); setTimeout(() => townCheer(a), 1500); }
 }
@@ -5712,8 +5712,108 @@ const ALLY_COLS = [0xc06a4a, 0x6a8ac0, 0x9ab04a, 0x8a6ab0, 0xd8c8a0];
 let ally = null;
 const allyOn = () => !!(P && allyCfg().on && !ARENA); // 수련장은 혼자 (측정도 혼자 기준)
 function allyCfg() { P.ally = P.ally || { on: 1, name: '한결', per: 'joker', col: 2 }; return P.ally; }
-function allyStats() { if (!ally) return; const C = ALLY_PER[allyCfg().per], s = calcStats(allyGear(), true), r = ally.hp / (ally.maxHp || 1); ally.s = s; // 동료가 입은 장비로 계산
-  ally.maxHp = Math.round(s.maxHp * C.hpm); ally.hp = Math.max(1, Math.min(ally.maxHp, r * ally.maxHp)); ally.dmg = [s.min * C.dm, s.max * C.dm]; ally.armor = s.armor; ally.crit = s.crit; ally.iv = Math.max(.55, s.interval * 1.1); ally.spd = P.s.move * .95; const w = allyGear().weapon, wt = (w && w.wt) || 'ss'; if (ally.wt !== wt) { ally.wt = wt; ally.mesh.userData.lastAtk = null; } }
+
+// 회사 동료 (2026-12-15): 주인공 김 부장과 같은 회사 사람들. 겉모습은 회사 옷 그대로(장비는 능력치만), 공격·기술은 사람마다 다름
+const CREW = {
+  lee: { n: '이 이사', per: 'brave', wt: 'gs', map: '납골당', role: '서류가방 휘두르기 · 결재 반려(내려찍어 기절) · 집합!(적을 끌고 버팀)', hint: '1막 납골당 어딘가',
+    look: { suit: 0x22283a, pants: 0x22283a, shirt: 0xf2f2ee, tie: 0x9a1a24, hair: 0x9c9c98, skin: 0xd8a888, shoe: 0x141414, prop: 'case' },
+    base: { hpm: 1.9, dm: 1.05, eng: 6, fol: 3, ret: .1, sk: 8, chat: 45 }, ad: .8, reach: 2.1, spdk: .92, s1cd: 8,
+    meet: ['<b>???</b> 김 부장! 늦었잖아. 회의 시작한 지가 언젠데.', '<b>나</b> 이 이사님…? 이사님까지 여기 계셨어요?', '<b>이 이사</b> 골프 치러 가다 이리 됐네. 여기 놈들, 결재 올리는 놈들보다 말을 더 안 들어.', '<b>이 이사</b> 앞은 내가 막을 테니 김 부장은 뒤에서 일해. 늘 그랬듯이.'],
+    L: { enter: ['김 부장, 오늘 목표는 여기 정리야.', '자, 다들 정신 차리고.', '이번 분기 실적은 여기서 낸다.'], elite: ['덩치 큰 놈이 왔군. 내가 받는다.', '저건 내 결재 사항이야.'], boss: ['책임자 나와!', '김 부장, 저놈이 이번 건 담당이야.'],
+      low: ['흠… 허리가 예전 같지 않군.', '이 정도는 회식 다음 날보다 낫다.'], plow: ['김 부장! 물약 마셔! 이건 지시야.', '뒤로 빠져, 김 부장!'], lvl: ['김 부장, 승진 축하하네. …여기서도 하는군.'], loot: ['그거 괜찮아 보이는데. 법인 카드로 산 건 아니지?'],
+      down: ['…김 부장, 뒷일을 부탁하네…'], revive: ['다시 회의 시작하지.'], pot: ['한 잔 하지.'], heal: [], idle: ['김 부장, 원래 세계 돌아가면 보고서부터 써.', '여기는 주말도 없나.', '골프장이 그립군.'], clear: ['정리 끝. 다음 안건.'], kills: ['다섯. 아직 멀었어.'] } },
+  jang: { n: '장 차장', per: 'guard', wt: 'mg', map: '구호소 지하', role: '서류 뭉치 던지기 · 회의 소집(느려지는 장판) · 야근 수당(나를 치유)', hint: '1막 구호소 지하 어딘가',
+    look: { suit: 0x5a6450, pants: 0xb4a484, shirt: 0xdde6f2, hair: 0x1a1612, skin: 0xd4a482, shoe: 0x4a3020, glasses: 1, prop: 'paper' },
+    base: { hpm: .9, dm: 1, eng: 8, fol: 3.4, ret: .4, sk: 9, heal: 1, chat: 50 }, ad: .6, reach: 7.5, spdk: 1, s1cd: 9,
+    meet: ['<b>???</b> …이 보고서, 오늘까지인데…', '<b>나</b> 장 차장? 여기서 뭐 하는 거야.', '<b>장 차장</b> 부장님… 야근하다 깜빡 졸았는데 여기더군요. 서류는 다 젖었고요.', '<b>장 차장</b> 다치시면 제가 챙기겠습니다. 늘 하던 일이니까요.'],
+    L: { enter: ['부장님, 동선 확인했습니다.', '여기 공기가 안 좋네요. 조심하세요.', '오늘도 야근이군요.'], elite: ['위험한 놈입니다. 제가 뒤에서 돕겠습니다.', '저건 보고 대상입니다.'], boss: ['부장님, 결론부터 말씀드리면 위험합니다.', '이번 건 큰일입니다.'],
+      low: ['괜찮습니다… 아직 버틸 만해요.', '잠깐 물러나겠습니다.'], plow: ['부장님, 생명력이 낮습니다!', '무리하지 마세요, 부장님!'], lvl: ['고생하셨습니다, 부장님.'], loot: ['정리해 두겠습니다.'],
+      down: ['…죄송합니다, 부장님…'], revive: ['돌아왔습니다. 이어서 하죠.'], pot: ['잠시만요.'], heal: [], idle: ['메일은 안 와서 좋네요, 여기는.', '부장님, 돌아가면 휴가 결재 부탁드립니다.', '…서류가 또 젖었네.'], clear: ['정리됐습니다.'], kills: [] } },
+  park: { n: '박 사원', per: 'joker', wt: 'ss', map: '버려진 묘지', role: '텀블러로 빠르게 두 번 · 돌진 보고(달려가 찌르기) · 커피 배달(내 공격 +15%) · 좋은 템 주워 옴', hint: '1막 버려진 묘지 어딘가',
+    look: { suit: 0x3a5a8a, pants: 0x2a3a5a, shirt: 0xf0f0f0, hair: 0x3a2818, skin: 0xe0b090, shoe: 0xe8e8e8, card: 1, prop: 'cup' },
+    base: { hpm: 1, dm: .9, eng: 9, fol: 4, ret: .25, sk: 6, chat: 25 }, ad: .35, reach: 1.6, spdk: 1.3, s1cd: 6,
+    meet: ['<b>???</b> 으아아! 오지 마! …어? 부장님? 김 부장님 맞으시죠?!', '<b>나</b> 박 사원? 너도 여기 떨어진 거야?', '<b>박 사원</b> 출근하다 눈 떠 보니 여기였어요! 부장님 계시니까 이제 살았다!', '<b>박 사원</b> 짐도 들고 떨어진 것도 다 주울게요. 데려가 주세요!'],
+    L: { enter: ['부장님! 오늘도 화이팅입니다!', '여기 완전 무섭네요… 근데 부장님 계시니까!', '출근 완료!'], elite: ['부장님! 저기 큰 거 왔어요!', '저 사람… 아니 저거 팀장급이에요!'], boss: ['사, 사장님급이다…!', '부장님 저 뒤에 있을게요!'],
+      low: ['아야… 산재 되나요?', '저 좀 위험해요!'], plow: ['부장님! 물약! 물약 드세요!', '부장님 쓰러지시면 저 혼자 어떡해요!'], lvl: ['부장님 레벨업! 저도 언젠가!'], loot: ['부장님! 이거 주웠습니다!', '반짝이는 거다!'],
+      down: ['부장님… 저 반차 쓸게요…'], revive: ['살았다! 다시 출근!'], pot: ['꿀꺽!'], heal: [], idle: ['부장님, 점심 뭐 드실래요? …아 여기 식당이 없지.', '이 게임 월급은 나오나요?', '커피 한 잔 더 타 올까요?'], clear: ['청소 끝! 퇴근해도 되나요?'], kills: ['다섯 마리! 칭찬해 주세요!'] } }
+};
+const crewOf = () => { const C = P && P.ally; return C && C.who && CREW[C.who] && (P.crew || {})[C.who] ? CREW[C.who] : null; };
+const allyP = () => { const W = crewOf(); return W ? Object.assign({}, ALLY_PER[W.per], W.base, { n: W.n, L: W.L }) : ALLY_PER[allyCfg().per]; };
+const allyName = () => { const W = crewOf(); return W ? W.n : allyCfg().name; };
+const allyPerKey = () => { const W = crewOf(); return W ? W.per : allyCfg().per; };
+// 회사 옷: 그림 → 3D → 기사 뼈대에 입힌 몸(assets/crew3d). 같은 뼈라 기사 동작을 그대로 씀. 겉모습은 장비와 상관없이 그대로
+const CREW3D = {}, CREWP = {};
+function crewLoad(k) { return CREWP[k] = CREWP[k] || new Promise(res => new T.GLTFLoader().load(`assets/crew3d/${k}.json?v=2`, g => { g.scene.traverse(o => { const c = o.geometry && o.geometry.attributes.color; if (!c || o.geometry.userData.lin) return; o.geometry.userData.lin = 1; const A = c.array, mx = A instanceof Uint16Array ? 65535 : A instanceof Uint8Array ? 255 : 1; // 그림 색(sRGB) → 선형
+      for (let i = 0; i < A.length; i++) { if (c.itemSize === 4 && i % 4 === 3) continue; A[i] = Math.round(Math.pow(A[i] / mx, 2.2) * mx * (mx === 1 ? 1e6 : 1)) / (mx === 1 ? 1e6 : 1); } c.needsUpdate = true; }); CREW3D[k] = g; res(g); }, undefined, e => { console.error(e); res(null); })); }
+function makeCrewMesh(W) {
+  const k = Object.keys(CREW).find(x => CREW[x] === W), src = CREW3D[k];
+  if (!src) { crewLoad(k).then(() => { if (ally && ally.crew === k && !ally.mesh.userData.crew3d) { ally.cfgKey = ''; allyEnsure(); } }); }
+  const m = T.SkeletonUtils.clone((src || KN3D).scene); m.scale.setScalar(KSCALE); const g = new T.Group(); blob(g, .5); g.add(m);
+  const mats = [];
+  m.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; if (!src) { o.visible = false; return; } o.castShadow = true;
+    const q = new T.MeshStandardMaterial({ vertexColors: true, skinning: true, roughness: .78, metalness: 0 }); q.userData.e = 0; o.material = q; mats.push(q); });
+  const mixer = new T.AnimationMixer(m), A = {}, w = {}; for (const c of KN3D.animations) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A[c.name] = a; w[c.name] = 0; }
+  // 손에 든 것: 서류가방 / 서류철 / 텀블러
+  const L = W.look, M = (c, r = .6, met = 0) => { const q = stdM(c, met, r); q.userData.e = 0; mats.push(q); return q; };
+  if (src) { const S = sock(m, 'RightHand'), h = JP('RightHand'); if (S) { const x = h.x - .1, y = h.y - .02;
+    if (L.prop === 'case') { S.add(pc(gBox(.09, .3, .42), M(0x3a2010, .45), [x, y - .2, h.z])); S.add(pc(gBox(.095, .02, .43), M(0x2a160a, .5), [x, y - .07, h.z])); S.add(pc(gTor(.05, .012), M(0x2a160a, .5), [x, y - .02, h.z], [0, Math.PI / 2, 0])); for (const dz of [-.12, .12]) S.add(pc(gBox(.1, .03, .03), M(0xd8b060, .3, .8), [x, y - .08, h.z + dz])); }
+    else if (L.prop === 'paper') { S.add(pc(gBox(.3, .03, .24), M(0x2a5aa8, .5), [x + .02, y - .05, h.z])); S.add(pc(gBox(.28, .025, .22), M(0xf4f0e4, .8), [x + .02, y - .025, h.z])); }
+    else if (L.prop === 'cup') { S.add(pc(gCyl(.045, .038, .17), M(0xf2f2f2, .35), [x, y + .03, h.z])); S.add(pc(gCyl(.05, .05, .03), M(0x2a6ad8, .4), [x, y + .13, h.z])); S.add(pc(gCyl(.047, .047, .06), M(0x8a5a38, .8), [x, y + .01, h.z])); } } }
+  g.userData = { kind: 'mixamo', inner: m, mixer, A, w, mats, phase: 0, lastAtk: null, setWeapon() {}, crew3d: !!src };
+  return g;
+}
+// 회사 동료 싸움: 공격 방법·기술이 사람마다 다름. true 면 이번 틀은 여기서 처리함
+function crewFight(a, tg, dt) {
+  const W = CREW[a.crew], p = a.mesh.position, pp = pl.mesh.position, now = performance.now() / 1000;
+  a.s1 = (a.s1 == null ? 3 : a.s1) - dt; a.s2 = (a.s2 == null ? 4 : a.s2) - dt; if (a.guardT > 0) a.guardT -= dt;
+  const V = k => Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * k)), hit = (o, v) => { if (o.dead) return; hitMonster(o, v, false, 'ally'); if (o.dead) allyKill(); };
+  if (a.s2 <= 0) { // 돕는 기술
+    if (a.crew === 'lee') { const nP = mons.filter(m => !m.dead && Math.hypot(m.mesh.position.x - pp.x, m.mesh.position.z - pp.z) < 4).length;
+      if (nP >= 3 || (pl.hp < P.s.maxHp * .5 && nP)) { a.s2 = 14; mons.forEach(m => { if (!m.dead && !m.boss && dist(m, a) < 8) { m.tauntA = now + 4; m.aggro = true; } }); a.guardT = 4;
+        shock(p, 0xffc060, 6, .5); flashAt(p, 0xffc060, 4, .4, 1.6); pillar(p, 0xffd080, 1, 3.5, .4); glowDecal(p, 0xffc060, 2, 4, .5); allySay(pick(['다들 이리 와!', '집합!', '내 앞으로 줄 서!']), 2.5); } }
+    else if (a.crew === 'jang') { if (pl.hp < P.s.maxHp * .55) { a.s2 = 12; const h = Math.round(P.s.maxHp * .25); pl.hp = Math.min(P.s.maxHp, pl.hp + h); num(pp, '+' + h, '#7dff8a'); ring(pp, 0x7aff9a, 2); glowDecal(pp, 0x7aff9a, 1.6, 1, .7); burst(pp, 0xa0ffb0, 14, { spd: 3, up: 4, y: 1, life: .8 }); a.castT = .35;
+        allySay(pick(['부장님, 이거 드세요. 야근 수당입니다.', '치료하겠습니다. 잠깐만요.', '무리하지 마세요, 부장님.']), 3); } }
+    else if (a.crew === 'park') { if (mons.some(m => !m.dead && m.aggro && dist(m, pl) < 9)) { a.s2 = 22; pl.cryT = Math.max(pl.cryT || 0, 6); pl.cryMul = Math.max(pl.cryMul || 0, .15); flare(pp, 0xffc080, 2.4, .3, 1.4); sparks(pp, 0xffd8a0, 10, 4, 1.2); num(pp, '커피 +15%', '#ffd8a0');
+        allySay(pick(['부장님! 아아 한 잔 하고 하시죠!', '커피 배달 왔습니다!', '샷 추가했습니다!']), 3); } } }
+  if (a.act > 0) { a.act += dt / W.ad; a.moving = false; if (tg) face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
+    if (a.act >= .5 && !a.hitDone) { a.hitDone = true; if (tg && !tg.dead) { const q = tg.mesh.position, fa = Math.atan2(q.x - p.x, q.z - p.z);
+      if (a.crew === 'lee') { if (dist(a, tg) < 2.8 + tg.r) { hit(tg, V(1.3)); mons.forEach(o => { if (o.dead || o === tg) return; const dx = o.mesh.position.x - p.x, dz = o.mesh.position.z - p.z; if (Math.hypot(dx, dz) > 2.7 + o.r || Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz) - fa), Math.cos(Math.atan2(dx, dz) - fa))) > 1.1) return; hit(o, V(.8)); });
+          slashArc(p, fa, 2.7, 1.1, 0xd8b070, { w: .6, dur: .25 }); sparks(q, 0xffc070, 8, 6, 1); shakeT = Math.max(shakeT, .1); snd('swing', .7); } }
+      else if (a.crew === 'jang') { const tp = mgTip(a), fb = Math.atan2(q.x - tp.x, q.z - tp.z), n = a.combo === 2 ? 3 : 1; for (let i = 0; i < n; i++) mgProj(tp.x, tp.y, tp.z, fb + (i - (n - 1) / 2) * .16, { col: 0xf4f0e0, sz: 1.1, spd: 20, len: 9, ally: V(n > 1 ? .75 : 1), drop: -.08 }); snd('swing', .3); }
+      else if (a.crew === 'park') { if (dist(a, tg) < 2.2 + tg.r) { hit(tg, V(1)); slashArc(p, fa, 1.8, .5, 0xffd8a0, { w: .3, dur: .15 }); sparks(q, 0xffe0b0, 5, 5, 1); later(.12, () => { if (ally && !tg.dead && dist(ally, tg) < 2.4 + tg.r) { hit(tg, V(.5)); sparks(tg.mesh.position, 0xffe0b0, 4, 4, 1); } }); } } } }
+    if (a.act >= 1) a.act = 0; return true; }
+  if (!tg) return false;
+  const d = dist(a, tg), q = tg.mesh.position, fa = Math.atan2(q.x - p.x, q.z - p.z);
+  if (a.crew === 'park' && a.s1 <= 0 && d > 2.5 && d < 8 && los(p.x, p.z, q.x, q.z, .1)) { // 돌진 보고
+    const ex = q.x - Math.sin(fa) * (tg.r + .7), ez = q.z - Math.cos(fa) * (tg.r + .7); if (free(ex, ez, .4)) { a.s1 = W.s1cd; const sx = p.x, sz = p.z; a.act = .01; a.hitDone = true; face(a, q.x - p.x, q.z - p.z);
+      addTfx(null, .18, k => { if (!ally) return; p.x = sx + (ex - sx) * k; p.z = sz + (ez - sz) * k; if (Math.random() < .6) dustRing(p, .4, 2); }, () => { if (!ally || tg.dead) return; hit(tg, V(1.8)); slashArc(p, fa, 2, .45, 0xffe0a0, { w: .45, dur: .2 }); flare(q, 0xffe0a0, 2.2, .15, 1); sparks(q, 0xffe0a0, 10, 7, 1); });
+      allySay(pick(['보고드립니다!', '제가 갈게요!']), 1.5); return true; } }
+  if (d < W.reach + tg.r && (W.reach < 3 || d < 2.2 || los(p.x, p.z, q.x, q.z, .05))) { a.path = null; a.moving = false; face(a, q.x - p.x, q.z - p.z);
+    const near = mons.filter(m => !m.dead && dist(m, a) < 3.2).length;
+    if (a.crew !== 'park' && a.s1 <= 0 && (near >= 2 || tg.elite || tg.named || tg.boss)) { a.s1 = W.s1cd;
+      if (a.crew === 'lee') { a.act = .01; a.hitDone = true; a.castT = .4; later(.4, () => { if (!ally || ally.down > 0) return; const c = { x: p.x + Math.sin(fa) * 1.2, z: p.z + Math.cos(fa) * 1.2 };
+          mons.forEach(o => { if (!o.dead && Math.hypot(o.mesh.position.x - c.x, o.mesh.position.z - c.z) < 3.2 + o.r) { hit(o, V(1.9)); if (!o.boss) o.stunT = Math.max(o.stunT || 0, 1.2); } });
+          impact(c, 0xffb060, 3); crack(c, 1.6, 3); shock(c, 0xffd080, 3.6, .45); shakeT = Math.max(shakeT, .3); allySay('반려!', 1.5); }); }
+      else { a.castT = .4; const c = { x: q.x, z: q.z }; later(.3, () => { if (!ally || ally.down > 0) return; curseAt(c, 3.2, 5, .25, { slow: 2 }); mgBurst(c, 0, 2.6, 0x9ad0ff, { ally: V(1.5) }); glowDecal(c, 0x9ad0ff, 2.8, 5, .45); shock(c, 0x9ad0ff, 3.2, .4); allySay(pick(['전원 회의실로 모이세요.', '회의 소집합니다.']), 2); }); } }
+    else if (a.atkT <= 0) { a.atkT = a.iv; a.act = .01; a.hitDone = false; a.combo = ((a.combo || 0) + 1) % 3; } }
+  else { if ((a.repath -= dt) <= 0) { a.repath = .35; pathTo(a, q.x, q.z, 1200); } followPath(a, dt, a.spd * W.spdk); }
+  return true;
+}
+// 1막에서 만나기: 몬스터에 둘러싸인 낯익은 사람 → 주변을 정리하고 말 걸면 합류
+function crewExtras() { const R = P.run; if (!R || P.floor === -1 || R.df || R.trial || R.hid != null) return; const M = curMap(); if (!M) return; P.crew = P.crew || {};
+  for (const k in CREW) { const W = CREW[k]; if (W.map !== M.n || P.crew[k]) continue;
+    const r = rooms[Math.max(1, Math.floor(rooms.length * .55))]; let x = r.cx * TS, z = r.cy * TS; if (!free(x, z, .6)) { const q = roomPt(r); x = q.x; z = q.z; }
+    crewLoad(k); const g = makeCrewMesh(W), ent = { mesh: g, moving: false, act: 0, wt: W.wt, walkT: 0, combo: 0, hitT: 0, sk: null };
+    const n = mapObj('??? 낯익은 사람', x, z, g, o => crewMeet(k, o)); n.tick = dt => { animate(ent, dt); const pp = pl.mesh.position; ent.mesh.rotation.y = Math.atan2(pp.x - x, pp.z - z); };
+    if (!CREW3D[k]) crewLoad(k).then(() => { if (!npcs.includes(n)) return; levelGroup.remove(n.mesh); const g2 = makeCrewMesh(W); g2.position.set(x, 0, z); levelGroup.add(g2); n.mesh = ent.mesh = g2; });
+    const types = ACTS[0].mons.filter(t => !MON[t].swarm); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28, mx = x + Math.sin(a) * 3, mz = z + Math.cos(a) * 3; if (free(mx, mz, .5)) spawn(pick(types), mx, mz, i === 0); } } }
+function crewMeet(k, n) { const W = CREW[k];
+  if (mons.some(m => !m.dead && Math.hypot(m.mesh.position.x - n.pos.x, m.mesh.position.z - n.pos.z) < 9)) { say('주변 몬스터부터 정리하자', 3); return; }
+  cine(W.meet, { x: n.pos.x, z: n.pos.z }, () => { P.crew = P.crew || {}; P.crew[k] = 1; const q = { x: n.pos.x, z: n.pos.z }; dropObj(n); const C = allyCfg(); C.who = k; C.on = 1; save(); allyEnsure();
+    if (ally) { ally.mesh.position.set(q.x, 0, q.z); allyTalk('enter', true); } banner(`${W.n} 합류`); msg(`<span class="rg">${W.n}</span> 합류 — 동료 창에서 함께 다닐 사람을 바꿀 수 있습니다.`); shock(q, 0xffd080, 3, .5); });
+}
+function allyStats() { if (!ally) return; const C = allyP(), s = calcStats(allyGear(), true), r = ally.hp / (ally.maxHp || 1); ally.s = s; // 동료가 입은 장비로 계산
+  ally.maxHp = Math.round(s.maxHp * C.hpm); ally.hp = Math.max(1, Math.min(ally.maxHp, r * ally.maxHp)); ally.dmg = [s.min * C.dm, s.max * C.dm]; ally.armor = s.armor; ally.crit = s.crit; ally.iv = Math.max(.55, s.interval * 1.1) * (crewOf() ? { lee: 1.45, jang: 1, park: .62 }[allyCfg().who] : 1); ally.spd = P.s.move * .95; const w = allyGear().weapon, wt = crewOf() ? crewOf().wt : (w && w.wt) || 'ss'; if (ally.wt !== wt) { ally.wt = wt; ally.mesh.userData.lastAtk = null; } }
 // 동료 장비: 주인공과 같은 칸. 처음엔 기본 장비(auto), auto 는 레벨이 5 넘게 앞서면 새것으로. 좋은 건 가방에서 넘겨줌
 function allyGear() {
   const C = allyCfg(), lv = clampLv(P.lvl);
@@ -5722,7 +5822,7 @@ function allyGear() {
   [['weapon', 'ss'], ['armor'], ['helm']].forEach(([k, w]) => { const it = C.eq[k]; if (it && it.auto && lv - it.ilvl >= 5) { const n = makeItem(lv, 0, k, 0, w); n.auto = 1; C.eq[k] = n; } });
   return C.eq;
 }
-const allyKey = () => { const C = allyCfg(), e = allyGear(); return C.per + C.col + '/' + ['weapon', 'armor', 'helm', 'gloves', 'boots'].map(k => e[k] ? e[k].name + e[k].r : '').join('|'); };
+const allyKey = () => { const C = allyCfg(), e = allyGear(); return (crewOf() ? 'crew:' + C.who + '/' : C.per + C.col + '/') + ['weapon', 'armor', 'helm', 'gloves', 'boots'].map(k => e[k] ? e[k].name + e[k].r : '').join('|'); };
 function makeAllyMesh(col) {
   const m = T.SkeletonUtils.clone(KN3D.scene); m.scale.setScalar(KSCALE); const g = new T.Group(); blob(g, .5); g.add(m); const mats = [];
   m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; });
@@ -5736,11 +5836,11 @@ function makeAllyMesh(col) {
 }
 function allyEnsure() {
   if (!allyOn() || !KN3D || state === 'title') { allyRemove(); return; }
-  const C = allyCfg(); if (ally && ally.cfgKey === allyKey()) { ally.el.firstChild.textContent = C.name; return; } allyRemove();
-  const mesh = makeAllyMesh(ALLY_COLS[C.col] || ALLY_COLS[0]); scene.add(mesh);
-  const el = document.createElement('div'); el.className = 'lbl ally'; el.innerHTML = `<span></span><i><b></b></i>`; el.firstChild.textContent = C.name; $('labels').appendChild(el);
+  const C = allyCfg(); if (ally && ally.cfgKey === allyKey()) { ally.el.firstChild.textContent = allyName(); return; } allyRemove();
+  const W = crewOf(), mesh = W ? makeCrewMesh(W) : makeAllyMesh(ALLY_COLS[C.col] || ALLY_COLS[0]); scene.add(mesh);
+  const el = document.createElement('div'); el.className = 'lbl ally'; el.innerHTML = `<span></span><i><b></b></i>`; el.firstChild.textContent = allyName(); $('labels').appendChild(el);
   el.style.pointerEvents = 'none'; // 이름표 눌러 대화창 열리던 것: 이동하다 자꾸 눌려서 뺌 (대화는 💬 단추로)
-  ally = { mesh, r: .45, hp: 1, maxHp: 1, sk: null, act: 0, combo: 0, atkT: 0, castT: 0, hitT: 0, path: null, repath: 0, rt: 0, skT: 3, healT: 4, down: 0, cmd: 'auto', cmdT: 0, pots: 2, el, bub: null, chatT: 8, cfgKey: allyKey(), kills: 0 };
+  ally = { mesh, r: .45, hp: 1, maxHp: 1, sk: null, act: 0, combo: 0, atkT: 0, castT: 0, hitT: 0, path: null, repath: 0, rt: 0, skT: 3, healT: 4, down: 0, cmd: 'auto', cmdT: 0, pots: 2, el, bub: null, chatT: 8, cfgKey: allyKey(), kills: 0, crew: W ? C.who : null };
   allyStats(); ally.hp = ally.maxHp; allyPlace();
 }
 function allyRemove() { if (!ally) return; scene.remove(ally.mesh); ally.el.remove(); if (ally.bub) ally.bub.el.remove(); ally = null; }
@@ -5750,10 +5850,10 @@ let chatLog = [];
 function allySay(text, dur = 4, id) {
   if (!ally || !text) return; if (ally.bub) ally.bub.el.remove();
   const el = document.createElement('div'); el.className = 'say allys'; el.textContent = text; $('labels').appendChild(el); ally.bub = { el, t: dur };
-  chatPush(allyCfg().name, text, 'a', id);
+  chatPush(allyName(), text, 'a', id);
 }
 function allyTalk(ev, force) {
-  if (!ally || ally.down > 0 && ev !== 'down') return; const C = ALLY_PER[allyCfg().per], L = C.L[ev]; if (!L || !L.length) return;
+  if (!ally || ally.down > 0 && ev !== 'down') return; const C = allyP(), L = C.L[ev]; if (!L || !L.length) return;
   const now = performance.now() / 1000; if (!force && ally.lastT && now - ally.lastT < 6) return; ally.lastT = now; ally.chatT = C.chat * rnd(.7, 1.3); allySay(pick(L));
 }
 function chatPush(who, text, k, id) { if (k === 'a' && !id) id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); chatLog.push({ who, text, k, id, t: performance.now() }); if (chatLog.length > 30) chatLog.shift(); chatDraw(); if (k !== 'sys') chatKeep(who, text, k, id); }
@@ -5798,14 +5898,14 @@ function chatSend(text) {
     near: mons.filter(m => !m.dead && dist(m, pl) < 9).length, quest: q ? q.n + ' — ' + String(q.d || '').replace(/<[^>]+>/g, '') : '', exit: exitDir() + (stairs && stairs.locked ? ' (아직 닫힘)' : ''), hist };
   if (ally.bub) ally.bub.el.remove(); { const el = document.createElement('div'); el.className = 'say allys'; el.textContent = '…'; $('labels').appendChild(el); ally.bub = { el, t: 30 }; }
   const ac = new AbortController(); setTimeout(() => ac.abort(), 50000);
-  fetch('/api/game/ally', { method: 'POST', signal: ac.signal, headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ name: C.name, per: C.per, msg: text, ctx }) })
+  fetch('/api/game/ally', { method: 'POST', signal: ac.signal, headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ name: allyName(), per: allyPerKey(), msg: text, ctx }) })
     .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
       if (!ally) return; allySay(j.say, 5, j.id);
       if (j.act && !acted) { if (j.act === 'attack') { ally.cmd = 'auto'; ally.rt = 0; } else if (j.act === 'retreat') { ally.cmd = 'retreat'; ally.cmdT = 5; ally.tgt = null; } else if (j.act === 'follow' || j.act === 'wait') { ally.cmd = j.act; if (j.act === 'wait') ally.path = null; } }
     }).catch(() => { if (ally && ally.bub && ally.bub.el.textContent === '…') { ally.bub.el.remove(); ally.bub = null; } chatLocal(text, false, true); });
 }
 function chatLocal(text, silent, replyOnly) {
-  const C = ALLY_PER[allyCfg().per], per = allyCfg().per, t = text.replace(/\s/g, ''), has = (...w) => w.some(x => t.includes(x));
+  const C = allyP(), per = allyPerKey(), t = text.replace(/\s/g, ''), has = (...w) => w.some(x => t.includes(x));
   const R = (o) => { if (silent) return; const v = typeof o === 'string' ? o : (o[per] || o.all); let L = Array.isArray(v) ? v : [v]; if (L.length > 1) L = L.filter(x => x !== ally.lastLoc) ; const x = pick(L.length ? L : [v].flat()); ally.lastLoc = x; ally.lastTopic = topic; setTimeout(() => allySay(x), 500); };
   let topic = '';
   const M = (P.floor === -1 ? '쉼터' : (curMap() || {}).n) || '여기', hp = Math.round(ally.hp / ally.maxHp * 100), q = curQ(), G = allyGear(), nG = EQ_SLOTS.filter(k => G[k] && !G[k].auto).length;
@@ -5830,7 +5930,7 @@ function chatLocal(text, silent, replyOnly) {
     const lock = stairs.locked ? ' 근데 아직 닫혀 있어.' : ''; return R({ brave: `출구는 ${dir}이야!${lock}`, guard: `나가는 길은 ${dir}입니다.${lock}`, joker: `${dir}! 내비게이션 수수료는 나중에~${lock}`, hunter: `${dir}.${lock}` }); }
   if (has('고마', '수고', '잘했', '최고', '굿', '나이스')) return R({ brave: '하하! 당연하지!', guard: '별말씀을요.', joker: '칭찬은 고래도 춤추게 한대. 나 지금 춤춤.', hunter: '…그래.' });
   if (has('안녕', '하이', 'ㅎㅇ', '반가')) return R({ brave: '어이! 오늘도 한판 하자!', guard: '안녕하세요. 오늘도 함께하겠습니다.', joker: '하이~ 오늘 출근 잘했어?', hunter: '…왔나.' });
-  if (has('이름', '누구', '너뭐')) return R({ all: [`나? ${allyCfg().name}. ${C.n}이라고 불러.`] });
+  if (has('이름', '누구', '너뭐')) return R({ all: [crewOf() ? `${allyName()}. 김 부장, 설마 잊은 건 아니지?` : `나? ${allyCfg().name}. ${C.n}이라고 불러.`] });
   if (has('심심', '농담', '웃겨', '재밌')) return R({ joker: ['부장님이 던전에 오면? …던전이 퇴근함.', '몬스터가 왜 줄 서 있게? 번호표 뽑았대.'], all: ['농담은 저 수다쟁이한테나 해.', '…싸움이나 하자.'] });
   if (has('집', '돌아', '현실', '회사', '출근', '퇴근', '월요일')) return R({ brave: '돌아갈 길? 끝판왕 때려잡으면 열리겠지!', guard: '꼭 돌아가실 수 있을 겁니다. 제가 돕겠습니다.', joker: '돌아가면 월요일이야… 천천히 가자.', hunter: '끝까지 가면 답이 있다.' });
   if (has('대답', '못알아', '말귀', '바보', '멍청', '답답', '이상해', '왜그래', '로봇', '대화가안', '말이안')) { topic = 'dumb'; return R({ brave: ['미안! 머리보단 몸이 먼저라서!', '말보다 칼이 빠른 편이라… 하하.', '쉬운 말로 해 줘! 따라와, 공격, 후퇴 그런 거!'], guard: ['송구합니다. 아직 배우는 중입니다.', '제가 부족했습니다. 짧게 말씀해 주시면 더 잘 알아듣습니다.', '죄송합니다. 따라와·공격·기다려 같은 말은 확실히 알아듣습니다.'], joker: ['헉 들켰다… 사실 나 신입이야. 수습 기간 봐 줘~', '내 머리가 8비트라 그래. 짧게 말해 주면 잘해!', '야근 3일째라 그래… 말 대신 몸으로 보여 줄게!', '대답 못 하는 게 더 많다니… 팩트라 반박을 못 하겠네 ㅋㅋ'], hunter: ['…말은 서툴다.', '짧게 말해라.', '…싸움으로 보여 주지.'] }); }
@@ -5854,12 +5954,13 @@ function chatLocal(text, silent, replyOnly) {
 // 몬스터가 누구를 노릴지: 동료가 훨씬 가깝거나 동료에게 맞았으면 동료
 function monTarget(m) {
   if (mins.length && !m.boss && !m.d.ranged) { if (m.tauntT > 0 && m.tauntBy && !m.tauntBy.dead) return m.tauntBy; let b = null, bd = 1e9; for (const n of mins) { if (n.riseT > 0) continue; const d = dist(m, n); if (d < bd) { bd = d; b = n; } } if (b && bd < 2.6 && bd < dist(m, pl) * .8) return b; }
+  if (ally && ally.down <= 0 && !m.boss && m.tauntA > performance.now() / 1000) return ally; // 이 이사 '집합!'
   if (!ally || ally.down > 0 || m.boss) return pl;
   const da = dist(m, ally), dp = dist(m, pl); if (m.lastBy === 'ally' && da < dp * 1.4) return ally; return da < dp * .75 ? ally : pl;
 }
 function hurtAlly(dmg, src) {
   if (!ally || ally.down > 0 || state !== 'play') return;
-  dmg = Math.max(1, Math.round(dmg * 60 / (60 + ally.armor))); ally.hp -= dmg; ally.hitT = .24; flash(ally, 0x661010); num(ally.mesh.position, dmg, '#ffa070');
+  dmg = Math.max(1, Math.round(dmg * 60 / (60 + ally.armor) * (ally.guardT > 0 ? .5 : 1))); ally.hp -= dmg; ally.hitT = .24; flash(ally, 0x661010); num(ally.mesh.position, dmg, '#ffa070');
   if (ally.hp < ally.maxHp * .3) allyTalk('low');
   if (ally.hp <= 0) { ally.hp = 0; ally.down = 9; ally.path = null; ally.act = 0; allyTalk('down', true); }
 }
@@ -5869,7 +5970,7 @@ function allyLabel(dt) {
   if (ally.bub) { ally.bub.t -= dt; if (ally.bub.t <= 0) { ally.bub.el.remove(); ally.bub = null; } else { const [bx, by] = toScreen(ally.mesh.position, 4.1); ally.bub.el.style.left = bx + 'px'; ally.bub.el.style.top = by + 'px'; ally.bub.el.style.display = ok ? '' : 'none'; } }
 }
 function updateAlly(dt) {
-  if (!ally) return; const a = ally, p = a.mesh.position, pp = pl.mesh.position, C = ALLY_PER[allyCfg().per];
+  if (!ally) return; const a = ally, p = a.mesh.position, pp = pl.mesh.position, C = allyP();
   if ((a.stT = (a.stT || 0) - dt) <= 0) { a.stT = 2; allyStats(); }
   allyLabel(dt);
   if (a.down > 0) { a.down -= dt; animate(a, dt); if (a.down <= 0) { a.hp = a.maxHp * .5; allyPlace(); allyTalk('revive', true); } return; }
@@ -5877,7 +5978,7 @@ function updateAlly(dt) {
   if (state !== 'play') { a.moving = false; animate(a, dt); return; }
   a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .006 * dt);
   if (a.hp < a.maxHp * .35 && a.pots > 0) { a.pots--; a.hp = Math.min(a.maxHp, a.hp + a.maxHp * .5); ring(p, 0xff4040, 1.2); allyTalk('pot'); }
-  if (C.heal && (a.healT -= dt) <= 0 && pl.hp < P.s.maxHp * .5) { a.healT = 12; pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * .25); a.castT = .35; ring(pp, 0x7aff9a, 2); burst(pp, 0xa0ffb0, 14, { spd: 3, up: 4, y: 1, life: .8 }); allyTalk('heal', true); }
+  if (C.heal && !a.crew && (a.healT -= dt) <= 0 && pl.hp < P.s.maxHp * .5) { a.healT = 12; pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * .25); a.castT = .35; ring(pp, 0x7aff9a, 2); burst(pp, 0xa0ffb0, 14, { spd: 3, up: 4, y: 1, life: .8 }); allyTalk('heal', true); }
   if (pl.hp < P.s.maxHp * .3 && (a.warnT = (a.warnT || 0) - dt) <= 0) { a.warnT = 15; allyTalk('plow', true); }
   if (a.castT > 0) a.castT -= dt;
   if (a.cmd === 'retreat' && (a.cmdT -= dt) <= 0) a.cmd = 'auto';
@@ -5889,7 +5990,8 @@ function updateAlly(dt) {
     a.tgt = best; }
   const tg = a.tgt && !a.tgt.dead ? a.tgt : null;
   a.atkT -= dt; a.skT -= dt;
-  if (a.act > 0) { const MGA = a.wt === 'mg' || a.wt === 'sm'; a.act += dt / (a.wt === 'gs' ? .75 : a.wt === 'gun' ? (a.combo === 2 ? .8 : .4) : MGA ? (a.combo === 2 ? .75 : .5) : .5); a.moving = false; if (tg) face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
+  if (a.crew && crewFight(a, tg, dt)) { }
+  else if (a.act > 0) { const MGA = a.wt === 'mg' || a.wt === 'sm'; a.act += dt / (a.wt === 'gs' ? .75 : a.wt === 'gun' ? (a.combo === 2 ? .8 : .4) : MGA ? (a.combo === 2 ? .75 : .5) : .5); a.moving = false; if (tg) face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
     if (MGA && a.act >= .5 && !a.hitDone) { a.hitDone = true; if (tg) { const v = Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * (C.hunt && (tg.elite || tg.named || tg.boss) ? 1.25 : 1))), q = tg.mesh.position, tp = mgTip(a), fa = Math.atan2(q.x - tp.x, q.z - tp.z), sm = a.wt === 'sm'; // 동료 지팡이: 마력탄 두 발 → 터지는 구슬
       flashAt(tp, sm ? 0x7aff9a : 0x9ab8ff, 2, .12, tp.y);
       if (a.combo === 2) { mgProj(tp.x, tp.y, tp.z, fa, { col: sm ? 0xb060ff : 0xb08aff, sz: 1.6, spd: 16, len: Math.min(9, Math.hypot(q.x - tp.x, q.z - tp.z) + .4), drop: -.1, onEnd: c => { if (!ally) return; mgBurst(c, 0, 1.8, sm ? 0xb060ff : 0xb08aff, { ally: Math.round(v * 1.4) }); if (sm) curseAt(c, 1.8, 3, .1); } }); snd('cannon', .15); }
@@ -5913,7 +6015,7 @@ function updateAlly(dt) {
     else { if ((a.repath -= dt) <= 0) { a.repath = .35; pathTo(a, tg.mesh.position.x, tg.mesh.position.z, 1200); } followPath(a, dt, a.spd); } }
   else if (a.cmd !== 'wait' && !allyCfg().nl && allyLoot(a, dt, dpl)) { }
   else if (a.cmd === 'lead') { // 길잡이: 목표로 걸어가되, 내가 멀어지면 멈춰서 부름
-    const tg = gTg, LN = { brave: ['여기야!', '빨리 와!', '이쪽이라고!'], guard: ['이쪽입니다.', '서두르세요.', '여기예요.'], joker: ['여기야~', '빨리 와~', '형 길 잃었어? 이쪽~'], hunter: ['여기.', '빨리.', '이쪽이다.'] }[allyCfg().per] || ['여기야~', '빨리 와~'];
+    const tg = gTg, LN = { brave: ['여기야!', '빨리 와!', '이쪽이라고!'], guard: ['이쪽입니다.', '서두르세요.', '여기예요.'], joker: ['여기야~', '빨리 와~', '형 길 잃었어? 이쪽~'], hunter: ['여기.', '빨리.', '이쪽이다.'] }[allyPerKey()] || ['여기야~', '빨리 와~'];
     if (!tg) { a.cmd = 'auto'; }
     else if (Math.hypot(tg.x - p.x, tg.z - p.z) < 2.6) { a.moving = false; a.path = null; if (dpl < 4) { a.cmd = 'auto'; allySay(pick(['다 왔어!', '여기야, 도착~', '여기다.']), 3); } else if ((a.callT -= dt) <= 0) { a.callT = 4; allySay(pick(LN), 2.5); } }
     else if (dpl > 7) { a.moving = false; a.path = null; a.mesh.rotation.y = Math.atan2(pp.x - p.x, pp.z - p.z); if ((a.callT -= dt) <= 0) { a.callT = 4; allySay(pick(LN), 2.5); } } // 기다리며 부르기
@@ -5930,7 +6032,7 @@ function allyWearIt(it) {
   const G = allyGear(), sl = it.slot === 'ring' ? (!G.ring ? 'ring' : !G.ring2 ? 'ring2' : iVal(G.ring) <= iVal(G.ring2) ? 'ring' : 'ring2') : it.slot;
   if (!EQ_SLOTS.includes(sl) || it.ilvl > P.lvl) return false; const cur = G[sl];
   if (cur && iVal(it) <= iVal(cur) * 1.001) return false;
-  G[sl] = it; allyStats(); allyEnsure(); msg(`<span class="rg">${esc(allyCfg().name)}</span>: 제 몫으로 <span class="r${it.r}">${esc(itName(it))}</span>을(를) 주워 입었습니다.`);
+  G[sl] = it; allyStats(); allyEnsure(); msg(`<span class="rg">${esc(allyName())}</span>: 제 몫으로 <span class="r${it.r}">${esc(itName(it))}</span>을(를) 주워 입었습니다.`);
   if (it.r >= 2) allyTalk('loot', true); save(); return true;
 }
 function allyOwnLoot(m) { // 몬스터가 쓰러질 때 동료 몫 굴림 (내 몫과 따로)
@@ -5943,7 +6045,7 @@ function allyOwnLoot(m) { // 몬스터가 쓰러질 때 동료 몫 굴림 (내 �
 function allyLoot(a, dt, dpl) {
   const p = a.mesh.position, pp = pl.mesh.position;
   if (!a.lt || a.lt.mesh.parent !== scene || a.lt.skip) { a.lt = null; if (dpl > 9) return false; let bs = 7;
-    drops.forEach(d => { if (d.skip || d.kind === 'item') return; const ds = Math.hypot(d.pos.x - p.x, d.pos.z - p.z); if (ds < bs && Math.hypot(d.pos.x - pp.x, d.pos.z - pp.z) < 10) { bs = ds; a.lt = d; } }); }
+    drops.forEach(d => { if (d.skip || d.kind === 'item' && !(a.crew === 'park' && d.data.r >= 2 && !d.fly)) return; const ds = Math.hypot(d.pos.x - p.x, d.pos.z - p.z); if (ds < bs && Math.hypot(d.pos.x - pp.x, d.pos.z - pp.z) < 10) { bs = ds; a.lt = d; } }); }
   const d = a.lt; if (!d) return false;
   if (Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < .9) { a.lt = null; a.path = null; a.moving = false; const k = d.kind, r = d.data && d.data.r;
     if (!takeDrop(d)) { d.skip = 1; return false; } return true; }
@@ -5955,14 +6057,17 @@ function allyPanel(show) {
   const d = $('allyp'); if (!show) { d.style.display = 'none'; return; } const C = allyCfg(); d.style.display = 'grid';
   d.innerHTML = `<div class="ap"><div class="aph"><b>동료</b><button class="x" id="apx">✕</button></div>
     <label class="apon"><input type="checkbox" id="apon" ${C.on ? 'checked' : ''}> 함께 다니기</label>
-    <div class="apr"><span>이름</span><input id="apn" maxlength="8" value="${esc(C.name)}"></div>
+    <div class="apr"><span>누구와</span></div><div class="apg">${['han', ...Object.keys(CREW)].map(k => { const W = CREW[k], got = k === 'han' || (P.crew || {})[k], on = (crewOf() ? C.who : 'han') === k;
+      return `<button class="apc ${on ? 'on' : ''}" ${got ? `data-crew="${k}"` : 'disabled'}><b>${k === 'han' ? esc(C.name) + ' (기사)' : got ? W.n : '??? 낯익은 사람'}</b><small>${k === 'han' ? '이름·성향·옷 색을 고르는 기사. 장비가 겉모습에 보임' : got ? W.role : W.hint + '에서 만날 수 있음'}</small></button>`; }).join('')}</div>
+    ${crewOf() ? '' : `<div class="apr"><span>이름</span><input id="apn" maxlength="8" value="${esc(C.name)}"></div>
     <div class="apr"><span>성향</span></div><div class="apg">${Object.entries(ALLY_PER).map(([k, v]) => `<button class="apc ${C.per === k ? 'on' : ''}" data-per="${k}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>
-    <div class="apr"><span>옷 색</span><div class="apcol">${ALLY_COLS.map((c, i) => `<button class="${C.col === i ? 'on' : ''}" data-col="${i}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div></div>
+    <div class="apr"><span>옷 색</span><div class="apcol">${ALLY_COLS.map((c, i) => `<button class="${C.col === i ? 'on' : ''}" data-col="${i}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div></div>`}
     ${ally ? `<div class="apr"><span>능력</span></div><div class="apst2">${(() => { const q = ally.s || {}, r = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`; return r('생명력', `${Math.round(ally.hp)} / ${ally.maxHp}`) + r('피해', `${Math.round(ally.dmg[0])}–${Math.round(ally.dmg[1])}`) + r('초당 공격', (1 / ally.iv).toFixed(2)) + r('방어', `${Math.round(ally.armor)} (−${Math.round(100 - 6000 / (60 + ally.armor))}%)`) + r('치명타', `${Math.round(ally.crit || 5)}%`) + r('회피', `${q.dodge || 0}%`) + r('물약', ally.pots + '개') + r('처치', ally.kills || 0); })()}</div><div class="apeqs">${EQ_SLOTS.filter(k => k !== 'weapon2').map(k => { const it = allyGear()[k]; return `<div class="q${it ? it.r : ''}" title="${SLOTN[k]}${it ? ' · ' + esc(itName(it)) : ''}">${it ? iconOf(it) : `<small>${SLOTN[k]}</small>`}</div>`; }).join('')}</div><button class="apgo" id="apgo">장비 보기·넘겨주기 (I 가방 → 동료)</button>` : ''}
     <div class="aptip">동료 이름표를 누르거나 💬 버튼으로 말을 걸 수 있습니다. "따라와", "공격", "기다려", "후퇴", "힐", "출구 어디?", "줍지 마", "주워" 같은 말을 알아듣습니다. 아이템은 각자 몫이 따로 떨어지고, 동료는 제 몫을 알아서 입습니다. 골드·물약은 주워 줍니다.</div></div>`;
   $('apx').onclick = () => allyPanel(false);
   $('apon').onchange = e => { C.on = e.target.checked ? 1 : 0; save(); allyEnsure(); if (ally) allyTalk('enter', true); };
-  $('apn').onchange = e => { C.name = (e.target.value || '').trim().slice(0, 8) || '한결'; save(); if (ally) ally.el.firstChild.textContent = C.name; };
+  d.querySelectorAll('[data-crew]').forEach(b => b.onclick = () => { C.who = b.dataset.crew === 'han' ? null : b.dataset.crew; save(); allyEnsure(); if (ally) allyTalk('enter', true); allyPanel(true); });
+  if ($('apn')) $('apn').onchange = e => { C.name = (e.target.value || '').trim().slice(0, 8) || '한결'; save(); if (ally) ally.el.firstChild.textContent = C.name; };
   d.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { C.per = b.dataset.per; save(); allyEnsure(); if (ally) allyTalk('enter', true); allyPanel(true); });
   if ($('apgo')) $('apgo').onclick = () => { allyPanel(false); invWho = 'ally'; if (!panelOpen || panelMode !== 'bag') togglePanel('bag'); else renderPanel(); };
   d.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { C.col = +b.dataset.col; save(); allyEnsure(); allyPanel(true); });
@@ -6414,7 +6519,7 @@ function renderBag() {
   const npc = panelMode === 'smith' ? '대장장이 길드' : panelMode === 'herb' ? '약초상' : panelMode === 'stash' ? '창고' : null;
   const dps = Math.round((s.min + s.max) / 2 / s.interval * (1 + s.crit / 100 * (s.critMul - 1)));
   const left = npc ? `<div class="hd2"><span class="nm">${npc}</span></div><div class="npcb">${npcSection()}</div>`
-    : `<div class="hd2"><span class="lvb">${P.lvl}</span><span class="nm">${AW ? esc(allyCfg().name) : '방랑 기사'}</span>${allyOn() ? `<span class="who"><b data-who="me" class="${AW ? '' : 'on'}">나</b><b data-who="ally" class="${AW ? 'on' : ''}">동료</b></span>` : `<span class="sub">· ${esc(zoneName(P.floor))}</span>`}</div>
+    : `<div class="hd2"><span class="lvb">${P.lvl}</span><span class="nm">${AW ? esc(allyName()) : '방랑 기사'}</span>${allyOn() ? `<span class="who"><b data-who="me" class="${AW ? '' : 'on'}">나</b><b data-who="ally" class="${AW ? 'on' : ''}">동료</b></span>` : `<span class="sub">· ${esc(zoneName(P.floor))}</span>`}</div>
     <div class="sheet"><div class="arch"></div><div class="stage" id="dollv"></div>
       <div class="scol l">${SK_L.map(k => sock(k)).join('')}</div><div class="scol r">${SK_R.map(k => sock(k)).join('')}</div>
       <div class="bot2">${sock('weapon', 'w')}<div class="med"><div class="md"><small>피해</small><b>${s.min.toLocaleString()}–${s.max.toLocaleString()}</b><span>초당 ${dps.toLocaleString()}</span></div><div class="md"><small>방어</small><b>${s.armor.toLocaleString()}</b><span>피해 −${Math.round(100 - 6000 / (60 + s.armor))}%</span></div><div class="md"><small>생명력</small><b>${s.maxHp.toLocaleString()}</b><span>마나 ${s.maxMp}</span></div></div></div>
@@ -6453,7 +6558,7 @@ function layoutPanel() { // 화면 높이에 맞춰 장비 칸·가방 칸 크�
 addEventListener('resize', () => { if (panelOpen) layoutPanel(); });
 function statsHTML2(s) {
   const row = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`, h = t => `<h4>${t}</h4>`;
-  const AWs = EQ() !== P.eq; return `<div class="nickh"><b>${AWs ? esc(allyCfg().name) + ' (동료)' : esc(P.nick || '순례자')}</b> · 레벨 ${P.lvl}${P.floor === -1 ? '<button class="sm" id="toTitle">캐릭터 선택</button>' : ''}</div><div class="st3">${h('공격')}${row('피해', `${s.min.toLocaleString()}–${s.max.toLocaleString()}`)}${row('초당 공격', (1 / s.interval).toFixed(2))}${row('치명타 확률', s.crit + '%')}${row('치명타 피해', '+' + Math.round((s.critMul - 1) * 100) + '%')}${row('스킬 피해', '+' + s.fire + '%')}${row('생명력 흡수', s.ls + '%')}
+  const AWs = EQ() !== P.eq; return `<div class="nickh"><b>${AWs ? esc(allyName()) + ' (동료)' : esc(P.nick || '순례자')}</b> · 레벨 ${P.lvl}${P.floor === -1 ? '<button class="sm" id="toTitle">캐릭터 선택</button>' : ''}</div><div class="st3">${h('공격')}${row('피해', `${s.min.toLocaleString()}–${s.max.toLocaleString()}`)}${row('초당 공격', (1 / s.interval).toFixed(2))}${row('치명타 확률', s.crit + '%')}${row('치명타 피해', '+' + Math.round((s.critMul - 1) * 100) + '%')}${row('스킬 피해', '+' + s.fire + '%')}${row('생명력 흡수', s.ls + '%')}
   ${h('방어')}${row('방어', s.armor.toLocaleString())}${row('받는 피해', '−' + Math.round(100 - 6000 / (60 + s.armor) * (1 - (s.dr || 0) / 100)) + '%')}${row('최대 생명력', s.maxHp.toLocaleString())}${row('초당 생명력', '+' + (.4 + s.regen).toFixed(1))}${row('회피 확률', (s.dodge || 0) + '%')}${row('막기 확률', s.block + '%')}${row('최대 마나', s.maxMp)}
   ${h('기타')}${row('재사용 대기', '−' + s.cdr + '%')}${row('이동 속도', '+' + s.speed + '%')}${row('골드 획득', '+' + s.gf + '%')}${row('최고 기록', P.dfo ? DIFF[Math.min(3, P.dfo)] + ' 열림' : '노멀')}</div>`;
 }
