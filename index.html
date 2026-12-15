@@ -5595,7 +5595,11 @@ function updateAlly(dt) {
     a.tgt = best; }
   const tg = a.tgt && !a.tgt.dead ? a.tgt : null;
   a.atkT -= dt; a.skT -= dt;
-  if (a.act > 0) { a.act += dt / (a.wt === 'gs' ? .75 : a.wt === 'gun' ? (a.combo === 2 ? .8 : .4) : .5); a.moving = false; if (tg) face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
+  if (a.act > 0) { const MGA = a.wt === 'mg' || a.wt === 'sm'; a.act += dt / (a.wt === 'gs' ? .75 : a.wt === 'gun' ? (a.combo === 2 ? .8 : .4) : MGA ? (a.combo === 2 ? .75 : .5) : .5); a.moving = false; if (tg) face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
+    if (MGA && a.act >= .5 && !a.hitDone) { a.hitDone = true; if (tg) { const v = Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * (C.hunt && (tg.elite || tg.named || tg.boss) ? 1.25 : 1))), q = tg.mesh.position, tp = mgTip(a), fa = Math.atan2(q.x - tp.x, q.z - tp.z), sm = a.wt === 'sm'; // 동료 지팡이: 마력탄 두 발 → 터지는 구슬
+      flashAt(tp, sm ? 0x7aff9a : 0x9ab8ff, 2, .12, tp.y);
+      if (a.combo === 2) { mgProj(tp.x, tp.y, tp.z, fa, { col: sm ? 0xb060ff : 0xb08aff, sz: 1.6, spd: 16, len: Math.min(9, Math.hypot(q.x - tp.x, q.z - tp.z) + .4), drop: -.1, onEnd: c => { if (!ally) return; mgBurst(c, 0, 1.8, sm ? 0xb060ff : 0xb08aff, { ally: Math.round(v * 1.4) }); if (sm) curseAt(c, 1.8, 3, .1); } }); snd('cannon', .15); }
+      else { mgProj(tp.x, tp.y, tp.z, fa, { col: sm ? 0x8aff9a : 0x8ab4ff, sz: 1, spd: 25, len: 9, ally: v, drop: -.08 }); snd('shot', .12); } } }
     if (a.wt === 'gun' && a.act >= .4 && !a.hitDone) { a.hitDone = true; if (tg) { const v = Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * (C.hunt && (tg.elite || tg.named || tg.boss) ? 1.25 : 1))), q = tg.mesh.position;
       if (a.combo === 2) { const mz = muzW(a, 'c'), fa = Math.atan2(q.x - mz.x, q.z - mz.z); muzFx(mz, fa, 0xff9040, 1.4); snd('cannon', .5); gunRocket(mz.x, mz.z, fa, Math.hypot(q.x - mz.x, q.z - mz.z) + .5, 0, 2, { ally: Math.round(v * 1.5), y: mz.y, big: 1 }); }
       else { const mz = muzW(a, 'p'), fa = Math.atan2(q.x - mz.x, q.z - mz.z); muzFx(mz, fa, 0xffd070, .7); snd('shot', .5); recoil(a); gunBullet(mz.x, mz.z, fa, 0, { ally: v, y: mz.y }); } } }
@@ -5604,9 +5608,12 @@ function updateAlly(dt) {
           arcFx(p, fa, 2.6, 0xffe0b0, 1.2, 22); sparks(tg.mesh.position, 0xffa050, 8, 7, 1); shakeT = Math.max(shakeT, .08); } } }
     if (a.act >= 1) a.act = 0; }
   else if (tg) { const d = dist(a, tg);
-    if (d < (a.wt === 'gs' ? 1.95 : a.wt === 'gun' ? 7 : 1.6) + tg.r && (a.wt !== 'gun' || d < 2.2 || los(p.x, p.z, tg.mesh.position.x, tg.mesh.position.z, .05))) { a.path = null; a.moving = false; face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
+    const RNG = a.wt === 'gun' || a.wt === 'mg' || a.wt === 'sm';
+    if (d < (a.wt === 'gs' ? 1.95 : RNG ? 7 : 1.6) + tg.r && (!RNG || d < 2.2 || los(p.x, p.z, tg.mesh.position.x, tg.mesh.position.z, .05))) { a.path = null; a.moving = false; face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
       const near = mons.filter(m => !m.dead && dist(m, a) < 2.8).length;
-      if (a.skT <= 0 && near >= 2 && a.wt !== 'gun') { a.skT = C.sk; a.act = .01; a.hitDone = true; a.combo = 2; const q = tg.mesh.position;
+      if (a.skT <= 0 && (a.wt === 'mg' || a.wt === 'sm') && (near >= 2 || tg.elite || tg.named || tg.boss)) { a.skT = C.sk; a.castT = .35; const q = { x: tg.mesh.position.x, z: tg.mesh.position.z }, v = Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * 1.6)), sm = a.wt === 'sm'; // 동료 지팡이 기술: 불기둥 / 저주
+        later(.3, () => { if (!ally || ally.down > 0) return; if (sm) { curseAt(q, 3, 5, .2, { slow: 2 }); mgBurst(q, 0, 2.4, 0x7aff9a, { ally: v }); } else { mgBurst(q, 0, 2.4, 0xff7a20, { ally: v, big: 1.3 }); pillar(q, 0xff6a20, .6, 5, .4); embers(q, 0xff7a20, 10, 1.2); } }); }
+      else if (a.skT <= 0 && near >= 2 && a.wt !== 'gun' && a.wt !== 'mg' && a.wt !== 'sm') { a.skT = C.sk; a.act = .01; a.hitDone = true; a.combo = 2; const q = tg.mesh.position;
         setTimeout(() => { if (!ally || ally.down > 0) return; mons.forEach(m => { if (!m.dead && Math.hypot(m.mesh.position.x - p.x, m.mesh.position.z - p.z) < 2.8 + m.r) { hitMonster(m, Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * 1.5)), false, 'ally'); if (m.dead) allyKill(); } }); shock(p, 0xffc080, 2.8, .35); sparks(p, 0xffd070, 10, 6, .8); snd('swing', .6); }, 250); }
       else if (a.atkT <= 0) { a.atkT = a.iv; a.act = .01; a.hitDone = false; a.combo = ((a.combo || 0) + 1) % 3; } }
     else { if ((a.repath -= dt) <= 0) { a.repath = .35; pathTo(a, tg.mesh.position.x, tg.mesh.position.z, 1200); } followPath(a, dt, a.spd); } }
