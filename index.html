@@ -142,6 +142,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .sl.dz.hv{box-shadow:inset 0 0 0 3px #ffe07a,inset 0 0 22px #ffd04aaa !important}
 .sl.dz.out::after{white-space:nowrap;content:'교체';position:absolute;left:50%;bottom:-2px;transform:translate(-50%,50%);font:11px var(--disp);color:#1a1208;background:#ffd884;padding:0 5px;z-index:3}
 @keyframes dzp{50%{filter:brightness(1.35)}}
+#salz{position:fixed;left:calc(50% - 190px);bottom:14px;z-index:60;width:170px;height:52px;display:none;align-items:center;justify-content:center;font:600 15px var(--disp);color:#ffe8b0;background:linear-gradient(#5a4010e8,#2a1c06e8);border:1px dashed #ffc060;box-shadow:0 4px 16px #000c;pointer-events:none}#salz.on{display:flex}#salz.hv{background:linear-gradient(#a07020,#5a3a08);color:#fff}.cft.salr{grid-template-columns:repeat(5,1fr)}.salr button.ok{box-shadow:0 0 0 2px #ff7a4a inset}
 #trashz{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;width:170px;height:52px;display:none;align-items:center;justify-content:center;gap:8px;font:600 15px var(--disp);color:#ffd0c8;background:linear-gradient(#5a1410e8,#2a0806e8);border:1px dashed #ff7a6a;box-shadow:0 4px 16px #000c;pointer-events:none}#trashz.on{display:flex}#trashz.hv{background:linear-gradient(#a02018f0,#5a0c08f0);border-style:solid;color:#fff;transform:translateX(-50%) scale(1.08)}
 .ghost.trash{filter:grayscale(1) brightness(.6) sepia(1) hue-rotate(-40deg) saturate(4)}
 .ghost.trash::after{content:'버리기';position:absolute;left:50%;top:100%;transform:translateX(-50%);font:600 13px var(--disp);color:#fff;background:#a01810;padding:1px 8px;white-space:nowrap}
@@ -571,7 +572,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
   <div id="tbtn"></div>
 </div></div>
 <div id="intro"><div id="iimg"></div><div style="position:relative"><div class="il" id="il1"></div><div class="il" id="il2"></div><div class="il big" id="il3"></div></div><div class="flash" id="iflash"></div><button id="iskip">건너뛰기</button></div>
-<div id="trashz">✕ 여기에 놓으면 버림</div><div id="dlg"></div>
+<div id="trashz">✕ 여기에 놓으면 버림</div><div id="salz">⚒ 여기에 놓으면 분해</div><div id="dlg"></div>
 <div id="dead" class="scr"><div>
   <h1 style="color:#c22;filter:drop-shadow(0 0 20px #a3171b)">쓰러졌습니다</h1>
   <p>골드의 10%를 잃고 이 층의 입구에서 다시 시작합니다.</p>
@@ -1565,6 +1566,11 @@ function makeItem(ilvl, minR, slot, forceR, forceWt) {
 /* 가방 격자 */
 function bagFree(x, y, w, h, skip, inv) { inv = inv || P.inv; const BH = P && inv === P.stash ? STASH_H : BAG_H; if (x < 0 || y < 0 || x + w > BAG_W || y + h > BH) return false; return !inv.some(o => o !== skip && o.pos && x < o.pos.x + isz(o)[0] && x + w > o.pos.x && y < o.pos.y + isz(o)[1] && y + h > o.pos.y); }
 function bagFit(it, inv) { const [w, h] = isz(it), BH = P && inv === P.stash ? STASH_H : BAG_H; for (let x = 0; x <= BAG_W - w; x++) for (let y = 0; y <= BH - h; y++) if (bagFree(x, y, w, h, it, inv)) return { x, y }; return null; }
+// 겹치거나 칸 밖에 있는 템 다시 놓기 (밑에 깔린 템은 눌리지 않아 버리기·분해가 안 됨) — 가방에 자리 없으면 창고로
+function bagFix(inv) { inv = inv || P.inv; const BH = inv === P.stash ? STASH_H : BAG_H, ok = [];
+  for (const it of inv) { const [w, h] = isz(it), p = it.pos; if (p && p.x >= 0 && p.y >= 0 && p.x + w <= BAG_W && p.y + h <= BH && !ok.some(o => p.x < o.pos.x + isz(o)[0] && p.x + w > o.pos.x && p.y < o.pos.y + isz(o)[1] && p.y + h > o.pos.y)) ok.push(it); else it.pos = null; }
+  if (ok.length === inv.length) return; for (const it of inv.filter(o => !o.pos)) { const q = bagFit(it, inv); if (q) { it.pos = q; continue; }
+    inv.splice(inv.indexOf(it), 1); if (inv === P.inv && bagAdd(it, P.stash)) msg(`가방 자리가 없어 창고로: <span class="r${it.r}">${esc(it.name)}</span>`); else if (pl) dropItem({ x: pl.mesh.position.x, z: pl.mesh.position.z }, it); } }
 function bagAdd(it, inv) { inv = inv || P.inv; const q = bagFit(it, inv); if (!q) return false; it.pos = q; if (!inv.includes(it)) inv.push(it); return true; }
 const affText = a => AFF.find(x => x.k === a.k).f(a.v);
 // 옵션 수치가 그 옵션 범위의 어디쯤인지(%)
@@ -6245,8 +6251,9 @@ const matOf = it => it.r === 4 ? { set: 1, dust: 2 } : it.r === 3 ? { ess: it.an
 const mats = () => (P.mat = P.mat || {});
 const matBar = () => `<div class="mats">${Object.keys(MATN).map(k => `<span class="${MATC[k]}">${MATN[k]} <b>${mats()[k] || 0}</b></span>`).join('')}</div>`;
 const affTxt = x => { const a = AFF.find(q => q.k === x.k); return a ? a.f(x.v) : x.k; };
-function salvage(L) { const M = mats(); P.lpBook = P.lpBook || {}; const got = {}; let nb = 0;
-  for (const it of L) { const i = P.inv.indexOf(it); if (i < 0) continue; P.inv.splice(i, 1); const m = matOf(it); for (const k in m) { got[k] = (got[k] || 0) + m[k]; M[k] = (M[k] || 0) + m[k]; } if (it.lp && !P.lpBook[it.lp]) { P.lpBook[it.lp] = 1; nb++; } }
+function salvage(L, from) { const M = mats(); P.lpBook = P.lpBook || {}; const got = {}; let nb = 0, eqd = 0;
+  for (const it of L) { const i = P.inv.indexOf(it), j = (P.stash || []).indexOf(it); if (i >= 0) P.inv.splice(i, 1); else if (j >= 0) P.stash.splice(j, 1); else if (from && EQ()[from] === it) { EQ()[from] = null; eqd = 1; } else continue; const m = matOf(it); for (const k in m) { got[k] = (got[k] || 0) + m[k]; M[k] = (M[k] || 0) + m[k]; } if (it.lp && !P.lpBook[it.lp]) { P.lpBook[it.lp] = 1; nb++; } }
+  if (eqd) eqChanged();
   const t = Object.entries(got).map(([k, v]) => `<span class="${MATC[k]}">${MATN[k]} ${v}</span>`).join(' · '); if (t) { msg(`분해: ${t}${nb ? ` · <span class="r3">도감에 전설 힘 ${nb}개</span>` : ''}`); snd('anvil'); } }
 // 전설 힘 정보: 무기(LEG: 무기 종류 맞아야) · 방어구(ARMLEG: 부위 맞아야)
 const lpInfo = id => { const L = LEG.find(l => l.id === id); if (L) return { n: L.n, d: L.d, slot: 'weapon', wt: L.wt }; const A = ARMLEG[id]; return A ? { n: A.n, d: Object.entries(A.st).map(([k, v]) => affTxt({ k, v })).join(', '), slot: A.slot } : null; };
@@ -6268,9 +6275,10 @@ function npcSection() {
   if (panelMode === 'smith') {
     const tabs = `<div class="stab">${[['buy', '상점'], ['gam', '뽑기'], ['up', '강화'], ['sal', '분해'], ['craft', '제작']].map(([k, n]) => `<button class="${smithTab === k ? 'on' : ''}" data-stab="${k}">${n}</button>`).join('')}</div>`;
     if (smithTab === 'gam') return tabs + `<div class="gam">${GAM_SLOTS.map(([sl, b]) => `<button data-gam="${sl}"><img src="${ITEMIMG[b] || ''}" alt="">${SLOTN[sl]}<i>${gamPrice(sl).toLocaleString()}</i></button>`).join('')}</div><p class="tnote">골드를 내면 그 부위 아이템이 내 레벨로 나옵니다. 마법 70% · 희귀 25% · 전설 2.5% · 세트 2.5%. 가격은 요즘 버는 골드에 맞춰 바뀝니다.</p>`;
-    if (smithTab === 'sal') { const nb = Object.keys(P.lpBook || {}).length, lo = P.inv.filter(it => it.r <= 1).length;
+    if (smithTab === 'sal') { const nb = Object.keys(P.lpBook || {}).length, lo = P.inv.filter(it => it.r <= 1).length, RN = ['일반', '마법', '희귀', '전설', '세트'];
       return tabs + matBar() + `<div class="row" style="display:flex;gap:6px;margin-top:6px"><button class="big" style="min-width:0;flex:1;font-size:15px" id="salLow" ${lo ? '' : 'disabled'}>일반·마법 모두 분해 (${lo})</button></div>`
-        + `<p class="tnote">가방에서 고른 뒤 「분해」. 여러 개는 「여러 개 고르기」로.<br>일반·마법 → 쇳가루 · 희귀 → 빛 결정 · 전설 → 전설 정수 + 그 전설 힘이 도감에 · 세트 → 세트 조각</p><p class="tnote">전설 힘 도감 ${nb}개 — 「제작」에서 다른 전설 장비에 새길 수 있습니다.</p>`; }
+        + `<h4 class="cfh">등급별 모두 분해 <i>가방 안 · 희귀 이상은 두 번</i></h4><div class="cft salr">${RN.map((n, r) => { const c = P.inv.filter(it => it.r === r).length; return `<button data-salr="${r}" ${c ? '' : 'disabled'} class="${salOk === r ? 'ok' : ''}"><span class="r${r}">${salOk === r ? '한 번 더' : n}</span><i>${c}개</i></button>`; }).join('')}</div>`
+        + `<p class="tnote">가방에서 고른 뒤 「분해」, 또는 아래 ⚒ 칸으로 끌어다 놓기. 여러 개는 「여러 개 고르기」로.<br>일반·마법 → 쇳가루 · 희귀 → 빛 결정 · 전설 → 전설 정수 + 그 전설 힘이 도감에 · 세트 → 세트 조각</p><p class="tnote">전설 힘 도감 ${nb}개 — 「제작」에서 다른 전설 장비에 새길 수 있습니다.</p>`; }
     if (smithTab === 'craft') { const M = mats(), bk = Object.keys(P.lpBook || {});
       return tabs + matBar() + `<h4 class="cfh">숫돌 만들기</h4><div class="cft">${WS_RCP.map(([k, n, w], j) => `<button data-cws="${j}" ${(M[k] || 0) >= n ? '' : 'disabled'}><span class="${WS[w].c}">${WS[w].n}</span><i>${MATN[k]} ${n}</i></button>`).join('')}</div>`
         + `<h4 class="cfh">세트 부위 만들기 <i>세트 조각 5</i></h4><div class="cft">${Object.entries(SETS.pal.p).map(([sl, n]) => `<button data-cset="${sl}" ${(M.set || 0) >= 5 ? '' : 'disabled'}><span class="r4">${esc(n)}</span></button>`).join('')}</div>`
@@ -6351,6 +6359,7 @@ function renderBag() {
       <div class="bot2">${sock('weapon', 'w')}<div class="med"><div class="md"><small>피해</small><b>${s.min.toLocaleString()}–${s.max.toLocaleString()}</b><span>초당 ${dps.toLocaleString()}</span></div><div class="md"><small>방어</small><b>${s.armor.toLocaleString()}</b><span>피해 −${Math.round(100 - 6000 / (60 + s.armor))}%</span></div><div class="md"><small>생명력</small><b>${s.maxHp.toLocaleString()}</b><span>마나 ${s.maxMp}</span></div></div></div>
     </div>`;
   const tabs = npc ? '<div class="tabs"><b class="on">소지품</b></div>' : `<div class="tabs">${[['bag', '소지품'], ['stat', '능력치'], ['up', '강화 현황']].map(([k, n]) => `<b class="${invTab === k ? 'on' : ''}" data-itab="${k}">${n}</b>`).join('')}</div>`;
+  bagFix(); if (P.stash) bagFix(P.stash);
   const bag = P.inv.map((it, i) => { const [w, h] = isz(it); return `<div class="bi q${it.r}${it.anc ? ' an' : ''}${canWear(it) ? '' : ' nw'}${selIt && selIt.bag === it ? ' on' : ''}${mSel.has(it) ? ' ms' : ''}" data-bi="${i}" style="left:${it.pos.x * 10}%;top:${it.pos.y * 100 / BAG_H}%;width:${w * 10}%;height:${h * 100 / BAG_H}%"><div>${iconOf(it)}</div>${better(it) ? '<i class="bt">▲</i>' : ''}</div>`; }).join('');
   const ws = (P.ws || [0, 0, 0]).map((n, i) => `<span class="wsn" title="${WS[i].n}"><i style="background:#${WS[i].col.toString(16).padStart(6, '0')}"></i>${n}</span>`).join('');
   const tab = npc ? 'bag' : invTab;
@@ -6362,7 +6371,7 @@ function renderBag() {
     const cft = inBag && panelMode === 'smith' && smithTab === 'craft' ? (() => { const bk = Object.keys(P.lpBook || {}).filter(id => canImp(sel, id)), nd = sel.r >= 2 ? '빛 결정 1' : '쇳가루 4';
       return (sel.aff.length ? `<div class="rr"><b>옵션 다시 굴리기</b> <i>${nd} · ${rrCost().toLocaleString()} 골드</i>${sel.aff.map((x, i) => `<button data-rr="${i}">↻ ${esc(affTxt(x))}</button>`).join('')}</div>` : '')
         + (sel.r === 3 ? `<div class="rr"><b>전설 힘 새기기</b> <i>전설 정수 2 · ${impCost().toLocaleString()} 골드</i>${bk.length ? bk.map(id => `<button data-imp="${id}">◆ ${esc(lpInfo(id).n)}</button>`).join('') : '<span class="tnote">도감에 이 장비에 맞는 힘이 없습니다</span>'}</div>` : ''); })() : '';
-    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${cft}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}${inBag && allyOn() && panelMode === 'bag' ? allyVs(sel) : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button><button class="s" data-act="dropst">버리기</button>' : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료 착용</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button><button data-act="sal">분해</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button><button class="s" data-act="dropeq">버리기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
+    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${cft}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}${inBag && allyOn() && panelMode === 'bag' ? allyVs(sel) : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? `<button data-act="unstash">가방으로</button>${panelMode === 'smith' ? '<button data-act="sal">분해</button>' : ''}<button class="s" data-act="dropst">버리기</button>` : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료 착용</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button><button data-act="sal">분해</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : `<button data-act="uneq">벗기</button>${panelMode === 'smith' ? '<button data-act="sal">분해</button>' : ''}<button class="s" data-act="dropeq">버리기</button>`}<button class="s" data-act="close">닫기</button></div></div>`;
     }
     { for (const it of [...mSel]) if (!P.inv.includes(it)) mSel.delete(it); // 여러 개 고름: 한꺼번에 버리기·팔기
       if (mSel.size && panelMode !== 'stash') { const L = [...mSel], sum = L.reduce((a, it) => a + it.val, 0), hi = L.filter(it => it.r >= 2).length;
@@ -6418,6 +6427,7 @@ $('panel').addEventListener('click', e => {
   if (b.dataset.stab) { smithTab = b.dataset.stab; return renderPanel(); }
   if (b.dataset.gam) { gamble(b.dataset.gam); save(); return renderPanel(); }
   if (b.id === 'upGo') { enhance(upSl); save(); return renderPanel(); }
+  if (b.dataset.salr != null) { const r = +b.dataset.salr; if (r >= 2 && salOk !== r) { salOk = r; return renderPanel(); } salOk = -1; salvage(P.inv.filter(it => it.r === r)); save(); return renderPanel(); }
   if (b.id === 'salLow') { salvage(P.inv.filter(it => it.r <= 1)); save(); return renderPanel(); }
   if (b.dataset.cws != null) { craftWs(+b.dataset.cws); save(); return renderPanel(); }
   if (b.dataset.cset) { craftSet(b.dataset.cset); save(); return renderPanel(); }
@@ -6457,7 +6467,7 @@ $('panel').addEventListener('click', e => {
     else if (a === 'eq' || a === 'eqa') { const w = invWho; invWho = a === 'eqa' ? 'ally' : 'me'; try { equipFromBag(sel); } finally { invWho = w; } } // 어느 탭에서든 나·동료 둘 다 고를 수 있게
     else if (a === 'eq2') equipFromBag(sel, 'weapon2');
     else if (a === 'sell') { P.gold += sel.val; P.inv.splice(P.inv.indexOf(sel), 1); selIt = null; }
-    else if (a === 'sal') { salvage([sel]); selIt = null; }
+    else if (a === 'sal') { salvage([sel], selIt.eq); selIt = null; }
     else if (a === 'uneq') unequip(selIt.eq);
     else if (a === 'drop') { trashItem(sel, null); selIt = null; }
     else if (a === 'dropeq') { trashItem(sel, selIt.eq); selIt = null; }
@@ -6469,7 +6479,7 @@ $('panel').addEventListener('click', e => {
   save(); renderPanel();
 });
 // 버리기: 그 자리에서 없어짐 (나중에 여럿이 할 때 넘겨주기는 거래 창으로만)
-let mSel = new Set(), mMode = false, mDropOk = 0; // 가방 여러 개 고르기
+let mSel = new Set(), mMode = false, mDropOk = 0, salOk = -1; // 가방 여러 개 고르기
 function trashItem(it, from) { if (from) { EQ()[from] = null; eqChanged(); } else { const i = P.inv.indexOf(it); if (i < 0) return; P.inv.splice(i, 1); } msg(`버림: <span class="r${it.r}">${esc(it.name)}</span>`); }
 // PC: 마우스로 끌어서 가방 안 옮기기·장착·벗기 · 창 밖으로 끌면 버리기
 let drag = null, dragJustEnded = false;
@@ -6486,20 +6496,22 @@ addEventListener('pointermove', e => {
   if (!drag.marked) { drag.marked = 1; if (!drag.from) dropSlots(drag.it).forEach(k => { const el = document.querySelector(`.sl[data-slot="${k}"]`); if (el) { el.classList.add('dz'); if (EQ()[k]) el.classList.add('out'); } }); }
   const tg = document.elementFromPoint(e.clientX, e.clientY), sl = tg && tg.closest('.sl.dz'); document.querySelectorAll('.sl.dz').forEach(x => x.classList.toggle('hv', x === sl));
   const pr = $('panel').getBoundingClientRect(), tz = $('trashz'); tz.classList.add('on'); const tr = tz.getBoundingClientRect(), inT = e.clientX > tr.left - 10 && e.clientX < tr.right + 10 && e.clientY > tr.top - 10 && e.clientY < tr.bottom + 10; tz.classList.toggle('hv', inT);
-  drag.ghost.classList.toggle('trash', inT || e.clientX < pr.left || e.clientX > pr.right || e.clientY < pr.top || e.clientY > pr.bottom);
+  const sz = $('salz'), sm = panelMode === 'smith'; sz.classList.toggle('on', sm); let inS = false; if (sm) { const q = sz.getBoundingClientRect(); inS = e.clientX > q.left - 10 && e.clientX < q.right + 10 && e.clientY > q.top - 10 && e.clientY < q.bottom + 10; } sz.classList.toggle('hv', inS); drag.inS = inS;
+  drag.ghost.classList.toggle('trash', !inS && (inT || e.clientX < pr.left || e.clientX > pr.right || e.clientY < pr.top || e.clientY > pr.bottom));
 });
 // 끌고 있는 템이 들어갈 수 있는 칸 (반지는 두 칸 모두: 놓는 칸의 반지가 빠짐)
 function dropSlots(it) { if (!canWear(it)) return []; if (it.slot === 'ring') return ['ring', 'ring2'];  return EQ_SLOTS.includes(it.slot) ? [it.slot] : []; }
 document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
 $('panel').addEventListener('dragstart', e => e.preventDefault());
-addEventListener('pointercancel', () => { $('trashz').classList.remove('on', 'hv'); if (drag && drag.ghost) drag.ghost.remove(); drag = null; document.querySelectorAll('.sl.dz').forEach(x => x.classList.remove('dz', 'hv', 'out')); });
+addEventListener('pointercancel', () => { $('trashz').classList.remove('on', 'hv'); $('salz').classList.remove('on', 'hv'); if (drag && drag.ghost) drag.ghost.remove(); drag = null; document.querySelectorAll('.sl.dz').forEach(x => x.classList.remove('dz', 'hv', 'out')); });
 addEventListener('pointerup', e => {
   if (!drag) return; const d = drag; drag = null; if (!d.ghost) return;
-  const tz = $('trashz'), inT = tz.classList.contains('hv'); tz.classList.remove('on', 'hv');
+  const tz = $('trashz'), inT = tz.classList.contains('hv'), inS = d.inS && panelMode === 'smith'; tz.classList.remove('on', 'hv'); $('salz').classList.remove('on', 'hv');
   d.ghost.remove(); document.querySelectorAll('.sl.dz').forEach(x => x.classList.remove('dz', 'hv', 'out')); dragJustEnded = true; setTimeout(() => dragJustEnded = false, 0);
   const tgt = document.elementFromPoint(e.clientX, e.clientY), slotEl = tgt && tgt.closest('.sl[data-slot]'), bagEl = $('bagg'), r = bagEl.getBoundingClientRect();
   const pr = $('panel').getBoundingClientRect();
-  if (inT || e.clientX < pr.left || e.clientX > pr.right || e.clientY < pr.top || e.clientY > pr.bottom) { trashItem(d.it, d.from); if (selIt && (selIt.bag === d.it || selIt.eq === d.from)) selIt = null; }
+  if (inS) { salvage([d.it], d.from); if (selIt && (selIt.bag === d.it || selIt.eq === d.from)) selIt = null; }
+  else if (inT || e.clientX < pr.left || e.clientX > pr.right || e.clientY < pr.top || e.clientY > pr.bottom) { trashItem(d.it, d.from); if (selIt && (selIt.bag === d.it || selIt.eq === d.from)) selIt = null; }
   else if (slotEl) { if (!d.from) equipFromBag(d.it, slotEl.dataset.slot); }
   else if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
     const [w, h] = isz(d.it), x = Math.round((e.clientX - r.left) / r.width * 10 - w / 2), y = Math.round((e.clientY - r.top) / r.height * BAG_H - h / 2);
