@@ -248,6 +248,21 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #arenaP h3{margin:0 0 10px;font:22px var(--disp);color:var(--gold2)}#arenaP .pick{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;background:#1a140d;border:1px solid #5a4628;border-radius:6px;color:#e8dcc4}#arenaP .pick b{font-size:17px;color:#f0dca8}#arenaP .pick small{display:block;color:#a89878;margin-top:3px}
 #arenaP .best{margin:12px 0 6px;font-size:14px;color:#d8c8a8}#arenaP details{font-size:13px;color:#b8a888}#arenaP details div{margin:3px 0}#arenaP .row{display:flex;gap:8px;margin-top:14px}#arenaP .row button{flex:1;padding:10px;background:#2a2014;border:1px solid #c9a84c;border-radius:6px;color:#f0dca8;font-size:15px}#arenaP .row button.s{border-color:#5a4628;color:#b8a888}
 #arenaP .bn{font:44px var(--disp);color:#ffe7a8;line-height:1.1}#arenaP .bn small{font-size:20px}#arenaP .up{color:#7aff9a}#arenaP .dn{color:#e0a080}#arenaP .nw{color:#ffd870}#arenaP .sub{margin:6px 0 10px;font-size:14px;color:#c8b898}
+#cdown{position:fixed;left:50%;top:42%;z-index:35;pointer-events:none;font:900 150px/1 var(--disp);color:#ffe08a;-webkit-text-stroke:3px #3a2200;text-shadow:0 0 30px #ff9a2088,0 6px 0 #000;transform:translate(-50%,-50%) scale(1.8);opacity:0}
+#cdown.on{animation:cdpop 1s ease-out forwards}#cdown.go{color:#fff2c0;font-size:110px}
+@keyframes cdpop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1;transform:translate(-50%,-50%) scale(.95)}100%{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+@media (max-height:500px){#cdown{font-size:110px}#cdown.go{font-size:80px}}
+#arenaP .ab{max-height:calc(100vh - 20px);overflow:auto}#arenaP .rh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}#arenaP .rh h3{margin:0;white-space:nowrap}#arenaP .rh small{white-space:nowrap}#arenaP .rh small{color:#a89878;font-size:13px}
+#arenaP .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#arenaP .sg div{background:#1a140d;border:1px solid #3a3022;border-radius:5px;padding:6px 4px;text-align:center}#arenaP .sg small{display:block;font-size:11.5px;color:#a89878;white-space:nowrap}#arenaP .sg b{font:20px var(--num);color:#f0dca8}
+#arenaP .ab.rep{width:min(760px,96vw)}.rpt{display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:14px;align-items:center}
+.rpt .rl{text-align:center}.hex{width:100%;display:block}.hex text{font:15px var(--disp);fill:#d8c8a8}.hex .hv{font:700 15px var(--num);fill:#ffd870}.hex .gr{font:900 40px var(--disp);fill:#fff2c0;stroke:#3a2200;stroke-width:1.5px;paint-order:stroke}
+.hex .gS{fill:#ff9a40}.hex .gA{fill:#ffd640}.hxp{transform-origin:0 0;animation:hxin .9s cubic-bezier(.2,1.4,.4,1) both}@keyframes hxin{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.rpt .pw{margin-top:-4px;font:14px var(--disp);color:#a89878}.rpt .pw b{font:700 22px var(--num);color:#ffe7a8;margin-left:4px}
+#arenaP .tl{font-size:13px;color:#a89878;margin-top:6px}#arenaP .rep .sg{grid-template-columns:repeat(4,1fr)}#arenaP .cm{margin-top:8px;font-size:13px;color:#c8b898}#arenaP .cm b{color:#ffd870}
+@media (max-width:560px){.rpt{grid-template-columns:1fr}.rpt .rl{max-width:240px;margin:0 auto}#arenaP .rep .sg{grid-template-columns:repeat(2,1fr)}}
+@media (max-height:500px){.rpt{grid-template-columns:200px 1fr;gap:10px}#arenaP .rep .sg b{font-size:16px}#arenaP .tl{margin-top:2px}}
+#arenaP .past{font-size:12.5px;color:#a89878;margin-top:8px}#arenaP .lk{display:block;white-space:nowrap;margin:8px auto 0;background:none;border:0;color:#a89878;font-size:13px;text-decoration:underline}
+@media (max-height:500px){#arenaP .ab{padding:10px 14px}#arenaP .bn{font-size:34px}#arenaP .sg{margin:6px 0}#arenaP .row{margin-top:8px}#arenaP .row button{padding:7px}#arenaP .bars div{margin:2px 0}}
 #arenaP .bars div{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center;margin:4px 0;font-size:13px}#arenaP .bars i{height:10px;background:#2a2014;border-radius:5px;overflow:hidden}#arenaP .bars i b{display:block;height:100%;background:linear-gradient(90deg,#c9a84c,#ffd870)}#arenaP .bars em{font-style:normal;color:#b8a888;text-align:right}
 #testHud{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;display:none;text-align:center;pointer-events:none;padding:6px 22px 8px;background:radial-gradient(closest-side,#000a,#0000);font-family:var(--disp)}#testHud small{display:block;font-size:13px;color:#c8b088;letter-spacing:.1em}#testHud b{display:block;font-size:40px;line-height:1.1;color:#ffd640;-webkit-text-stroke:1px #5a1800;text-shadow:0 2px 0 #3a1000,0 0 16px #ff9a2a99}#testHud b i{font-size:22px;font-style:normal;margin-left:2px}#testHud span{font-size:13px;color:#e8dcc0}
 #dlg{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);z-index:40;width:min(620px,90vw);padding:22px 22px 14px;background:radial-gradient(120% 140% at 50% 0%,#2a2016f4,#100c08f6 70%);border:1px solid #8a6a3a;box-shadow:inset 0 0 0 3px #0c0906,inset 0 0 0 4px #4a3a24,inset 0 0 40px #000,0 10px 30px #000c;display:none;font-size:15.5px;line-height:1.65;color:#efe6d2;animation:dlgin .22s ease-out}
@@ -756,7 +771,7 @@ function guideField(tx, tz) {
 function guideTo(tg) {
   if (!gDots) { const tex = vtex('glow'); gDots = []; for (let i = 0; i < 40; i++) { const m = new T.Mesh(geo('gdot', () => new T.PlaneGeometry(1, 1)), new T.MeshBasicMaterial({ map: tex, color: 0xffe09a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.visible = false; scene.add(m); gDots.push(m); } }
   gTg = tg; const off = () => { gPath = []; gDots.forEach(m => m.visible = false); };
-  if (!tg || !gOn || !pl) return off();
+  if (!tg || !gOn || !pl || TEST) return off();
   const p = pl.mesh.position, now = performance.now() / 1000, key = tileOf(tg.x) + ',' + tileOf(tg.z);
   if (key !== gKey || now - gFT > 1.5) { gField = guideField(tg.x, tg.z); gKey = key; gFT = now; }
   if (!gField) return off();
@@ -1083,19 +1098,46 @@ function buildArena() {
 }
 // 고르는 판·결과 카드
 const arenaBox = () => $('arenaP') || (() => { const d = document.createElement('div'); d.id = 'arenaP'; document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation()); return d; })();
+// 육각형 능력 (레벨 기준 0~100, 기준치에서 50점)
+const HEXTIP = { 파괴력: '무기 피해·피해 % 옵션', '공격 속도': '장갑·반지의 공격 속도', 치명: '치명타 확률·배율', 기술: '모든 기술 +N·재사용 단축', 방어: '갑옷 방어도·막기·회피', 생존: '생명력·생명력 흡수' };
+function powHex() { const s = P.s, L = P.lvl, sat = (x, k) => Math.max(3, Math.min(100, Math.round(100 * x / (x + k))));
+  const hit = (s.min + s.max) / 2 * (1 + (s.dmgPct || 0) / 100), aps = 1 / (s.interval || 1), cr = Math.min(1, (s.crit || 0) / 100) * ((s.critMul || 2) - 1);
+  const v = [sat(hit, 40 * Math.pow(1.15, L)), sat(aps, .8), sat(cr, .35), sat((s.cdr || 0) + (s.spA || 0) + (s.skl || 0) * 10, 30),
+    Math.min(100, Math.round(100 * s.armor / (s.armor + 6 * L + 20) + (s.block || 0) + (s.dodge || 0) + (s.dr || 0))), Math.min(100, sat(s.maxHp, 25 * L + 60) + Math.round((s.ls || 0) * 1.5 + (s.regen || 0)))];
+  const avg = v.reduce((a, b) => a + b) / 6, gr = avg >= 80 ? 'S' : avg >= 65 ? 'A' : avg >= 50 ? 'B' : avg >= 35 ? 'C' : 'D';
+  return { ax: ['파괴력', '공격 속도', '치명', '기술', '방어', '생존'], v, gr, pow: Math.round(hit * aps * (1 + cr) * 10 + s.maxHp + s.armor * 3) }; }
+function hexSvg(H) { const P6 = (r, i) => { const a = (-90 + 60 * i) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r]; }, pts = f => [0, 1, 2, 3, 4, 5].map(i => P6(f(i), i).map(n => n.toFixed(1)).join(',')).join(' ');
+  return `<svg class="hex" viewBox="-160 -122 320 246"><defs><radialGradient id="hxg"><stop offset="0" stop-color="#ffd870" stop-opacity=".75"/><stop offset="1" stop-color="#c9682c" stop-opacity=".45"/></radialGradient></defs>
+    ${[25, 50, 75, 100].map(p => `<polygon points="${pts(() => p * .8)}" fill="${p === 100 ? '#1a140d' : 'none'}" stroke="#4a3e2c" stroke-width="${p === 50 ? 1.2 : .7}"/>`).join('')}
+    ${[0, 1, 2, 3, 4, 5].map(i => { const [x, y] = P6(80, i); return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#3a3022" stroke-width=".7"/>`; }).join('')}
+    <g class="hxp"><polygon points="${pts(i => H.v[i] * .8)}" fill="url(#hxg)" stroke="#ffd870" stroke-width="2"/>${H.v.map((v, i) => { const [x, y] = P6(v * .8, i); return `<circle cx="${x}" cy="${y}" r="3" fill="#fff2c0"/>`; }).join('')}</g>
+    ${H.ax.map((n, i) => { const [x, y] = P6(100, i); return `<text x="${x}" y="${y - 4}" text-anchor="${Math.abs(x) < 5 ? 'middle' : x > 0 ? 'start' : 'end'}">${n}</text><text class="hv" x="${x}" y="${y + 14}" text-anchor="${Math.abs(x) < 5 ? 'middle' : x > 0 ? 'start' : 'end'}">${H.v[i]}</text>`; }).join('')}
+    <text class="gr g${H.gr}" x="0" y="12" text-anchor="middle">${H.gr}</text></svg>`; }
+function countUp(el) { if (!el) return; const v = +el.dataset.v, d = +el.dataset.d, sx = el.dataset.s, t0 = performance.now();
+  const tk = () => { const k = Math.min(1, (performance.now() - t0) / 1200), e = 1 - Math.pow(1 - k, 3), x = v * e; el.innerHTML = (d ? x.toFixed(d) : Math.round(x).toLocaleString()) + (sx ? `<small>${sx}</small>` : ''); if (k < 1) setTimeout(tk, 30); }; tk(); }
 function arenaUI(show, res) {
   const d = arenaBox(); if (!show || TEST) { d.style.display = 'none'; return; } /* 측정 중엔 창 안 띄움 */ d.style.display = 'grid'; const R = P.rec || {}, f = n => Math.round(n).toLocaleString();
   const best = `최고 &nbsp;공격 ${R.atk && R.atk.f30 ? f(R.atk.v) : '—'} · 버티기 ${R.def ? R.def.v + '초' : '—'}`;
   const hist = (R.hist || []).slice(-5).reverse().map(h => `<div>${h.k === 'atk' ? '공격' : '버티기'} <b>${h.k === 'atk' ? f(h.v) : h.v + '초'}</b> <small>${h.d}</small></div>`).join('') || '<div><small>아직 없음</small></div>';
   let body;
-  if (res) { const up = res.prev != null ? res.v - res.prev : null, ud = up == null ? '<span class="nw">첫 기록</span>' : up > 0 ? `<span class="up">최고 +${res.k === 'atk' ? f(up) : up.toFixed(1)} ▲</span>` : `<span class="dn">최고보다 ${res.k === 'atk' ? f(-up) : (-up).toFixed(1)} 낮음</span>`;
-    body = res.k === 'atk' ? `<h3>공격력</h3><div class="bn">${f(res.v)}</div>${ud}<div class="sub">초당 ${f(res.v / 30)} · 치명 ${res.hits ? Math.round(res.crits / res.hits * 100) : 0}% · ${res.hits}번 맞힘</div>
-      <div class="bars">${res.by.map(([n, v]) => `<div><span>${esc(n)}</span><i><b style="width:${Math.max(2, v / res.v * 100)}%"></b></i><em>${Math.round(v / res.v * 100)}%</em></div>`).join('')}</div>`
-      : `<h3>버티기</h3><div class="bn">${res.v}<small>초</small></div>${ud}<div class="sub">마지막 한 방 ${f(res.D)} · 방어 ${f(P.s.armor)} · 생명력 ${f(P.s.maxHp)}</div>`;
-    body += `<div class="row"><button data-a="${res.k}">다시</button><button data-a="menu">고르기로</button><button data-a="out" class="s">나가기</button></div>`;
+  if (res) { const up = res.prev != null ? res.v - res.prev : null, A = res.k === 'atk', fv = x => A ? f(x) : x.toFixed(1) + '초';
+    const ud = up == null ? '<span class="nw">첫 기록</span>' : up > 0 ? `<span class="up">최고 기록 경신 ▲ ${fv(up)}</span>` : up === 0 ? '<span class="nw">최고 기록과 같음</span>' : `<span class="dn">최고 ${fv(res.prev)}보다 ${fv(-up)} 낮음</span>`;
+    const box = (n, v) => `<div><small>${n}</small><b>${v}</b></div>`, H = powHex(), dt = new Date();
+    const st = A ? box('초당 피해', f(res.v / 30)) + box('가장 센 한 방', f(res.mx)) + box('치명타', `${res.hits ? Math.round(res.crits / res.hits * 100) : 0}%`) + box('맞힌 횟수', res.hits + '번')
+      : box('받은 공격', (res.tk || 0) + '번') + box('막기', (res.bk || 0) + '번') + box('회피', (res.dg || 0) + '번') + box('마지막 한 방', f(res.D));
+    const past = (R.hist || []).filter(h => h.k === res.k).slice(-6, -1).map(h => fv(h.v)).reverse();
+    const srt = H.ax.map((n, i) => [n, H.v[i]]).sort((a, b) => b[1] - a[1]);
+    body = `<div class="rpt"><div class="rl">${hexSvg(H)}<div class="pw">전투력 <b>${f(H.pow)}</b></div></div><div class="rr">
+      <div class="rh"><h3>${A ? '공격력' : '버티기'} 측정 보고서</h3><small>${P.lvl}레벨 · ${WT[curWt()] || ''} · ${dt.getMonth() + 1}/${dt.getDate()}</small></div>
+      <div class="tl">${A ? '30초 총 피해' : '버틴 시간'}</div><div class="bn" data-v="${res.v}" data-s="${A ? '' : '초'}" data-d="${A ? 0 : 1}">0</div>${ud}
+      <div class="sg">${st}</div>
+      ${A && res.by.length ? `<div class="bars">${res.by.map(([n, v]) => `<div><span>${esc(n)}</span><i><b style="width:${Math.max(2, v / res.v * 100)}%"></b></i><em>${Math.round(v / res.v * 100)}%</em></div>`).join('')}</div>` : ''}
+      <div class="cm">강점 <b>${srt[0][0]}</b> · 약점 <b>${srt[5][0]}</b> — ${HEXTIP[srt[5][0]]}</div>
+      ${past.length ? `<div class="past">지난 기록 &nbsp;${past.join(' · ')}</div>` : ''}</div></div>`;
+    body += `<div class="row"><button data-a="${res.k}">한 번 더</button><button data-a="out" class="s">나가기</button></div><button class="lk" data-a="menu">다른 측정 고르기</button>`;
   } else body = `<h3>수련장</h3><button class="pick" data-a="atk"><b>공격력</b><small>30초 동안 넣은 피해 합계</small></button><button class="pick" data-a="def"><b>버티기</b><small>물약 없이, 점점 세지는 공격을 막기·회피·방어로만</small></button>
     <div class="best">${best}</div><details><summary>최근 5회</summary>${hist}</details><div class="row"><button data-a="x">둘러보기</button><button data-a="out" class="s">나가기</button></div>`;
-  d.innerHTML = `<div class="ab">${body}</div>`;
+  d.innerHTML = `<div class="ab${res ? ' rep' : ''}">${body}</div>`; if (res) countUp(d.querySelector('.bn[data-v]'));
   d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; arenaUI(false);
     if (a === 'atk' || a === 'def') testStart(a); else if (a === 'menu') arenaUI(true); else if (a === 'out') leaveArena(); });
 }
@@ -1105,26 +1147,29 @@ function testStart(kind) { arenaUI(false);
   Object.assign(pl, { path: null, target: null, itemTarget: null, act: 0, pending: null, sk: null, cds: {} }); pl.hp = P.s.maxHp; pl.mp = P.s.maxMp; pl.avT = pl.stormT = 0;
   TEST = { kind, px: n.spot.x, pz: n.spot.z, t: -3, sum: 0, hits: 0, crits: 0, by: {}, cur: null, curT: -9, nx: 1.2, pend: 0, D: 0 };
   if (ally) { ally.cmd = 'wait'; ally.path = null; } // 동료는 옆에서 구경
-  arenaMon.aggro = true; testHud().style.display = 'block'; testDraw();
+  arenaMon.aggro = true; testHud().style.display = 'block'; testDraw(); cdShow(3); sfx('hit');
   if (kind === 'def') { pl.guardT = pl.wallT = pl.aegisT = pl.avT = 0; }
 }
+function cdShow(t) { // 3·2·1·시작! 화면 가운데
+  const d = $('cdown') || (() => { const e = document.createElement('div'); e.id = 'cdown'; document.body.appendChild(e); return e; })();
+  d.textContent = t; d.className = typeof t === 'string' ? 'go' : ''; void d.offsetWidth; d.classList.add('on'); }
 function testDraw() {
   const h = testHud(), T0 = TEST; if (!T0) { h.style.display = 'none'; return; }
-  if (T0.t < 0) { h.innerHTML = `<small>${T0.kind === 'atk' ? '공격력 측정' : '버티기 측정 — 막기·회피·방어로만'}</small><b>${Math.ceil(-T0.t)}</b>`; return; }
+  if (T0.t < 0) { h.innerHTML = `<small>${T0.kind === 'atk' ? '공격력 측정 · 30초' : '버티기 측정 · 막기·회피·방어로만'}</small>`; return; }
   h.innerHTML = T0.kind === 'atk' ? `<small>공격력 · 남은 ${Math.max(0, 30 - T0.t).toFixed(1)}초</small><b>${Math.round(T0.sum).toLocaleString()}</b><span>초당 ${Math.round(T0.sum / Math.max(1, T0.t)).toLocaleString()}</span>`
     : `<small>버티기</small><b>${T0.t.toFixed(1)}<i>초</i></b><span>한 번에 ${Math.round(T0.D).toLocaleString()} 피해</span>`;
 }
-function testHit(dmg, crit, by) { const T0 = TEST; if (!T0 || T0.kind !== 'atk' || T0.t < 0) return; T0.sum += dmg; T0.hits++; if (crit) T0.crits++;
+function testHit(dmg, crit, by) { const T0 = TEST; if (!T0 || T0.kind !== 'atk' || T0.t < 0) return; T0.sum += dmg; T0.hits++; if (crit) T0.crits++; if (dmg > (T0.mx || 0)) T0.mx = dmg;
   const k = by === 'ally' ? '동료' : T0.curT > T0.t && T0.cur ? T0.cur : '기본 공격'; T0.by[k] = (T0.by[k] || 0) + dmg; }
 function testTick(dt) {
   if (arenaMon && arenaMon.home && !arenaMon.dead) arenaMon.mesh.position.set(arenaMon.home.x, 0, arenaMon.home.z); // 사슬: 밀려나지 않게
   const T0 = TEST; if (!T0) return;
-  if (T0.t < 0) { const o = T0.t; T0.t += dt; if (T0.kind === 'def') pl.mesh.position.set(T0.px, 0, T0.pz); if (Math.ceil(-o) !== Math.ceil(-T0.t)) sfx('hit'); if (T0.t >= 0) { T0.t = 0; banner('시작!'); } testDraw(); return; }
+  if (T0.t < 0) { const o = T0.t; T0.t += dt; if (T0.kind === 'def') pl.mesh.position.set(T0.px, 0, T0.pz); if (Math.ceil(-o) !== Math.ceil(-T0.t)) { sfx('hit'); if (T0.t < 0) cdShow(Math.ceil(-T0.t)); } if (T0.t >= 0) { T0.t = 0; cdShow('시작!'); sfx('leg'); } testDraw(); return; }
   if (T0.kind === 'atk') { T0.t += dt; if (T0.t >= 30) testEnd(); else testDraw(); return; }
   T0.t += dt; T0.D = 25 * Math.pow(1.18, T0.t); const m = arenaMon;
   pl.mesh.position.set(T0.px, 0, T0.pz); Object.assign(pl, { path: null, target: null, pending: null, npcTarget: null, itemTarget: null, autoAtk: false, act: 0 });
   if ((T0.nx -= dt) <= 0) { T0.nx = 1; m.act = .01; m.hitDone = true; face(m, pl.mesh.position.x - m.mesh.position.x, pl.mesh.position.z - m.mesh.position.z); T0.pend = .4; }
-  if (T0.pend > 0 && (T0.pend -= dt) <= 0) { const q = pl.mesh.position; hurtPlayer(T0.D, m); impact({ x: (q.x + m.mesh.position.x) / 2, z: (q.z + m.mesh.position.z) / 2 }, 0xff7040, 1.2, { rock: false }); shakeT = Math.max(shakeT, .25); }
+  if (T0.pend > 0 && (T0.pend -= dt) <= 0) { const q = pl.mesh.position; T0.tk = (T0.tk || 0) + 1; hurtPlayer(T0.D, m); impact({ x: (q.x + m.mesh.position.x) / 2, z: (q.z + m.mesh.position.z) / 2 }, 0xff7040, 1.2, { rock: false }); shakeT = Math.max(shakeT, .25); }
   if (TEST) testDraw();
 }
 function testEnd() {
@@ -1135,8 +1180,8 @@ function testEnd() {
   if (T0.kind === 'atk') { const v = Math.round(T0.sum), old = P.rec.atk && P.rec.atk.f30 ? P.rec.atk.v : null;
     if (old == null || v > old) P.rec.atk = { v, t: 30, dps: Math.round(v / 30), wt: curWt(), eq, f30: 1 };
     const wt = curWt(), nm = id => id === '기본 공격' || id === '동료' ? id : ((skDef(wt, id) || {}).n || id);
-    res = { k: 'atk', v, prev: old, hits: T0.hits, crits: T0.crits, by: Object.entries(T0.by).sort((a, b) => b[1] - a[1]).map(([k, x]) => [nm(k), x]) };
-  } else { const v = +T0.t.toFixed(1), old = P.rec.def ? P.rec.def.v : null; if (old == null || v > old) P.rec.def = { v, wt: curWt(), eq }; res = { k: 'def', v, prev: old, D: T0.D }; }
+    res = { k: 'atk', v, prev: old, hits: T0.hits, crits: T0.crits, mx: T0.mx || 0, by: Object.entries(T0.by).sort((a, b) => b[1] - a[1]).map(([k, x]) => [nm(k), x]) };
+  } else { const v = +T0.t.toFixed(1), old = P.rec.def ? P.rec.def.v : null; if (old == null || v > old) P.rec.def = { v, wt: curWt(), eq }; res = { k: 'def', v, prev: old, D: T0.D, tk: T0.tk, bk: T0.bk, dg: T0.dg }; }
   P.rec.hist.push({ k: res.k, v: res.v, d }); P.rec.hist = P.rec.hist.slice(-20);
   pl.hp = P.s.maxHp; pl.cds = {}; arenaMon.aggro = false; if (ally) ally.cmd = 'auto'; save(); sfx(res.prev == null || res.v > res.prev ? 'leg' : 'rare'); arenaUI(true, res);
 }
@@ -3625,7 +3670,7 @@ function gainXp(v) {
 }
 function hurtPlayer(dmg, src) {
   if (state !== 'play') return;
-  if (Math.random() * 100 < (P.s.dodge || 0)) { snd('dodge'); num(pl.mesh.position, '회피', '#d8e8c0'); dustRing(pl.mesh.position, 1.2); return; }
+  if (Math.random() * 100 < (P.s.dodge || 0)) { if (TEST) TEST.dg = (TEST.dg || 0) + 1; snd('dodge'); num(pl.mesh.position, '회피', '#d8e8c0'); dustRing(pl.mesh.position, 1.2); return; }
   dmg = dmg * 60 / (60 + P.s.armor) * (1 - (P.s.dr || 0) / 100) * (pl.curseT > 0 ? 1.25 : 1);
   if (P.s.thn && src && src.mesh && !src.dead && !src.thnT) { src.thnT = 1; hitMonster(src, Math.round((P.s.min + P.s.max) * .4 * P.s.thn), false); src.thnT = 0; }
   if (pl.guardT > 0) dmg *= 1 - Math.min(.75, .35 + .05 * rank('ss', 'guard'));
@@ -3633,7 +3678,7 @@ function hurtPlayer(dmg, src) {
   if (pl.aegisT > 0) dmg *= .4;
   if (pl.guardT > 0 && src && src.mesh && !src.dead && hasLp('w_thorns')) { hitMonster(src, Math.round(dmg * 3), false); burst(src.mesh.position, 0x9fc4ff, 6, { spd: 4, y: 1 }); }
   if (pl.wallT > 0) dmg *= 1 - (.4 + .05 * rank('ss', 'bulwark'));
-  if (Math.random() * 100 < P.s.block) { dmg *= .25; snd('block'); num(pl.mesh.position, '막음', '#9fc4ff'); flare(pl.mesh.position, 0x9fc4ff, 2.2, .2, 1.1); sparks(pl.mesh.position, 0x9fc4ff, 8, 5, 1); const cr = rank(curWt(), 'counter'); if (cr && src && !src.dead) { const [d2, c2] = wdmg(.5 + .2 * cr); hitMonster(src, d2, c2); slash(pl, false); } }
+  if (Math.random() * 100 < P.s.block) { if (TEST) TEST.bk = (TEST.bk || 0) + 1; dmg *= .25; snd('block'); num(pl.mesh.position, '막음', '#9fc4ff'); flare(pl.mesh.position, 0x9fc4ff, 2.2, .2, 1.1); sparks(pl.mesh.position, 0x9fc4ff, 8, 5, 1); const cr = rank(curWt(), 'counter'); if (cr && src && !src.dead) { const [d2, c2] = wdmg(.5 + .2 * cr); hitMonster(src, d2, c2); slash(pl, false); } }
   dmg = Math.max(1, Math.round(dmg));
   if (pl.sk && (pl.sk.id === 'leap' || pl.sk.id === 'judge' || pl.sk.id === 'g_wings' || pl.sk.id === 'g_blink')) return;
   if (pl.recallT > 0) { pl.recallT = 0; msg('귀환이 끊겼습니다.'); }
