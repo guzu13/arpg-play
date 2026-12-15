@@ -764,7 +764,7 @@ const SQ = {
   seal: { npc: 'trader', n: '봉인된 상자', map: '납골당', need: 1, pick: '봉인된 상자', shape: 'chest', col: 0xff7040, amb: 7,
     ask: ['<b>베른</b> 마지막 부탁일세. 남쪽 대상단이 맡긴 상자가 있었는데… 납골당 깊이 떨어뜨렸어.', '<b>베른</b> 열면 안 돼. 봉인이 풀리면 뼈들이 몰려든다더군. 들고만 와. 대신 내가 가진 것 중 제일 좋은 걸 주지.'],
     d1: '납골당에서 봉인된 상자 찾아오기 (뼈들이 몰려온다)', d2: '떠돌이 상인 베른에게 상자 건네기',
-    done: ['<b>베른</b> …살아서 들고 왔구먼. 대상단 대장한테 자네 얘기를 해 두지. 남쪽 길을 탈 때 도움이 될 거야.', '<b>베른</b> 자, 약속한 물건. 이건 팔지 않고 아껴 둔 거야. 전설이라 부르는 놈들이지.'],
+    done: ['<b>베른</b> …살아서 들고 왔구먼. 대상단 대장한테 자네 얘기를 해 두지. 남쪽 길을 탈 때 도움이 될 거야.', '<b>베른</b> 자, 약속한 물건. 삼십 년 장사하며 딱 하나 안 판 거야. 전설이라 부르는 놈이지. 이런 건 다시 못 구해.'],
     reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 9)), 2, 'weapon', 3, curWt())) || msg('가방이 가득 찼습니다.'); P.gold += 400 * Math.max(1, P.lvl); return '전설 무기 · 골드'; } },
   letter: { npc: 'kid', n: '엄마의 편지', map: '무너진 마을', need: 3, pick: '불탄 편지 조각', shape: 'paper', col: 0xffe0b0, amb: 2,
     ask: ['<b>미아</b> 아저씨… 엄마가 끌려가기 전에 편지를 썼대요. 우리 집 근처에 숨겨 뒀다고.', '<b>미아</b> 불에 타서 조각났을 거예요. 세 조각만 찾아 주세요. 엄마 글씨, 보고 싶어요.'],
@@ -790,7 +790,7 @@ const SQ = {
     ask: ['<b>모르덴</b> 자네가 장부 얘길 했지. 떨어진 자들 이름이 적혀 있었다고.', '<b>모르덴</b> 지하 2층에 이름표가 흩어져 있다더군. 다섯만 가져와 주게. 비석에 새겨 줄 생각이야. 잊히면 안 되니까.'],
     d1: '구호소 지하 2층에서 떨어진 자의 이름표 줍기', d2: '창고지기 모르덴에게 이름표 건네기',
     done: ['<b>모르덴</b> 김… 박… 이… 다 자네 같은 이름이군. 비석에 하나씩 새기겠네.', '<b>모르덴</b> 이건 맨 처음 떨어진 사람이 맡긴 반지야. 주인이 안 돌아오면 다음 사람에게 주라더군. 이제 자네 거야.'],
-    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 9)), 2, 'ring', 3)) || msg('가방이 가득 찼습니다.'); return '전설 반지'; } }
+    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 9)) + 2, 2, 'ring', 2)) || msg('가방이 가득 찼습니다.'); P.gold += 200 * Math.max(1, P.lvl); return '희귀 반지 · 골드'; } }
 };
 const sqOf = mode => { if (!P || !P.q || P.q.i < 2) return null; P.sq = P.sq || {}; for (const id in SQ) { const q = SQ[id], st = P.sq[id]; if (q.npc !== mode || (st && st.s === 3)) continue; if (!st || st.s === 2) return id; return null; } return null; }; // 한 사람 부탁은 하나씩 차례로
 const sqSt = id => P.sq && P.sq[id];
@@ -858,7 +858,7 @@ function mapExtras(force) {
     const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xffd060, transparent: true, opacity: .6, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(2.2); gl.position.y = .7; g.add(gl);
     mapObj('숨은 보물 상자', p.x, p.z, g, o => { if (mons.some(m => m.named && !m.dead)) { say('지키는 놈부터 쓰러뜨려야 한다', 3); return; }
       dropObj(o); const first = (P.hid[k] || 0) < 2; P.hid[k] = 2; const il = clampLv(P.floor + 3), q = o.pos;
-      dropItem(q, makeItem(il, 2, null, first ? 3 : null)); dropItem(q, makeItem(il, 2)); dropItem(q, makeItem(il, 1)); dropGold(q, ri(80, 140) * Math.max(1, P.floor) * (first ? 3 : 1)); dropPotion(q);
+      dropItem(q, makeItem(il, 2, null, first && Math.random() < .35 ? 3 : null)); dropItem(q, makeItem(il, 2)); // 전설은 퀘스트 하나(베른)만 확정 — 숨은 보물은 첫 번째에 35% dropItem(q, makeItem(il, 1)); dropGold(q, ri(80, 140) * Math.max(1, P.floor) * (first ? 3 : 1)); dropPotion(q);
       sparks(q, 0xffd060, 24, 6, .6); banner(first ? '숨은 보물!' : '보물 상자'); save(); }); }
   // 부탁 물건
   if (M.n === '구호소 지하' && sqSt('shards') && sqSt('shards').s === 1) {
