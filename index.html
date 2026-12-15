@@ -2947,6 +2947,37 @@ function buildHelm(root, it) {
   }
 }
 
+// 망토: 천 격자(가로 12 × 세로 16). 어깨에 걸려 접힌 주름, 아래로 갈수록 넓어짐, 끝단 장식 띠.
+// 움직임은 몸을 따라가는 간단한 흉내: 걸으면 뒤로 날리고(스프링), 펄럭임 물결, 돌면 반대로 쏠림 (2026-12-16 '망토 허접' 지적)
+function makeCape(col, r, L) {
+  const NU = 12, NV = 16, pos = [], uv = [], cols = [], idx = [], base = new T.Color(col), trim = new T.Color(r >= 4 ? 0xd8c890 : r === 3 ? 0xc88a30 : 0x6a4a22);
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+    const u = i / NU, v = j / NV, th = Math.PI * (.7 + .6 * u), rad = .2 + .26 * Math.pow(v, .8) + .025 * Math.sin(u * Math.PI * 7) * Math.min(1, v * 2.2);
+    pos.push(Math.sin(th) * rad, 2.37 - v * L, -.02 + Math.cos(th) * rad * (.95 - .15 * v)); uv.push(u, 1 - v);
+    const sh = .72 + .28 * (1 - Math.abs(Math.sin(u * Math.PI * 7))) * Math.min(1, v * 3); // 주름 골은 어둡게
+    const c = v > .9 && r >= 2 ? trim.clone().multiplyScalar(.7 + .3 * sh) : base.clone().multiplyScalar(sh * (1 - v * .12));
+    cols.push(c.r, c.g, c.b);
+  }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, side: T.DoubleSide, emissive: 0x000000 }));
+  m.castShadow = true; m.frustumCulled = false; m.userData.cape = { rest: Float32Array.from(pos), NU, NV, L, a: 0, va: 0, sw: 0, yaw: null, t: Math.random() * 9 };
+  return m;
+}
+function capeTick(root, e, dt) {
+  const m = gx(root).capeG; if (!m || !m.parent) return; const C = m.userData.cape; dt = Math.min(dt, .05); C.t += dt;
+  const sp = e.moving ? Math.min(1, (e.vNow || 4) / 7) : 0, atk = e.act > 0 ? .25 : 0, tgt = .1 + sp * .75 + atk;
+  C.va += ((tgt - C.a) * 28 - C.va * 5.5) * dt; C.a += C.va * dt;                                  // 뒤로 날림: 스프링
+  const yaw = e.mesh.rotation.y; if (C.yaw == null) C.yaw = yaw; let dy = yaw - C.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); C.yaw = yaw;
+  C.sw += ((-dy / Math.max(dt, .001)) * .06 - C.sw) * Math.min(1, dt * 6); C.sw = Math.max(-.35, Math.min(.35, C.sw)); // 돌 때 반대로 쏠림
+  const P = m.geometry.attributes.position, A = P.array, R = C.rest, fl = .025 + sp * .07, t = C.t;
+  for (let j = 0, n = 0; j <= C.NV; j++) { const v = j / C.NV, k = Math.pow(v, 1.35), lift = C.a * k;
+    for (let i = 0; i <= C.NU; i++, n += 3) { const u = i / C.NU, x = R[n], y = R[n + 1], z = R[n + 2];
+      const wv = Math.sin(t * (6 + sp * 5) - v * 7 + u * 2.5) * fl * k, side = Math.sin(t * 2.3 + v * 3) * .02 * k;
+      const back = Math.sin(lift) * C.L * .62 * k, up = (1 - Math.cos(lift)) * C.L * .5 * k;
+      A[n] = x + C.sw * k * C.L * .5 + side; A[n + 1] = y + up; A[n + 2] = Math.min(z, z - back - wv * (.6 + .4 * Math.abs(Math.cos((u - .5) * Math.PI)))); } }
+  P.needsUpdate = true; m.geometry.computeVertexNormals();
+}
 function buildArmor(root, it) {
   if (famOf(it) === 'cl') return buildRobe(root, it); if (it.base === '사냥꾼 외투' || it.base === '총잡이 가죽 코트') coatTails(root, it);
   const r = it.r, b = LOOK[it.base] || it.base, tm = TRIM(r);
@@ -2969,8 +3000,7 @@ function buildArmor(root, it) {
   const C = sock(root, 'Spine2'); if (!C) return;
   if (r >= 2) { // 망토: 희귀 짙은 빨강, 전설 주황 테, 세트 흰 망토
     const col = r >= 4 ? 0xe8e4d6 : r === 3 ? 0x8a2410 : 0x5a1414;
-    const cape = pc(geo('cape', () => { const g = new T.CylinderGeometry(.24, .4, 1.25, 12, 6, true, Math.PI * .72, Math.PI * .56); g.translate(0, -.62, .06); return g; }), M_CLOTH(col), [0, 2.33, -.08], 0, [1, r >= 3 ? 1.1 : .8, .8]);
-    C.add(cape); gx(root).cape = cape;
+    const cape = makeCape(col, r, r >= 3 ? 1.38 : 1.18); C.add(cape); gx(root).cape = cape; gx(root).capeG = cape;
     if (r >= 3) C.add(pc(gCyl(.04, .04, .03, 12), r >= 4 ? M_GLOW(root, 0x9affb8, 1) : M_GOLD(), [0, 2.3, .14], [Math.PI / 2, 0, 0]));
   }
   if (r >= 2) C.add(pc(gExt('emb', [[0, .1], [.07, .02], [.05, -.08], [0, -.11], [-.05, -.08], [-.07, .02]], .02), r >= 4 ? M_WG() : M_GOLD(), [0, 2.1, .17]));
@@ -3179,7 +3209,7 @@ let HROT = [0, Math.PI / 2, 0];
 
 function buildGear(root, eq) {
   const old = []; root.traverse(o => { if (o.userData.gearSock) old.push(o); }); old.forEach(o => o.parent.remove(o));
-  gx(root).cape = null; gx(root).shield = null; gx(root).gsW = null; gx(root).gunP = gx(root).gunC = null;
+  gx(root).cape = null; gx(root).capeG = null; gx(root).shield = null; gx(root).gsW = null; gx(root).gunP = gx(root).gunC = null;
   if (!Object.keys(KREST).length) return false;
   if (eq.helm) { buildHelm(root, eq.helm); const S = gx(root).bones && gx(root).bones.Head; if (S) S.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (m.side !== T.DoubleSide) { m.side = T.DoubleSide; m.needsUpdate = true; } }); }); } // 투구 뒤 뚫려 보이던 것: 안쪽 면도 그림
   if (eq.armor) buildArmor(root, eq.armor);
@@ -3247,7 +3277,7 @@ function loadKnight3D(cb) {
       new T.GLTFLoader().load('assets/knight_gun.json', g3 => { // 총과 포 동작(Mixamo 권총·사격·핸드캐논)
         for (const c of g3.animations) { const tr = c.tracks.find(t => /Hips\.position/.test(t.name)); if (tr) for (let i = 0; i < tr.values.length; i += 3) { tr.values[i] = tr.values[0]; tr.values[i + 1] = tr.values[1]; } g.animations.push(c); }
         new T.GLTFLoader().load('assets/knight_mage.json', g4 => { // 마법 지팡이 동작(Mixamo Lite Magic Pack)
-          for (const c of g4.animations) { const tr = c.tracks.find(t => /Hips\.position/.test(t.name)); if (tr) for (let i = 0; i < tr.values.length; i += 3) { tr.values[i] = tr.values[0]; tr.values[i + 1] = tr.values[1]; } g.animations.push(c); }
+          for (const c of g4.animations) { const tr = c.tracks.find(t => /Hips\.position/.test(t.name)); if (tr) for (let i = 0; i < tr.values.length; i += 3) { tr.values[i] = tr.values[0]; tr.values[i + 1] = tr.values[1]; } c.tracks = c.tracks.filter(t => !/Ribbon/.test(t.name)); g.animations.push(c); } // 지팡이 동작의 리본 뼈는 우리 몸에 없음 — 남겨 두면 몸 전체(크기·회전)에 붙어 작아짐
           cb(); }, undefined, e => { console.error(e); cb(); });
         }, undefined, e => { console.error(e); cb(); });
       }, undefined, e => { console.error(e); cb(); });
@@ -3327,7 +3357,7 @@ function animMixamo(e, dt) {
   gx(u.inner).canUp = key === 'gun_cannon' ? 2 : key === 'gun_hc' && t >= 1.3 && t <= 2.05 ? 1 : 0; // 1 어깨에 멤 · 2 두 손으로 앞에 듦
   u.mixer.update(dt);
   u.inner.rotation.y = spin; u.inner.position.y = lift;
-  wAim(u.inner);
+  wAim(u.inner); capeTick(u.inner, e, dt);
 }
 
 /* ---------- 실시간 3D 몬스터 (Mixamo) ---------- */
@@ -5747,15 +5777,15 @@ const allyName = () => { const W = crewOf(); return W ? W.n : allyCfg().name; };
 const allyPerKey = () => { const W = crewOf(); return W ? W.per : allyCfg().per; };
 // 회사 옷: 그림 → 3D → 기사 뼈대에 입힌 몸(assets/crew3d). 같은 뼈라 기사 동작을 그대로 씀. 겉모습은 장비와 상관없이 그대로
 const CREW3D = {}, CREWP = {};
-function crewLoad(k) { return CREWP[k] = CREWP[k] || new Promise(res => new T.GLTFLoader().load(`assets/crew3d/${k}.json?v=2`, g => { g.scene.traverse(o => { const c = o.geometry && o.geometry.attributes.color; if (!c || o.geometry.userData.lin) return; o.geometry.userData.lin = 1; const A = c.array, mx = A instanceof Uint16Array ? 65535 : A instanceof Uint8Array ? 255 : 1; // 그림 색(sRGB) → 선형
-      for (let i = 0; i < A.length; i++) { if (c.itemSize === 4 && i % 4 === 3) continue; A[i] = Math.round(Math.pow(A[i] / mx, 2.2) * mx * (mx === 1 ? 1e6 : 1)) / (mx === 1 ? 1e6 : 1); } c.needsUpdate = true; }); CREW3D[k] = g; res(g); }, undefined, e => { console.error(e); res(null); })); }
+function crewLoad(k) { return CREWP[k] = CREWP[k] || new Promise(res => new T.GLTFLoader().load(`assets/crew3d/${k}.json?v=6`, g => { g.scene.traverse(o => { const c = o.geometry && o.geometry.attributes.color; if (!c || o.geometry.userData.lin) return; o.geometry.userData.lin = 1; const A = c.array, mx = A instanceof Uint16Array ? 65535 : A instanceof Uint8Array ? 255 : 1; // 그림 색(sRGB) → 선형
+      for (let i = 0; i < A.length; i++) { if (c.itemSize === 4 && i % 4 === 3) continue; A[i] = Math.round(Math.pow(A[i] / mx, 2.2) * .8 * mx * (mx === 1 ? 1e6 : 1)) / (mx === 1 ? 1e6 : 1); } /* 흰 옷·신발이 빛 번짐에 걸리지 않게 조금 낮춤 */ c.needsUpdate = true; }); CREW3D[k] = g; res(g); }, undefined, e => { console.error(e); res(null); })); }
 function makeCrewMesh(W) {
   const k = Object.keys(CREW).find(x => CREW[x] === W), src = CREW3D[k];
   if (!src) { crewLoad(k).then(() => { if (ally && ally.crew === k && !ally.mesh.userData.crew3d) { ally.cfgKey = ''; allyEnsure(); } }); }
   const m = T.SkeletonUtils.clone((src || KN3D).scene); m.scale.setScalar(KSCALE); const g = new T.Group(); blob(g, .5); g.add(m);
   const mats = [];
   m.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; if (!src) { o.visible = false; return; } o.castShadow = true;
-    const q = new T.MeshStandardMaterial({ vertexColors: true, skinning: true, roughness: .78, metalness: 0 }); q.userData.e = 0; o.material = q; mats.push(q); });
+    const q = new T.MeshStandardMaterial({ map: o.material.map || null, color: o.material.map ? 0xc8c8c8 : 0xffffff, vertexColors: !o.material.map, skinning: true, roughness: .8, metalness: 0 }); if (q.map) q.map.anisotropy = 4; q.userData.e = 0; o.material = q; mats.push(q); });
   const mixer = new T.AnimationMixer(m), A = {}, w = {}; for (const c of KN3D.animations) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A[c.name] = a; w[c.name] = 0; }
   // 손에 든 것: 서류가방 / 서류철 / 텀블러
   const L = W.look, M = (c, r = .6, met = 0) => { const q = stdM(c, met, r); q.userData.e = 0; mats.push(q); return q; };
