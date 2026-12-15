@@ -231,7 +231,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #intro .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 1.6s}
 #iskip{position:fixed;right:18px;bottom:16px;font-size:13px;opacity:.7}
 .say{position:absolute;transform:translate(-50%,-100%);max-width:240px;padding:6px 10px;background:#0d0b09ee;border:1px solid #6a5a3a;border-radius:6px;color:#efe6d2;font-size:13.5px;line-height:1.45;pointer-events:none;white-space:normal;text-align:center}
-#quest{margin-top:5px;padding-top:5px;border-top:1px solid #6a5a3a88;max-width:260px;font-size:13px;line-height:1.45;color:#d8d0bc;pointer-events:none}
+#quest{margin-top:5px;padding-top:5px;border-top:1px solid #6a5a3a88;max-width:260px;font-size:13px;line-height:1.45;color:#d8d0bc;pointer-events:auto;cursor:pointer}#quest .qgo{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid #c8a05a;border-radius:9px;color:#ffd884;font-size:.85em;background:#2a1e10cc}#qlist{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:80vh;overflow:auto;z-index:40;background:var(--noise),linear-gradient(#1c150e,#0e0a07);border:1px solid #6a5434;border-radius:8px;padding:14px 16px 10px;color:#e8dcc4;box-shadow:0 10px 40px #000c;display:none}#qlist h3{margin:0 0 8px;font:20px var(--disp);color:var(--gold2)}#qlist .qr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3a2e1e}#qlist .qr div{flex:1;font-size:14px;line-height:1.4}#qlist .qr b{color:#ffd884}#qlist .qr.s b{color:#9fd0a0}#qlist .qr small{color:#9a8e74}#qlist button.go{flex:none;padding:9px 14px;border:1px solid #c8a05a;border-radius:6px;background:linear-gradient(#4a3418,#2a1c0c);color:#ffe0a0;font-size:14px}#qlist button.go[disabled]{opacity:.4}#qlist .qx{position:absolute;right:10px;top:8px;background:none;border:0;color:#a89878;font-size:22px}
 #quest b{color:#ffd884;font-weight:600}#quest small{color:#9a8e74}
 #quest .sqh{margin-top:6px;font-size:.92em;color:#cfc4ad}#quest .sqh::first-line{color:#9fd0a0}#quest .sqs{font-size:.85em;opacity:.8}.lbl.obj{color:#bfe0ff;border-color:#6a8ab0}
 #arenaP{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#0008}#arenaP .ab{width:min(420px,92vw);padding:18px 20px;background:linear-gradient(#1d1812,#0e0b08);border:1px solid #6a5028;border-radius:8px;color:#e8dcc4;box-shadow:0 10px 40px #000}
@@ -490,7 +490,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 <button id="bChat" title="대화 (Enter)"><span class="ic" data-ic="chat"></span></button><button id="bSnd" title="소리 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 <div id="allyp"></div>
 <div id="nums" class="ov"></div>
-<div id="top" class="ov"><div id="floor" class="gt">심연 1층</div><div id="goldt">0</div><div id="quest" style="display:none"></div></div>
+<div id="top" class="ov"><div id="floor" class="gt">심연 1층</div><div id="goldt">0</div><div id="quest" style="display:none"></div></div><div id="qlist"></div>
 <canvas id="mini" class="ov" width="150" height="150"></canvas>
 <div id="tgt" class="ov"><b id="tgtn"></b><div class="bar"><i id="tgtb"></i></div></div>
 <div id="log" class="ov"></div>
@@ -573,7 +573,7 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); ca
 /* ---------- 저장 데이터 ---------- */
 let P = null;
 function newChar() {
-  P = { mv: 2, lvl: 1, xp: 0, gold: 0, potions: 3, floor: -1, deepest: 0, q: { i: 0, n: 0 }, qv: 2, stash: [], inv: [], eq: Object.fromEntries(EQ_SLOTS.map(k => [k, null])), sk: { gs: {}, ss: {} } };
+  P = { mv: 3, lvl: 1, xp: 0, gold: 0, potions: 3, floor: -1, deepest: 0, q: { i: 0, n: 0 }, qv: 2, stash: [], inv: [], eq: Object.fromEntries(EQ_SLOTS.map(k => [k, null])), sk: { gs: {}, ss: {} } };
   P.eq.weapon = makeItem(1, 0, 'weapon', 0, 'ss'); P.eq.armor = makeItem(1, 0, 'armor', 0);
 }
 /* ---------- 이야기 · 퀘스트 ---------- */
@@ -623,10 +623,89 @@ function campMove() { P.camp = 1; save(); document.body.classList.add('cine'); m
 function questHud() {
   const q = curQ(), el = $('quest'); if (!el) return;
   if (!P || state !== 'play') { el.style.display = 'none'; return; }
-  el.style.display = ''; el.innerHTML = (q ? `<b>◆ ${q.n}</b><br>${q.d}${q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : ''}` : (P.dfo ? '<b>◆ 끝없는 싸움</b><br>비석에서 더 높은 난이도에 도전하자' : '<b>◆ 돌아가는 길</b><br>심연의 군주를 찾아가자'))
+  el.style.display = ''; el.innerHTML = (q ? `<b>◆ ${q.n}</b>${qTgt(null) ? '<span class="qgo">▶ 가기</span>' : ''}<br>${q.d}${q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : ''}` : (P.dfo ? '<b>◆ 끝없는 싸움</b><br>비석에서 더 높은 난이도에 도전하자' : '<b>◆ 돌아가는 길</b><br>심연의 군주를 찾아가자'))
     + (() => { const M = P.floor !== -1 && curMap(), L = Object.entries(P.sq || {}).filter(([, v]) => v.s === 1 || v.s === 2);
       const here = L.filter(([id, v]) => M ? v.s === 1 && SQ[id].map === M.n : v.s === 2), rest = L.filter(x => !here.includes(x));
       return here.map(([id, v]) => `<div class="sqh">◇ ${SQ[id].n}<br>${v.s === 1 ? SQ[id].d1 + (SQ[id].need ? ` <small>(${v.n}/${SQ[id].need})</small>` : '') : SQ[id].d2}</div>`).join('') + (rest.length ? `<div class="sqh sqs">◇ 부탁 ${rest.length}개 더</div>` : ''); })();
+}
+// 바로 가기: 폰이라 찾아가는 시간은 빼고 그 맵·그 사람 앞으로 곧장 (2026-12-16 사용자)
+const mapIdx = n => MAPS.findIndex(m => m.n === n);
+function qTgt(id) {
+  if (id == null) { const q = curQ(); if (!q) return null;
+    if (q.npc) return { town: q.npc, main: 1 }; if (q.map) return { map: q.map, main: 1 };
+    if (q.clear) { const M = MAPS.find(m => m.boss && m.boss.id === q.clear); return M && M.a === 0 ? { map: M.n, main: 1 } : null; }
+    if (q.zone === 'field') return { map: MAPS[0].n, main: 1 }; return null; }
+  const st = sqSt(id), Q = SQ[id]; if (!st) return null; return st.s === 1 ? { map: Q.map } : st.s === 2 ? { town: Q.npc } : null;
+}
+function qCanGo(T) { if (!T) return false; if (T.town) return true; const g = mapIdx(T.map); return g >= 0 && (T.main || (P.wp && (P.wp[0] || 0) > g)); }
+function qGo(T) {
+  if (!qCanGo(T) || state !== 'play' || zoneLoading) return; qPanel(false);
+  if (T.map) { const M = P.floor !== -1 && curMap(); if (M && M.n === T.map && !(P.run && P.run.df)) { msg('바로 여기다 — 발밑 화살표를 따라가자'); return; }
+    snd('portal'); flashAt(pl.mesh.position, 0x8ab8ff, 5, .4, 1); startMap(0, mapIdx(T.map)); return; }
+  const talk = () => { const n = npcs.find(n => T.town === 'board' ? n.name === '현상수배' : n.mode === T.town); if (!n) return; pl.mesh.position.set(n.pos.x + Math.sin(n.mesh.rotation.y) * 1.6, 0, n.pos.z + Math.cos(n.mesh.rotation.y) * 1.6); pl.path = null; pl.moving = false; if (n.use) return n.use(n); talkTo(n); };
+  if (P.floor === -1) return talk();
+  snd('portal'); P.run = null; P.floor = -1; enterFloor(); let k = 0; const w = setInterval(() => { if (++k > 60) return clearInterval(w); if (P.floor === -1 && !zoneLoading && state === 'play' && npcs.some(n => T.town === 'board' ? n.name === '현상수배' : n.mode === T.town)) { clearInterval(w); setTimeout(talk, 400); } }, 100);
+}
+function qPanel(on) {
+  const el = $('qlist'); if (!on) { el.style.display = 'none'; return; } const q = curQ(), rows = [];
+  const row = (cls, name, d, T, key) => rows.push(`<div class="qr ${cls}"><div><b>${name}</b><br>${d}</div>${T ? `<button class="go" data-k="${key}" ${qCanGo(T) ? '' : 'disabled'}>${T.town ? '보고하러' : '바로 가기'}</button>` : ''}</div>`);
+  const bg = q && q.clear ? MAPS.findIndex(m => m.boss && m.boss.id === q.clear) : -1, rl = bg >= 0 ? recLv(bg) : 0;
+  if (q) row('', '◆ ' + q.n, q.d + (q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : '') + (rl ? ` <small style="color:${P.lvl >= rl ? '#9fd0a0' : '#ff9a7a'}">권장 ${rl}레벨 · 지금 ${P.lvl}</small>` : ''), qTgt(null), 'm');
+  Object.entries(P.sq || {}).filter(([, v]) => v.s === 1 || v.s === 2).forEach(([id, v]) => row('s', '◇ ' + SQ[id].n, (v.s === 1 ? SQ[id].d1 + (SQ[id].need ? ` <small>(${v.n}/${SQ[id].need})</small>` : '') : SQ[id].d2) + (qCanGo(qTgt(id)) ? '' : ' <small>(아직 길이 안 열림)</small>'), qTgt(id), id));
+  const br = P.bty && P.bty.day === btyDay() ? P.bty.L.filter(b => !b.got).map((b, i) => `<div class="qr s"><div><b>✦ 현상수배</b><br>${b.d} <small>(${Math.min(b.n, b.need)}/${b.need})</small></div>${b.n >= b.need ? '<button class="go" data-t="1">보고하러</button>' : `<button class="go" data-bm="${b.map}">바로 가기</button>`}</div>`).join('') : '';
+  const hr = br + HIDDEN.map((h, k) => P.hid && P.hid[k] ? `<div class="qr s"><div><b>◈ ${h.n}</b><br>${h.from} 아래 숨은 던전${P.hid[k] > 1 ? ' <small>(보물 챙김)</small>' : ''}</div><button class="go" data-h="${k}">바로 가기</button></div>` : '').join('');
+  el.innerHTML = `<button class="qx">✕</button><h3>할 일 <button class="go" data-c="1" style="float:right;margin-right:28px;padding:4px 10px;font-size:13px">도감</button></h3>${rows.join('') || '<div class="qr"><div>지금은 할 일이 없다.</div></div>'}${hr}`; el.style.display = 'block';
+  el.querySelector('.qx').onclick = () => qPanel(false);
+  el.querySelectorAll('button.go').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.c) return cdxOpen(); if (b.dataset.h != null) { if (state !== 'play' || zoneLoading) return; qPanel(false); snd('portal'); return hidGo(+b.dataset.h); } if (b.dataset.bm) return qGo({ map: b.dataset.bm, main: 1 }); if (b.dataset.t) return qGo({ town: 'board' }); const k = b.dataset.k; qGo(qTgt(k === 'm' ? null : k)); });
+}
+// 현상수배: 쉼터 게시판, 3개씩 — 다 받거나 날이 바뀌면 새로 (2026-12-16)
+const btyDay = () => new Date().toLocaleDateString('sv');
+function btyMake() {
+  const G = MAPS.map((m, g) => ({ m, g })).filter(({ m, g }) => m.a === 0 && !m.k && !m.boss && MSTY[m.n] && (P.wp && (P.wp[0] || 0) > g)), L = [];
+  const pool = G.length ? G : MAPS.map((m, g) => ({ m, g })).filter(({ m }) => m.a === 0 && !m.k && !m.boss && MSTY[m.n]).slice(0, 1);
+  for (let i = 0; i < 3; i++) { const { m } = pick(pool), S = MSTY[m.n];
+    if (i === 2 && S.named) L.push({ k: 'named', map: m.n, mon: S.named.n, need: 1, n: 0, d: `${m.n}의 ${S.named.n}` });
+    else { const t = pick(S.mons.filter(t => t !== 'crawler' && t !== 'bonebug')), need = 8 + ri(0, 3) * 2; L.push({ k: 'kill', map: m.n, mon: t, need, n: 0, d: `${m.n}에서 ${MON[t].n} ${need}마리` }); } }
+  P.bty = { day: btyDay(), L }; save();
+}
+function btyKill(m) { const B = P && P.bty, M = curMap(); if (!B || !M || P.run.hid != null) return; B.L.forEach(b => { if (b.got || b.n >= b.need || b.map !== M.n) return;
+  if (b.k === 'kill' ? m.type === b.mon : m.name === b.mon) { b.n++; if (b.n >= b.need) { banner('현상수배 완료'); msg('<span class="rg">쉼터 게시판에서 보상을 받으세요</span>'); } } }); }
+function btyRw(b) { const k = b.k === 'named' ? 2 : 1; P.gold += 150 * k * Math.max(1, P.lvl); gainXp(P.lvl * 40 * k); if (k > 1 || Math.random() < .5) bagAdd(makeItem(clampLv(P.lvl + 2), 2)) || msg('가방이 가득 찼습니다.'); }
+function btyOpen() {
+  if (!P.bty || P.bty.day !== btyDay() || P.bty.L.every(b => b.got)) btyMake();
+  const el = $('qlist'); state = 'play';
+  el.innerHTML = `<button class="qx">✕</button><h3>현상수배</h3>` + P.bty.L.map((b, i) => `<div class="qr ${b.k === 'named' ? '' : 's'}"><div><b>${b.k === 'named' ? '◆ 이름난 놈' : '◇ 소탕'}</b><br>${b.d} <small>(${Math.min(b.n, b.need)}/${b.need})</small></div>${b.got ? '<button class="go" disabled>받음</button>' : b.n >= b.need ? `<button class="go" data-r="${i}">보상 받기</button>` : `<button class="go" data-b="${i}">바로 가기</button>`}</div>`).join('') + '<div class="qr"><div><small>셋 다 받으면 새 수배가 붙는다. 날이 바뀌어도.</small></div></div>';
+  el.style.display = 'block'; el.querySelector('.qx').onclick = () => qPanel(false);
+  el.querySelectorAll('button.go').forEach(bt => bt.onclick = e => { e.stopPropagation(); const r = bt.dataset.r, g = bt.dataset.b;
+    if (r != null) { const b = P.bty.L[+r]; b.got = 1; btyRw(b); snd('coin'); banner('보상!'); save(); return btyOpen(); }
+    if (g != null) qGo({ map: P.bty.L[+g].map, main: 1 }); });
+}
+// 도감: 잡은 수 10·50·200 마다 보상, 이름난 적은 따로 (2026-12-16)
+const CDX_M = [10, 50, 200];
+function cdxKill(m) { if (!P || m.clone || !MON[m.type]) return; P.cdx = P.cdx || {}; const c = P.cdx[m.type] = (P.cdx[m.type] || 0) + 1;
+  if (CDX_M.includes(c)) { const k = CDX_M.indexOf(c) + 1; P.gold += 60 * k * k * Math.max(1, P.lvl); gainXp(P.lvl * 25 * k * k); msg(`<span class="rg">도감 · ${MON[m.type].n} ${c}마리 — 보상</span>`); }
+  if (m.named || m.boss) { P.cdn = P.cdn || {}; if (!P.cdn[m.name]) { P.cdn[m.name] = 1; msg(`<span class="rg">도감에 올랐다 — ${m.name}</span>`); } } }
+function cdxOpen() {
+  const el = $('qlist'), C = P.cdx || {}, N = P.cdn || {}, all = Object.keys(MON).filter(t => !MON[t].hide);
+  const rows = all.map(t => { const c = C[t] || 0, nx = CDX_M.find(v => v > c); return `<div class="qr ${c ? 's' : ''}"><div><b>${c ? MON[t].n : '???'}</b> <small>${c}마리${nx ? ` · 다음 보상 ${nx}` : ' · 완료'}</small></div></div>`; }).join('');
+  const nm = Object.keys(N); el.innerHTML = `<button class="qx">✕</button><h3>도감</h3><div class="qr"><div>몬스터 ${all.filter(t => C[t]).length}/${all.length} · 이름난 적 ${nm.length}</div><button class="go" data-q="1">할 일</button></div>${rows}${nm.length ? `<div class="qr"><div><b>쓰러뜨린 이름난 적</b><br><small>${nm.join(' · ')}</small></div></div>` : ''}`;
+  el.style.display = 'block'; el.querySelector('.qx').onclick = () => qPanel(false); el.querySelector('[data-q]').onclick = e => { e.stopPropagation(); qPanel(true); };
+}
+// 권장 레벨: 병원장 같은 우두머리 맵 앞에서 알려 줌
+const recLv = g => mapLv(0, g) + 1;
+// 맵 안 목표 화살표: 다음 할 일(없으면 열린 계단)을 가리킴
+let qArr = null;
+const QOBJ = new Set(['파헤쳐진 무덤', '숨은 아이', '찢긴 장부', '묶인 사람', '빛나는 쇳조각', '쓰러진 순례자']); // + SQ 의 pick 이름은 자동
+function qArrow() {
+  if (!qArr) { qArr = new T.Mesh(new T.ConeGeometry(.22, .7, 3), new T.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: .85, depthTest: false })); qArr.rotation.order = 'YXZ'; qArr.renderOrder = 9; qArr.scale.setScalar(2.3); scene.add(qArr); }
+  qArr.visible = false; if (!P || state !== 'play' || P.floor === -1 || !pl) return; const p = pl.mesh.position; let best = null, bd = 1e9;
+  const see = (x, z) => { const d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; best = { x, z }; } };
+  npcs.forEach(n => { if (n.mode === 'obj' && (QOBJ.has(n.name) || Object.values(SQ).some(Q => Q.pick === n.name))) see(n.pos.x, n.pos.z); });
+  const on1 = id => sqSt(id) && sqSt(id).s === 1; mons.forEach(m => { if (!m.dead && (m.qkey || (m.name === '도굴꾼 두목 크레그' && on1('ring')) || Object.keys(SQ).some(id => SQ[id].kill === m.name && on1(id)))) see(m.mesh.position.x, m.mesh.position.z); });
+  if (MQE) see(MQE.x, MQE.z); if (P.run && P.run.hid != null) { mons.forEach(m => { if (m.named && !m.dead) see(m.mesh.position.x, m.mesh.position.z); }); if (!best) npcs.forEach(n => { if (n.name === '숨은 보물 상자') see(n.pos.x, n.pos.z); }); }
+  if (!best && stairs && !stairs.locked && !bossMap()) see(stairs.x, stairs.z);
+  if (!best || bd < 3.5) return; const a = Math.atan2(best.x - p.x, best.z - p.z), t = performance.now() / 300;
+  qArr.visible = true; qArr.position.set(p.x + Math.sin(a) * 2.1, .15, p.z + Math.cos(a) * 2.1); qArr.rotation.set(Math.PI / 2, a, 0); qArr.material.opacity = .55 + Math.sin(t) * .3;
 }
 function questDone() {
   const q = curQ(); if (!q) return;
@@ -670,7 +749,48 @@ const SQ = {
     ask: ['<b>하르반</b> 구호소 아래층에 해부실장이 산다더군. 시체를 꿰매 다시 일으킨다지.', '<b>하르반</b> 그자가 쓰는 칼이 별의 쇠로 만든 거라네. 가져오면 자네 무기로 다시 벼려 주지. 부하를 불러내니 그자부터 노리게.'],
     d1: '구호소 지하 2층의 해부실장 그레타 쓰러뜨리기', d2: '대장장이 하르반에게 칼 가져가기',
     done: ['<b>하르반</b> 이거야, 이 결! 손에 쥐어만 봐도 차갑지.', '<b>하르반</b> 자네 손에 맞게 벼렸네. 잘 쓰게.'],
-    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 6)), 2, 'weapon', 2)) || msg('가방이 가득 찼습니다.'); P.gold += 120 * Math.max(1, P.lvl); return '희귀 무기 · 골드'; } }
+    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 6)), 2, 'weapon', 2)) || msg('가방이 가득 찼습니다.'); P.gold += 120 * Math.max(1, P.lvl); return '희귀 무기 · 골드'; } },
+  // 2026-12-16 1막 늘리기: 떠돌이 상인 베른(3), 구한 아이 미아(2), 이렌·하르반·모르덴 하나씩 — 이어지는 이야기, 끝에 특별 장비
+  wares: { npc: 'trader', n: '흩어진 짐', map: '버려진 묘지', need: 4, pick: '상인의 짐 꾸러미', shape: 'bag', col: 0xe0b070, amb: 2,
+    ask: ['<b>베른</b> 어이 거기! 떨어진 사람 맞지? 눈빛 보면 알아. 나도 장사 삼십 년이거든.', '<b>베른</b> 묘지 지름길로 오다가 시체들한테 짐마차를 털렸어. 꾸러미 넷만 찾아 주면 섭섭지 않게 쳐 줌세.'],
+    d1: '버려진 묘지에서 상인의 짐 꾸러미 줍기', d2: '떠돌이 상인 베른에게 짐 돌려주기',
+    done: ['<b>베른</b> 오오, 내 향신료! 내 비단! …왜 하나는 젖었지? 됐어, 이 정도면 남는 장사야.', '<b>베른</b> 약속한 몫일세. 다음에도 일 있으면 부를게.'],
+    reward: () => { P.gold += 300 * Math.max(1, P.lvl); P.potions += 2; return '골드 · 물약 2개'; } },
+  ella: { npc: 'trader', n: '피 묻은 의사', map: '구호소 지하', kill: '피 묻은 의사 엘라',
+    ask: ['<b>베른</b> 짐을 풀어 보니 약 상자가 통째로 없더군. 구호소 지하의 의사 엘라가 가져갔대.', '<b>베른</b> 그 약, 원래 쉼터에 팔 거였어. 이렌 아가씨가 기다리는 거라고. 순간이동하듯 사라지니 조심해.'],
+    d1: '구호소 지하의 피 묻은 의사 엘라 쓰러뜨리기', d2: '떠돌이 상인 베른에게 알리기',
+    done: ['<b>베른</b> 약 상자를 찾았다고? 반은 이렌 아가씨한테 그냥 넘기지. 장사꾼도 양심은 있어.', '<b>베른</b> 대신 이건 자네 몫. 의사 놈이 끼던 장갑인데 손이 빨라진다더군.'],
+    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 5)), 2, 'gloves', 2)) || msg('가방이 가득 찼습니다.'); P.gold += 150 * Math.max(1, P.lvl); return '희귀 장갑 · 골드'; } },
+  seal: { npc: 'trader', n: '봉인된 상자', map: '납골당', need: 1, pick: '봉인된 상자', shape: 'chest', col: 0xff7040, amb: 7,
+    ask: ['<b>베른</b> 마지막 부탁일세. 남쪽 대상단이 맡긴 상자가 있었는데… 납골당 깊이 떨어뜨렸어.', '<b>베른</b> 열면 안 돼. 봉인이 풀리면 뼈들이 몰려든다더군. 들고만 와. 대신 내가 가진 것 중 제일 좋은 걸 주지.'],
+    d1: '납골당에서 봉인된 상자 찾아오기 (뼈들이 몰려온다)', d2: '떠돌이 상인 베른에게 상자 건네기',
+    done: ['<b>베른</b> …살아서 들고 왔구먼. 대상단 대장한테 자네 얘기를 해 두지. 남쪽 길을 탈 때 도움이 될 거야.', '<b>베른</b> 자, 약속한 물건. 이건 팔지 않고 아껴 둔 거야. 전설이라 부르는 놈들이지.'],
+    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 9)), 2, 'weapon', 3, curWt())) || msg('가방이 가득 찼습니다.'); P.gold += 400 * Math.max(1, P.lvl); return '전설 무기 · 골드'; } },
+  letter: { npc: 'kid', n: '엄마의 편지', map: '무너진 마을', need: 3, pick: '불탄 편지 조각', shape: 'paper', col: 0xffe0b0, amb: 2,
+    ask: ['<b>미아</b> 아저씨… 엄마가 끌려가기 전에 편지를 썼대요. 우리 집 근처에 숨겨 뒀다고.', '<b>미아</b> 불에 타서 조각났을 거예요. 세 조각만 찾아 주세요. 엄마 글씨, 보고 싶어요.'],
+    d1: '무너진 마을에서 불탄 편지 조각 줍기', d2: '미아에게 편지 조각 전해 주기',
+    done: ['<b>미아</b> "미아야, 엄마는 납골당으로 간다. 뼈들 사이에서도 너를 생각할게. 울지 말고 이렌 언니 말 잘 들어."', '<b>미아</b> …안 울어요. 이거, 엄마가 아껴 쓰던 약이에요. 아저씨가 가져요.'],
+    reward: () => { P.potions += 3; P.gold += 120 * Math.max(1, P.lvl); return '물약 3개 · 골드'; } },
+  bonelord: { npc: 'kid', n: '뼈더미 아래', map: '납골당', kill: '뼈더미 군주',
+    ask: ['<b>미아</b> 납골당엔 뼈더미 군주가 있대요. 끌려간 사람들을 뼈로 만든대요.', '<b>미아</b> 엄마를… 쉬게 해 주세요. 아저씨라면 할 수 있어요. 뼈벌레를 자꾸 불러낸대요.'],
+    d1: '납골당의 뼈더미 군주 쓰러뜨리기', d2: '미아에게 알리기',
+    done: ['<b>미아</b> …끝났어요? 엄마도 이제 안 아파요?', '<b>나</b> 응. 이제 편히 쉬실 거야.', '<b>미아</b> 고마워요, 아저씨. 나중에 크면 나도 아저씨처럼 싸울 거예요.'],
+    reward: () => { P.bonusSp = (P.bonusSp || 0) + 1; P.gold += 250 * Math.max(1, P.lvl); return '기술 점수 1 · 골드'; } },
+  herbs: { npc: 'herb', n: '창백한 약초', map: '구호소 지하', need: 5, pick: '창백한 약초', shape: 'herb', col: 0xa0ffb0,
+    ask: ['<b>이렌</b> 구호소 지하엔 빛을 못 봐서 하얗게 자란 약초가 있어요. 물약을 진하게 만들어 줘요.', '<b>이렌</b> 다섯 포기만요. 쉼터 사람들 몫까지 만들 수 있어요.'],
+    d1: '구호소 지하에서 창백한 약초 캐기', d2: '약초상 이렌에게 약초 가져가기',
+    done: ['<b>이렌</b> 이 향! 맞아요, 이거예요. 미아도 요즘 잘 먹고 잘 자요. 다 당신 덕이에요.', '<b>이렌</b> 진하게 달인 물약이에요. 넉넉히 넣었어요.'],
+    reward: () => { P.potions += 6; return '물약 6개'; } },
+  anvil: { npc: 'smith', n: '옛 모루', map: '납골당', need: 3, pick: '녹슨 모루 조각', shape: 'chunk', col: 0xffa060, amb: 3,
+    ask: ['<b>하르반</b> 내 스승의 모루가 납골당에 묻혔다네. 스승이 순례자 무덤에 같이 묻어 달라 했거든.', '<b>하르반</b> 조각 셋만 주워 오게. 그 쇠로 숫돌을 만들면 어떤 날도 살아나지.'],
+    d1: '납골당에서 녹슨 모루 조각 줍기', d2: '대장장이 하르반에게 모루 조각 가져가기',
+    done: ['<b>하르반</b> …스승님 망치 자국이 그대로군. 이건 함부로 못 쓰지.', '<b>하르반</b> 그래도 자네한텐 써야겠지. 스승님도 그러라 했을 거야. 가장 좋은 숫돌일세.'],
+    reward: () => { P.ws = P.ws || [0, 0, 0]; P.ws[2] += 1; P.ws[1] += 2; P.gold += 200 * Math.max(1, P.lvl); return '빛나는 숫돌 · 고운 숫돌 2개 · 골드'; } },
+  names: { npc: 'stash', n: '떨어진 자들의 이름', map: '구호소 지하 2층', need: 5, pick: '떨어진 자의 이름표', shape: 'badge', col: 0xc0d0ff, amb: 1,
+    ask: ['<b>모르덴</b> 자네가 장부 얘길 했지. 떨어진 자들 이름이 적혀 있었다고.', '<b>모르덴</b> 지하 2층에 이름표가 흩어져 있다더군. 다섯만 가져와 주게. 비석에 새겨 줄 생각이야. 잊히면 안 되니까.'],
+    d1: '구호소 지하 2층에서 떨어진 자의 이름표 줍기', d2: '창고지기 모르덴에게 이름표 건네기',
+    done: ['<b>모르덴</b> 김… 박… 이… 다 자네 같은 이름이군. 비석에 하나씩 새기겠네.', '<b>모르덴</b> 이건 맨 처음 떨어진 사람이 맡긴 반지야. 주인이 안 돌아오면 다음 사람에게 주라더군. 이제 자네 거야.'],
+    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 9)), 2, 'ring', 3)) || msg('가방이 가득 찼습니다.'); return '전설 반지'; } }
 };
 const sqOf = mode => { if (!P || !P.q || P.q.i < 2) return null; P.sq = P.sq || {}; for (const id in SQ) { const q = SQ[id], st = P.sq[id]; if (q.npc !== mode || (st && st.s === 3)) continue; if (!st || st.s === 2) return id; return null; } return null; }; // 한 사람 부탁은 하나씩 차례로
 const sqSt = id => P.sq && P.sq[id];
@@ -727,6 +847,19 @@ let EVT = null;
 function mapExtras(force) {
   EVT = null; MQE = null; const M = curMap(); if (force) { npcs.forEach(n => n.el.remove()); npcs = []; } if (!M || M.a !== 0 || isField() || bossMap()) return;
   if (!P.run.df) mqExtras(M);
+  const hk = HIDDEN.findIndex(h => h.from === M.n); if (P.run.hid == null && hk >= 0 && P.q && P.q.i >= 2) { const p = roomPt(rooms[Math.floor(rooms.length / 2)]), g = new T.Group();
+    const pit = new T.Mesh(new T.CircleGeometry(.9, 16), new T.MeshBasicMaterial({ color: 0x050403 })); pit.rotation.x = -Math.PI / 2; pit.position.y = .03; g.add(pit);
+    for (let k = 0; k < 7; k++) { const r = new T.Mesh(new T.DodecahedronGeometry(.3, 0), stdM(0x5a524a, 0, 1)); const a = k / 7 * 6.28; r.position.set(Math.cos(a) * 1, .1, Math.sin(a) * 1); r.scale.set(1.3, .6, 1); r.castShadow = true; g.add(r); }
+    const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0x8a70ff, transparent: true, opacity: .5, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(2.4); gl.position.y = .4; g.add(gl);
+    mapObj('숨은 입구', p.x, p.z, g, () => { if (!(P.hid && P.hid[hk])) banner(`숨은 던전 발견 — ${HIDDEN[hk].n}`); say(HIDDEN[hk].hint, 3); snd('portal'); setTimeout(() => hidGo(hk), 500); }); }
+  if (P.run.hid != null) { const L = rooms[rooms.length - 1], k = P.run.hid, p = roomPt(L), g = new T.Group();
+    const box = new T.Mesh(new T.BoxGeometry(1.1, .7, .7), stdM(0x6a4a2a, 0, .8)); box.position.y = .35; box.castShadow = true; g.add(box);
+    const lid = new T.Mesh(new T.BoxGeometry(1.15, .2, .75), stdM(0xc8a050, .8, .4)); lid.position.y = .78; g.add(lid);
+    const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xffd060, transparent: true, opacity: .6, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(2.2); gl.position.y = .7; g.add(gl);
+    mapObj('숨은 보물 상자', p.x, p.z, g, o => { if (mons.some(m => m.named && !m.dead)) { say('지키는 놈부터 쓰러뜨려야 한다', 3); return; }
+      dropObj(o); const first = (P.hid[k] || 0) < 2; P.hid[k] = 2; const il = clampLv(P.floor + 3), q = o.pos;
+      dropItem(q, makeItem(il, 2, null, first ? 3 : null)); dropItem(q, makeItem(il, 2)); dropItem(q, makeItem(il, 1)); dropGold(q, ri(80, 140) * Math.max(1, P.floor) * (first ? 3 : 1)); dropPotion(q);
+      sparks(q, 0xffd060, 24, 6, .6); banner(first ? '숨은 보물!' : '보물 상자'); save(); }); }
   // 부탁 물건
   if (M.n === '구호소 지하' && sqSt('shards') && sqSt('shards').s === 1) {
     const st = sqSt('shards'); for (let i = st.n; i < SQ.shards.need; i++) { const p = roomPt(rooms[1 + (i * 2 + 1) % (rooms.length - 1)]), g = new T.Group();
@@ -734,10 +867,12 @@ function mapExtras(force) {
       const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xffd060, transparent: true, opacity: .6, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(1.4); gl.position.y = .5; g.add(gl);
       mapObj('빛나는 쇳조각', p.x, p.z, g, o => { dropObj(o); st.n++; sparks(o.pos, 0xffd060, 14, 5, .5); msg(`쇳조각 ${st.n}/${SQ.shards.need}`); if (st.n >= SQ.shards.need) sqGo('shards'); else { save(); questHud(); } }); } }
   for (const id in SQ) { const Q = SQ[id], st = sqSt(id); if (!Q.pick || Q.map !== M.n || !st || st.s !== 1) continue;
-    for (let i = st.n; i < Q.need; i++) { const p = roomPt(rooms[1 + (i * 2 + 1) % (rooms.length - 1)]), g = new T.Group();
-      const c = new T.Mesh(geo('badge', () => new T.BoxGeometry(.32, .44, .04)), new T.MeshStandardMaterial({ color: 0xe8e0d0, roughness: .6, emissive: 0x202830 })); c.position.y = .45; c.onBeforeRender = () => { c.rotation.y += .03; }; g.add(c);
+    const off = Object.keys(SQ).indexOf(id);
+    for (let i = st.n; i < Q.need; i++) { const p = roomPt(rooms[1 + (i * 2 + 1 + off) % (rooms.length - 1)]), g = new T.Group(), sh = Q.shape || 'badge';
+      const SH = { badge: [() => new T.BoxGeometry(.32, .44, .04), 0xe8e0d0, .45], bag: [() => new T.DodecahedronGeometry(.3, 0), 0x8a6a40, .35], paper: [() => new T.BoxGeometry(.4, .02, .5), 0xe0d4b8, .45], herb: [() => new T.ConeGeometry(.22, .6, 5), 0xd8f0d8, .4], chunk: [() => new T.BoxGeometry(.4, .3, .3), 0x6a5a50, .35], chest: [() => new T.BoxGeometry(.7, .5, .45), 0x5a3a28, .3] }[sh];
+      const c = new T.Mesh(geo('qp_' + sh, SH[0]), new T.MeshStandardMaterial({ color: SH[1], roughness: .6, emissive: 0x202830 })); c.position.y = SH[2]; if (sh !== 'chest') c.onBeforeRender = () => { c.rotation.y += .03; }; c.castShadow = true; g.add(c);
       const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: Q.col, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(1.3); gl.position.y = .45; g.add(gl);
-      mapObj(Q.pick, p.x, p.z, g, o => { dropObj(o); st.n++; sparks(o.pos, Q.col, 14, 5, .5); msg(`${Q.pick} ${st.n}/${Q.need}`); if (st.n >= Q.need) sqGo(id); else { save(); questHud(); } }); } }
+      mapObj(Q.pick, p.x, p.z, g, o => { dropObj(o); st.n++; sparks(o.pos, Q.col, 14, 5, .5); msg(`${Q.pick} ${st.n}/${Q.need}`); if (Q.amb) { mqAmbush(o.pos.x, o.pos.z, Q.amb); if (Q.amb > 4) banner('봉인이 풀렸다 — 뼈들이 몰려온다'); } if (st.n >= Q.need) sqGo(id); else { save(); questHud(); } }); } }
   if (M.n === '납골당' && sqSt('pilgrim') && sqSt('pilgrim').s === 1) {
     const p = roomPt(rooms[rooms.length - 2] || rooms[1]), b = makeNPC('쓰러진 순례자', 'corpse', 0x6a6460, p.x, p.z, rnd(0, 6)); b.el.remove(); npcs = npcs.filter(o => o !== b);
     b.mesh.rotation.z = Math.PI / 2; b.mesh.position.y = .25; b.mixer = null;
@@ -790,7 +925,11 @@ const MAP_LINE = {
   '무너진 마을': '불탄 집들뿐이다. 여기 사람들은 다 어디 간 거지.',
   '구호소 지하 2층': '아래층은 더 춥다. 침대마다 묶는 끈이 달려 있다.',
   '납골당': '벽이 전부 해골이다… 이 사람들도 나처럼 떨어진 걸까.',
-  '닫힌 병동': '소독약 냄새랑 피 냄새. 문 너머에서 누가 웃고 있다.'
+  '닫힌 병동': '소독약 냄새랑 피 냄새. 문 너머에서 누가 웃고 있다.',
+  '까마귀 언덕': '까마귀가 날 따라온다. 회사 앞 비둘기보다 눈빛이 나쁘다.',
+  '지하 묘실': '관이 벽에 층층이 꽂혀 있다. 지하철 사물함 같네.',
+  '구호소 지하 3층': '여긴 침대가 아니라 우리다. 사람을 가둬 둔 곳.',
+  '병동 앞 정원': '꽃 대신 붕대가 자란다. 문이 바로 저 앞이다.'
 };
 const CHEER = { 9: { stash: '모래 냄새가 나지? 여기가 새 쉼터일세. 창고는 그대로야.', herb: '아이는 무사해요. 당신 얘기만 해요.', smith: '모루를 옮기느라 허리가 나갔네. 칼 갈 거면 오게.' }, 1: { stash: '병원장을 쓰러뜨렸다고? 쉼터가 온통 그 얘기일세!', herb: '돌아왔군요! 다친 데부터 봐요, 얼른요.', smith: '그 칼로? …허, 내 칼이 일을 했구먼.' } };
 function townCheer(a) { const C = CHEER[a]; if (!C) return; npcs.forEach((n, i) => { if (C[n.mode]) setTimeout(() => npcSay(n, C[n.mode], 4.5), i * 900); }); }
@@ -934,15 +1073,20 @@ function showRec() {
   dialog(L);
 }
 /* ---------- 마을 사람: 누르면 메뉴(대화하기 + 사람별 일), 대화는 진행에 따라 바뀜 ---------- */
-const NPC_HI = { arena: '사슬에 묶인 괴수가 낮게 으르렁거린다. 힘을 재 볼 텐가?', smith: '무슨 일인가. 바쁘니 짧게.', herb: '어서 와요. 오늘은 어디 다친 데 없어요?', stash: '오, 자네로군! 맡길 거라도 있나?' };
+const NPC_HI = { trader: '오, 단골 손님! 오늘은 뭘 도와줄까?', kid: '아저씨! 오늘도 싸우러 가요?', arena: '사슬에 묶인 괴수가 낮게 으르렁거린다. 힘을 재 볼 텐가?', smith: '무슨 일인가. 바쁘니 짧게.', herb: '어서 와요. 오늘은 어디 다친 데 없어요?', stash: '오, 자네로군! 맡길 거라도 있나?' };
 const NPC_MENU = {
   smith: [['buy', '구매하기'], ['gam', '운에 맡기기'], ['up', '강화하기']],
   herb: [['shop', '물약 사기']],
   stash: [['shop', '창고 열기']],
+  trader: [], kid: [],
   arena: [['atk', '공격력 측정'], ['def', '버티기 측정'], ['rec', '내 기록']]
 };
 // [진행 단계별 말(0 막 떨어짐 · 1 황야 · 2 병원장 · 3 모래의 왕 · 4 마녀 · 5 문지기 · 6 군주 · 7 끝), 아무 때나 하는 말]
 const NPC_TALK = {
+  trader: [[[], [], ['<b>베른</b> 병원장 소문은 장사에 독이야. 손님이 다 숨어 버렸거든.'], ['<b>베른</b> 모래 왕국? 금은 많은데 물이 비싸. 장사꾼한텐 천국이지.']],
+    ['<b>베른</b> 장사의 기본? 싸게 사서 비싸게 판다. 목숨은 비싸게 팔고.', '<b>베른</b> 대상단은 남쪽으로 간다네. 자리 하나쯤은 내가 만들어 주지.', '<b>베른</b> 떨어진 자들이 가져오는 물건은 신기해. 네모난 유리판에 불이 들어오던데.']],
+  kid: [[[], [], ['<b>미아</b> 이렌 언니가 약초 이름을 가르쳐 줘요. 벌써 열 개 외웠어요.'], ['<b>미아</b> 모래 왕국엔 모래 고래가 산대요! 진짜예요?']],
+    ['<b>미아</b> 아저씨 세상엔 마차 없이 달리는 쇳덩이가 있대요. 거짓말이죠?', '<b>미아</b> 커서 대장장이가 될 거예요. 하르반 아저씨가 망치 들게 해 줬어요.', '<b>미아</b> 무서우면 노래를 불러요. 엄마가 그랬어요.']],
   smith: [[[], ['<b>하르반</b> 황야 괴물은 약해. 거기서 겁먹으면 여기서 못 살아.'],
     ['<b>하르반</b> 구호소는 원래 다친 순례자를 돌보던 곳이었지. 병원장이 변한 뒤로 들어간 놈은 아무도 안 나왔어.'],
     ['<b>하르반</b> 병원장을 잡았다고? …흠. 칼 좀 줘 봐. 날이 많이 상했군.', '<b>하르반</b> 모래 왕국엔 금이 넘친다더군. 금 때문에 간 놈들은 다 모래가 됐고.'],
@@ -1018,7 +1162,9 @@ function migrate(s) {
   s.stash = s.stash || []; s.q = s.q || { i: 0, n: 0 };
   if ((s.qv || 1) < 2) { if (s.q.i >= 3) { s.q.i += 6; s.camp = 1; } else if (s.q.i === 2) s.q.n = 0; s.qv = 2; } // 2026-12-16 1막 맵별 메인 퀘스트 5개 + 2막 야영지
   if (s.wp && (s.mv || 1) < 2) { const f = o => o <= 1 ? o : o === 2 ? 3 : o === 3 ? 5 : o + 2; // 2026-12-15 1막 7맵
-    s.wp = s.wp.map(c => c > 0 ? f(c - 1) + 1 : 0); if (s.run && s.run.df < 3 && s.run.g != null) s.run.g = f(s.run.g); } s.mv = 2;
+    s.wp = s.wp.map(c => c > 0 ? f(c - 1) + 1 : 0); if (s.run && s.run.df < 3 && s.run.g != null) s.run.g = f(s.run.g); s.mv = 2; }
+  if (s.wp && s.mv === 2) { const f = o => [0, 2, 4, 5, 6, 8, 10][o] ?? o + 4; // 2026-12-16 1막 11맵 (까마귀 언덕·지하 묘실·지하 3층·병동 앞 정원)
+    s.wp = s.wp.map(c => c > 0 ? f(c - 1) + 1 : 0); if (s.run && s.run.df < 3 && s.run.g != null) s.run.g = f(s.run.g); } s.mv = 3;
   if (!s.wp) { // 옛 던전 저장 → 액트 구조: 레벨에 맞춰 열어 둠
     const L = s.lvl || 1; s.wp = [1, 0, 0]; s.dfo = 0; s.floor = -1; s.run = null;
     if (L >= 30) { s.wp[0] = MAPS.length; s.dfo = 1; s.wp[1] = 1; } else s.wp[0] = Math.max(1, MAPS.findIndex(m => mapLv(0, m.g) > L)) || MAPS.length;
@@ -1834,6 +1980,21 @@ function sanctDecor() {
   groundMist(12, 0x7a4a9a, .1);
 }
 const MSTY = {
+  '무너진 우물': { hk: 1, dk: 1, floor: 'crypt', wall: 'ruin', wc: 0x6a7470, fc: 0x5a625e, decor: graveDecor, torch: .02, mons: ['crawler', 'ghoul', 'ghoul', 'wraith', 'bat'],
+    named: { t: 'brute', k: 'brood', n: '우물 밑의 것', tint: 0x8ab0a0 }, lt: { amb: 0x3a5a5a, hemi: 0x5a8a8a, torch: 0x90e0d0, fog: 0x040808, ai: .4, hi: .3 } },
+  '도굴꾼 굴': { hk: 1, dk: 1, floor: 'grave', fr: [.5, .5], wall: 'ruin', wc: 0x7a6a50, fc: 0x6a5a44, wh: .42, decor: graveDecor, torch: .03, mons: ['ghoul', 'ghoul', 'flagel', 'bat', 'caster'],
+    named: { t: 'ghoul', k: 'dig', n: '굴 파는 형제 도르', tint: 0xd0a060 }, lt: { amb: 0x6a5030, hemi: 0x9a7a50, torch: 0xffa050, fog: 0x0c0804, ai: .5, hi: .34 } },
+  '버려진 예배당': { hk: 1, dk: 1, floor: 'floor', wall: 'plaster', wc: 0x9a90a0, fc: 0x7a7480, decor: monaDecor, torch: .02, mons: ['monk', 'monk', 'wraith', 'wraith', 'caster'],
+    named: { t: 'caster', k: 'summon', n: '타락한 사제 노아', tint: 0xc0a0e0 }, lt: { amb: 0x4a3a5a, hemi: 0x7a6a9a, torch: 0xc0a0ff, fog: 0x07050a, ai: .42, hi: .3 } },
+  '지하 묘실': { hk: 1.1, dk: 1.1, floor: 'crypt', wall: 'bone', wc: 0x9a9488, fc: 0x7a766e, decor: ossuDecor, torch: .02, mons: ['ghoul', 'wraith', 'wraith', 'bonebug', 'bat'],
+    named: { t: 'wraith', k: 'blink', n: '묘실지기 오르반', tint: 0xa0b0d0 },
+    lt: { amb: 0x4a5468, hemi: 0x7a8aa8, torch: 0xa8c0ff, fog: 0x06080c, ai: .45, hi: .32 } },
+  '구호소 지하 3층': { hk: 1.3, dk: 1.3, floor: 'floor', wall: 'plaster', wc: 0x7a6a5e, fc: 0x6e665c, decor: monaDecor, torch: .02, mons: ['monk', 'monk', 'flagel', 'caster', 'wraith', 'brute'],
+    named: { t: 'monk', k: 'blink', n: '수간호사 베라', tint: 0xf0e8e0 },
+    lt: { amb: 0x4a3a34, hemi: 0x7a6050, torch: 0xff8040, fog: 0x060403, ai: .36, hi: .24 } },
+  '병동 앞 정원': { hk: 1.3, dk: 1.3, floor: 'grave', fr: [.5, .5], wall: 'ruin', wc: 0x7a8a6e, fc: 0x6a7460, wh: .42, torch: .01, decor: graveDecor, props: ['dead_tree_trunk'], mons: ['ghoul', 'flagel', 'caster', 'brute', 'wraith', 'bat'],
+    named: { t: 'brute', k: 'dig', n: '정원사 고름', tint: 0x9ab08a },
+    lt: { amb: 0x4a5a44, hemi: 0x7a9070, torch: 0xd0ff90, fog: 0x070a05, ai: .48, hi: .34 } },
   '버려진 묘지': { floor: 'grave', fr: [.5, .5], wall: 'ruin', wc: 0x8a8680, fc: 0x7e766e, wh: .42, torch: 0, decor: graveDecor, props: ['dead_tree_trunk'], mg: ['crawler'], mons: ['ghoul', 'ghoul', 'wraith', 'wraith', 'bat'],
     named: { t: 'ghoul', k: 'dig', n: '도굴꾼 두목 크레그', tint: 0xc0a070 },
     lt: { amb: 0x6a7a96, hemi: 0x8a9ab8, torch: 0xc8d4ff, fog: 0x0b0f16, ai: .62, hi: .5 } },
@@ -1858,7 +2019,7 @@ const mapSty = () => { const M = P && P.floor !== -1 && curMap(); return (M && M
    난이도 노멀·하드·헬(df 0~2), 헬을 깨면 끝없는 계단(df 3, 단계 t). 맵은 앞에서부터 하나씩 열림(P.wp[df] = 열린 맵 수) */
 const ACTS = [
   { n: '잿빛 황야', th: [0x5b5249, 0x4a4038], mons: ['ghoul', 'ghoul', 'bat', 'caster', 'brute'], lt: null, maps: [
-    { n: '잿빛 황야', k: 'field' }, { n: '버려진 묘지' }, { n: '무너진 마을' }, { n: '구호소 지하' }, { n: '구호소 지하 2층' }, { n: '납골당' },
+    { n: '잿빛 황야', k: 'field' }, { n: '까마귀 언덕', k: 'field' }, { n: '버려진 묘지' }, { n: '지하 묘실' }, { n: '무너진 마을' }, { n: '구호소 지하' }, { n: '구호소 지하 2층' }, { n: '구호소 지하 3층' }, { n: '납골당' }, { n: '병동 앞 정원' },
     { n: '닫힌 병동', boss: { id: 'b1', t: 'caster', n: '타락한 병원장', hp: 30, dm: 3, sc: 1.5, e: 0x2a0c3a } }] },
   { n: '모래에 묻힌 왕국', th: [0x8a7048, 0x6e5636], mons: ['bat', 'bat', 'ghoul', 'brute', 'caster'], lt: { fog: 0x161006, amb: 0x7a6440, hemi: 0xc0a070, torch: 0xffb050 }, maps: [
     { n: '메마른 협곡' }, { n: '모래 폐허 도시' }, { n: '묻힌 신전' }, { n: '왕의 묘실' },
@@ -1875,9 +2036,15 @@ const DIFF = ['노멀', '야근', '철야', '끝없는 계단'];
 const LVR = [[[1, 11], [11, 17], [16, 23], [23, 30]], [[30, 35], [35, 40], [40, 45], [45, 50]], [[50, 54], [54, 58], [58, 62], [62, 65]]];
 const MAPS = []; ACTS.forEach((A, a) => A.maps.forEach((m, i) => MAPS.push(Object.assign(m, { a, i, g: MAPS.length }))));
 const ENDLESS = [{ n: '끝없는 계단', a: 3, i: 0 }, { n: '끝없는 계단', a: 3, i: 1 }, { n: '계단의 바닥', a: 3, i: 2, boss: { id: 'e', t: 'brute', n: '계단의 그림자', hp: 30, dm: 2, sc: 1.7, e: 0x200820 } }];
-const curMap = (R = P && P.run) => !R ? null : R.df === 3 ? ENDLESS[R.i] : MAPS[R.g];
+// 숨은 던전: 1막 맵 안 '숨은 입구'로 들어가는 짧은 던전 — 이름난 적 + 보물 상자 (2026-12-16)
+const HIDDEN = [
+  { n: '무너진 우물', from: '무너진 마을', a: 0, i: 0, hint: '우물 밑에서 찬 바람이 올라온다.' },
+  { n: '도굴꾼 굴', from: '버려진 묘지', a: 0, i: 0, hint: '무덤 사이로 누가 판 굴이 보인다.' },
+  { n: '버려진 예배당', from: '구호소 지하 3층', a: 0, i: 0, hint: '벽 너머에서 종소리가 난다.' }];
+const curMap = (R = P && P.run) => !R ? null : R.df === 3 ? ENDLESS[R.i] : R.hid != null ? HIDDEN[R.hid] : MAPS[R.g];
 const mapLv = (df, g) => { const m = MAPS[g], [lo, hi] = LVR[df][m.a]; return Math.round(lo + (hi - lo) * m.i / (ACTS[m.a].maps.length - 1)); };
-const runLv = R => R.df === 3 ? 63 + R.t * 2 + R.i : mapLv(R.df, R.g);
+const runLv = R => R.df === 3 ? 63 + R.t * 2 + R.i : R.hid != null ? mapLv(0, MAPS.findIndex(m => m.n === HIDDEN[R.hid].from)) + 2 : mapLv(R.df, R.g);
+function hidGo(k) { const g = MAPS.findIndex(m => m.n === HIDDEN[k].from); P.hid = P.hid || {}; P.hid[k] = Math.max(P.hid[k] || 0, 1); P.run = { df: 0, g, hid: k }; P.retFloor = null; P.floor = runLv(P.run); enterFloor(); }
 const curKind = () => P.floor === -1 ? 'town' : (curMap() || {}).k || 'dun';
 const isField = () => curKind() === 'field';
 const bossMap = () => !!(P.run && P.floor !== -1 && curMap() && curMap().boss);
@@ -2114,6 +2281,14 @@ function buildTown() {
     at(h, 3.6, 2, 'wooden_picnic_table', 2.2, 0x8a7a6a, f.face); at(h, 3.6, 2.2, 'jug_01', .35, null).position.y = .75; at(h, 3.6, 1.6, 'ceramic_pot', .5, null).position.y = .75; at(h, 3.3, -2.3, 'wicker_basket_01', .7); }
   { const h = homes[3], f = front(h, 4.3); makeNPC('창고지기 모르덴', 'stash', 0x9a8070, f.x, f.z, f.face);
     at(h, 3.4, 2.2, 'treasure_chest', 1.2, null, f.face); at(h, 3.2, -2.2, 'wooden_crate_01', 1.1, 0x9a8a7a); at(h, 3.8, -2.8, 'wooden_crate_02', .9, 0x9a8a7a); }
+  if (P.q && P.q.i >= 2) { const h = homes[0], f = front(h, 4.3); makeNPC('떠돌이 상인 베른', 'trader', 0xb09060, f.x, f.z, f.face); at(h, 3.6, 2.2, 'wooden_crate_01', 1.1, 0xa08a6a); at(h, 3.4, -2.2, 'wicker_basket_01', .8); at(h, 3.9, -2.9, 'barrel_03', 1, 0x9a8a7a); }
+  if (P.q && P.q.i >= 4) { const h = homes[4], f = front(h, 4.6); const k = makeNPC('미아', 'kid', 0xb0a090, f.x, f.z, f.face); k.mesh.scale.multiplyScalar(.62); }
+  if (P.q && P.q.i >= 2) { const x = C.x + 6 * .707 * TS, z = C.z + 6 * .707 * TS, g = new T.Group(), wd = stdM(0x5a4430, 0, .9);
+    for (const sx of [-.8, .8]) { const po = new T.Mesh(new T.BoxGeometry(.14, 2.2, .14), wd); po.position.set(sx, 1.1, 0); po.castShadow = true; g.add(po); }
+    const bd = new T.Mesh(new T.BoxGeometry(1.9, 1.2, .1), stdM(0x7a5e40, 0, .9)); bd.position.y = 1.5; bd.castShadow = true; g.add(bd);
+    for (let i = 0; i < 3; i++) { const pp = new T.Mesh(new T.PlaneGeometry(.45, .55), new T.MeshStandardMaterial({ color: 0xe8dcc0, roughness: .9, emissive: 0x2a2010, side: T.DoubleSide })); pp.position.set(-.6 + i * .6, 1.5 + (i % 2 ? .08 : -.05), .06); pp.rotation.z = rnd(-.12, .12); g.add(pp); }
+    g.rotation.y = Math.PI / 4; block(Math.round(x / TS), Math.round(z / TS), 1, 1, 0); // 앞면(종이)이 카메라 쪽
+    const o = mapObj('현상수배', x, z, g, () => btyOpen()); o.mesh.rotation.y = g.rotation.y; }
   { // 순례자의 비석: 광장 왼쪽
     const x = C.x - 6.5 * .707 * TS, z = C.z + 6.5 * .707 * TS; const st = putProp('gothic_statue', 2.8, x, z, Math.PI * .75, 0x8a9ab0); block(Math.round(x / TS), Math.round(z / TS), 1.5, 1.5, 0);
     const rg = new T.Mesh(new T.TorusGeometry(1.5, .06, 6, 32), new T.MeshBasicMaterial({ color: 0x6ab0ff })); rg.rotation.x = -Math.PI / 2; rg.position.set(x, .06, z); levelGroup.add(rg);
@@ -3172,7 +3347,7 @@ function kill(m) {
   if (m.boss) bossDown(m);
   if (pl && pl.bzT > 0 && m.lastBy !== 'ally' && hasLp('bloodlust')) { pl.bzT += 1; pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * .05); num(pl.mesh.position, '+5%', '#ff6a5a'); }
   m.dead = true; m.deadT = 0; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null;
-  gainXp(m.xp * XPK * xpGap(P.lvl - (m.lv || P.lvl))); questKill();
+  gainXp(m.xp * XPK * xpGap(P.lvl - (m.lv || P.lvl))); questKill(); btyKill(m); cdxKill(m);
   if (pl.avT > 0 && hasLp('avatarx')) pl.avT += .5;
   if (m.boss && P.run && !P.run.bk) runClear(m);
   { const b = rank(curWt(), 'bless'); if (b) pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * (1 + b) / 100); }
@@ -3182,7 +3357,7 @@ function kill(m) {
     else if (m.elite) { if (R() < .1 * k) dropWs(p, 0); if (R() < .03 * k) dropWs(p, 1); if (df >= 2 && R() < .005 * k) dropWs(p, 2); }
     else if (R() < .01 * k) dropWs(p, 0); }
   if (!m.minion && !m.evt) allyOwnLoot(m);
-  if (m.named === 'dig') sqGo('ring');
+  if (m.name === '도굴꾼 두목 크레그') sqGo('ring');
   for (const id in SQ) if (SQ[id].kill && SQ[id].kill === m.name) sqGo(id);
   if (m.qkey) { const q = curQ(); if (q && q.keyer) { banner('병동 열쇠를 얻었다'); P.q.n = 1; setTimeout(() => { if (curQ() === q) questDone(); }, 900); } }
   if (m.named) { dropItem(p, makeItem(dropLv(P.floor + 1), 2, null, Math.random() < .3 ? 3 : 2)); dropGold(p, ri(40, 80) * Math.max(1, P.floor)); }
@@ -4445,7 +4620,9 @@ function updatePlayer(dt) {
   if (arrivedT <= 0 && !stairs.locked && Math.hypot(stairs.x - p.x, stairs.z - p.z) < 1.1) {
     if (P.floor === -1 && ARENA) { if (!TEST) leaveArena(); }
     else if (P.floor === -1) { arrivedT = 2.5; pl.path = null; openNpc({ mode: 'wp' }); }
+    else if (P.run && P.run.hid != null) { msg('지상으로 돌아갑니다…'); const g = P.run.g; P.run = { df: 0, g }; P.floor = runLv(P.run); enterFloor(); }
     else if (!P.run || P.run.done) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
+    else if (P.run.df < 3 && MAPS[P.run.g + 1] && MAPS[P.run.g + 1].boss && P.lvl < recLv(P.run.g + 1) && !P.run.warn) { P.run.warn = 1; arrivedT = 3; pl.path = null; say(`이 너머는 위험하다. 권장 ${recLv(P.run.g + 1)}레벨 — 그래도 가려면 다시 밟자`, 4); }
     else { msg(isField() ? '땅 밑으로 내려갑니다…' : '더 깊이 들어갑니다…'); nextRunFloor(); }
   } else if (arrivedT <= 0 && stairs.locked && P.floor !== -1 && !bossMap() && Math.hypot(stairs.x - p.x, stairs.z - p.z) < 1.1) { arrivedT = 3; const q = curQ(); say('아직 여기서 할 일이 남았다' + (q ? ' — ' + q.d : ''), 3.5);
   }
@@ -5162,7 +5339,7 @@ function aimPoint() {
   if (!t) { const a = pl.mesh.rotation.y; t = { x: pl.mesh.position.x + Math.sin(a) * 5, z: pl.mesh.position.z + Math.cos(a) * 5 }; }
   return t;
 }
-$('bAlly').onclick = () => allyPanel($('allyp').style.display !== 'grid'); $('bChat').onclick = () => chatOpen(!document.body.classList.contains('chat')); $('bSnd').onclick = sndToggle; $('bSnd').classList.toggle('off', SND_OFF);
+$('bAlly').onclick = () => allyPanel($('allyp').style.display !== 'grid'); $('quest').addEventListener('pointerdown', e => { e.stopPropagation(); if (state === 'play') qPanel($('qlist').style.display !== 'block'); }); $('bChat').onclick = () => chatOpen(!document.body.classList.contains('chat')); $('bSnd').onclick = sndToggle; $('bSnd').classList.toggle('off', SND_OFF);
 $('chatf').onsubmit = e => { e.preventDefault(); const q = $('chatq'); chatSend(q.value); q.value = ''; };
 document.querySelectorAll('#chatqk button').forEach(b => b.onclick = () => chatSend(b.textContent));
 // 어색한 대답 👎 → DIA 가 그 본보기를 끄고 기억에서 뺌
@@ -5642,7 +5819,7 @@ function loop(now) {
   const GS = window.GSPD || 1, dt = Math.min(.05 * GS, (now - last) / 1000 * GS); last = now; frameDt = dt; // GSPD: 시험용 빨리 감기
   if (rotBlock.matches || zoneLoading) return;
   if (state === 'talk') { animate(pl, dt); updateMonsters(0); }
-  if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); updateMonsters(gdt); updateAlly(gdt); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT || MQE) evtTick(gdt); }
+  if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); qArrow(); updateMonsters(gdt); updateAlly(gdt); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT || MQE) evtTick(gdt); }
   else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); csTick(dt); }
   else if (state === 'dead') animate(pl, dt);
   if (state !== 'play' && ally) { if (state === 'title') allyRemove(); else { allyLabel(dt); animate(ally, dt); } }
