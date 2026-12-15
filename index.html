@@ -30,7 +30,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .ov{position:fixed;pointer-events:none}
 .gt{background:linear-gradient(#fff4cf,#e2b85e 45%,#8a5f22);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* 좌상단 표지 */
-#top{top:12px;left:14px;padding:6px 16px 7px 12px;background:linear-gradient(90deg,#000b,#0006 70%,transparent);border-left:2px solid var(--bronze)}
+#top{top:12px;left:14px;padding:6px 16px 7px 12px;background:linear-gradient(90deg,#000d,#000b 75%,#0007);border-left:2px solid var(--bronze)}
 #floor{font:26px/1.1 var(--disp);letter-spacing:.04em;filter:drop-shadow(0 2px 2px #000)}
 #goldt{font:600 14px var(--num);color:#e8cf7a;display:flex;align-items:center;gap:5px;margin-top:2px;text-shadow:0 1px 2px #000}
 #goldt::before{content:"";width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2b0,#d6a23a 55%,#7a5418);box-shadow:0 0 0 1px #3a2a10}
@@ -319,6 +319,28 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
  .sk.mini{top:12px;width:42px;height:42px;padding:2px;border-radius:4px}.sk.mini .pic{border-radius:3px}
  #bBag{right:120px}#bSkill{right:168px}#bTown{right:216px}#bAlly{right:264px}
  #xpwrap{position:absolute;left:0;right:0;bottom:0;height:5px;gap:0}#xpb{height:5px;flex:1}
+}
+
+/* ===== 기기별 화면 정리 (2026-12-15: 핸드폰 가로·폴드 접음/펼침·PC 검토) ===== */
+#quest,#qlist,.tnote,.dg small{word-break:keep-all;overflow-wrap:anywhere} /* 한글 낱말 중간에서 안 끊기게 */
+body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none} /* 창 열면 소리·대화 단추가 창을 가리던 것 */
+.dt .big{flex:1 1 92px;word-break:keep-all} /* 비석 맵 단추: 한 줄에 억지로 넣어 글자가 세로로 쪼개지던 것 → 줄바꿈 */
+#title>div.tbox{padding:10px 22px 12px;background:radial-gradient(ellipse at center,#000c 0%,#0009 55%,transparent 78%)} /* 제목 글이 그림 위에서 안 읽히던 것 */
+@media (max-height:500px){
+ #panel .wtabs~.tnote{display:none} /* 기술 창: 설명 글 숨겨 기술 나무가 보이게 */
+ #panel>h2{padding-top:2px;padding-bottom:2px} #panel>h2 .gt{font-size:22px}
+ .wtab{flex-direction:row;gap:6px;padding:5px 6px;text-align:left}.wtab .pic{width:30px;height:30px}.wtab svg{width:26px;height:26px}.wtab b{font-size:14px}.wtab small{display:none}.wtab .pts{top:2px;right:4px;font-size:13px}
+}
+@media (max-height:400px){ /* 폴드 접은 화면 가로 등 아주 낮은 화면 */
+ #hud{zoom:.82} #top{zoom:.85} #mini{zoom:.85} #bSnd{bottom:118px}#bChat{bottom:76px}
+}
+@media (min-width:1600px) and (min-height:900px) and (pointer:fine){ /* PC 큰 화면: 고정 크기 UI가 너무 작던 것 */
+ #hud,#top,#mini,#bSnd,#bChat,#chatw,#tgt,#log,#bossbar{zoom:1.3}
+ #panel,#allyp,#qlist{zoom:1.25} #panel.two{height:min(640px,calc((100vh - 24px) / 1.25))}
+}
+@media (min-width:2300px) and (min-height:1300px) and (pointer:fine){
+ #hud,#top,#mini,#bSnd,#bChat,#chatw,#tgt,#log,#bossbar{zoom:1.6}
+ #panel,#allyp,#qlist{zoom:1.5} #panel.two{height:min(640px,calc((100vh - 24px) / 1.5))}
 }
 /* 일반 핸드폰을 세로로 들면: 가로로 돌리라는 안내만 */
 #rot{position:fixed;inset:0;z-index:50;display:none;place-items:center;text-align:center;background:#050403;color:var(--ink);font:20px var(--disp)}
@@ -5893,7 +5915,7 @@ function updateHud() {
   const s = P.s;
   $('hpo').firstChild.style.height = (pl.hp / s.maxHp * 100) + '%'; $('hpo').lastChild.textContent = `${Math.ceil(pl.hp)} / ${s.maxHp}`;
   $('xpb').firstChild.style.width = (P.lvl >= MAX_LV ? 100 : P.xp / xpNext(P.lvl) * 100) + '%';
-  $('xpl').textContent = `${P.lvl}레벨`; $('xpt').textContent = P.lvl >= MAX_LV ? '최고 레벨' : `${P.xp} / ${xpNext(P.lvl)}`;
+  $('xpl').textContent = `${P.lvl}레벨`; $('xpt').textContent = P.lvl >= MAX_LV ? '최고 레벨' : `${Math.floor(P.xp).toLocaleString()} / ${xpNext(P.lvl).toLocaleString()}`;
   $('potn').textContent = P.potions; $('floor').textContent = ARENA ? '수련장' : zoneName(P.floor); $('goldt').textContent = P.gold.toLocaleString();
   { const wt = curWt(), sl = slotsOf(wt);
   { const ab = $('bAtk'), w = curWt(); if (ab.dataset.w !== w) { ab.dataset.w = w; ab.firstChild.innerHTML = ic(w); } }
@@ -6460,6 +6482,7 @@ function loop(now) {
   const GS = window.GSPD || 1, dt = Math.min(.05 * GS, (now - last) / 1000 * GS); last = now; frameDt = dt; // GSPD: 시험용 빨리 감기
   if (rotBlock.matches || zoneLoading) return;
   if (state === 'talk') { animate(pl, dt); updateMonsters(0); }
+  if (document.body.classList.contains('pnl') !== panelOpen) document.body.classList.toggle('pnl', panelOpen);
   if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); qArrow(); updateMonsters(gdt); smTick(gdt); updateAlly(gdt); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT || MQE) evtTick(gdt); }
   else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); csTick(dt); }
   else if (state === 'dead') animate(pl, dt);
@@ -6467,7 +6490,7 @@ function loop(now) {
   updateFx(dt); dollTick(dt);
   const p = pl.mesh.position;
   if (camLock) camLock(); else if (state === 'title') { const t = now / 1000, SH = innerWidth > innerHeight ? titleDist * .3 : 0; camera.position.set(p.x - SH + Math.sin(t * .15) * 1.2 * titleDist / 6.6, 1.6 + titleDist / 6, p.z + titleDist); camera.lookAt(p.x - SH, 2.1, p.z); showcase.forEach((m, i) => { m.rotation.y = Math.sin(t * .5 + i) * .6; animate(m.userData.ent, .016); }); }
-  else { let jx = 0, jz = 0; if (shakeT > 0) { shakeT -= dt; const a = shakeT * .9; jx = (Math.random() - .5) * a; jz = (Math.random() - .5) * a; } camK += ((camF ? 1 : 0) - camK) * Math.min(1, dt * 2.5); const e = camK * camK * (3 - 2 * camK), cx = camF0 ? p.x + (camF0.x - p.x) * e : p.x, cz = camF0 ? p.z + (camF0.z - p.z) * e : p.z, zm = zoom * (1 - .22 * e); camera.position.set(cx + CAM.x * zm + jx, CAM.y * zm, cz + CAM.z * zm + jz); { const dz = CAM.length() * (zm - 1.05); scene.fog.near = fogN + dz; scene.fog.far = fogF + dz; } camera.lookAt(cx + jx, .8, cz + jz); }
+  else { let jx = 0, jz = 0; if (shakeT > 0) { shakeT -= dt; const a = shakeT * .9; jx = (Math.random() - .5) * a; jz = (Math.random() - .5) * a; } camK += ((camF ? 1 : 0) - camK) * Math.min(1, dt * 2.5); const e = camK * camK * (3 - 2 * camK), cx = camF0 ? p.x + (camF0.x - p.x) * e : p.x, cz = camF0 ? p.z + (camF0.z - p.z) * e : p.z, zm = zoom * (1 - .22 * e) * (innerWidth < innerHeight ? 1 + (1 - innerWidth / innerHeight) * 1.2 : 1); camera.position.set(cx + CAM.x * zm + jx, CAM.y * zm, cz + CAM.z * zm + jz); { const dz = CAM.length() * (zm - 1.05); scene.fog.near = fogN + dz; scene.fog.far = fogF + dz; } camera.lookAt(cx + jx, .8, cz + jz); }
   key.position.set(p.x - 5, 13, p.z + 4); key.target.position.set(p.x, 0, p.z);
   torch.position.set(p.x, 3.2, p.z + .5);
   if (stairs && stairs.ring && stairs.ring.visible) { stairs.ring.rotation.z += dt; stairLight.intensity = 1.2 + Math.sin(now / 200) * .3; }
