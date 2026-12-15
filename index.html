@@ -245,7 +245,8 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #intro .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 1.6s}
 #iskip{position:fixed;right:18px;bottom:16px;font-size:13px;opacity:.7}
 .say{position:absolute;transform:translate(-50%,-100%);max-width:240px;padding:6px 10px;background:#0d0b09ee;border:1px solid #6a5a3a;border-radius:6px;color:#efe6d2;font-size:13.5px;line-height:1.45;pointer-events:none;white-space:normal;text-align:center}
-#quest{margin-top:5px;padding-top:5px;border-top:1px solid #6a5a3a88;max-width:260px;font-size:13px;line-height:1.45;color:#d8d0bc;pointer-events:auto;cursor:pointer}#quest .qgo{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid #c8a05a;border-radius:9px;color:#ffd884;font-size:.85em;background:#2a1e10cc}#qlist{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:80vh;overflow:auto;z-index:40;background:var(--noise),linear-gradient(#1c150e,#0e0a07);border:1px solid #6a5434;border-radius:8px;padding:14px 16px 10px;color:#e8dcc4;box-shadow:0 10px 40px #000c;display:none}#qlist h3{margin:0 0 8px;font:20px var(--disp);color:var(--gold2)}#qlist .qr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3a2e1e}#qlist .qr div{flex:1;font-size:14px;line-height:1.4}#qlist .qr b{color:#ffd884}#qlist .qr.s b{color:#9fd0a0}#qlist .qr small{color:#9a8e74}#qlist button.go{flex:none;padding:9px 14px;border:1px solid #c8a05a;border-radius:6px;background:linear-gradient(#4a3418,#2a1c0c);color:#ffe0a0;font-size:14px}#qlist button.go[disabled]{opacity:.4}#qlist .qx{position:absolute;right:10px;top:8px;background:none;border:0;color:#a89878;font-size:22px}
+#quest{margin-top:5px;padding-top:5px;border-top:1px solid #6a5a3a88;max-width:260px;font-size:13px;line-height:1.45;color:#d8d0bc;pointer-events:auto;cursor:pointer}#quest .qgo{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid #c8a05a;border-radius:9px;color:#ffd884;font-size:.85em;background:#2a1e10cc}#qlist{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:80vh;overflow:auto;z-index:40;background:var(--noise),linear-gradient(#1c150e,#0e0a07);border:1px solid #6a5434;border-radius:8px;padding:14px 16px 10px;color:#e8dcc4;box-shadow:0 10px 40px #000c;display:none}#qlist h3{margin:0 0 8px;font:20px var(--disp);color:var(--gold2)}#qlist .qr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3a2e1e}#qlist .qr div{flex:1;min-width:0;font-size:14px;line-height:1.4}#qlist .qr b{color:#ffd884}#qlist .qr.s b{color:#9fd0a0}#qlist .qr small{color:#9a8e74}.dt button.nv{filter:grayscale(1) brightness(.55);opacity:.6;cursor:default}
+#qlist button.go{flex:none;width:104px;padding:9px 6px;text-align:center;white-space:nowrap;border:1px solid #c8a05a;border-radius:6px;background:linear-gradient(#4a3418,#2a1c0c);color:#ffe0a0;font-size:14px}#qlist button.go[disabled]{opacity:.4}#qlist .qx{position:absolute;right:10px;top:8px;background:none;border:0;color:#a89878;font-size:22px}
 #quest b{color:#ffd884;font-weight:600}#quest small{color:#9a8e74}
 #quest .sqh{margin-top:6px;font-size:.92em;color:#cfc4ad}#quest .sqh::first-line{color:#9fd0a0}#quest .sqs{font-size:.85em;opacity:.8}.lbl.obj{color:#bfe0ff;border-color:#6a8ab0}
 #arenaP{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#0008}#arenaP .ab{width:min(420px,92vw);padding:18px 20px;background:linear-gradient(#1d1812,#0e0b08);border:1px solid #6a5028;border-radius:8px;color:#e8dcc4;box-shadow:0 10px 40px #000}
@@ -1026,6 +1027,9 @@ const MAP_LINE = {
 };
 const CHEER = { 9: { stash: '모래 냄새가 나지? 여기가 새 쉼터일세. 창고는 그대로야.', herb: '아이는 무사해요. 당신 얘기만 해요.', smith: '모루를 옮기느라 허리가 나갔네. 칼 갈 거면 오게.' }, 1: { stash: '병원장을 쓰러뜨렸다고? 쉼터가 온통 그 얘기일세!', herb: '돌아왔군요! 다친 데부터 봐요, 얼른요.', smith: '그 칼로? …허, 내 칼이 일을 했구먼.' } };
 function townCheer(a) { const C = CHEER[a]; if (!C) return; npcs.forEach((n, i) => { if (C[n.mode]) setTimeout(() => npcSay(n, C[n.mode], 4.5), i * 900); }); }
+// 비석: 직접 가 본 맵만 바로 갈 수 있음 (2026-12-16 사용자)
+function wpMark() { const R = P.run; if (!R || P.floor === -1 || R.trial || R.hid != null || R.df > 2 || R.g == null) return; P.vis = P.vis || {}; (P.vis[R.df] = P.vis[R.df] || {})[R.g] = 1; }
+const wpVis = (df, m) => m.g === 0 || !!(P.vis && P.vis[df] && P.vis[df][m.g]) || (df === 0 && !!(P.seen && P.seen[m.a + ':' + m.n])) || !!(m.boss && (P.kb || {})[df + ',' + m.boss.id]);
 function storyEnter() { // 맵에 처음 들어올 때
   const M = curMap(); if (!M || P.floor === -1 || !P.run || P.run.df) return; P.seen = P.seen || {};
   const k = M.a + ':' + M.n; if (P.seen[k]) return; P.seen[k] = 1;
@@ -3615,7 +3619,7 @@ function enterFloorNow() { snd('portal');
   P.deepest = Math.max(P.deepest, P.floor); arrivedT = 1.5;
   if (arenaBack) { arenaBack = 0; const n = npcs.find(o => o.mode === 'arena'); if (n) pl.mesh.position.set(n.spot.x, 0, n.spot.z); }
   if (!ARENA) arenaUI(false);
-  banner(ARENA ? '수련장' : zoneName(P.floor)); save(); questReach(); questHud(); storyEnter();
+  banner(ARENA ? '수련장' : zoneName(P.floor)); save(); questReach(); questHud(); storyEnter(); wpMark();
   allyEnsure(); if (ally) { allyPlace(); if (ally.sold) { msg(`<span class="rg">${esc(allyName())}</span>: 지난번 제 몫 남는 템 팔아서 ${ally.sold.toLocaleString()} 골드 보냈어요.`); ally.sold = 0; } ally.pots = Math.max(ally.pots || 0, 3); ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
   { const lo = $('loadov'); if (lo) setTimeout(() => lo.remove(), 250); }
   if (P.floor === -1 && P.backAct) { const a = P.backAct; P.backAct = 0; save(); setTimeout(() => townCheer(a), 1500); }
@@ -6483,7 +6487,7 @@ function renderWp() {
   } else rows = ACTS.map((A, a) => {
     const ms = A.maps.filter(m => m.g < (P.wp[wpDf] || 0)); if (!ms.length) return `<div class="dg off"><b>액트 ${a + 1} · ${A.n}</b><small>앞 액트의 수하를 쓰러뜨리면 열립니다</small></div>`;
     const bs = A.maps.filter(m => m.boss), got = bs.filter(m => (P.kb || {})[wpDf + ',' + m.boss.id]).length;
-    return `<div class="dg"><b>액트 ${a + 1} · ${A.n}${got === bs.length ? ' ✓' : ''}</b><small>${A.maps.length}개 맵 · 끝에 ${bs.map(m => m.boss.n).join(', ')}</small><div class="dt">${ms.map(m => `<button class="big" data-map="${wpDf},${m.g}">${m.boss ? '☠ ' : ''}${m.n}<i>레벨 ${mapLv(wpDf, m.g)}</i></button>`).join('')}</div></div>`;
+    return `<div class="dg"><b>액트 ${a + 1} · ${A.n}${got === bs.length ? ' ✓' : ''}</b><small>${A.maps.length}개 맵 · 끝에 ${bs.map(m => m.boss.n).join(', ')}</small><div class="dt">${A.maps.map(m => wpVis(wpDf, m) && m.g < (P.wp[wpDf] || 0) ? `<button class="big" data-map="${wpDf},${m.g}">${m.boss ? '☠ ' : ''}${m.n}<i>레벨 ${mapLv(wpDf, m.g)}</i></button>` : `<button class="big nv" disabled>${m.boss ? '☠ ' : ''}${m.g < (P.wp[wpDf] || 0) ? m.n : '???'}<i>${m.g < (P.wp[wpDf] || 0) ? '아직 안 가 봄' : '잠김'}</i></button>`).join('')}</div></div>`;
   }).join('');
   $('panel').innerHTML = `<h2><span class="gt">순례자의 비석</span><button class="x" id="pclose">✕</button></h2>${tabs}
   ${P.floor !== -1 ? '<div style="margin:4px 0 8px"><button class="big" id="wpTown" style="width:100%">⌂ 쉼터로 (돌아가는 문이 남습니다)</button></div>' : ''}<p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${trialRow()}${rows}</div>`;
