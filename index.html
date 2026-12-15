@@ -344,7 +344,9 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 
 /* ===== 기기별 화면 정리 (2026-12-15: 핸드폰 가로·폴드 접음/펼침·PC 검토) ===== */
 #quest,#qlist,.tnote,.dg small{word-break:keep-all;overflow-wrap:anywhere} /* 한글 낱말 중간에서 안 끊기게 */
-body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none} /* 창 열면 소리·대화 단추가 창을 가리던 것 */
+body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none}
+#bDia{display:none;position:absolute;left:10px;bottom:196px;width:38px;height:38px;border-radius:50%;background:#14100bd8;border:1px solid #5a4a30;z-index:6;padding:0;color:#b8a888;font:700 10px/36px inherit;letter-spacing:-.3px}body.diag #bDia{display:block}body.diag.pnl #bDia,body.diag.chat #bDia{display:none}body.dia #bDia{border-color:#e8c050;color:#ffe08a;box-shadow:0 0 10px #e8c05088}
+#diaLine{display:none;position:absolute;left:50%;bottom:132px;transform:translateX(-50%);z-index:6;pointer-events:none;background:#0d0a07cc;border:1px solid #6a5430;border-radius:14px;padding:4px 12px;color:#f0dca8;font-size:13px;white-space:nowrap;max-width:80vw;overflow:hidden;text-overflow:ellipsis}body.dia #diaLine{display:block} /* 창 열면 소리·대화 단추가 창을 가리던 것 */
 .dt .big{flex:1 1 92px;word-break:keep-all} /* 비석 맵 단추: 한 줄에 억지로 넣어 글자가 세로로 쪼개지던 것 → 줄바꿈 */
 #title>div.tbox{padding:10px 22px 12px;background:radial-gradient(ellipse at center,#000c 0%,#0009 55%,transparent 78%)} /* 제목 글이 그림 위에서 안 읽히던 것 */
 @media (max-height:500px){
@@ -540,7 +542,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 <div id="bootl" style="position:fixed;inset:0;display:grid;place-items:center;color:#b5aa92;font:18px serif;letter-spacing:.1em;background:#050403;z-index:60">불러오는 중</div>
 <div id="labels" class="ov"></div>
 <div id="chatw"><div id="chatlog"></div><form id="chatf" autocomplete="off"><div id="chatqk"><button type="button">따라와</button><button type="button">공격</button><button type="button">기다려</button><button type="button">후퇴</button><button type="button">힐</button><button type="button">출구 어디?</button><button type="button">괜찮아?</button><button type="button" class="cpy">📋 기록 복사</button></div><input id="chatq" maxlength="40" placeholder="동료에게 말하기"><button id="chatgo">보내기</button></form></div>
-<button id="bChat" title="대화 (Enter)"><span class="ic" data-ic="chat"></span></button><button id="bSnd" title="소리 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+<button id="bDia" title="DIA 플레이">DIA</button><div id="diaLine"></div><button id="bChat" title="대화 (Enter)"><span class="ic" data-ic="chat"></span></button><button id="bSnd" title="소리 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 <div id="allyp"></div>
 <div id="nums" class="ov"></div>
 <div id="top" class="ov"><div id="floor" class="gt">심연 1층</div><div id="goldt">0</div><div id="quest" style="display:none"></div></div><div id="qlist"></div>
@@ -5945,6 +5947,77 @@ function chatOpen(on) { document.body.classList.toggle('chat', on); chatDraw(); 
 // 내가 한 말 알아듣기: 낱말로 명령·대답
 // DIA 주소(/arpg/)로 열면 대답은 DIA(외부 AI·로컬 AI)가, 명령은 여기서 바로. 못 닿으면 아래 낱말 대답
 const DIA_GAME = /^\/arpg\//.test(location.pathname);
+/* DIA 플레이 (2026-12-16 사용자: "원래 행동은 코드가 하고 지시를 ai 가 해야지") — DIA 주소에서만.
+   몇 초마다 상황을 /api/game/play 로 보내 행동 하나(fight·boss·loot·quest·potion·back·town·wear·skill)와 이유를 받고, 움직임은 아래 코드가 한다.
+   생명력 20% 밑은 판단을 기다리지 않고 물약(반사). 할 수 없는 행동이 오면 코드가 바꿈. 죽음·퀘스트·레벨은 사건으로 기록 */
+const DP = { on: false, act: 'quest', why: '', last: '', busy: false, nextT: 0, lv: 0, q: '', iv: null, fail: 0 };
+const DP_QN = ['파헤쳐진 무덤', '찢긴 장부', '묶인 사람', '숨은 아이', '창백한 약초'];
+function dpState() {
+  const p = pl.mesh.position, town = P.floor === -1, near = mons.filter(m => !m.dead && dist(m, pl) < 15), q = curQ(), B = near.find(m => (m.boss || m.named) && dist(m, pl) < 12);
+  const cells = P.inv.reduce((a, it) => { const [w, h] = isz(it); return a + w * h; }, 0);
+  return { map: town ? '마을' : zoneName(P.floor), town, lvl: P.lvl, hp: Math.round(pl.hp / P.s.maxHp * 100), pot: P.potions, mons: near.length, near: near.length ? Math.min(...near.map(m => dist(m, pl))) : 0,
+    boss: B ? B.name : '', drops: drops.filter(d => !d.gone && !d._no && !(d.kind === 'pot' && P.potions >= 9) && Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < 10).length,
+    full: cells > BAG_W * BAG_H - 24, up: P.inv.some(better), sp: Math.max(0, ptsLeft(curWt())), quest: q ? `${q.n} — ${q.d}${q.need ? ` (${P.q.n}/${q.need})` : ''}` : '' };
+}
+function dpFix(a, s) { /* 할 수 없는 행동은 코드가 바꿈 */
+  if (a === 'potion' && !s.pot) return s.mons ? 'back' : 'quest'; if (a === 'wear' && !s.up || a === 'skill' && !s.sp || a === 'loot' && !s.drops) return s.mons ? 'fight' : 'quest';
+  if (a === 'town' && s.town && DP.done) return 'quest'; if (a === 'boss' && !s.boss) return s.mons ? 'fight' : 'quest'; if (a === 'fight' && !s.mons && !s.town) return 'quest'; return a;
+}
+function dpEv(ev, note) { fetch('/api/game/play', { method: 'POST', headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ ev, note, s: { map: P.floor === -1 ? '마을' : zoneName(P.floor), lvl: P.lvl } }) }).catch(() => {}); }
+function dpAsk() {
+  if (DP.busy || performance.now() < DP.nextT || state !== 'play') return; DP.busy = true; const s = dpState();
+  fetch('/api/game/play', { method: 'POST', signal: AbortSignal.timeout(50000), headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ s, last: DP.act }) })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { const a = dpFix(j.act, dpState()); DP.fail = 0; if (a !== DP.act) { DP.act = a; DP.done = false; } DP.why = j.why + (a !== j.act ? ' →' + ({ fight: '싸움', quest: '할 일', back: '물러남' }[a] || a) : ''); $('diaLine').textContent = 'DIA: ' + DP.why; })
+    .catch(() => { DP.fail++; DP.act = dpFix(s.mons ? 'fight' : 'quest', s); $('diaLine').textContent = 'DIA 연결 안 됨 — 기본 행동'; })
+    .finally(() => { DP.busy = false; DP.nextT = performance.now() + (DP.fail ? 6000 : 2500); });
+}
+function dpFight(boss) {
+  let m = null; if (boss) m = mons.find(o => !o.dead && (o.boss || o.named) && dist(o, pl) < 15); m = m || nearMon(14);
+  if (!m) return dpQuest(); /* 근처에 적이 없으면 맵 끝까지 쫓지 말고 할 일 쪽으로 */
+  pl.npcTarget = null; pl.itemTarget = null; pl.autoAtk = true; pl.target = m;
+  if (dist(m, pl) < 4.5) { const wt = curWt(), sl = slotsOf(wt); for (let i = 0; i < sl.length; i++) { const sk = sl[i] && skDef(wt, sl[i]); if (sk && skRank(wt, sk.id) && !(pl.cds[sk.id] > 0)) { useSkill(i); break; } } }
+}
+function dpQuest() {
+  const p = pl.mesh.position; if (pl.path && pl.path.length || pl.itemTarget) return;
+  const qo = npcs.filter(n => DP_QN.includes(n.name)).sort((a, b) => Math.hypot(a.pos.x - p.x, a.pos.z - p.z) - Math.hypot(b.pos.x - p.x, b.pos.z - p.z))[0];
+  if (qo) { talkTo(qo); if (!pl.path) pathTo(pl, qo.pos.x, qo.pos.z, 4000); return; }
+  if (MQE && MQE.x != null) { pathTo(pl, MQE.x + 1, MQE.z + 1, 3000); return; }
+  const T = qTgt(), here = P.floor !== -1 && curMap() && T && T.map === curMap().n;
+  if (T && !here && qCanGo(T) && !zoneLoading && performance.now() - (DP.goT || 0) > 8000) { DP.goT = performance.now(); qGo(T); return; }
+  if (P.floor === -1) { if (P.retFloor != null && P.retFloor >= 0) recall(); return; }
+  const m = nearMon(14); if (m) return dpFight(false);
+  let best = null, bd = 1e9; mons.forEach(o => { if (!o.dead) { const d = dist(o, pl); if (d < bd) { bd = d; best = o; } } });
+  if (best) pathTo(pl, best.mesh.position.x, best.mesh.position.z, 4000); else if (stairs && !stairs.locked && stairs.pos) pathTo(pl, stairs.pos.x, stairs.pos.z, 4000);
+}
+function dpTown() {
+  if (P.floor !== -1) { if (!zoneLoading && performance.now() - (DP.goT || 0) > 8000) { DP.goT = performance.now(); P.retFloor = P.floor; qGo({ town: 'herb' }); } return; }
+  if (DP.done) return; DP.done = true; let g = 0, n = 0; const full = P.inv.reduce((a, it) => { const [w, h] = isz(it); return a + w * h; }, 0) > BAG_W * BAG_H - 24;
+  P.inv = P.inv.filter(it => { if (it.r === 0 || full && it.r === 1 && !better(it)) { g += it.val || 0; n++; return false; } return true; }); P.gold += g;
+  const c = potPrice(); let k = 0; while (P.potions < 9 && P.gold >= c) { P.gold -= c; P.potions++; k++; }
+  if (n || k) { snd('coin'); msg(`DIA: ${n}개 팔고 물약 ${k}개 샀습니다`); } save(); if (panelOpen) togglePanel();
+}
+function dpTick() {
+  if (!DP.on || !pl || !P) return;
+  const d = $('dlg'); if (d.style.display === 'block' && d.onclick) { d.click(); return; }
+  if (state === 'dead' || pl.hp <= 0) { if (!DP.dead) { DP.dead = 1; dpEv('죽음', `${zoneName(P.floor)} 레벨 ${P.lvl}`); } const r = $('revive'); if (r && r.offsetWidth) r.click(); return; } DP.dead = 0;
+  if (state !== 'play' || zoneLoading) return; if (panelOpen && DP.act !== 'town') togglePanel();
+  if (P.lvl !== DP.lv) { if (DP.lv) dpEv('레벨', String(P.lvl)); DP.lv = P.lvl; } { const q = curQ(), qn = q ? q.n : ''; if (qn !== DP.q) { if (DP.q) dpEv('퀘스트', qn); DP.q = qn; } }
+  if (pl.hp / P.s.maxHp < .2 && P.potions && !(pl.potT > 0)) { drinkPotion(); $('diaLine').textContent = 'DIA: 위험! 물약'; }
+  dpAsk();
+  const s = dpState(), a = dpFix(DP.act, s), p = pl.mesh.position;
+  if (a === 'fight' || a === 'boss') dpFight(a === 'boss');
+  else if (a === 'potion') { if (pl.hp < P.s.maxHp * .9) drinkPotion(); DP.act = s.mons ? 'fight' : 'quest'; }
+  else if (a === 'back') { const m = nearMon(15); if (m && (!pl.path || !pl.path.length)) { const q = m.mesh.position, dx = p.x - q.x, dz = p.z - q.z, l = Math.hypot(dx, dz) || 1; pl.target = null; pl.autoAtk = false; pathTo(pl, p.x + dx / l * 7, p.z + dz / l * 7, 1500); } }
+  else if (a === 'loot') { const dd = drops.find(o => !o.gone && !o._no && !(o.kind === 'pot' && P.potions >= 9) && Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 10); if (dd) { dd._t = (dd._t || 0) + 1; if (dd._t > 25) { dd._no = 1; pl.itemTarget = null; DP.act = 'quest'; } /* 8초 안에 못 주우면(가방 자리 없음 등) 포기 */ else if (pl.itemTarget !== dd || !pl.path || !pl.path.length) { pl.itemTarget = dd; pl.target = null; pathTo(pl, dd.pos.x, dd.pos.z); } } else DP.act = 'quest'; }
+  else if (a === 'wear') { wearBest(); DP.act = 'quest'; }
+  else if (a === 'skill') { const n = recAlloc(curWt()); if (n) { recalc(); save(); msg(`DIA: 기술 ${n}점 배분`); } DP.act = 'quest'; }
+  else if (a === 'town') dpTown();
+  else dpQuest();
+}
+function dpToggle(on) { DP.on = on == null ? !DP.on : on; document.body.classList.toggle('dia', DP.on); clearInterval(DP.iv); DP.iv = null;
+  if (DP.on) { DP.lv = P ? P.lvl : 0; DP.q = curQ() ? curQ().n : ''; DP.nextT = 0; $('diaLine').textContent = 'DIA: 생각하는 중…'; DP.iv = setInterval(() => { try { dpTick(); } catch (e) { console.warn('DIA 플레이', e); } }, 300); }
+  else if (pl) { pl.target = null; pl.autoAtk = false; pl.path = null; } }
+if (DIA_GAME) { document.body.classList.add('diag'); $('bDia').onclick = e => { e.stopPropagation(); if (state === 'title') return; dpToggle(); }; }
 function exitDir() {
   if (!stairs || P.floor === -1) return ''; const [x1, y1] = toScreen(pl.mesh.position, 0), [x2, y2] = toScreen({ x: stairs.x, z: stairs.z }, 0), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
   return ['오른쪽', '오른쪽 아래', '아래쪽', '왼쪽 아래', '왼쪽', '왼쪽 위', '위쪽', '오른쪽 위'][((Math.round(a / 45) % 8) + 8) % 8];
@@ -6573,6 +6646,7 @@ function statsHTML(s) {
   return `<div class="st st2"><span>피해</span><span>${s.min}–${s.max}</span><span>초당 공격</span><span>${(1 / s.interval).toFixed(2)}</span><span>방어</span><span>${s.armor} (−${Math.round(100 - 6000 / (60 + s.armor))}%)</span><span>생명력</span><span>${s.maxHp}</span>${s.cdr ? `<span>재사용 대기</span><span>−${s.cdr}%</span>` : ''}<span>치명타</span><span>${s.crit}%</span><span>막기</span><span>${s.block}%</span><span>회피</span><span>${s.dodge}%</span>${s.ls ? `<span>생명력 흡수</span><span>${s.ls}%</span>` : ''}${s.gf ? `<span>골드 획득</span><span>+${s.gf}%</span>` : ''}${s.speed ? `<span>이동 속도</span><span>+${s.speed}%</span>` : ''}<span>최고 기록</span><span>${P.deepest ? `심연 ${P.deepest}층` : '—'}</span></div>`;
 }
 // 가방 아이템을 장착할 칸: 반지는 빈 반지 칸 먼저
+function wearBest() { let n = 0; for (let k = 0; k < 20; k++) { const it = P.inv.find(better); if (!it || !equipFromBag(it)) break; n++; } if (n) msg(`${n}개 착용`); return n; }
 const eqSlotFor = it => it.slot === 'ring' ? (!EQ().ring ? 'ring' : !EQ().ring2 ? 'ring2' : iVal(EQ().ring2) < iVal(EQ().ring) ? 'ring2' : 'ring') : it.slot; /* 둘 다 끼었으면 약한 쪽을 바꿈 (▲ 비교와 같은 기준) */
 let invTab = 'bag';
 const SK_L = ['helm', 'armor', 'gloves', 'belt'], SK_R = ['amulet', 'ring', 'ring2', 'boots'];
@@ -6679,7 +6753,7 @@ $('panel').addEventListener('click', e => {
   if (b.dataset.map != null) { const [df, g, t] = b.dataset.map.split(',').map(Number); panelOpen = false; $('panel').style.display = 'none'; startMap(df, g, t); return; }
   if (b.id === 'buyPot' || b.id === 'buyPotAll') { const c = potPrice(); let n = b.id === 'buyPot' ? 1 : 9 - P.potions; if (P.potions >= 9) msg('물약은 9개까지 들 수 있습니다.'); else if (P.gold < c) msg('골드가 부족합니다.'); else { while (n-- > 0 && P.gold >= c && P.potions < 9) { P.gold -= c; P.potions++; } } }
   else if (b.id === 'hideN') P.hideN = !P.hideN;
-  else if (b.id === 'wearUp') { selIt = null; mSel.clear(); let n = 0; for (let k = 0; k < 20; k++) { const it = P.inv.find(better); if (!it || !equipFromBag(it)) break; n++; } if (n) msg(`${n}개 착용`); }
+  else if (b.id === 'wearUp') { selIt = null; mSel.clear(); wearBest(); }
   else if (b.id === 'bagSort' || b.id === 'stSort') { const inv = b.id === 'stSort' ? P.stash : P.inv; selIt = null; mSel.clear(); if (!bagSort(inv)) msg('자리가 빠듯해 정렬하지 못했습니다.'); }
   else if (b.id === 'sellAll') { P.inv = P.inv.filter(it => { if (it.r === 0) { P.gold += it.val; return false; } return true; }); }
   else if (b.id === 'swapB') { swapWeapon(); }
