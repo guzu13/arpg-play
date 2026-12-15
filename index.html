@@ -6361,12 +6361,13 @@ function goldRate() {
   const meas = m > .5 ? sum / m : base, w = Math.min(1, m / 5);
   return Math.max(base * .5, meas * w + base * (1 - w));
 }
-const GAM_SLOTS = [['weapon', '기사검·방패'], ['armor', '사슬 갑옷'], ['helm', '철모'], ['gloves', '사슬 장갑'], ['boots', '판금 장화'], ['belt', '사슬 허리띠'], ['ring', '반지'], ['amulet', '목걸이']];
-const gamPrice = sl => Math.round(goldRate() * 2 * (sl === 'ring' || sl === 'amulet' ? 1.5 : 1) / 10) * 10; // 사냥 약 2분어치
-function gamble(sl) {
-  const c = gamPrice(sl); if (P.gold < c) return msg('골드가 부족합니다.');
+// 무기는 종류별로 고름 (검·방패만 나온다는 지적, 2026-12-16)
+const GAM_SLOTS = [['weapon:ss', '기사검·방패', '검·방패'], ['weapon:gs', '대검', '대검'], ['weapon:gun', '부싯돌 권총·휴대포', '총·포'], ['weapon:mg', '참나무 지팡이', '마법 지팡이'], ['weapon:sm', '뼈 지팡이·낡은 주문서', '소환 지팡이'], ['armor', '사슬 갑옷'], ['helm', '철모'], ['gloves', '사슬 장갑'], ['boots', '판금 장화'], ['belt', '사슬 허리띠'], ['ring', '반지'], ['amulet', '목걸이']];
+const gamPrice = sl => (sl = sl.split(':')[0], Math.round(goldRate() * 2 * (sl === 'ring' || sl === 'amulet' ? 1.5 : 1) / 10) * 10); // 사냥 약 2분어치
+function gamble(key) {
+  const [sl, wt] = key.split(':'), c = gamPrice(sl); if (P.gold < c) return msg('골드가 부족합니다.');
   const x = Math.random(), r = x < .025 ? 3 : x < .05 ? 4 : x < .30 ? 2 : 1;
-  const it = makeItem(P.lvl, 1, sl, r, 'ss'); if (!bagAdd(it)) return msg('가방에 자리가 없습니다.');
+  const it = makeItem(P.lvl, 1, sl, r, wt || 'ss'); if (!bagAdd(it)) return msg('가방에 자리가 없습니다.');
   P.gold -= c; selIt = { bag: it };
   msg(`<span class="r${it.r}">${esc(it.name)}</span>${it.r >= 3 ? ` — ${RNAME[it.r]}!` : ''}`);
   if (it.r >= 3) { banner(RNAME[it.r] + '!'); burst(pl.mesh.position, RCOL[it.r], 30, { spd: 7, up: 6, y: 1.2, life: .8, sz: 1.2 }); ring(pl.mesh.position, RCOL[it.r], 3); }
@@ -6444,7 +6445,7 @@ function npcSection() {
   const grid = (list, key, rows) => `<div class="bag" style="aspect-ratio:10/${rows};background-size:10% ${100 / rows}%">${list.map((it, i) => { const [w, h] = isz(it); return `<div class="bi q${it.r}${canWear(it) ? '' : ' nw'}${selIt && selIt[key] === it ? ' on' : ''}" data-${key}="${i}" style="left:${it.pos.x * 10}%;top:${it.pos.y * 100 / rows}%;width:${w * 10}%;height:${h * 100 / rows}%"><div>${iconOf(it)}</div></div>`; }).join('')}</div>`;
   if (panelMode === 'smith') {
     const tabs = `<div class="stab">${[['buy', '상점'], ['gam', '뽑기'], ['up', '강화'], ['sal', '분해'], ['craft', '제작']].map(([k, n]) => `<button class="${smithTab === k ? 'on' : ''}" data-stab="${k}">${n}</button>`).join('')}</div>`;
-    if (smithTab === 'gam') return tabs + `<div class="gam">${GAM_SLOTS.map(([sl, b]) => `<button data-gam="${sl}"><img src="${ITEMIMG[b] || ''}" alt="">${SLOTN[sl]}<i>${gamPrice(sl).toLocaleString()}</i></button>`).join('')}</div><p class="tnote">골드를 내면 그 부위 아이템이 내 레벨로 나옵니다. 마법 70% · 희귀 25% · 전설 2.5% · 세트 2.5%. 가격은 요즘 버는 골드에 맞춰 바뀝니다.</p>`;
+    if (smithTab === 'gam') return tabs + `<div class="gam">${GAM_SLOTS.map(([sl, b, nm]) => `<button data-gam="${sl}"><img src="${ITEMIMG[b] || ''}" alt="">${nm || SLOTN[sl]}<i>${gamPrice(sl).toLocaleString()}</i></button>`).join('')}</div><p class="tnote">골드를 내면 그 부위 아이템이 내 레벨로 나옵니다. 마법 70% · 희귀 25% · 전설 2.5% · 세트 2.5%. 가격은 요즘 버는 골드에 맞춰 바뀝니다.</p>`;
     if (smithTab === 'sal') { const nb = Object.keys(P.lpBook || {}).length, lo = P.inv.filter(it => it.r <= 1).length, RN = ['일반', '마법', '희귀', '전설', '세트'];
       return tabs + matBar() + `<div class="row" style="display:flex;gap:6px;margin-top:6px"><button class="big" style="min-width:0;flex:1;font-size:15px" id="salLow" ${lo ? '' : 'disabled'}>일반·마법 모두 분해 (${lo})</button></div>`
         + `<h4 class="cfh">등급별 모두 분해 <i>가방 안 · 희귀 이상은 두 번</i></h4><div class="cft salr">${RN.map((n, r) => { const c = P.inv.filter(it => it.r === r).length; return `<button data-salr="${r}" ${c ? '' : 'disabled'} class="${salOk === r ? 'ok' : ''}"><span class="r${r}">${salOk === r ? '한 번 더' : n}</span><i>${c}개</i></button>`; }).join('')}</div>`
