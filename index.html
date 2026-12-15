@@ -5155,6 +5155,10 @@ function renderSkills() {
     el.oncontextmenu = e => e.preventDefault();
   });
 }
+const MSW = { brute: 0xd8a868, ghoul: 0xc04a30, crawler: 0xa04a30, bat: 0xc08050, bonebug: 0xd8c8a0, wraith: 0x8affd0, monk: 0xd06040, flagel: 0xe05030 };
+function monSwing(m, tg) { const p = m.mesh.position, q = tg.mesh.position, f = Math.atan2(q.x - p.x, q.z - p.z), big = m.r > .6 || m.elite, col = MSW[m.type] || 0xc05040;
+  slashArc(p, f, (m.range + m.r) * (big ? 1.15 : 1), big ? .9 : .7, col, { w: big ? .55 : .35, dur: big ? .24 : .18, y: big ? 1.1 : .8, dir: Math.random() < .5 ? 1 : -1 });
+  if (big) { const h = { x: q.x - Math.sin(f) * .3, z: q.z - Math.cos(f) * .3 }; flare(h, col, 1.6, .12, 1); if (m.type === 'brute') { dustRing(h, .9, 4); shakeT = Math.max(shakeT, .12); } } }
 function monShoot(m) {
   const p = m.mesh.position, q = pl.mesh.position, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1;
   const f = m.mesh.rotation.y; orbShot({ x: p.x + Math.sin(f) * .6, z: p.z + Math.cos(f) * .6 }, dx / d * 8, dz / d * 8, 0x6cff3a, rnd(m.dmg[0], m.dmg[1]), { y: 1.4, smoke: 0x0c1a06 });
@@ -5375,7 +5379,7 @@ function updatePlayer(dt) {
   pl.hp = Math.min(s.maxHp, pl.hp + (.4 + s.regen) * dt); pl.mp = Math.min(s.maxMp, pl.mp + (1.4 + P.lvl * .08) * dt);
   // 계단
   arrivedT -= dt;
-  const onSt = arrivedT <= 0 && !stairs.locked && Math.hypot(stairs.x - p.x, stairs.z - p.z) < 1.1; stairAsk(onSt && P.floor !== -1 && !stairGo);
+  const onSt = arrivedT <= 0 && !stairs.locked && Math.hypot(stairs.x - p.x, stairs.z - p.z) < 1.1, onGate = isField() && townGate && Math.hypot(townGate.x - p.x, townGate.z - p.z) < 1.4; if (!onGate) stairAsk(onSt && P.floor !== -1 && !stairGo);
   if (onSt && (P.floor === -1 || stairGo)) { stairGo = false;
     if (P.floor === -1 && ARENA) { if (!TEST) leaveArena(); }
     else if (P.floor === -1) { arrivedT = 2.5; pl.path = null; openNpc({ mode: 'wp' }); }
@@ -5386,7 +5390,7 @@ function updatePlayer(dt) {
     else { msg(isField() ? '땅 밑으로 내려갑니다…' : '더 깊이 들어갑니다…'); nextRunFloor(); }
   } else if (arrivedT <= 0 && stairs.locked && P.floor !== -1 && !bossMap() && Math.hypot(stairs.x - p.x, stairs.z - p.z) < 1.1) { arrivedT = 3; const q = curQ(); say('아직 여기서 할 일이 남았다' + (q ? ' — ' + q.d : ''), 3.5);
   }
-  else if (arrivedT <= 0 && isField() && townGate && Math.hypot(townGate.x - p.x, townGate.z - p.z) < 1.4) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
+  else if (arrivedT <= 0 && isField() && townGate && Math.hypot(townGate.x - p.x, townGate.z - p.z) < 1.4) { if (stairGo) { stairGo = false; msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); } else stairAsk(true, '⌂ 쉼터로'); }
   // 마을 사람에게 다가가면 화면 열기
   if (pl.npcTarget) { const n = pl.npcTarget, nd = Math.hypot(n.pos.x - p.x, n.pos.z - p.z), mv = Math.hypot(p.x - (pl.nlx ?? p.x), p.z - (pl.nlz ?? p.z)); pl.nlx = p.x; pl.nlz = p.z;
     pl.nStk = mv < .004 ? (pl.nStk || 0) + dt : 0; // 상자·탁자에 막혀 제자리 달리기 하면 그 자리에서 말 걸기
@@ -5983,7 +5987,7 @@ function updateMonsters(dt) {
     else if (m.act > 0) {
       m.act += dt / .55; m.moving = false; face(m, pp.x - p.x, pp.z - p.z);
       if (m.d.ranged && m.act < .55 && Math.random() < .85) { const f = m.mesh.rotation.y, h = { x: p.x + Math.sin(f) * .6, z: p.z + Math.cos(f) * .6 }; pfx('glow', { n: 1, p: h, y: 1.4, r: 1, spd: [2.6, 3.4], inward: 1, life: [.28, .34], s: [.12, .4], c: [0x6cff3a, 0xffffff], a: [.25, 1] }); if (Math.random() < .3) pfx('glow', { n: 1, p: h, y: 1.4, life: [.15, .2], s: [.5 + m.act, .7 + m.act * 1.5], c: [0x6cff3a, 0x9cff6a], a: [.6, 0] }); }
-      if (m.act >= .55 && !m.hitDone) { m.hitDone = true; if (m.d.ranged) monShoot(m); else if (d < m.range + .7 + (m.reach || 0)) { if (tg === ally) hurtAlly(rnd(m.dmg[0], m.dmg[1]), m); else if (tg.minion) hurtMin(tg, rnd(m.dmg[0], m.dmg[1])); else hurtPlayer(rnd(m.dmg[0], m.dmg[1]), m); if (m.d.onHit && state === 'play') m.d.onHit(m); } }
+      if (m.act >= .55 && !m.hitDone) { m.hitDone = true; if (m.d.ranged) monShoot(m); else if (d < m.range + .7 + (m.reach || 0)) { monSwing(m, tg); if (tg === ally) hurtAlly(rnd(m.dmg[0], m.dmg[1]), m); else if (tg.minion) hurtMin(tg, rnd(m.dmg[0], m.dmg[1])); else hurtPlayer(rnd(m.dmg[0], m.dmg[1]), m); if (m.d.onHit && state === 'play') m.d.onHit(m); } }
       if (m.act >= 1) m.act = 0;
     } else if (m.aggro && state === 'play') {
       const rg = m.d.rage ? 1 + 1.3 * (1 - m.hp / m.maxHp) : 1, sp = m.spd * rg * (m.slowT > 0 ? .45 : 1);
@@ -6104,7 +6108,7 @@ cv.addEventListener('pointerdown', e => {
   if (document.body.classList.contains('chat') && !$('chatq').value) chatOpen(false); // 게임 화면 누르면 대화창 닫힘
   if (state !== 'play') return; setRay(e); const g = groundPt(); if (!g) return;
   if (e.button === 2) { useSkill(0, g.x, g.z); return; }
-  stairGo = P.floor !== -1 && !!stairs && !stairs.locked && Math.hypot(stairs.x - g.x, stairs.z - g.z) < 1.6; // 계단을 직접 누르면 도착하자마자 이동
+  stairGo = P.floor !== -1 && (!!stairs && !stairs.locked && Math.hypot(stairs.x - g.x, stairs.z - g.z) < 1.6 || isField() && !!townGate && Math.hypot(townGate.x - g.x, townGate.z - g.z) < 1.8); // 계단을 직접 누르면 도착하자마자 이동
   const nn = !(ARENA && TEST) && npcs.find(n => Math.hypot(n.pos.x - g.x, n.pos.z - g.z) < 1.4); if (nn) { talkTo(nn); return; } // 측정 중엔 창 안 띄움
   const m = pickMon(g);
   if (m) { pl.target = m; pl.itemTarget = null; pl.repath = 0; ring(m.mesh.position, 0xff5544, .25); return; }
@@ -6172,8 +6176,8 @@ $('bPot').onclick = drinkPotion; $('bBag').onclick = () => togglePanel('bag'); $
 $('stairBtn').onclick = e => { e.stopPropagation(); stairGo = true; stairAsk(false); }; $('bAtk').onclick = attackBtn; $('bTown').onclick = recall;
 // 계단·비석·되돌아가기·귀환 문 (2026-12-15)
 let stairGo = false, stairOn = false;
-function stairAsk(on) { if (on === stairOn) return; stairOn = on; const b = $('stairBtn'); if (!b) return; b.style.display = on ? 'block' : 'none';
-  if (on) { const R = P.run; b.textContent = isField() ? '▼ 땅 밑으로' : !R || R.done || R.hid != null || R.trial ? '▶ 나가기' : '▼ 다음 층'; } }
+function stairAsk(on, txt) { if (on === stairOn) return; stairOn = on; const b = $('stairBtn'); if (!b) return; b.style.display = on ? 'block' : 'none';
+  if (on) { const R = P.run; b.textContent = txt ? txt : isField() ? '▼ 땅 밑으로' : !R || R.done || R.hid != null || R.trial ? '▶ 나가기' : '▼ 다음 층'; } }
 function goTownKeep() { P.retFloor = P.floor; P.floor = -1; enterFloor(); } // 비석으로 쉼터 — 돌아가는 문이 남음
 function goPrev() { const R = P.run; if (!R) return; msg('되돌아갑니다…');
   if (R.hid != null) { P.run = { df: 0, g: R.g }; P.floor = runLv(P.run); enterFloor(); return; }
