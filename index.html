@@ -1263,19 +1263,24 @@ const hasLp = id => !!(P && P.s && P.s.lp && P.s.lp[id]);
 const RCOL = [0xd8d0bc, 0x6a7cff, 0xf2d04b, 0xff8a1e, 0x3ce85a];
 const RNAME = ['일반', '마법', '희귀', '전설', '세트'];
 /* ---------- 장비 기술: 희귀는 작은 기술 1개, 전설은 저마다 큰 기술, 세트는 6부위 궁극기 (기술 점수 안 씀) ---------- */
+// 장비 기술 단계 (2026-12-16): 아이템 레벨 20 미만 1단계 · 40 미만 2단계 · 40부터 3단계(끝판왕급, 사용자: '40 넘으면 끝판왕 스킬') — 단계마다 개수·범위·시간이 커져 더 화려해짐
+let GST = 3;
+const gSt = it => !it ? 1 : it.ilvl < 20 ? 1 : it.ilvl < 40 ? 2 : 3;
+const gN = n => Math.max(1, Math.round(n * [0, .45, .72, 1][GST])), gR = r => r * [0, .72, .86, 1][GST], gT = t => t * [0, .6, .8, 1][GST];
+const GSTN = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'];
 const GSK = {
-  g_arrow: { n: '빛의 화살', k: 1, cd: 5, m: 2.2, d: m => `앞으로 빛의 화살 세 발을 부채꼴로 쏩니다. 화살마다 피해 ${m}%` },
+  g_arrow: { n: '빛의 화살', k: 1, cd: 5, m: 2.2, d: m => `앞으로 빛의 화살 ${[0, 1, 3, 5][GST]}발을 부채꼴로 쏩니다. 화살마다 피해 ${m}%` },
   g_ring: { n: '정화의 고리', k: 1, cd: 7, m: 2, d: m => `내 주변에 빛의 고리를 터뜨려 적을 밀어냅니다. 피해 ${m}%` },
   g_hammer: { n: '떨어지는 닻', k: 1, cd: 8, m: 3, d: m => `지점에 쇠사슬 닻 하나를 내리꽂습니다. 피해 ${m}%, 1초 기절` },
   g_blink: { n: '빛의 걸음', k: 1, cd: 6, m: 1.6, d: m => `지점으로 순간 이동하고 도착한 곳에 빛이 터집니다. 피해 ${m}%` },
   g_mend: { n: '성수', k: 1, cd: 15, d: () => '생명력을 즉시 30% 회복합니다' },
-  g_chain: { n: '빛 사슬', k: 1, cd: 7, m: 1.8, d: m => `가까운 적부터 다섯 마리를 빛 사슬로 잇따라 때립니다. 피해 ${m}%` },
-  g_ember: { n: '불씨 뿌리기', k: 1, cd: 9, m: .7, d: m => `주변에 불길 여섯 개를 뿌립니다. 3초 동안 불길마다 피해 ${m}%` },
-  g_rain: { n: '닻 일곱 개', k: 2, cd: 20, m: 2.6, d: m => `지점 주변에 쇠사슬 닻 일곱 개가 잇따라 떨어집니다. 닻마다 피해 ${m}%, 기절` },
-  g_rampart: { n: '대지 가르기', k: 2, cd: 18, m: 1.6, d: m => `앞으로 일곱 갈래 균열을 일으킵니다. 균열마다 피해 ${m}%, 기절` },
-  g_vortex: { n: '심판의 소용돌이', k: 2, cd: 22, m: .8, d: m => `지점에 4초 동안 적을 빨아들이는 소용돌이를 만듭니다. 0.25초마다 피해 ${m}%` },
+  g_chain: { n: '빛 사슬', k: 1, cd: 7, m: 1.8, d: m => `가까운 적부터 ${gN(5)}마리를 빛 사슬로 잇따라 때립니다. 피해 ${m}%` },
+  g_ember: { n: '불씨 뿌리기', k: 1, cd: 9, m: .7, d: m => `주변에 불길 ${gN(6)}개를 뿌립니다. 3초 동안 불길마다 피해 ${m}%` },
+  g_rain: { n: '닻의 비', k: 2, cd: 20, m: 2.6, d: m => `지점 주변에 쇠사슬 닻 ${gN(7)}개가 잇따라 떨어집니다. 닻마다 피해 ${m}%, 기절` },
+  g_rampart: { n: '대지 가르기', k: 2, cd: 18, m: 1.6, d: m => `앞으로 ${gN(7)}갈래 균열을 일으킵니다. 균열마다 피해 ${m}%, 기절` },
+  g_vortex: { n: '심판의 소용돌이', k: 2, cd: 22, m: .8, d: m => `지점에 ${gT(4).toFixed(1)}초 동안 적을 빨아들이는 소용돌이를 만듭니다. 0.25초마다 피해 ${m}%` },
   g_flame: { n: '불의 행군', k: 2, cd: 16, m: 2.4, d: m => `앞으로 돌진하며 지나간 길에 불길을 남기고 끝에서 폭발합니다. 폭발 피해 ${m}%` },
-  g_doom: { n: '최후의 심판', k: 2, cd: 25, m: 3.2, d: m => `주변 적 모두에게 빛 기둥을 내리꽂습니다. 피해 ${m}%` },
+  g_doom: { n: '최후의 심판', k: 2, cd: 25, m: 3.2, d: m => `주변 적 최대 ${gN(14)}마리에게 빛 기둥을 내리꽂습니다. 피해 ${m}%` },
   g_aegis: { n: '불멸의 맹세', k: 2, cd: 30, m: 2, d: m => `6초 동안 받는 피해 −60%. 끝날 때 빛이 터져 주변에 피해 ${m}%` },
   g_wings: { n: '날개 강하', k: 2, cd: 20, m: 4, d: m => `하늘로 날아올라 지점에 내리꽂힙니다. 넓은 범위 피해 ${m}%, 1.5초 기절` },
   g_rend: { n: '찢어 가르기', k: 1, cd: 6, m: 2.6, d: m => `앞을 크게 찢어 벱니다. 피해 ${m}%, 맞은 적은 3초 동안 피를 흘립니다(0.5초마다 ${Math.round(m * .25)}%)` },
@@ -1283,15 +1288,15 @@ const GSK = {
   g_hurl: { n: '검풍 부메랑', k: 1, cd: 9, m: 2, d: m => `앞으로 검풍을 날렸다가 되돌아오게 합니다. 지나갈 때마다 피해 ${m}%` },
   g_roar: { n: '피의 포효', k: 1, cd: 18, d: () => '6초 동안 공격 속도 +25%, 주변 적을 1.2초 얼어붙게 합니다' },
   g_titan: { n: '거인의 휩쓸기', k: 2, cd: 25, m: 9, d: m => `반투명한 거인의 대검이 앞을 크게 휩쓸어 깊은 고랑을 팝니다. 넓은 부채꼴 피해 ${m}%, 1.5초 기절, 모두 멀리 날려 버림` },
-  g_tempest: { n: '칼날 폭풍', k: 2, cd: 22, m: .9, d: m => `5초 동안 내 주변을 칼날 폭풍이 휩쓸며 적을 끌어당깁니다. 0.25초마다 피해 ${m}%` },
+  g_tempest: { n: '칼날 폭풍', k: 2, cd: 22, m: .9, d: m => `${gT(5).toFixed(1)}초 동안 내 주변을 칼날 폭풍이 휩쓸며 적을 끌어당깁니다. 0.25초마다 피해 ${m}%` },
   g_reaper: { n: '사신의 베기', k: 2, cd: 20, m: 6, d: m => `거대한 반원을 그어 벱니다. 생명력 30% 이하인 적(보스 제외)은 즉시 처형, 나머지는 피해 ${m}%` },
-  g_buck: { n: '산탄', k: 1, cd: 5, m: .9, d: m => `앞으로 산탄 일곱 알을 흩뿌립니다. 알마다 피해 ${m}%, 가까울수록 많이 맞음` },
-  g_ricochet: { n: '도탄', k: 1, cd: 7, m: 1.6, d: m => `적 다섯 마리 사이를 튕겨 다니는 총알을 쏩니다. 피해 ${m}%` },
-  g_frag: { n: '파편 수류탄', k: 1, cd: 8, m: 1.8, d: m => `지점에 수류탄을 던집니다. 폭발 피해 ${m}%, 사방으로 파편 여덟 개` },
+  g_buck: { n: '산탄', k: 1, cd: 5, m: .9, d: m => `앞으로 산탄 ${gN(7)}알을 흩뿌립니다. 알마다 피해 ${m}%, 가까울수록 많이 맞음` },
+  g_ricochet: { n: '도탄', k: 1, cd: 7, m: 1.6, d: m => `적 ${gN(5)}마리 사이를 튕겨 다니는 총알을 쏩니다. 피해 ${m}%` },
+  g_frag: { n: '파편 수류탄', k: 1, cd: 8, m: 1.8, d: m => `지점에 수류탄을 던집니다. 폭발 피해 ${m}%, 사방으로 파편 ${gN(8)}개` },
   g_flash: { n: '섬광탄', k: 1, cd: 14, d: () => '지점에 섬광탄을 터뜨려 넓은 범위의 적을 1.8초 기절시킵니다' },
-  g_barrage: { n: '포탄 비', k: 2, cd: 24, m: 2.4, d: m => `지점 주변에 3초 동안 포탄 열여섯 발이 쏟아집니다. 포탄마다 피해 ${m}%, 기절` },
-  g_dragon: { n: '용의 숨결', k: 2, cd: 18, m: .55, d: m => `3초 동안 앞으로 불길을 내뿜습니다. 0.15초마다 피해 ${m}%` },
-  g_deadeye: { n: '일점사', k: 2, cd: 20, m: 5, d: m => `무릎 꿇고 꿰뚫는 큰 탄 세 발을 잇따라 쏩니다. 발마다 피해 ${m}%, 반드시 치명타` },
+  g_barrage: { n: '포탄 비', k: 2, cd: 24, m: 2.4, d: m => `지점 주변에 3초 동안 포탄 ${gN(16)}발이 쏟아집니다. 포탄마다 피해 ${m}%, 기절` },
+  g_dragon: { n: '용의 숨결', k: 2, cd: 18, m: .55, d: m => `${gT(3).toFixed(1)}초 동안 앞으로 불길을 내뿜습니다. 0.15초마다 피해 ${m}%` },
+  g_deadeye: { n: '일점사', k: 2, cd: 20, m: 5, d: m => `무릎 꿇고 꿰뚫는 큰 탄 ${gN(3)}발을 잇따라 쏩니다. 발마다 피해 ${m}%, 반드시 치명타` },
   g_oath: { n: '맹세의 심판', k: 3, cd: 75, m: 3, d: m => `주변에 쇠사슬 닻이 쏟아지고, 생명력 50% 회복과 넓은 성역을 펼칩니다. 닻마다 피해 ${m}%` }
 };
 const GRARE = ['g_arrow', 'g_ring', 'g_hammer', 'g_blink', 'g_mend', 'g_chain', 'g_ember'];
@@ -1302,14 +1307,14 @@ const GKN = ['', '희귀', '전설', '세트'];
 const hashId = v => { let h = 0; for (const c of String(v)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 const gsOf = it => !it ? null : it.r === 2 ? (GSK[it.gs] ? it.gs : GRARE[hashId(it.id) % GRARE.length]) : it.r === 3 ? GLEG[it.lp] || null : null;
 const gPow = it => 1 + (it ? it.ilvl : 1) * .02; // 아이템 레벨이 높을수록 조금씩 셈
-const gDesc = (id, pw) => GSK[id].d(Math.round((GSK[id].m || 0) * pw * 100));
+const gDesc = (id, pw, st = 3) => { const o = GST; GST = st; const r = `[${GSTN[st]}단계] ` + GSK[id].d(Math.round((GSK[id].m || 0) * pw * 100)); GST = o; return r; };
 function gearSk(eq, setN) { // 지금 낀 장비가 주는 기술 (같은 기술은 가장 센 것 하나)
   const o = {};
-  Object.entries(eq || {}).forEach(([k, it]) => { if (k === 'weapon2' || !it) return; const id = gsOf(it); if (id && (!o[id] || gPow(it) > o[id].pw)) o[id] = { pw: gPow(it), it }; });
-  if (setN >= 6) o.g_oath = { pw: gPow({ ilvl: Math.max(...Object.values(eq).filter(x => x && x.set).map(x => x.ilvl)) }) };
+  Object.entries(eq || {}).forEach(([k, it]) => { if (k === 'weapon2' || !it) return; const id = gsOf(it); if (id && (!o[id] || gPow(it) > o[id].pw)) o[id] = { pw: gPow(it), it, st: gSt(it) }; });
+  if (setN >= 6) { const il = Math.max(...Object.values(eq).filter(x => x && x.set).map(x => x.ilvl)); o.g_oath = { pw: gPow({ ilvl: il }), st: gSt({ ilvl: il }) }; }
   return o;
 }
-const gskDef = id => { const g = GSK[id], e = P && P.s && P.s.gsk && P.s.gsk[id]; return e ? { id, n: g.n, act: 1, cd: g.cd, gear: g.k, d: () => gDesc(id, e.pw), src: e.it } : null; };
+const gskDef = id => { const g = GSK[id], e = P && P.s && P.s.gsk && P.s.gsk[id]; return e ? { id, n: g.n, act: 1, cd: g.cd, gear: g.k, d: () => gDesc(id, e.pw, e.st || 3), src: e.it } : null; };
 const skDef = (wt, id) => !id ? null : GSK[id] ? gskDef(id) : SK[wt].find(x => x.id === id) || null;
 const skRank = (wt, id) => GSK[id] ? (P.s && P.s.gsk && P.s.gsk[id] ? 1 : 0) : rank(wt, id);
 // 희귀 이름: 가장 두드러진 옵션이 앞말, 두 번째 옵션이 뒷말 (예: 흡혈이 세면 '피의 …')
@@ -1389,7 +1394,7 @@ function itemHTML(it, cmp) { // 카드: 등급색 머리 · 주 성능 큰 숫�
   if (cat(it.slot) === 'armor') s += `<div class="bigv">${it.ar}<small>방어</small>${cmpTag(cmp, it.ar, c => c.ar)}</div>`;
   it.aff.forEach(a => s += `<div class="a">${esc(affText(a))} <i class="pc">${affPct(a, it)}%</i></div>`);
   if (it.lp) { const L = LEG.find(l => l.id === it.lp); if (L) s += `<div class="lp">◆ ${esc(L.d)}</div>`; }
-  { const g = gsOf(it); if (g) s += `<div class="gsk">★ 기술 「${GSK[g].n}」 ${esc(gDesc(g, gPow(it)))}</div>`; }
+  { const g = gsOf(it); if (g) s += `<div class="gsk">★ 기술 「${GSK[g].n} ${GSTN[gSt(it)]}」 ${esc(gDesc(g, gPow(it), gSt(it)))}</div>`; }
   if (it.set) { const S = SETS[it.set], n = P && P.s ? P.s.set || 0 : 0;
     s += `<div class="setb">${S.n} (${n}/${Object.keys(S.p).length})</div>` + S.b.map(([k, t]) => `<div class="setb ${n >= k ? '' : 'off'}">(${k}) ${esc(t)}</div>`).join(''); }
   return s + `<div class="req${canWear(it) ? '' : ' nw'}">착용 레벨 ${it.ilvl}</div></div>`;
@@ -4006,7 +4011,7 @@ function useSkill(i, tx, tz) {
   } });
   if (wt === 'gs' && !sk.gear) gsSkill(k, sk, r, sy, p, face, dx, dz);
   if (wt === 'gun' && !sk.gear) gunSkill(k, sk, r, sy, p, face, dx, dz);
-  if (sk.gear) gearCast(k, sk.id, P.s.gsk[sk.id].pw, p, face, dx, dz);
+  if (sk.gear) { GST = P.s.gsk[sk.id].st || 3; gearCast(k, sk.id, P.s.gsk[sk.id].pw, p, face, dx, dz); }
   if (P.s.set >= 6 && sk.id !== 'sanct') sanctAt(p.x, p.z, 2.6, 3, .3, false); // 성기사 세트 6
   pl.sk = k;
 }
@@ -4235,19 +4240,19 @@ function gunSkill(k, sk, r, sy, p, face, dx, dz) {
 function gunGear(k, id, M, p, face, dx, dz, far, me) {
   const pistol = (MM, o = {}) => { const mz = muzW(pl, 'p'); muzFx(mz, face + (o.spread || 0), o.col || 0xffd070, o.big || .8); snd('shot'); recoil(pl); gunBullet(mz.x, mz.z, face + (o.spread || 0), MM, Object.assign({ y: mz.y }, o)); };
   const cannon = fn => { const mz = muzW(pl, 'c'); muzFx(mz, face, 0xff9040, 1.6); snd('cannon'); shakeT = Math.max(shakeT, .2); fn(mz); };
-  if (id === 'g_buck') Object.assign(k, { dur: .5, hitAt: .5, hit: () => { for (let i = 0; i < 7; i++) pistol(M, { spread: (i - 3) * .09 + rnd(-.03, .03), len: 6, big: i === 3 ? 1.6 : .3 }); shove(pl, -Math.sin(face), -Math.cos(face), .3); shakeT = .25; } });
-  if (id === 'g_ricochet') Object.assign(k, { dur: .5, hitAt: .5, hit: () => { let left = 5; const go = (x, z, a, y) => gunBullet(x, z, a, M, { y, col: 0x9fffd0, len: 9, onHit: h => { if (--left <= 0) return; const q = h.mesh.position; let b = null, bd = 7; mons.forEach(o => { if (o.dead || o === h) return; const d = Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z); if (d < bd) { bd = d; b = o; } }); if (b) later(.03, () => go(q.x, q.z, Math.atan2(b.mesh.position.x - q.x, b.mesh.position.z - q.z), 1.1)); } });
+  if (id === 'g_buck') Object.assign(k, { dur: .5, hitAt: .5, hit: () => { const nB = gN(7), h = (nB - 1) / 2; for (let i = 0; i < nB; i++) pistol(M, { spread: (i - h) * .09 + rnd(-.03, .03), len: 6, big: i === Math.floor(h) ? 1.6 : .3 }); shove(pl, -Math.sin(face), -Math.cos(face), .3); shakeT = .25; } });
+  if (id === 'g_ricochet') Object.assign(k, { dur: .5, hitAt: .5, hit: () => { let left = gN(5); const go = (x, z, a, y) => gunBullet(x, z, a, M, { y, col: 0x9fffd0, len: 9, onHit: h => { if (--left <= 0) return; const q = h.mesh.position; let b = null, bd = 7; mons.forEach(o => { if (o.dead || o === h) return; const d = Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z); if (d < bd) { bd = d; b = o; } }); if (b) later(.03, () => go(q.x, q.z, Math.atan2(b.mesh.position.x - q.x, b.mesh.position.z - q.z), 1.1)); } });
     const mz = muzW(pl, 'p'); muzFx(mz, face, 0x9fffd0, 1); snd('shot'); go(mz.x, mz.z, face, mz.y); } });
-  if (id === 'g_frag') { const c = far(9); Object.assign(k, { dur: .6, hitAt: .5, hit: () => cannon(mz => gunShell(mz.x, mz.z, c.x, c.z, M, 2.4, { y: mz.y, after: c0 => { for (let i = 0; i < 8; i++) gunBullet(c0.x, c0.z, i * Math.PI / 4, M * .4, { y: .6, len: 4.5, col: 0xffb060, spd: 25 }); } })) }); }
+  if (id === 'g_frag') { const c = far(9); Object.assign(k, { dur: .6, hitAt: .5, hit: () => cannon(mz => gunShell(mz.x, mz.z, c.x, c.z, M, 2.4, { y: mz.y, after: c0 => { for (let i = 0, nP = gN(8); i < nP; i++) gunBullet(c0.x, c0.z, i * 2 * Math.PI / nP, M * .4, { y: .6, len: 4.5, col: 0xffb060, spd: 25 }); } })) }); }
   if (id === 'g_flash') { const c = far(9); Object.assign(k, { dur: .6, hitAt: .5, hit: () => cannon(mz => gunShell(mz.x, mz.z, c.x, c.z, 0, .1, { y: mz.y, big: .4, after: c0 => { mons.forEach(o => { if (!o.dead && Math.hypot(o.mesh.position.x - c0.x, o.mesh.position.z - c0.z) < 4.5 + o.r) o.stunT = Math.max(o.stunT || 0, o.boss ? .5 : 1.8); }); flare(c0, 0xffffff, 9, .4, 1.5); flashAt(c0, 0xffffff, 12, .5, 2); shock(c0, 0xffffff, 5, .4); } })) }); }
-  if (id === 'g_barrage') { const c = far(10); Object.assign(k, { dur: .9, hitAt: .55, hit: () => { flare(me(), 0xff3020, 2, .5, 3); for (let i = 0; i < 16; i++) { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * 4.2, x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d; if (free(x, z, .1)) skyShell({ x, z }, .3 + i * .17, M, 2.1, .8); } } }); }
-  if (id === 'g_dragon') { let nt = .1; Object.assign(k, { dur: 3, tick: () => { while (k.t >= nt) { nt += .15; const q = me(), mz = muzW(pl, 'c'); aoeHit(q.x, q.z, 6, M, { arc: .45, face: pl.mesh.rotation.y });
+  if (id === 'g_barrage') { const c = far(10); Object.assign(k, { dur: .9, hitAt: .55, hit: () => { flare(me(), 0xff3020, 2, .5, 3); for (let i = 0, nS = gN(16); i < nS; i++) { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * gR(4.2), x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d; if (free(x, z, .1)) skyShell({ x, z }, .3 + i * .17, M, 2.1, .8); } } }); }
+  if (id === 'g_dragon') { let nt = .1; Object.assign(k, { dur: gT(3), tick: () => { while (k.t >= nt) { nt += .15; const q = me(), mz = muzW(pl, 'c'); aoeHit(q.x, q.z, 6, M, { arc: .45, face: pl.mesh.rotation.y });
     pfx('glow', { n: 10, p: mz, y: mz.y, r: .1, v: { x: Math.sin(pl.mesh.rotation.y) * 12, y: -.5, z: Math.cos(pl.mesh.rotation.y) * 12 }, spd: [.5, 2.5], drag: .9, life: [.3, .55], s: [.5, 1.6], c: [0xffe080, 0xff3a10], a: [1, 0] }); flashAt(mz, 0xff6a20, 3, .15, mz.y); } shakeT = Math.max(shakeT, .06); } }); }
-  if (id === 'g_deadeye') { let n = 0; Object.assign(k, { dur: 1.4, tick: () => { while (n < 3 && k.t >= .5 + n * .3) { n++; pistol(M, { pierce: true, len: 18, col: 0xfff0c0, w: 2.4, big: 1.8, spd: 70, crit: true }); hitStop = Math.max(hitStop, .06); shakeT = .3; } } }); }
+  if (id === 'g_deadeye') { let n = 0; Object.assign(k, { dur: 1.4, tick: () => { const nD = gN(3); while (n < nD && k.t >= .5 + n * .3) { n++; pistol(M, { pierce: true, len: 18, col: 0xfff0c0, w: 2.4, big: 1.8, spd: 70, crit: true }); hitStop = Math.max(hitStop, .06); shakeT = .3; } } }); }
 }
 // 거인의 휩쓸기: 반투명 거인 대검이 오른쪽에서 왼쪽으로 한 번 크게 휩쓸며 고랑을 팜
 function titanSweep(q, face, M) {
-  const R = 8, half = 1.35, g = new T.Group(); g.position.set(q.x, 0, q.z);
+  const R = gR(8), half = 1.35, g = new T.Group(); g.position.set(q.x, 0, q.z);
   const gm2 = new T.MeshBasicMaterial({ color: 0x4a8ae0, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
   const blade = new T.Mesh(new T.CylinderGeometry(.04, .55, R - 1.2, 4, 1), gm2); blade.rotation.x = Math.PI / 2; blade.scale.set(1, 1, .25); blade.position.set(0, 1.1, (R + 1.2) / 2); const hilt = new T.Mesh(new T.BoxGeometry(.3, 2.2, .3), gm2); hilt.position.set(0, 1.1, 1);
   const arm = new T.Group(); arm.add(blade, hilt); g.add(arm);
@@ -4269,14 +4274,14 @@ function gsGear(k, id, M, p, face, dx, dz, far, me) {
   if (id === 'g_rend') Object.assign(k, { dur: .6, hitAt: .55, hit: () => { const q = me(), hs = new Set(); aoeHit(q.x, q.z, 3.2, M, { arc: 1.3, face, skip: hs }); let nb = .5;
     arcFx(q, face, 3, 0xff4a3a, 1.3, 30); arcFx(q, face, 2.2, 0xffffff, 1.1, 20); sparks(ahead(1.5), 0xff5040, 20, 9, 1); hitStop = hs.size ? .1 : .03; shakeT = .3;
     addTfx(null, 3.05, (kk, t) => { while (t >= nb) { nb += .5; hs.forEach(o => { if (o.dead) return; hitMonster(o, wdmg(M * .25)[0], false); burst(o.mesh.position, 0xaa1010, 5, { spd: 2, up: 2, y: 1, life: .5 }); }); } }); } });
-  if (id === 'g_shock') Object.assign(k, { dur: .7, hitAt: .58, hit: () => gsBoom(ahead(1.2), M, 3.4, .8, 2, 1.2) });
+  if (id === 'g_shock') Object.assign(k, { dur: .7, hitAt: .58, hit: () => gsBoom(ahead(1.2), M, gR(3.4), .8, 2, 1.2) });
   if (id === 'g_hurl') Object.assign(k, { dur: .6, hitAt: .55, hit: () => { const q = me(), e = gsWave(q.x, q.z, face, 8, M, 0xc8d8ff, 1.3); later(.75, () => gsWave(e.x, e.z, face + Math.PI, 8, M, 0xc8d8ff, 1.3)); } });
   if (id === 'g_roar') Object.assign(k, { dur: .75, hitAt: .55, hit: () => { pl.roarT = 6; const q = me(); mons.forEach(o => { if (o.dead) return; const m2 = o.mesh.position; if (Math.hypot(m2.x - q.x, m2.z - q.z) < 5.5) o.stunT = Math.max(o.stunT || 0, o.boss ? .3 : 1.2); });
     shock(q, 0xff4030, 5.5, .45); flashAt(q, 0xff4030, 6, .4, 2); embers(q, 0xff4030, 24, 2); shakeT = .35; } });
   if (id === 'g_titan') Object.assign(k, { dur: 1.1, hitAt: .4, hit: () => titanSweep(me(), face, M) });
-  if (id === 'g_tempest') Object.assign(k, { dur: .5, hitAt: .4, hit: () => { pl.tempT = 5; pl.tempM = M; const q = me(); shock(q, 0xa0c8ff, 5, .5); flashAt(q, 0xa0c8ff, 5, .4, 1.5); } });
+  if (id === 'g_tempest') Object.assign(k, { dur: .5, hitAt: .4, hit: () => { pl.tempT = gT(5); pl.tempM = M; const q = me(); shock(q, 0xa0c8ff, 5, .5); flashAt(q, 0xa0c8ff, 5, .4, 1.5); } });
   if (id === 'g_reaper') Object.assign(k, { dur: .75, hitAt: .55, hit: () => { const q = me(); let n = 0;
-    mons.forEach(o => { if (o.dead) return; const m2 = o.mesh.position, ddx = m2.x - q.x, ddz = m2.z - q.z, d = Math.hypot(ddx, ddz); if (d > 4.4 + o.r) return; const da = Math.atan2(Math.sin(Math.atan2(ddx, ddz) - face), Math.cos(Math.atan2(ddx, ddz) - face)); if (Math.abs(da) > 1.65) return; n++;
+    mons.forEach(o => { if (o.dead) return; const m2 = o.mesh.position, ddx = m2.x - q.x, ddz = m2.z - q.z, d = Math.hypot(ddx, ddz); if (d > gR(4.4) + o.r) return; const da = Math.atan2(Math.sin(Math.atan2(ddx, ddz) - face), Math.cos(Math.atan2(ddx, ddz) - face)); if (Math.abs(da) > 1.65) return; n++;
       if (!o.boss && o.hp <= o.maxHp * .3) { hitMonster(o, o.hp + 1, true); num(m2, '처형', '#ff5a5a'); burst(m2, 0x6a0a0a, 14, { spd: 6, up: 5, y: 1, life: .8 }); } else hitMonster(o, ...wdmg(M)); });
     arcFx(q, face, 4.3, 0x8a1010, 1.65, 36); arcFx(q, face, 3.4, 0xff4a4a, 1.5, 28); arcFx(q, face, 2.4, 0xffffff, 1.3, 20); flashAt(ahead(2, q), 0xff3030, 6, .4, 1.5); hitStop = n ? .15 : .04; shakeT = .5; } });
 }
@@ -4285,23 +4290,23 @@ function gearCast(k, id, pw, p, face, dx, dz) {
   const me = () => ({ x: pl.mesh.position.x, z: pl.mesh.position.z });
   if (GSMAP[id] !== undefined || GRARE_GS.includes(id) || id === 'g_titan' || id === 'g_tempest' || id === 'g_reaper') gsGear(k, id, M, p, face, dx, dz, far, me);
   if (GRARE_GUN.includes(id) || id === 'g_barrage' || id === 'g_dragon' || id === 'g_deadeye') gunGear(k, id, M, p, face, dx, dz, far, me);
-  if (id === 'g_arrow') Object.assign(k, { dur: .4, anim: 'thrust', hitAt: .5, hit: () => [-.28, 0, .28].forEach(o => gBolt(pl.mesh.position.x, pl.mesh.position.z, face + o, M, 0xffe9a0)) });
+  if (id === 'g_arrow') Object.assign(k, { dur: .4, anim: 'thrust', hitAt: .5, hit: () => [[0], [0], [-.28, 0, .28], [-.5, -.25, 0, .25, .5]][GST].forEach(o => gBolt(pl.mesh.position.x, pl.mesh.position.z, face + o, M, 0xffe9a0)) });
   if (id === 'g_ring') Object.assign(k, { dur: .4, anim: 'guard', hitAt: .5, hit: () => { const q = me(); aoeHit(q.x, q.z, 3.5, M, { kb: 2.2 }); ring(q, 0xfff2b0, 3.6); ring(q, 0x9fe8ff, 2.2); burst(q, 0xfff2b0, 24, { spd: 9, up: 2, y: .8 }); flashAt(q, 0xfff2b0, 4, .3); shakeT = .2; } });
   if (id === 'g_hammer') { const c = far(9); Object.assign(k, { dur: .4, hitAt: .3, hit: () => dropSword(c.x, c.z, .9, .4, () => { aoeHit(c.x, c.z, 2.6, M, { stun: 1, kb: 1.5 }); crack(c, 2.5, 3); ring(c, 0xfff2b0, 3); burst(c, 0xffd890, 24, { spd: 7, up: 6, y: .5 }); flashAt(c, 0xffe0a0, 5, .4, 3); shakeT = .35; }) }); }
   if (id === 'g_blink') { const c = gDest(p, face, Math.min(7, Math.hypot(dx, dz))); Object.assign(k, { dur: .3, hitAt: .4, hit: () => { burst(me(), 0x9fe8ff, 16, { spd: 3, up: 4, y: 1 }); pl.mesh.position.x = c.x; pl.mesh.position.z = c.z; aoeHit(c.x, c.z, 2.4, M, { kb: 1 }); ring(c, 0x9fe8ff, 2.5); burst(c, 0xfff2b0, 20, { spd: 6, up: 3, y: .8 }); flashAt(c, 0x9fe8ff, 4, .3); } }); }
   if (id === 'g_mend') Object.assign(k, { dur: .45, hitAt: .4, hit: () => { const q = me(), h = Math.round(P.s.maxHp * .3); pl.hp = Math.min(P.s.maxHp, pl.hp + h); num(q, '+' + h, '#7dff8a'); ring(q, 0x7dff8a, 1.8); burst(q, 0x9dffb0, 20, { spd: 2, up: 5, y: .3, g: -3, life: 1 }); } });
   if (id === 'g_chain') Object.assign(k, { dur: .35, anim: 'thrust', hitAt: .5, hit: () => {
     let from = me(), R2 = 8; const done = new Set();
-    for (let n = 0; n < 5; n++) { let b = null, bd = R2; mons.forEach(o => { if (o.dead || done.has(o)) return; const d = Math.hypot(o.mesh.position.x - from.x, o.mesh.position.z - from.z); if (d < bd) { bd = d; b = o; } }); if (!b) break;
+    for (let n = 0, nC = gN(5); n < nC; n++) { let b = null, bd = R2; mons.forEach(o => { if (o.dead || done.has(o)) return; const d = Math.hypot(o.mesh.position.x - from.x, o.mesh.position.z - from.z); if (d < bd) { bd = d; b = o; } }); if (!b) break;
       done.add(b); const to = { x: b.mesh.position.x, z: b.mesh.position.z }; gLine(from, to, 0xbfe8ff); const [v, c] = wdmg(M); hitMonster(b, v, c); burst(to, 0xbfe8ff, 8, { spd: 4, y: 1.1 }); from = to; R2 = 6; } } });
-  if (id === 'g_ember') Object.assign(k, { dur: .4, hitAt: .5, hit: () => { const q = me(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + Math.random() * .4; firePatch(q.x + Math.sin(a) * 2.2, q.z + Math.cos(a) * 2.2, M); } ring(q, 0xffa040, 2.6); flashAt(q, 0xff9040, 4, .3); } });
-  if (id === 'g_rain') { const c = far(9); Object.assign(k, { dur: .5, hitAt: .3, hit: () => { for (let i = 0; i < 7; i++) { const a = Math.random() * 6.283, rr = i ? 1 + Math.random() * 2 : 0, x = c.x + Math.sin(a) * rr, z = c.z + Math.cos(a) * rr, q = { x, z };
+  if (id === 'g_ember') Object.assign(k, { dur: .4, hitAt: .5, hit: () => { const q = me(); for (let i = 0, nE = gN(6); i < nE; i++) { const a = i / nE * 6.283 + Math.random() * .4; firePatch(q.x + Math.sin(a) * 2.2, q.z + Math.cos(a) * 2.2, M); } ring(q, 0xffa040, 2.6); flashAt(q, 0xff9040, 4, .3); } });
+  if (id === 'g_rain') { const c = far(9); Object.assign(k, { dur: .5, hitAt: .3, hit: () => { for (let i = 0, nR = gN(7); i < nR; i++) { const a = Math.random() * 6.283, rr = i ? 1 + Math.random() * 2 : 0, x = c.x + Math.sin(a) * rr, z = c.z + Math.cos(a) * rr, q = { x, z };
     dropSword(x, z, .8, .35 + i * .13, () => { aoeHit(x, z, 2.2, M, { stun: .8, kb: 1.2 }); crack(q, 2, 3); ring(q, 0xfff2b0, 2.4); burst(q, 0xffd890, 14, { spd: 6, up: 5, y: .5 }); flashAt(q, 0xffe0a0, 4, .3, 3); shakeT = Math.max(shakeT, .3); }); } } }); }
-  if (id === 'g_rampart') Object.assign(k, { dur: .55, anim: 'bash', hitAt: .55, hit: () => { const q = me(); for (let i = 0; i < 7; i++) fissure(q.x, q.z, face - .9 + i * .3, 8, M, .8); crack(q, 2, 3); flashAt(q, 0xffa050, 6, .4); shakeT = .6; hitStop = .08; } });
+  if (id === 'g_rampart') Object.assign(k, { dur: .55, anim: 'bash', hitAt: .55, hit: () => { const q = me(); for (let i = 0, nF = gN(7); i < nF; i++) fissure(q.x, q.z, face - (nF - 1) * .15 + i * .3, gR(8), M, .8); crack(q, 2, 3); flashAt(q, 0xffa050, 6, .4); shakeT = .6; hitStop = .08; } });
   if (id === 'g_vortex') { const c = far(8); Object.assign(k, { dur: .45, hitAt: .4, hit: () => {
     const g = new T.Group(); for (let i = 0; i < 3; i++) { const m = new T.Mesh(new T.RingGeometry(1 + i * 1.1, 1.25 + i * 1.1, 40, 1, i, 4.2), new T.MeshBasicMaterial({ color: i % 2 ? 0x9fc4ff : 0xfff2b0, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.y = .08 + i * .02; g.add(m); }
     g.position.set(c.x, 0, c.z); let nt = 0, pt = 0;
-    addTfx(g, 4, (kk, t, dt) => { g.rotation.y -= dt * (5 + t * 2); g.children.forEach((m, i) => m.material.opacity = Math.min(1, t * 3, (4 - t) * 2) * .7);
+    const VD = gT(4); addTfx(g, VD, (kk, t, dt) => { g.rotation.y -= dt * (5 + t * 2); g.children.forEach((m, i) => m.material.opacity = Math.min(1, t * 3, (VD - t) * 2) * .7);
       mons.forEach(o => { if (o.dead || o.boss) return; const q = o.mesh.position, d = Math.hypot(q.x - c.x, q.z - c.z); if (d < 5.5 && d > .6) knock(o, c.x - q.x, c.z - q.z, Math.min(d - .5, 4 * dt)); });
       if ((nt -= dt) <= 0) { nt = .25; aoeHit(c.x, c.z, 3, M); }
       if ((pt -= dt) <= 0) { pt = .03; const a = Math.random() * 6.283, rr = 1 + Math.random() * 3.5; burst({ x: c.x + Math.sin(a) * rr, z: c.z + Math.cos(a) * rr }, 0xdfe8ff, 1, { spd: .2, up: 2, y: .2, g: -1, life: .5 }); } });
@@ -4311,7 +4316,7 @@ function gearCast(k, id, pw, p, face, dx, dz) {
       tick: dt => { const q = Math.min(1, k.t / (k.dur * .75)); pl.mesh.position.x = k.sx + (e.x - k.sx) * q; pl.mesh.position.z = k.sz + (e.z - k.sz) * q; if ((k.fp = (k.fp || 0) - dt) <= 0) { k.fp = .07; firePatch(pl.mesh.position.x, pl.mesh.position.z, M * .25); } aoeHit(pl.mesh.position.x, pl.mesh.position.z, 1.2, M * .5, { kb: 1.5, skip: hs }); },
       hit: () => { const q = me(); aoeHit(q.x, q.z, 3.2, M, { kb: 2, stun: .6 }); ring(q, 0xff8a30, 3.4); burst(q, 0xffa040, 36, { spd: 9, up: 6, y: .5 }); flashAt(q, 0xff8030, 7, .5); crack(q, 2.2, 3); shakeT = .45; hitStop = .06; } }); }
   if (id === 'g_doom') Object.assign(k, { dur: .55, anim: 'guard', hitAt: .4, hit: () => { const q = me(); let i = 0;
-    mons.filter(o => !o.dead && Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z) < 9).slice(0, 14).forEach(o => gPillar(o.mesh.position.x, o.mesh.position.z, .15 + (i++) * .07, M));
+    mons.filter(o => !o.dead && Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z) < gR(9)).slice(0, gN(14)).forEach(o => gPillar(o.mesh.position.x, o.mesh.position.z, .15 + (i++) * .07, M));
     if (!i) gPillar(far(4).x, far(4).z, .15, M); flashAt(q, 0xfff2b0, 6, .6, 4); ring(q, 0xfff2b0, 3); } });
   if (id === 'g_aegis') Object.assign(k, { dur: .4, anim: 'guard', hitAt: .4, hit: () => {
     pl.aegisT = 6; pl.aegisM = M; if (!pl.aegisFx) { pl.aegisFx = new T.Mesh(new T.SphereGeometry(1.1, 20, 14), new T.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .16, blending: T.AdditiveBlending, depthWrite: false })); pl.aegisFx.position.y = 1.1; pl.mesh.add(pl.aegisFx); }
@@ -4320,11 +4325,11 @@ function gearCast(k, id, pw, p, face, dx, dz) {
     Object.assign(k, { dur: .9, anim: 'attack3', hitAt: .7, sx: p.x, sz: p.z,
       tick: () => { const q = Math.min(1, k.t / (k.dur * .7)); pl.mesh.position.x = k.sx + (e.x - k.sx) * q; pl.mesh.position.z = k.sz + (e.z - k.sz) * q; pl.mesh.position.y = q < 1 ? Math.sin(q * Math.PI) * 2.2 : 0;
         if ((k.fp = (k.fp || 0) - .016) <= 0) { k.fp = .05; burst(pl.mesh.position, 0xfff8e0, 2, { spd: 1, up: -1, y: pl.mesh.position.y + 1.5, g: 1, life: .6, sz: 1.2 }); } },
-      hit: () => { pl.mesh.position.y = 0; const q = me(); aoeHit(q.x, q.z, 4.5, M, { stun: 1.5, kb: 1.6 }); crack(q, 4, 4); ring(q, 0xfff2b0, 5); ring(q, 0x9fe8ff, 3); burst(q, 0xfff8e0, 44, { spd: 10, up: 7, y: .5, life: .9 }); flashAt(q, 0xffe8c0, 9, .5, 3); shakeT = .55; hitStop = .1; } }); }
+      hit: () => { pl.mesh.position.y = 0; const q = me(); aoeHit(q.x, q.z, gR(4.5), M, { stun: 1.5, kb: 1.6 }); crack(q, 4, 4); ring(q, 0xfff2b0, 5); ring(q, 0x9fe8ff, 3); burst(q, 0xfff8e0, 44, { spd: 10, up: 7, y: .5, life: .9 }); flashAt(q, 0xffe8c0, 9, .5, 3); shakeT = .55; hitStop = .1; } }); }
   if (id === 'g_oath') Object.assign(k, { dur: .7, anim: 'guard', hitAt: .45, hit: () => {
     const q = me(), h = Math.round(P.s.maxHp * .5); pl.hp = Math.min(P.s.maxHp, pl.hp + h); num(q, '+' + h, '#7dff8a');
     sanctAt(q.x, q.z, 6, 7, .6 * pw, false); flashAt(q, 0xfff2b0, 12, 1, 5); ring(q, 0xfff2b0, 6.5); ring(q, 0x9affb8, 4); shakeT = .5; banner('성기사의 심판');
-    for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, rr = 1.5 + Math.random() * 5, x = q.x + Math.sin(a) * rr, z = q.z + Math.cos(a) * rr, c = { x, z };
+    for (let i = 0, nO = gN(16); i < nO; i++) { const a = Math.random() * 6.283, rr = 1.5 + Math.random() * 5, x = q.x + Math.sin(a) * rr, z = q.z + Math.cos(a) * rr, c = { x, z };
       dropSword(x, z, i % 4 ? .8 : 1.2, .3 + i * .16, () => { aoeHit(x, z, 2.4, M, { stun: 1, kb: 1.4 }); crack(c, 2.2, 3); ring(c, 0xfff2b0, 2.6); burst(c, 0xffd890, 14, { spd: 6, up: 6, y: .5 }); flashAt(c, 0xffe0a0, 4, .3, 3); shakeT = Math.max(shakeT, .3); }); } } });
 }
 // 반환값: false(스킬 없음) / 'move'(이동 허용) / true(정지)
