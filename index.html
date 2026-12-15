@@ -3601,7 +3601,10 @@ function hitMonster(m, dmg, crit, by) {
   if (m.curseT > 0 && m.curseK) dmg = Math.round(dmg * (1 + m.curseK)); if (m.leechT > 0 && pl && !by) pl.hp = Math.min(P.s.maxHp, pl.hp + dmg * .04 * curK());
   if (m.armor > 0) { const ab = Math.min(m.armor, dmg); m.armor -= ab; dmg = Math.max(1, Math.round(dmg - ab * .85)); burst(m.mesh.position, 0xffa040, 3, { spd: 3, up: 2, y: 1.4, life: .3 }); }
   if (m.chain && TEST) testHit(dmg, crit, by);
-  const hp0 = m.hp; m.hp -= dmg; m.aggro = true; flash(m, crit ? 0xaa8866 : 0x883322); m.punch = crit ? 1.4 : 1; sfx(m.hp <= 0 ? 'kill' : crit ? 'crit' : 'hit'); if (crit) { hitStop = Math.max(hitStop, .07); shakeT = Math.max(shakeT, .14); } burst(m.mesh.position, crit ? 0xffd84a : 0xffb070, crit ? 7 : 3, { spd: 4, up: 3, y: 1, life: .35, sz: .7 });
+  const hp0 = m.hp; m.hp -= dmg; m.aggro = true; flash(m, crit ? 0xfff0c0 : 0xb86050); m.punch = crit ? 1.4 : 1;
+  { const q = m.mesh.position, pp = pl.mesh.position, dx = q.x - pp.x, dz = q.z - pp.z, dl = Math.hypot(dx, dz) || 1, hy = 1 + (m.r || .5) * .6, hp = { x: q.x - dx / dl * (m.r || .5) * .6, z: q.z - dz / dl * (m.r || .5) * .6 };
+    pfx('spark', { n: crit ? 10 : 4, p: hp, y: hy, spd: [3, crit ? 11 : 7], up: [0, 2.5], v: { x: dx / dl * 5, y: 0, z: dz / dl * 5 }, drag: 3, g: 6, life: [.1, .25], s: [crit ? .6 : .4, .1], c: [0xffffff, crit ? 0xffd84a : 0xffb070], a: [1, 0], line: true });
+    flare(hp, crit ? 0xffd84a : 0xffc890, crit ? 2.2 : 1.1, crit ? .14 : .08, hy); if (crit) shock(hp, 0xfff0c0, 1.6, .2); } sfx(m.hp <= 0 ? 'kill' : crit ? 'crit' : 'hit'); if (crit) { hitStop = Math.max(hitStop, .07); shakeT = Math.max(shakeT, .14); } burst(m.mesh.position, crit ? 0xffd84a : 0xffb070, crit ? 7 : 3, { spd: 4, up: 3, y: 1, life: .35, sz: .7 });
   num(m.mesh.position, dmg, crit ? '#ffd84a' : '#fff', crit);
   { const ls = P.s.ls + (pl.bzT > 0 ? 3 : 0); if (ls && !by) pl.hp = Math.min(P.s.maxHp, pl.hp + dmg * ls / 100); }
   mons.forEach(o => { if (!o.dead && !o.aggro && dist(o, m) < 6) o.aggro = true; });
