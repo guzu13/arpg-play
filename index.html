@@ -6091,7 +6091,10 @@ function drawMini() {
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (explored[y * GW + x] && grid[y][x]) mini.fillRect(x * k, y * k, k, k);
   const sx = tileOf(stairs.x), sz = tileOf(stairs.z);
   if (explored[sz * GW + sx]) { mini.fillStyle = '#ff7a20'; mini.fillRect(sx * k - 2, sz * k - 2, k + 4, k + 4); }
-  mini.fillStyle = '#c33'; mons.forEach(m => { if (!m.dead && explored[tileOf(m.mesh.position.z) * GW + tileOf(m.mesh.position.x)] && dist(m, pl) < 14) mini.fillRect(m.mesh.position.x / TS * k, m.mesh.position.z / TS * k, 2, 2); });
+  npcs.forEach(n => { if (n.mode !== 'obj') return; const c = n.name === '순례자의 비석' ? '#6ab8ff' : n.name.startsWith('▲') ? '#b8e8ff' : n.name.startsWith('돌아가는 문') ? '#4a9aff' : n.name === '숨은 입구' ? '#a080ff' : null; // 비석·올라가는 계단·문
+    if (!c || (P.floor !== -1 && !explored[tileOf(n.pos.z) * GW + tileOf(n.pos.x)])) return; const x = n.pos.x / TS * k, z = n.pos.z / TS * k; mini.fillStyle = c;
+    if (n.name.startsWith('▲')) { mini.beginPath(); mini.moveTo(x, z - 4); mini.lineTo(x + 4, z + 3); mini.lineTo(x - 4, z + 3); mini.fill(); } else { mini.beginPath(); mini.arc(x, z, 3, 0, 6.283); mini.fill(); } });
+  mons.forEach(m => { if (m.dead || !(explored[tileOf(m.mesh.position.z) * GW + tileOf(m.mesh.position.x)] && dist(m, pl) < 14 || m.boss)) return; const s2 = m.boss ? 6 : m.elite || m.named ? 4 : 2; mini.fillStyle = m.boss ? '#ff3030' : m.elite || m.named ? '#ff7a50' : '#c33'; mini.fillRect(m.mesh.position.x / TS * k - s2 / 2 + 1, m.mesh.position.z / TS * k - s2 / 2 + 1, s2, s2); });
   drops.forEach(d => { if (d.kind !== 'item' || d.data.r < 2) return; mini.fillStyle = ['', '', '#f2d04b', '#ff8a1e', '#3ce85a'][d.data.r]; mini.fillRect(d.pos.x / TS * k - 2, d.pos.z / TS * k - 2, 4, 4); });
   if (gPath.length > 1) { mini.strokeStyle = '#ffd27a'; mini.lineWidth = 2; mini.setLineDash([3, 3]); mini.beginPath(); gPath.forEach((q, i) => mini[i ? 'lineTo' : 'moveTo'](q.x / TS * k + k / 2, q.z / TS * k + k / 2)); mini.stroke(); mini.setLineDash([]); }
   mini.fillStyle = '#fff'; mini.fillRect(pl.mesh.position.x / TS * k - 1.5, pl.mesh.position.z / TS * k - 1.5, 4, 4);
