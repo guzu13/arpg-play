@@ -4212,6 +4212,9 @@ function useSkill(i, tx, tz) {
   if (!r) { msg(`${sk.n}: 스킬트리(S)에서 먼저 배우세요.`); return; }
   if (pl.sk) { pl.queued = { i, tx, tz, t: .4 }; return; }
   if ((pl.cds[sk.id] || 0) > 0) return;
+  if (tx == null && SKR[sk.id]) { const coarse = matchMedia('(pointer: coarse)').matches, T = pl.target && !pl.target.dead ? pl.target : hover && !hover.dead && mons.includes(hover) ? hover : coarse || !mouseGround ? nearMon(AUTO_R) : null;
+    if (T && dist(pl, T) > SKR[sk.id] + T.r) { pl.goSk = { i, id: sk.id, m: T, t: 5, rp: 0 }; pl.target = null; pl.itemTarget = null; return; } // 안 닿으면 걸어가서 씀
+    if (T) { tx = T.mesh.position.x; tz = T.mesh.position.z; } }
   if (tx == null) { const t = aimPoint(); tx = t.x; tz = t.z; }
   const p = pl.mesh.position; let dx = tx - p.x, dz = tz - p.z;
   if (Math.hypot(dx, dz) < .01) { dx = Math.sin(pl.mesh.rotation.y); dz = Math.cos(pl.mesh.rotation.y); }
@@ -5319,9 +5322,11 @@ function updatePlayer(dt) {
     pl.holdT = .08; setRay(holdScr); const g = groundPt();
     if (g) { holdGround = g; if (Math.hypot(g.x - p.x, g.z - p.z) > .35) pathTo(pl, g.x, g.z, 1500); }
   }
-  if (pl.autoAtk && !busy && (!pl.target || pl.target.dead)) { pl.target = nearMon(9); if (!pl.target) pl.autoAtk = false; }
+  if (pl.goSk) { const G = pl.goSk, m = G.m; G.t -= dt; if (holding || m.dead || G.t <= 0) pl.goSk = null; // 스킬 쓰러 다가가는 중
+    else if (!busy) { const q = m.mesh.position, d = dist(pl, m); if (d <= SKR[G.id] + m.r && (d < 3 || los(p.x, p.z, q.x, q.z, .05))) { pl.goSk = null; pl.path = null; useSkill(G.i, q.x, q.z); } else if ((G.rp -= dt) <= 0) { G.rp = .25; pathTo(pl, q.x, q.z, 1500); } } }
+  if (pl.autoAtk && !busy && !pl.goSk && (!pl.target || pl.target.dead)) { pl.target = nearMon(AUTO_R); if (!pl.target) pl.autoAtk = false; }
   $('bAtk').classList.toggle('on', !!pl.autoAtk);
-  if (pl.target && !busy) {
+  if (pl.target && !busy && !pl.goSk) {
     let m = pl.target;
     if (m.dead) pl.target = null;
     else {
@@ -6132,7 +6137,7 @@ addEventListener('keydown', e => {
 function aimPoint() {
   if (pl.target && !pl.target.dead) return pl.target.mesh.position;
   let t = mouseGround;
-  if (!t || matchMedia('(pointer: coarse)').matches) { let best = null, bd = 13; mons.forEach(m => { if (!m.dead && m.aggro) { const d = dist(m, pl); if (d < bd) { bd = d; best = m; } } }); if (best) t = best.mesh.position; }
+  if (!t || matchMedia('(pointer: coarse)').matches) { let best = null, bd = AUTO_R; mons.forEach(m => { if (!m.dead && m.aggro) { const d = dist(m, pl); if (d < bd) { bd = d; best = m; } } }); best = best || nearMon(AUTO_R); if (best) t = best.mesh.position; }
   if (!t) { const a = pl.mesh.rotation.y; t = { x: pl.mesh.position.x + Math.sin(a) * 5, z: pl.mesh.position.z + Math.cos(a) * 5 }; }
   return t;
 }
@@ -6166,12 +6171,18 @@ function recall() {
   if (P.floor === -1) { if (P.retFloor != null && P.retFloor >= 0) { P.floor = P.retFloor; P.retFloor = null; enterFloor(); } else msg('돌아갈 곳이 없습니다.'); return; }
   if (pl.recallT > 0) return; pl.path = null; pl.target = null; pl.autoAtk = false; pl.recallT = 3; msg('귀환 중… 3초 동안 움직이지 마세요.');
 }
-function nearMon(range) { let best = null, bd = range; const p = pl.mesh.position; mons.forEach(m => { if (m.dead || m.chain && !TEST) return; const q = m.mesh.position, d = dist(m, pl); if (d < bd && (d < 2.2 || los(p.x, p.z, q.x, q.z, .05))) { bd = d; best = m; } }); return best; }
+// 자동 조준: 공격·스킬 모두 이 거리 안의 적을 알아서 잡음. 스킬이 안 닿으면 걸어가서 닿는 순간 씀 (2026-12-15)
+const AUTO_R = 14, SKR = { smash: 2.3, cleave: 2.4, whirl: 2.5, tempest: 3, rift: 7, cataclysm: 4, leap: 7.5, wave: 9, bash: 1.9, holy: 4.5, charge: 7, quake: 3.5, storm: 3, sthrow: 9, smite: 9,
+  fbolt: 12, fring: 3.5, fline: 9, meteor: 12, ispear: 12, frost: 5, prison: 12, blizz: 12, gale: 10, twister: 10, tstorm: 10, spirit: 11, legion: 12, hex: 12, leech: 12, plague: 12, doom: 10,
+  rapid: 11, pierce: 12, snipe: 15, deadshot: 10, grenade: 12, cluster: 12, napalm: 12, artillery: 14, mine: 3,
+  g_rend: 3, g_shock: 3.5, g_hurl: 8, g_titan: 5, g_reaper: 4, g_tempest: 3, g_buck: 6, g_ricochet: 10, g_frag: 9, g_flash: 9, g_barrage: 10, g_dragon: 6, g_deadeye: 12, g_flare: 10, g_chill: 3.5, g_gust: 5, g_spark: 9, g_comet: 10,
+  g_glacier: 8, g_cyclone: 8, g_bspear: 9, g_rot: 9, g_pandemic: 10, g_arrow: 10, g_ring: 3.5, g_hammer: 9, g_chain: 8, g_ember: 3, g_rain: 9, g_rampart: 6, g_vortex: 8, g_flame: 7, g_doom: 8, g_wings: 9, g_oath: 4 };
+function nearMon(range) { let best = null, bd = range; const p = pl.mesh.position; mons.forEach(m => { if (m.dead || m.chain && !TEST) return; const q = m.mesh.position, d = dist(m, pl); if (d < bd && (d < 3 || los(p.x, p.z, q.x, q.z, .05))) { bd = d; best = m; } }); return best; }
 function attackBtn() {
   if (state !== 'play') return;
   // 붙어서 때리는 놈이 있으면 그놈부터 (멀리 있는 옛 목표를 쫓느라 맞기만 하지 않게)
-  const near = nearMon(2.6), cur = pl.target && !pl.target.dead ? pl.target : null, m = near && (!cur || dist(pl, cur) > 3) ? near : cur || nearMon(9);
-  pl.itemTarget = null; holding = false;
+  const near = nearMon(2.6), cur = pl.target && !pl.target.dead ? pl.target : null, m = near && (!cur || dist(pl, cur) > 3) ? near : cur || nearMon(AUTO_R);
+  pl.itemTarget = null; holding = false; pl.goSk = null;
   if (m) { pl.autoAtk = true; pl.target = m; pl.repath = 0; return; }
   pl.autoAtk = false; pl.path = null;
   if (pl.atkT <= 0 && pl.act <= 0 && !pl.sk) { pl.sinceAtk = 99; swingStart(P.s, null); slash(pl, false); }
