@@ -111,7 +111,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .card:hover{box-shadow:0 0 0 1px #000,0 0 0 2px #b48c4a}
 .card b{display:block;font:17px/1.25 var(--disp);margin-bottom:2px}
 .card .s{color:#b9b09a}.card .a{color:#8ea2ff}
-.card .row{display:flex;gap:4px;margin-top:6px}
+.card .row{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.card .row button{flex:1 1 auto;min-width:0;white-space:normal;word-break:keep-all;line-height:1.15}
 .card .row button{flex:1;background:#221b12;border:1px solid #4a3f2c;padding:5px 0;font-size:12.5px}
 .card .row button:hover{border-color:var(--gold);color:var(--gold2)}
 .card.empty{color:#5d5547;cursor:default}
@@ -132,7 +132,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #dollv{pointer-events:auto;min-height:220px;align-self:stretch;cursor:grab}#dollv canvas{display:block;width:100%;height:100%}
 .pt img{height:100%;max-height:190px;width:auto;object-fit:contain;filter:drop-shadow(0 6px 8px #000)}
 .gd{grid-column:1/3;grid-row:5;align-self:center;font:700 17px var(--num);color:var(--gold2);padding-left:4px}.gd small{font:12px var(--body,inherit);color:var(--dim);margin-left:4px}
-.det .card{cursor:default}.det .vs{font-size:12.5px;color:var(--dim);margin-top:5px}
+.det .card{cursor:default}.card.dc>.row{position:sticky;bottom:-8px;z-index:1;background:#120f0b;margin:6px -9px -8px;padding:6px 9px 8px;box-shadow:0 -6px 8px #120f0bcc}.det .vs{font-size:12.5px;color:var(--dim);margin-top:5px}
 .st2{grid-template-columns:auto 1fr}
 .bag{position:relative;width:100%;aspect-ratio:10/4;background-color:#0009;background-image:linear-gradient(#3a302299 1px,transparent 1px),linear-gradient(90deg,#3a302299 1px,transparent 1px);background-size:10% 25%;box-shadow:inset 0 0 0 1px #3a3022}
 .bi .bt{position:absolute;right:3px;top:2px;font:normal 900 13px/1 sans-serif;color:#5dff7a;text-shadow:0 0 4px #00ff3c,0 1px 2px #000;animation:btp 1.4s ease-in-out infinite;pointer-events:none;z-index:2}
@@ -291,7 +291,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .stab button,.gam button{background:linear-gradient(#2c2218,#17110c);border:1px solid #5a4628;color:#d8c8a8;border-radius:4px}
 .stab button.on{background:linear-gradient(#4a3618,#24190c);color:#f0dca8}.gam button:hover,.stab button:hover{border-color:#c9a84c;color:#fff0c8}
 .gam button i{font-style:normal;color:var(--gold2);font-family:var(--num)}.gam img{height:44px;object-fit:contain}
-.cur .fbtn{white-space:nowrap}
+.cur .fbtn{white-space:nowrap;flex-shrink:0}.cur{flex-wrap:wrap;row-gap:4px}
 #loadov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#060508}#loadov div{text-align:center;color:#e8dcc4}#loadov b{display:block;font:28px var(--disp);color:var(--gold2);margin-bottom:10px}#loadov span{font-size:15px;letter-spacing:.2em;animation:tapb 1.4s ease-in-out infinite}
 #tbtn{display:inline-flex;flex-direction:column;align-items:stretch;min-width:300px}#tbtn .big{margin:6px 0}
 #title p{text-shadow:0 1px 4px #000,0 0 2px #000}
@@ -313,7 +313,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
  .sk small{display:none}
  #bAtk{right:22px;bottom:20px;width:96px;height:96px;padding:4px}
  #skg{display:contents}#skg .sk{width:54px;height:54px}
- #bS0{right:143px;bottom:41px}#bS1{right:125px;bottom:98px}#bS2{right:77px;bottom:135px}#bS3{right:17px;bottom:138px}
+ #bS0{right:143px;bottom:41px}#bS1{right:131px;bottom:96px}#bS2{right:75px;bottom:140px}#bS3{right:17px;bottom:138px}
  #skg #bS4,#skg #bS5,#skg #bS6,#skg #bS7{width:46px;height:46px}#bS4{right:207px;bottom:67px}#bS5{right:182px;bottom:132px}#bS6{right:132px;bottom:181px}#bS7{right:66px;bottom:205px}
  #bPot{left:116px;bottom:16px;width:52px;height:52px}#bPot .cnt{right:-2px;bottom:-2px}
  .sk.mini{top:12px;width:42px;height:42px;padding:2px;border-radius:4px}.sk.mini .pic{border-radius:3px}
@@ -491,8 +491,8 @@ body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none} /* 창 열면 소�
 #chatlog .cl{color:#e8e0cc;padding:1px 0}#chatlog .cl b{color:#9fc8ff;font-weight:600}#chatlog .cl.me b{color:#ffd080}#chatlog .cl.sys b{color:#aaa}
 #chatf{display:none}
 #chatlog .fb{margin-left:6px;padding:0 5px;font-size:12px;background:none;border:1px solid #4a3e2c;border-radius:3px;color:#c8b890;vertical-align:1px}#chatlog .fb.on{color:#7ac070;border-color:#3a5a30}
-body.chat #chatw{pointer-events:auto;background:#0b0907e8;border:1px solid #4a3e2c;border-radius:6px;padding:8px}
-body.chat #chatlog{max-height:200px;overflow-y:auto}
+body.chat #chatw{max-height:calc(100vh - 160px);display:flex;flex-direction:column;pointer-events:auto;background:#0b0907e8;border:1px solid #4a3e2c;border-radius:6px;padding:8px}
+body.chat #chatlog{max-height:200px;overflow-y:auto;flex:0 1 auto;min-height:40px}
 body.chat #chatf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #chatqk{display:flex;flex-wrap:wrap;gap:4px;width:100%}#chatqk button{font-size:12.5px;padding:4px 8px;background:#1d1812;border:1px solid #4a3e2c;color:#e8d6a8;border-radius:4px}
 #chatq{flex:1;min-width:0;font-size:16px;padding:6px 8px;background:#151109;border:1px solid #5a4a30;color:#f0e6d0;border-radius:4px}
@@ -6206,7 +6206,7 @@ function renderBag() {
   let card = '';
   if (sel) {
     const inBag = !!selIt.bag, other = !!(selIt.shop || selIt.st), cmp = inBag || other ? EQ()[eqSlotFor(sel)] || null : undefined;
-    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}${inBag && allyOn() && panelMode === 'bag' ? allyVs(sel) : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button>' : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료에게 입히기</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
+    card = `<div class="card dc pop">${itemHTML(sel, cmp)}${inBag && cmp ? `<div class="vs">장착 중: <span class="r${cmp.r}">${esc(itName(cmp))}</span></div>` : ''}${inBag && allyOn() && panelMode === 'bag' ? allyVs(sel) : ''}<div class="row">${selIt.shop ? `<button data-act="buy">구매 ${(sel.val * 4).toLocaleString()}</button>` : selIt.st ? '<button data-act="unstash">가방으로</button>' : inBag ? `<button data-act="eq">착용</button>${allyOn() && panelMode === 'bag' ? '<button data-act="eqa">동료 착용</button>' : ''}${panelMode === 'smith' ? `<button data-act="sell">판매 ${sel.val.toLocaleString()}</button>` : ''}${panelMode === 'stash' ? '<button data-act="stash">창고에</button>' : ''}<button class="s" data-act="drop">버리기</button>` : '<button data-act="uneq">벗기</button>'}<button class="s" data-act="close">닫기</button></div></div>`;
     }
     { for (const it of [...mSel]) if (!P.inv.includes(it)) mSel.delete(it); // 여러 개 고름: 한꺼번에 버리기·팔기
       if (mSel.size && panelMode !== 'stash') { const L = [...mSel], sum = L.reduce((a, it) => a + it.val, 0), hi = L.filter(it => it.r >= 2).length;
