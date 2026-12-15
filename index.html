@@ -651,7 +651,7 @@ function qPanel(on) {
   const row = (cls, name, d, T, key) => rows.push(`<div class="qr ${cls}"><div><b>${name}</b><br>${d}</div>${T ? `<button class="go" data-k="${key}" ${qCanGo(T) ? '' : 'disabled'}>${T.town ? '보고하러' : '바로 가기'}</button>` : ''}</div>`);
   const bg = q && q.clear ? MAPS.findIndex(m => m.boss && m.boss.id === q.clear) : -1, rl = bg >= 0 ? recLv(bg) : 0;
   if (q) row('', '◆ ' + q.n, q.d + (q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : '') + (rl ? ` <small style="color:${P.lvl >= rl ? '#9fd0a0' : '#ff9a7a'}">권장 ${rl}레벨 · 지금 ${P.lvl}</small>` : ''), qTgt(null), 'm');
-  Object.entries(P.sq || {}).filter(([, v]) => v.s === 1 || v.s === 2).forEach(([id, v]) => row('s', '◇ ' + SQ[id].n, (v.s === 1 ? SQ[id].d1 + (SQ[id].need ? ` <small>(${v.n}/${SQ[id].need})</small>` : '') : SQ[id].d2) + (qCanGo(qTgt(id)) ? '' : ' <small>(아직 길이 안 열림)</small>'), qTgt(id), id));
+  Object.entries(P.sq || {}).filter(([, v]) => v.s === 1 || v.s === 2).forEach(([id, v]) => row('s', '◇ ' + SQ[id].n + sqTag(SQ[id]), (v.s === 1 ? SQ[id].d1 + (SQ[id].need ? ` <small>(${v.n}/${SQ[id].need})</small>` : '') : SQ[id].d2) + (qCanGo(qTgt(id)) ? '' : ' <small>(아직 길이 안 열림)</small>'), qTgt(id), id));
   const br = P.bty && P.bty.day === btyDay() ? P.bty.L.filter(b => !b.got).map((b, i) => `<div class="qr s"><div><b>✦ 현상수배</b><br>${b.d} <small>(${Math.min(b.n, b.need)}/${b.need})</small></div>${b.n >= b.need ? '<button class="go" data-t="1">보고하러</button>' : `<button class="go" data-bm="${b.map}">바로 가기</button>`}</div>`).join('') : '';
   const hr = br + HIDDEN.map((h, k) => P.hid && P.hid[k] ? `<div class="qr s"><div><b>◈ ${h.n}</b><br>${h.from} 아래 숨은 던전${P.hid[k] > 1 ? ' <small>(보물 챙김)</small>' : ''}</div><button class="go" data-h="${k}">바로 가기</button></div>` : '').join('');
   el.innerHTML = `<button class="qx">✕</button><h3>할 일 <button class="go" data-c="1" style="float:right;margin-right:28px;padding:4px 10px;font-size:13px">도감</button></h3>${rows.join('') || '<div class="qr"><div>지금은 할 일이 없다.</div></div>'}${hr}`; el.style.display = 'block';
@@ -719,11 +719,11 @@ function questClear(d) { const q = curQ(); if (q && q.clear === d) questDone(); 
 function questReach() { const q = curQ(); if (q && q.reach != null && P.floor >= q.reach) questDone(); }
 /* ---------- 곁다리 퀘스트: 마을 사람 부탁 (첫 싸움 뒤부터) ---------- */
 const SQ = {
-  ring: { npc: 'herb', n: '이렌의 반지', map: '버려진 묘지',
+  ring: { slot: 'ring', npc: 'herb', n: '이렌의 반지', map: '버려진 묘지',
     ask: ['<b>이렌</b> 저… 부탁 하나 해도 될까요? 남편 무덤에 두고 온 반지가 있어요.', '<b>이렌</b> 도굴꾼 두목 크레그가 무덤을 파헤쳐 반지를 가져갔대요. 삽 한 자루로 땅을 가른다는데, 불리하면 쥐처럼 달아난대요.', '<b>나</b> 버려진 묘지라… 알겠습니다. 찾아오죠.'],
     d1: '버려진 묘지의 도굴꾼 두목 크레그에게서 반지 되찾기', d2: '약초상 이렌에게 반지 돌려주기',
     done: ['<b>이렌</b> 이 반지… 맞아요. 고마워요, 정말로.', '<b>이렌</b> 이건 제가 아껴 둔 물약이에요. 그리고 남편이 쓰던 반지도 가져가세요. 그이도 그걸 바랄 거예요.'],
-    reward: () => { P.potions += 3; bagAdd(makeItem(dropLv(Math.max(P.lvl, 2)), 2, 'ring', 2)) || msg('가방이 가득 찼습니다.'); return '물약 3개 · 희귀 반지'; } },
+    reward: () => { P.potions += 3; return '물약 3개'; } },
   shards: { npc: 'smith', n: '축복받은 쇳조각', map: '구호소 지하', need: 3,
     ask: ['<b>하르반</b> 구호소 지하에 옛 종이 깨져 흩어져 있다더군. 축복받은 쇠라서 무기에 섞으면 날이 산다네.', '<b>하르반</b> 조각 셋만 주워 오게. 그럼 숫돌을 갈아 주지.'],
     d1: '구호소 지하에서 빛나는 쇳조각 줍기', d2: '대장장이 하르반에게 쇳조각 가져가기',
@@ -735,43 +735,43 @@ const SQ = {
     found: ['<b>쪽지</b> …눈을 뜨니 여기였다. 마지막 기억은 퇴근길 지하철 계단.', '<b>쪽지</b> 이 뼈들은 나 같은 사람들일까. 돌아간 사람은 없는 걸까.', '<b>쪽지</b> 혹시 이걸 읽는 당신도 그쪽 세상 사람이라면 — 포기하지 마. 군주 너머에 문이 있다고 들었어.', '<b>나</b> …나만 그런 게 아니었구나.'],
     done: ['<b>모르덴</b> …그렇군. 결국 그리 됐나.', '<b>모르덴</b> 문이라… 그자는 끝까지 믿었구먼. 자네도 그 믿음을 이어 가게. 이건 그자가 맡겨 둔 걸세.'],
     reward: () => { P.bonusSp = (P.bonusSp || 0) + 1; P.gold += 200 * Math.max(1, P.lvl); return '기술 점수 1 · 골드'; } },
-  osric: { npc: 'herb', n: '불탄 마을의 촌장', map: '무너진 마을', kill: '불탄 촌장 오스릭',
+  osric: { slot: 'amulet', npc: 'herb', n: '불탄 마을의 촌장', map: '무너진 마을', kill: '불탄 촌장 오스릭',
     ask: ['<b>이렌</b> 제 고향이 무너진 마을이에요. 불이 난 밤, 촌장님이 마을 사람들을 집 안에 가두고 문을 잠갔대요.', '<b>이렌</b> 지금도 불탄 채로 마을을 돌아다닌다고… 그분을 쉬게 해 주세요. 사라졌다 나타났다 한대요, 조심하세요.'],
     d1: '무너진 마을의 불탄 촌장 오스릭 쓰러뜨리기', d2: '약초상 이렌에게 알리기',
     done: ['<b>이렌</b> …그랬군요. 이제 다들 편히 쉬겠죠.', '<b>이렌</b> 엄마가 남긴 목걸이예요. 저보다 당신한테 더 필요할 거예요.'],
-    reward: () => { P.potions += 3; bagAdd(makeItem(dropLv(Math.max(P.lvl, 4)), 2, 'amulet', 2)) || msg('가방이 가득 찼습니다.'); return '물약 3개 · 희귀 목걸이'; } },
+    reward: () => { P.potions += 3; return '물약 3개'; } },
   badge: { npc: 'stash', n: '타다 남은 사원증', map: '무너진 마을', need: 4, pick: '타다 남은 사원증', col: 0x8ac0ff,
     ask: ['<b>모르덴</b> 무너진 마을 잿더미에서 이상한 패가 나온다더군. 얼굴 그림이 박힌 작은 판때기라는데.', '<b>모르덴</b> 자네가 가진 것과 비슷하지 않나? 떨어진 자들의 물건일지도 모르네. 넷만 모아 와 보게.'],
     d1: '무너진 마을에서 타다 남은 사원증 줍기', d2: '창고지기 모르덴에게 사원증 보여 주기',
     done: ['<b>나</b> …사원증이다. 회사 이름도, 얼굴도 다 다른데 날짜가 전부 월요일이야.', '<b>모르덴</b> 월요일이라. 자네들 세상엔 무서운 날이 있나 보군. 이건 보관료 대신 받아 두게.'],
     reward: () => { P.ws = P.ws || [0, 0, 0]; P.ws[0] += 3; P.gold += 250 * Math.max(1, P.lvl); return '거친 숫돌 3개 · 골드'; } },
-  greta: { npc: 'smith', n: '해부실장의 칼', map: '구호소 지하 2층', kill: '해부실장 그레타',
+  greta: { hard: 1, slot: 'weapon', npc: 'smith', n: '해부실장의 칼', map: '구호소 지하 2층', kill: '해부실장 그레타',
     ask: ['<b>하르반</b> 구호소 아래층에 해부실장이 산다더군. 시체를 꿰매 다시 일으킨다지.', '<b>하르반</b> 그자가 쓰는 칼이 별의 쇠로 만든 거라네. 가져오면 자네 무기로 다시 벼려 주지. 부하를 불러내니 그자부터 노리게.'],
     d1: '구호소 지하 2층의 해부실장 그레타 쓰러뜨리기', d2: '대장장이 하르반에게 칼 가져가기',
     done: ['<b>하르반</b> 이거야, 이 결! 손에 쥐어만 봐도 차갑지.', '<b>하르반</b> 자네 손에 맞게 벼렸네. 잘 쓰게.'],
-    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 6)), 2, 'weapon', 2)) || msg('가방이 가득 찼습니다.'); P.gold += 120 * Math.max(1, P.lvl); return '희귀 무기 · 골드'; } },
+    reward: () => { P.gold += 120 * Math.max(1, P.lvl); return '골드'; } },
   // 2026-12-16 1막 늘리기: 떠돌이 상인 베른(3), 구한 아이 미아(2), 이렌·하르반·모르덴 하나씩 — 이어지는 이야기, 끝에 특별 장비
   wares: { npc: 'trader', n: '흩어진 짐', map: '버려진 묘지', need: 4, pick: '상인의 짐 꾸러미', shape: 'bag', col: 0xe0b070, amb: 2,
     ask: ['<b>베른</b> 어이 거기! 떨어진 사람 맞지? 눈빛 보면 알아. 나도 장사 삼십 년이거든.', '<b>베른</b> 묘지 지름길로 오다가 시체들한테 짐마차를 털렸어. 꾸러미 넷만 찾아 주면 섭섭지 않게 쳐 줌세.'],
     d1: '버려진 묘지에서 상인의 짐 꾸러미 줍기', d2: '떠돌이 상인 베른에게 짐 돌려주기',
     done: ['<b>베른</b> 오오, 내 향신료! 내 비단! …왜 하나는 젖었지? 됐어, 이 정도면 남는 장사야.', '<b>베른</b> 약속한 몫일세. 다음에도 일 있으면 부를게.'],
     reward: () => { P.gold += 300 * Math.max(1, P.lvl); P.potions += 2; return '골드 · 물약 2개'; } },
-  ella: { npc: 'trader', n: '피 묻은 의사', map: '구호소 지하', kill: '피 묻은 의사 엘라',
+  ella: { slot: 'gloves', npc: 'trader', n: '피 묻은 의사', map: '구호소 지하', kill: '피 묻은 의사 엘라',
     ask: ['<b>베른</b> 짐을 풀어 보니 약 상자가 통째로 없더군. 구호소 지하의 의사 엘라가 가져갔대.', '<b>베른</b> 그 약, 원래 쉼터에 팔 거였어. 이렌 아가씨가 기다리는 거라고. 순간이동하듯 사라지니 조심해.'],
     d1: '구호소 지하의 피 묻은 의사 엘라 쓰러뜨리기', d2: '떠돌이 상인 베른에게 알리기',
     done: ['<b>베른</b> 약 상자를 찾았다고? 반은 이렌 아가씨한테 그냥 넘기지. 장사꾼도 양심은 있어.', '<b>베른</b> 대신 이건 자네 몫. 의사 놈이 끼던 장갑인데 손이 빨라진다더군.'],
-    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 5)), 2, 'gloves', 2)) || msg('가방이 가득 찼습니다.'); P.gold += 150 * Math.max(1, P.lvl); return '희귀 장갑 · 골드'; } },
-  seal: { npc: 'trader', n: '봉인된 상자', map: '납골당', need: 1, pick: '봉인된 상자', shape: 'chest', col: 0xff7040, amb: 7,
+    reward: () => { P.gold += 150 * Math.max(1, P.lvl); return '골드'; } },
+  seal: { hard: 1, slot: 'weapon', npc: 'trader', n: '봉인된 상자', map: '납골당', need: 1, pick: '봉인된 상자', shape: 'chest', col: 0xff7040, amb: 7,
     ask: ['<b>베른</b> 마지막 부탁일세. 남쪽 대상단이 맡긴 상자가 있었는데… 납골당 깊이 떨어뜨렸어.', '<b>베른</b> 열면 안 돼. 봉인이 풀리면 뼈들이 몰려든다더군. 들고만 와. 대신 내가 가진 것 중 제일 좋은 걸 주지.'],
     d1: '납골당에서 봉인된 상자 찾아오기 (뼈들이 몰려온다)', d2: '떠돌이 상인 베른에게 상자 건네기',
     done: ['<b>베른</b> …살아서 들고 왔구먼. 대상단 대장한테 자네 얘기를 해 두지. 남쪽 길을 탈 때 도움이 될 거야.', '<b>베른</b> 자, 약속한 물건. 삼십 년 장사하며 딱 하나 안 판 거야. 전설이라 부르는 놈이지. 이런 건 다시 못 구해.'],
-    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 9)), 2, 'weapon', 3, curWt())) || msg('가방이 가득 찼습니다.'); P.gold += 400 * Math.max(1, P.lvl); return '전설 무기 · 골드'; } },
+    reward: () => { P.gold += 400 * Math.max(1, P.lvl); return '골드'; } },
   letter: { npc: 'kid', n: '엄마의 편지', map: '무너진 마을', need: 3, pick: '불탄 편지 조각', shape: 'paper', col: 0xffe0b0, amb: 2,
     ask: ['<b>미아</b> 아저씨… 엄마가 끌려가기 전에 편지를 썼대요. 우리 집 근처에 숨겨 뒀다고.', '<b>미아</b> 불에 타서 조각났을 거예요. 세 조각만 찾아 주세요. 엄마 글씨, 보고 싶어요.'],
     d1: '무너진 마을에서 불탄 편지 조각 줍기', d2: '미아에게 편지 조각 전해 주기',
     done: ['<b>미아</b> "미아야, 엄마는 납골당으로 간다. 뼈들 사이에서도 너를 생각할게. 울지 말고 이렌 언니 말 잘 들어."', '<b>미아</b> …안 울어요. 이거, 엄마가 아껴 쓰던 약이에요. 아저씨가 가져요.'],
     reward: () => { P.potions += 3; P.gold += 120 * Math.max(1, P.lvl); return '물약 3개 · 골드'; } },
-  bonelord: { npc: 'kid', n: '뼈더미 아래', map: '납골당', kill: '뼈더미 군주',
+  bonelord: { hard: 1, npc: 'kid', n: '뼈더미 아래', map: '납골당', kill: '뼈더미 군주',
     ask: ['<b>미아</b> 납골당엔 뼈더미 군주가 있대요. 끌려간 사람들을 뼈로 만든대요.', '<b>미아</b> 엄마를… 쉬게 해 주세요. 아저씨라면 할 수 있어요. 뼈벌레를 자꾸 불러낸대요.'],
     d1: '납골당의 뼈더미 군주 쓰러뜨리기', d2: '미아에게 알리기',
     done: ['<b>미아</b> …끝났어요? 엄마도 이제 안 아파요?', '<b>나</b> 응. 이제 편히 쉬실 거야.', '<b>미아</b> 고마워요, 아저씨. 나중에 크면 나도 아저씨처럼 싸울 거예요.'],
@@ -786,19 +786,23 @@ const SQ = {
     d1: '납골당에서 녹슨 모루 조각 줍기', d2: '대장장이 하르반에게 모루 조각 가져가기',
     done: ['<b>하르반</b> …스승님 망치 자국이 그대로군. 이건 함부로 못 쓰지.', '<b>하르반</b> 그래도 자네한텐 써야겠지. 스승님도 그러라 했을 거야. 가장 좋은 숫돌일세.'],
     reward: () => { P.ws = P.ws || [0, 0, 0]; P.ws[2] += 1; P.ws[1] += 2; P.gold += 200 * Math.max(1, P.lvl); return '빛나는 숫돌 · 고운 숫돌 2개 · 골드'; } },
-  names: { npc: 'stash', n: '떨어진 자들의 이름', map: '구호소 지하 2층', need: 5, pick: '떨어진 자의 이름표', shape: 'badge', col: 0xc0d0ff, amb: 1,
+  names: { slot: 'ring', npc: 'stash', n: '떨어진 자들의 이름', map: '구호소 지하 2층', need: 5, pick: '떨어진 자의 이름표', shape: 'badge', col: 0xc0d0ff, amb: 1,
     ask: ['<b>모르덴</b> 자네가 장부 얘길 했지. 떨어진 자들 이름이 적혀 있었다고.', '<b>모르덴</b> 지하 2층에 이름표가 흩어져 있다더군. 다섯만 가져와 주게. 비석에 새겨 줄 생각이야. 잊히면 안 되니까.'],
     d1: '구호소 지하 2층에서 떨어진 자의 이름표 줍기', d2: '창고지기 모르덴에게 이름표 건네기',
     done: ['<b>모르덴</b> 김… 박… 이… 다 자네 같은 이름이군. 비석에 하나씩 새기겠네.', '<b>모르덴</b> 이건 맨 처음 떨어진 사람이 맡긴 반지야. 주인이 안 돌아오면 다음 사람에게 주라더군. 이제 자네 거야.'],
-    reward: () => { bagAdd(makeItem(dropLv(Math.max(P.lvl, 9)) + 2, 2, 'ring', 2)) || msg('가방이 가득 찼습니다.'); P.gold += 200 * Math.max(1, P.lvl); return '희귀 반지 · 골드'; } }
+    reward: () => { P.gold += 200 * Math.max(1, P.lvl); return '골드'; } }
 };
+// 부탁 장비 (2026-12-16 사용자): 어려운 부탁(hard)은 전설, 나머지는 희귀 — 부위(slot 없으면 아무거나)·수치·옵션은 무작위
+const sqTag = q => q.hard ? ' <span style="color:#ff9a3a;font-size:.8em">전설 보상</span>' : ' <span style="color:#e8d06a;font-size:.8em">희귀 보상</span>';
+function sqGear(q) { const r = q.hard ? 3 : 2, it = makeItem(dropLv(Math.max(P.lvl, 2)) + (q.hard ? 2 : 0), 2, q.slot || null, r, q.slot === 'weapon' ? curWt() : undefined);
+  if (!bagAdd(it)) { dropItem(pl.mesh.position, it); msg('가방이 가득 차 발밑에 떨어뜨렸습니다.'); } return (q.hard ? '전설 ' : '희귀 ') + (SLOTN[it.slot] || '장비'); }
 const sqOf = mode => { if (!P || !P.q || P.q.i < 2) return null; P.sq = P.sq || {}; for (const id in SQ) { const q = SQ[id], st = P.sq[id]; if (q.npc !== mode || (st && st.s === 3)) continue; if (!st || st.s === 2) return id; return null; } return null; }; // 한 사람 부탁은 하나씩 차례로
 const sqSt = id => P.sq && P.sq[id];
 function sqGo(id) { const st = sqSt(id); if (st && st.s === 1) { st.s = 2; banner(`${SQ[id].n} — 돌아가 알리자`); sfx('set'); save(); questHud(); } }
 function sqTalk(id, n) {
   const q = SQ[id]; P.sq = P.sq || {}; const st = P.sq[id];
   if (!st) dialog(q.ask, () => { P.sq[id] = { s: 1, n: 0 }; msg(`<span class="rg">부탁 받음: ${q.n}</span>`); save(); questHud(); });
-  else if (st.s === 2) dialog(q.done, () => { st.s = 3; const r = q.reward(); banner('부탁 완료 · ' + q.n); snd('quest'); msg(`<span class="rg">부탁 완료: ${q.n} — ${r}</span>`); sfx('set'); ring(pl.mesh.position, 0xffd870, 3); recalc(); save(); questHud(); });
+  else if (st.s === 2) dialog(q.done, () => { st.s = 3; const r = [sqGear(q), q.reward()].filter(Boolean).join(' · '); banner('부탁 완료 · ' + q.n); snd('quest'); msg(`<span class="rg">부탁 완료: ${q.n} — ${r}</span>`); sfx('set'); ring(pl.mesh.position, 0xffd870, 3); recalc(); save(); questHud(); });
 }
 // 맵 안 물건: 이름표 눌러 다가가면 쓰임
 function mapObj(name, x, z, mesh, use) {
@@ -1119,7 +1123,7 @@ function npcLine(n) {
 }
 function npcMenu(n) {
   const d = $('dlg'); state = 'talk';
-  d.onclick = null; d.innerHTML = `<div class="dn">${esc(n.name)}</div><div class="dt">${NPC_HI[n.mode]}</div><div class="nm">${sqOf(n.mode) ? `<button data-a="sq" class="sqb">${sqSt(sqOf(n.mode)) ? '부탁 마무리' : '부탁 듣기'}</button>` : ''}${NPC_TALK[n.mode] ? '<button data-a="talk">대화하기</button>' : ''}${NPC_MENU[n.mode].map(([k, t]) => `<button data-a="${k}">${t}</button>`).join('')}<button class="x" data-a="x">닫기</button></div>`; d.style.display = 'block';
+  d.onclick = null; d.innerHTML = `<div class="dn">${esc(n.name)}</div><div class="dt">${NPC_HI[n.mode]}</div><div class="nm">${sqOf(n.mode) ? `<button data-a="sq" class="sqb">${sqSt(sqOf(n.mode)) ? '부탁 마무리' : '부탁 듣기'}${sqTag(SQ[sqOf(n.mode)])}</button>` : ''}${NPC_TALK[n.mode] ? '<button data-a="talk">대화하기</button>' : ''}${NPC_MENU[n.mode].map(([k, t]) => `<button data-a="${k}">${t}</button>`).join('')}<button class="x" data-a="x">닫기</button></div>`; d.style.display = 'block';
   d.querySelectorAll('.nm button').forEach(b => b.onclick = e => { e.stopPropagation(); const a = b.dataset.a;
     if (a === 'talk') return dialog([npcLine(n)], () => npcMenu(n));
     if (a === 'sq') return sqTalk(sqOf(n.mode), n);
