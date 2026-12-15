@@ -5777,15 +5777,15 @@ const allyName = () => { const W = crewOf(); return W ? W.n : allyCfg().name; };
 const allyPerKey = () => { const W = crewOf(); return W ? W.per : allyCfg().per; };
 // 회사 옷: 그림 → 3D → 기사 뼈대에 입힌 몸(assets/crew3d). 같은 뼈라 기사 동작을 그대로 씀. 겉모습은 장비와 상관없이 그대로
 const CREW3D = {}, CREWP = {};
-function crewLoad(k) { return CREWP[k] = CREWP[k] || new Promise(res => new T.GLTFLoader().load(`assets/crew3d/${k}.json?v=6`, g => { g.scene.traverse(o => { const c = o.geometry && o.geometry.attributes.color; if (!c || o.geometry.userData.lin) return; o.geometry.userData.lin = 1; const A = c.array, mx = A instanceof Uint16Array ? 65535 : A instanceof Uint8Array ? 255 : 1; // 그림 색(sRGB) → 선형
-      for (let i = 0; i < A.length; i++) { if (c.itemSize === 4 && i % 4 === 3) continue; A[i] = Math.round(Math.pow(A[i] / mx, 2.2) * .8 * mx * (mx === 1 ? 1e6 : 1)) / (mx === 1 ? 1e6 : 1); } /* 흰 옷·신발이 빛 번짐에 걸리지 않게 조금 낮춤 */ c.needsUpdate = true; }); CREW3D[k] = g; res(g); }, undefined, e => { console.error(e); res(null); })); }
+function crewLoad(k) { return CREWP[k] = CREWP[k] || new Promise(res => new T.GLTFLoader().load(`assets/crew3d/${k}.json?v=13`, g => { g.scene.traverse(o => { const c = o.geometry && o.geometry.attributes.color; if (!c || o.geometry.userData.lin) return; o.geometry.userData.lin = 1; const A = c.array, mx = A instanceof Uint16Array ? 65535 : A instanceof Uint8Array ? 255 : 1; // 그림 색(sRGB) → 선형
+      for (let i = 0; i < A.length; i++) { if (c.itemSize === 4 && i % 4 === 3) continue; A[i] = Math.round(Math.pow(A[i] / mx, 2.2) * .8 * mx * (mx === 1 ? 1e6 : 1)) / (mx === 1 ? 1e6 : 1); } /* 흰 옷·신발이 빛 번짐에 걸리지 않게 조금 낮춤 */ c.needsUpdate = true; }); { const have = new Set(), arm = g.scene.getObjectByName('Armature') || g.scene; g.scene.traverse(o => have.add(o.name)); /* 기사 동작에만 있는 뼈(검·방패·눈)는 빈 자리를 만들어 둠 — 없으면 몸 전체에 붙어 날아감 */ for (const c of KN3D.animations) for (const t of c.tracks) { const n = t.name.split('.')[0]; if (!have.has(n)) { have.add(n); const d = new T.Object3D(); d.name = n; arm.add(d); } } } CREW3D[k] = g; res(g); }, undefined, e => { console.error(e); res(null); })); }
 function makeCrewMesh(W) {
   const k = Object.keys(CREW).find(x => CREW[x] === W), src = CREW3D[k];
   if (!src) { crewLoad(k).then(() => { if (ally && ally.crew === k && !ally.mesh.userData.crew3d) { ally.cfgKey = ''; allyEnsure(); } }); }
   const m = T.SkeletonUtils.clone((src || KN3D).scene); m.scale.setScalar(KSCALE); const g = new T.Group(); blob(g, .5); g.add(m);
   const mats = [];
   m.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; if (!src) { o.visible = false; return; } o.castShadow = true;
-    const q = new T.MeshStandardMaterial({ map: o.material.map || null, color: o.material.map ? 0xc8c8c8 : 0xffffff, vertexColors: !o.material.map, skinning: true, roughness: .8, metalness: 0 }); if (q.map) q.map.anisotropy = 4; q.userData.e = 0; o.material = q; mats.push(q); });
+    const mx = /^Ch\d/.test(o.name), q = mx ? o.material.clone() : new T.MeshStandardMaterial({ map: o.material.map || null, color: o.material.map ? 0xc8c8c8 : 0xffffff, vertexColors: !o.material.map, skinning: true, roughness: .8, metalness: 0 }); /* Mixamo 사람 몸(Ch..)은 원래 재질 그대로 */ if (mx) { q.skinning = true; q.metalness = 0; q.roughnessMap = null; q.metalnessMap = null; q.roughness = .78; /* 거칠기 그림이 비닐처럼 번들거려 뺌 */ if (/Hair|Eyelash/i.test(o.name + ' ' + o.material.name)) { q.transparent = false; q.alphaTest = .5; q.side = T.DoubleSide; } } if (q.map) q.map.anisotropy = 4; q.userData.e = 0; o.material = q; mats.push(q); });
   const mixer = new T.AnimationMixer(m), A = {}, w = {}; for (const c of KN3D.animations) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A[c.name] = a; w[c.name] = 0; }
   // 손에 든 것: 서류가방 / 서류철 / 텀블러
   const L = W.look, M = (c, r = .6, met = 0) => { const q = stdM(c, met, r); q.userData.e = 0; mats.push(q); return q; };
@@ -5793,6 +5793,13 @@ function makeCrewMesh(W) {
     if (L.prop === 'case') { S.add(pc(gBox(.09, .3, .42), M(0x3a2010, .45), [x, y - .2, h.z])); S.add(pc(gBox(.095, .02, .43), M(0x2a160a, .5), [x, y - .07, h.z])); S.add(pc(gTor(.05, .012), M(0x2a160a, .5), [x, y - .02, h.z], [0, Math.PI / 2, 0])); for (const dz of [-.12, .12]) S.add(pc(gBox(.1, .03, .03), M(0xd8b060, .3, .8), [x, y - .08, h.z + dz])); }
     else if (L.prop === 'paper') { S.add(pc(gBox(.3, .03, .24), M(0x2a5aa8, .5), [x + .02, y - .05, h.z])); S.add(pc(gBox(.28, .025, .22), M(0xf4f0e4, .8), [x + .02, y - .025, h.z])); }
     else if (L.prop === 'cup') { S.add(pc(gCyl(.045, .038, .17), M(0xf2f2f2, .35), [x, y + .03, h.z])); S.add(pc(gCyl(.05, .05, .03), M(0x2a6ad8, .4), [x, y + .13, h.z])); S.add(pc(gCyl(.047, .047, .06), M(0x8a5a38, .8), [x, y + .01, h.z])); } } }
+  if (src && L.glasses) { /* 안경: 머리 뼈~정수리 길이로 눈 자리를 잡아 머리 뼈에 붙임 */ m.updateMatrixWorld(true); const H = m.getObjectByName('mixamorigHead'), Tp = m.getObjectByName('mixamorigHeadTop_End');
+    if (H && Tp) { const h0 = H.getWorldPosition(new T.Vector3()), t0 = Tp.getWorldPosition(new T.Vector3()), hl = h0.distanceTo(t0), k = 1 / H.getWorldScale(new T.Vector3()).x;
+      const ew = h0.clone().lerp(t0, .36).add(new T.Vector3(0, 0, hl * .5)), d = hl * .3 * k, G = new T.Group(), fm = M(0x15151a, .35, .4), gl = M(0x9ac0d8, .1, .2);
+      gl.transparent = true; gl.opacity = .25; const rr = d * .36, th = d * .06;
+      for (const s of [-1, 1]) { const ring = new T.Mesh(new T.TorusGeometry(rr, th, 6, 18), fm); ring.position.set(s * d / 2, 0, 0); G.add(ring); const lens = new T.Mesh(new T.CircleGeometry(rr, 18), gl); lens.position.set(s * d / 2, 0, -th * .3); G.add(lens);
+        const arm = new T.Mesh(new T.BoxGeometry(th, th, d * 1.3), fm); arm.position.set(s * (d / 2 + rr), 0, -d * .65); G.add(arm); }
+      const br = new T.Mesh(new T.BoxGeometry(d - rr * 2, th, th), fm); G.add(br); G.quaternion.copy(H.getWorldQuaternion(new T.Quaternion()).invert().multiply(m.getWorldQuaternion(new T.Quaternion()))); G.position.copy(H.worldToLocal(ew)); H.add(G); } }
   g.userData = { kind: 'mixamo', inner: m, mixer, A, w, mats, phase: 0, lastAtk: null, setWeapon() {}, crew3d: !!src };
   return g;
 }
