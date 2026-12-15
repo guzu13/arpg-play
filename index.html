@@ -726,7 +726,7 @@ function cdxOpen() {
 // 권장 레벨: 병원장 같은 우두머리 맵 앞에서 알려 줌
 const recLv = g => mapLv(0, g) + 1;
 // 맵 안 목표 화살표: 다음 할 일(없으면 열린 계단)을 가리킴
-let qArr = null;
+let qArr = null, lblT = 0;
 const QOBJ = new Set(['파헤쳐진 무덤', '숨은 아이', '찢긴 장부', '묶인 사람', '빛나는 쇳조각', '쓰러진 순례자']); // + SQ 의 pick 이름은 자동
 function qArrow() {
   if (!qArr) { qArr = new T.Mesh(new T.ConeGeometry(.22, .7, 3), new T.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: .85, depthTest: false })); qArr.rotation.order = 'YXZ'; qArr.renderOrder = 9; qArr.scale.setScalar(2.3); scene.add(qArr); }
@@ -5902,7 +5902,16 @@ function updateLabels(dt) {
   { const q = curQ(); npcs.forEach(n => n.el.classList.toggle('q', !!(q && q.npc === n.mode) || !!sqOf(n.mode))); }
   for (let i = npcSays.length - 1; i >= 0; i--) { const o = npcSays[i]; o.t -= dt; if (o.t <= 0 || !npcs.includes(o.n)) { o.el.remove(); npcSays.splice(i, 1); continue; } const [x, y, ok] = toScreen(o.n.pos, 4.2); o.el.style.display = ok ? '' : 'none'; o.el.style.left = x + 'px'; o.el.style.top = y + 'px'; o.el.style.opacity = Math.min(1, o.t); }
   for (let i = says.length - 1; i >= 0; i--) { const s2 = says[i]; s2.t -= dt; if (s2.t <= 0) { s2.el.remove(); says.splice(i, 1); continue; } const [x, y] = toScreen(pl.mesh.position, 3.1 + i * .5); s2.el.style.left = x + 'px'; s2.el.style.top = y + 'px'; s2.el.style.opacity = Math.min(1, s2.t); }
-  npcs.forEach(n => { if (n.mixer) n.mixer.update(dt); if (n.tick) n.tick(dt); const [x, y, ok] = toScreen(n.pos, 3.4); n.el.style.display = ok ? '' : 'none'; n.el.style.left = x + 'px'; n.el.style.top = y + 'px'; });
+  { // NPC 이름표: 겹치면 위로 비켜 놓기 (가까운·아래쪽 이름표가 제자리, 뒤의 것이 올라감)
+    const L = []; lblT -= dt; const re = lblT <= 0; if (re) lblT = 1;
+    npcs.forEach(n => { if (n.mixer) n.mixer.update(dt); if (n.tick) n.tick(dt); const [x, y, ok] = toScreen(n.pos, 3.4); n.el.style.display = ok ? '' : 'none'; if (!ok) return;
+      if (re || !n.el._w) { n.el._w = n.el.offsetWidth || 60; n.el._h = n.el.offsetHeight || 20; } L.push({ n, x, y, w: n.el._w, h: n.el._h }); });
+    L.sort((a, b) => b.y - a.y); const put = [];
+    for (const o of L) { let top = o.y - o.h * 1.4, moved = true, k = 0; // 상자: 왼쪽 x-w/2, 위 y-1.4h
+      while (moved && k++ < 8) { moved = false; for (const q of put) if (Math.abs(o.x - q.x) < (o.w + q.w) / 2 + 4 && top < q.top + q.h + 2 && top + o.h > q.top - 2) { top = q.top - o.h - 3; moved = true; } }
+      if (top < 2 && top < o.y - o.h * 1.4 - 1) { o.n.el.style.display = 'none'; continue; } // 비키다 화면 위로 밀려나면 숨김 (먼 NPC)
+      o.top = top; put.push(o); o.n.el.style.left = o.x + 'px'; o.n.el.style.top = (top + o.h * 1.4) + 'px'; }
+  }
   drops.forEach(d => { const [x, y, ok] = toScreen(d.pos, .3), near = Math.hypot(d.pos.x - pp.x, d.pos.z - pp.z) < 22, hid = P.hideN && d.kind === 'item' && d.data.r === 0; d.mesh.visible = !hid; d.el.style.display = ok && near && !hid ? '' : 'none'; d.el.style.left = x + 'px'; d.el.style.top = y + 'px'; d.mesh.rotation.y += dt; });
   for (let i = nums.length - 1; i >= 0; i--) {
     const n = nums[i], L = n.big ? 1.25 : .9; n.t += dt; n.pos.y += dt * (n.big ? .6 : 1.3);
