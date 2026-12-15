@@ -1107,13 +1107,21 @@ function buildArena() {
 // 고르는 판·결과 카드
 const arenaBox = () => $('arenaP') || (() => { const d = document.createElement('div'); d.id = 'arenaP'; document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation()); return d; })();
 // 육각형 능력 (레벨 기준 0~100, 기준치에서 50점)
-const HEXTIP = { 파괴력: '무기 피해·피해 % 옵션', '공격 속도': '장갑·반지의 공격 속도', 치명: '치명타 확률·배율', 기술: '모든 기술 +N·재사용 단축', 방어: '갑옷 방어도·막기·회피', 생존: '생명력·생명력 흡수' };
-function powHex() { const s = P.s, L = P.lvl, sat = (x, k) => Math.max(3, Math.min(100, Math.round(100 * x / (x + k))));
-  const hit = (s.min + s.max) / 2 * (1 + (s.dmgPct || 0) / 100), aps = 1 / (s.interval || 1), cr = Math.min(1, (s.crit || 0) / 100) * ((s.critMul || 2) - 1);
-  const v = [sat(hit, 40 * Math.pow(1.15, L)), sat(aps, .8), sat(cr, .35), sat((s.cdr || 0) + (s.spA || 0) + (s.skl || 0) * 10, 30),
-    Math.min(100, Math.round(100 * s.armor / (s.armor + 6 * L + 20) + (s.block || 0) + (s.dodge || 0) + (s.dr || 0))), Math.min(100, sat(s.maxHp, 25 * L + 60) + Math.round((s.ls || 0) * 1.5 + (s.regen || 0)))];
+// 측정 종류별 육각형 (레벨 기준 0~100, 기준치에서 50점): 공격력은 때리는 능력, 버티기는 견디는 능력
+const HEXTIP = { atk: { '무기 위력': '더 센 무기·무기 강화', '피해 증가': '피해 %·속성 피해 옵션', '공격 속도': '장갑·반지의 공격 속도', '치명 확률': '치명타 확률 옵션', '치명 피해': '치명타 배율 옵션·전설 힘', 기술: '모든 기술 +N·재사용 단축' },
+  def: { 방어도: '갑옷·방어도 옵션', 막기: '방패·막기 옵션', 회피: '회피 옵션', '피해 감소': '피해 감소 옵션', 생명력: '생명력 옵션', 회복: '생명력 흡수·재생 옵션' } };
+function powHex(kind) { const s = P.s, L = P.lvl, sat = (x, k) => Math.max(3, Math.min(100, Math.round(100 * x / (x + k)))), cap = x => Math.max(3, Math.min(100, Math.round(x)));
+  let ax, v, pow, pn;
+  if (kind === 'def') { const red = 1 - 60 / (60 + s.armor);
+    ax = ['방어도', '막기', '회피', '피해 감소', '생명력', '회복'];
+    v = [cap(100 * s.armor / (s.armor + 6 * L + 20)), cap((s.block || 0) * 2), cap((s.dodge || 0) * 2.5), cap((s.dr || 0) * 3), sat(s.maxHp, 25 * L + 60), sat((s.ls || 0) * 1.5 + (s.regen || 0), 20)];
+    pow = Math.round(s.maxHp / (1 - red) / (1 - Math.min(.9, (s.dr || 0) / 100)) / (1 - Math.min(.75, (s.block || 0) * .0075)) / (1 - Math.min(.75, (s.dodge || 0) / 100))); pn = '버티는 힘';
+  } else { const hit = (s.min + s.max) / 2, aps = 1 / (s.interval || 1), cr = Math.min(1, (s.crit || 0) / 100);
+    ax = ['무기 위력', '피해 증가', '공격 속도', '치명 확률', '치명 피해', '기술'];
+    v = [sat(hit, 40 * Math.pow(1.15, L)), sat((s.dmgPct || 0) + (s.fireDmg || 0) * .5, 120), sat(aps, .8), sat(s.crit || 0, 40), sat((s.critMul || 2) - 1, 1.5), sat((s.cdr || 0) + (s.spA || 0) + (s.skl || 0) * 10, 30)];
+    pow = Math.round(hit * (1 + (s.dmgPct || 0) / 100) * aps * (1 + cr * ((s.critMul || 2) - 1))); pn = '기본 공격 초당'; }
   const avg = v.reduce((a, b) => a + b) / 6, gr = avg >= 80 ? 'S' : avg >= 65 ? 'A' : avg >= 50 ? 'B' : avg >= 35 ? 'C' : 'D';
-  return { ax: ['파괴력', '공격 속도', '치명', '기술', '방어', '생존'], v, gr, pow: Math.round(hit * aps * (1 + cr) * 10 + s.maxHp + s.armor * 3) }; }
+  return { ax, v, gr, pow, pn, tip: HEXTIP[kind === 'def' ? 'def' : 'atk'] }; }
 function hexSvg(H) { const P6 = (r, i) => { const a = (-90 + 60 * i) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r]; }, pts = f => [0, 1, 2, 3, 4, 5].map(i => P6(f(i), i).map(n => n.toFixed(1)).join(',')).join(' ');
   return `<svg class="hex" viewBox="-160 -122 320 246"><defs><radialGradient id="hxg"><stop offset="0" stop-color="#ffd870" stop-opacity=".75"/><stop offset="1" stop-color="#c9682c" stop-opacity=".45"/></radialGradient></defs>
     ${[25, 50, 75, 100].map(p => `<polygon points="${pts(() => p * .8)}" fill="${p === 100 ? '#1a140d' : 'none'}" stroke="#4a3e2c" stroke-width="${p === 50 ? 1.2 : .7}"/>`).join('')}
@@ -1130,17 +1138,18 @@ function arenaUI(show, res) {
   let body;
   if (res) { const up = res.prev != null ? res.v - res.prev : null, A = res.k === 'atk', fv = x => A ? f(x) : x.toFixed(1) + '초';
     const ud = up == null ? '<span class="nw">첫 기록</span>' : up > 0 ? `<span class="up">최고 기록 경신 ▲ ${fv(up)}</span>` : up === 0 ? '<span class="nw">최고 기록과 같음</span>' : `<span class="dn">최고 ${fv(res.prev)}보다 ${fv(-up)} 낮음</span>`;
-    const box = (n, v) => `<div><small>${n}</small><b>${v}</b></div>`, H = powHex(), dt = new Date();
+    const box = (n, v) => `<div><small>${n}</small><b>${v}</b></div>`, H = powHex(res.k), dt = new Date();
     const st = A ? box('초당 피해', f(res.v / 30)) + box('가장 센 한 방', f(res.mx)) + box('치명타', `${res.hits ? Math.round(res.crits / res.hits * 100) : 0}%`) + box('맞힌 횟수', res.hits + '번')
       : box('받은 공격', (res.tk || 0) + '번') + box('막기', (res.bk || 0) + '번') + box('회피', (res.dg || 0) + '번') + box('마지막 한 방', f(res.D));
     const past = (R.hist || []).filter(h => h.k === res.k).slice(-6, -1).map(h => fv(h.v)).reverse();
     const srt = H.ax.map((n, i) => [n, H.v[i]]).sort((a, b) => b[1] - a[1]);
-    body = `<div class="rpt"><div class="rl">${hexSvg(H)}<div class="pw">전투력 <b>${f(H.pow)}</b></div></div><div class="rr">
+    body = `<div class="rpt"><div class="rl">${hexSvg(H)}<div class="pw">${H.pn} <b>${f(H.pow)}</b></div></div><div class="rr">
       <div class="rh"><h3>${A ? '공격력' : '버티기'} 측정 보고서</h3><small>${P.lvl}레벨 · ${WT[curWt()] || ''} · ${dt.getMonth() + 1}/${dt.getDate()}</small></div>
       <div class="tl">${A ? '30초 총 피해' : '버틴 시간'}</div><div class="bn" data-v="${res.v}" data-s="${A ? '' : '초'}" data-d="${A ? 0 : 1}">0</div>${ud}
       <div class="sg">${st}</div>
+      ${!A && res.tk ? (() => { const bk = res.bk || 0, dg = res.dg || 0, hit = Math.max(0, res.tk - bk - dg); return `<div class="bars">${[['막음', bk], ['피함', dg], ['그대로 맞음', hit]].map(([n, c]) => `<div><span>${n}</span><i><b style="width:${Math.max(2, c / res.tk * 100)}%"></b></i><em>${Math.round(c / res.tk * 100)}%</em></div>`).join('')}</div>`; })() : ''}
       ${A && res.by.length ? `<div class="bars">${res.by.map(([n, v]) => `<div><span>${esc(n)}</span><i><b style="width:${Math.max(2, v / res.v * 100)}%"></b></i><em>${Math.round(v / res.v * 100)}%</em></div>`).join('')}</div>` : ''}
-      <div class="cm">강점 <b>${srt[0][0]}</b> · 약점 <b>${srt[5][0]}</b> — ${HEXTIP[srt[5][0]]}</div>
+      <div class="cm">강점 <b>${srt[0][0]}</b> · 약점 <b>${srt[5][0]}</b> — ${H.tip[srt[5][0]]}</div>
       ${past.length ? `<div class="past">지난 기록 &nbsp;${past.join(' · ')}</div>` : ''}</div></div>`;
     body += `<div class="row"><button data-a="${res.k}">한 번 더</button><button data-a="${A ? 'def' : 'atk'}">${A ? '버티기로' : '공격력으로'}</button><button data-a="out" class="s">나가기</button></div>`;
   } else body = `<h3>수련장</h3><button class="pick" data-a="atk"><b>공격력</b><small>30초 동안 넣은 피해 합계</small></button><button class="pick" data-a="def"><b>버티기</b><small>물약 없이, 점점 세지는 공격을 막기·회피·방어로만</small></button>
