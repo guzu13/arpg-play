@@ -5449,7 +5449,7 @@ const BT = {
   roar(m, a, dur = 1.5, rage) {
     let did = false;
     return { upd(m, t) { m.moving = false; faceP(m); m.pose = WIND(m);
-      if (!did && t > .35) { did = true; sfx('crash'); shakeT = Math.max(shakeT, rage ? .6 : .4); flashAt(m.mesh.position, a.def.col, 6, .8, 2); burst(m.mesh.position, a.def.col, 26, { spd: 7, up: 4, y: 1.4, life: .8 }); ring(m.mesh.position, a.def.col, 5); if (rage) crack(m.mesh.position, 2.6, 4); }
+      if (!did && t > .35) { did = true; sfx('crash'); shakeT = Math.max(shakeT, rage ? .6 : .4); flashAt(m.mesh.position, a.def.col, 6, .8, 2); burst(m.mesh.position, a.def.col, 26, { spd: 7, up: 4, y: 1.4, life: .8 }); ring(m.mesh.position, a.def.col, 5); shock(m.mesh.position, vivid(a.def.col), 7, .6, .9); pillar(m.mesh.position, a.def.col, 1.8, 5, .45); glowDecal(m.mesh.position, a.def.col, 3, 1, .6); if (rage) { crack(m.mesh.position, 2.6, 4); impact(m.mesh.position, a.def.col, 3); } }
       return t > dur; } };
   },
   melee(m, a, n) {
@@ -5473,8 +5473,8 @@ const BT = {
   volley(m, a, n) {
     const w = .75 * a.tk; let fired = 0, aim = 0;
     return { upd(m, t) { m.moving = false; faceP(m);
-      if (t < w) { m.pose = WIND(m); if (Math.random() < .5) burst({ x: m.mesh.position.x, z: m.mesh.position.z }, a.def.col, 1, { spd: 1, up: 1, y: 1.6, g: -1, life: .4 }); return false; }
-      if (!fired) { fired = 1; m.pose = null; m.act = .5; aim = angP(m); for (let i = 0; i < n; i++) bproj(m, aim + (i - (n - 1) / 2) * .2, 8.5, a.def.col, .9); }
+      if (t < w) { m.pose = WIND(m); if (Math.random() < .5) burst({ x: m.mesh.position.x, z: m.mesh.position.z }, a.def.col, 1, { spd: 1, up: 1, y: 1.6, g: -1, life: .4 }); if (Math.random() < .25) flare(m.mesh.position, a.def.col, 1.2 + t * 2, .12, 1.6); return false; }
+      if (!fired) { fired = 1; m.pose = null; m.act = .5; aim = angP(m); flare(m.mesh.position, vivid(a.def.col), 3, .2, 1.6); for (let i = 0; i < n; i++) bproj(m, aim + (i - (n - 1) / 2) * .2, 8.5, a.def.col, .9); }
       return t > w + .5; } };
   },
   bolt(m, a, n) {
@@ -5491,7 +5491,7 @@ const BT = {
       if (!hit && t >= w) { hit = true; m.act = .5;
         pts.forEach(c => { const col = new T.Mesh(new T.CylinderGeometry(1.3, 1.5, 9, 20, 1, true), new T.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
           col.position.set(c.x, 4.5, c.z); addTfx(col, .5, k => { col.material.opacity = .8 * (1 - k); col.scale.set(1 - k * .5, 1, 1 - k * .5); });
-          burst(c, 0xffe2a0, 12, { spd: 4, up: 6, y: .3, life: .6 }); crack(c, 1.4, 2.5); flashAt(c, 0xffd890, 4, .4, 2);
+          burst(c, 0xffe2a0, 12, { spd: 4, up: 6, y: .3, life: .6 }); crack(c, 1.4, 2.5); flashAt(c, 0xffd890, 4, .4, 2); shock(c, 0xffe2a0, 2.4, .4); glowDecal(c, 0xffd070, 1.6, 1.4, .7); sparks(c, 0xfff0c0, 10, 7, .4);
           if (pdist(c.x, c.z) < 1.55) hurtPlayer(bdmg(m, 1.4), m); });
         shakeT = Math.max(shakeT, .2); }
       return t > w + .4; } };
@@ -5501,8 +5501,8 @@ const BT = {
     return { upd(m, t) { m.moving = false; faceP(m); m.pose = WIND(m);
       if (!did && t > .9 * a.tk) { did = true; const live = mons.filter(o => o.minion && !o.dead).length;
         for (let i = 0; i < Math.min(n, 6 - live); i++) { const an = i / n * 6.283 + rnd(-.3, .3), x = m.mesh.position.x + Math.sin(an) * 2.6, z = m.mesh.position.z + Math.cos(an) * 2.6;
-          if (!free(x, z, .4)) continue; const o = spawn(type, x, z); o.minion = 1; o.aggro = true; o.xp = Math.round(o.xp * .3); burst({ x, z }, 0x6a3090, 14, { spd: 3, up: 5, y: .2, life: .8 }); }
-        flashAt(m.mesh.position, 0x8040c0, 5, .6, 2); }
+          if (!free(x, z, .4)) continue; const o = spawn(type, x, z); o.minion = 1; o.aggro = true; o.xp = Math.round(o.xp * .3); burst({ x, z }, 0x6a3090, 14, { spd: 3, up: 5, y: .2, life: .8 }); riseFx({ x, z }); }
+        flashAt(m.mesh.position, 0x8040c0, 5, .6, 2); pillar(m.mesh.position, 0x9a50ff, 1.4, 4, .5); shock(m.mesh.position, 0x9a50ff, 3.5, .5); }
       return t > 1.4 * a.tk; } };
   },
   charge(m, a, n) {
@@ -5514,9 +5514,9 @@ const BT = {
         if (Math.random() < .6) burst(p, 0x6a5a40, 1, { rock: 1, spd: 2, up: 2, y: .1, life: .5, sz: .8 });
         if (pt >= w) { ph = 1; pt = 0; run = 0; hit = false; m.pose = null; } return false; }
       if (ph === 1) { m.act = .3; const sp = 16 * dt, nx = p.x + Math.sin(dir) * sp, nz = p.z + Math.cos(dir) * sp; m.mesh.rotation.y = dir; m.moving = true; m.vNow = 6;
-        if (!free(nx, nz, m.r * .7)) { ph = 2; pt = 0; m.act = 0; shakeT = Math.max(shakeT, .35); burst(p, 0x6a5a40, 14, { rock: 1, spd: 4, up: 6, y: .3, life: 1 }); crack(p, 1.6, 3); m.stunT = 1.1; return false; }
+        if (!free(nx, nz, m.r * .7)) { ph = 2; pt = 0; m.act = 0; shakeT = Math.max(shakeT, .35); impact(p, 0xc8a070, 2.6); burst(p, 0x6a5a40, 14, { rock: 1, spd: 4, up: 6, y: .3, life: 1 }); crack(p, 1.6, 3); m.stunT = 1.1; return false; }
         p.x = nx; p.z = nz; run += sp; if (Math.random() < .8) burst(p, 0x8a7a5a, 1, { rock: 1, spd: 1.5, up: 2, y: .1, life: .5 });
-        if (!hit && pdist(p.x, p.z) < m.r + .7) { hit = true; hurtPlayer(bdmg(m, 1.8), m); shove(pl, Math.sin(dir), Math.cos(dir), 1.6); shakeT = Math.max(shakeT, .3); }
+        if (!hit && pdist(p.x, p.z) < m.r + .7) { hit = true; hurtPlayer(bdmg(m, 1.8), m); impact(pl.mesh.position, a.def.col, 1.8); hitStop = Math.max(hitStop, .06); shove(pl, Math.sin(dir), Math.cos(dir), 1.6); shakeT = Math.max(shakeT, .3); }
         if (run >= L) { ph = 2; pt = 0; m.act = 0; } return false; }
       m.moving = false; if (pt > .35) { i++; if (i >= n) return true; ph = 0; pt = 0; } return false; } };
   },
@@ -5526,7 +5526,7 @@ const BT = {
       if (t < .02) scorch(c.x, c.z, r, w, 0x1a0c04);
       if (t < w) { m.pose = WIND(m); return false; }
       if (!did) { did = true; m.pose = null; m.act = .55; ring(c, a.def.col, r * 1.1); crack(c, r * .55, 3.5); burst(c, 0x6a5a40, 24, { rock: 1, spd: 6, up: 7, y: .3, life: 1.1, sz: 1.6 });
-        flashAt(c, a.def.col, 5, .4, 1.5); shakeT = Math.max(shakeT, .45); hitStop = Math.max(hitStop, .06); if (pdist(c.x, c.z) < r + .3) hurtPlayer(bdmg(m, 1.6), m); }
+        flashAt(c, a.def.col, 5, .4, 1.5); impact(c, a.def.col, r); shock(c, vivid(a.def.col), r * 1.25, .5); glowDecal(c, a.def.col, r * .9, 1.3, .6); shakeT = Math.max(shakeT, .45); hitStop = Math.max(hitStop, .06); if (pdist(c.x, c.z) < r + .3) hurtPlayer(bdmg(m, 1.6), m); }
       return t > w + .5; } };
   },
   sand(m, a) {
@@ -5572,7 +5572,7 @@ const BT = {
       if (t < w) { faceP(m); m.pose = WIND(m); if (t < .02) { dir = angP(m); const fan = scorch(m.mesh.position.x, m.mesh.position.z, 1, w, 0x1c0a04, new T.CircleGeometry(4.6, 24, dir - Math.PI / 2 - 1.15, 2.3)); } return false; }
       if (!did) { did = true; m.pose = null; m.act = .55; dir = m.mesh.rotation.y; const p = m.mesh.position;
         const arc = new T.Mesh(new T.RingGeometry(1.2, 4.4, 28, 1, dir - Math.PI / 2 - 1.15, 2.3), new T.MeshBasicMaterial({ color: a.def.col, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
-        arc.rotation.x = -Math.PI / 2; arc.position.set(p.x, 1, p.z); addTfx(arc, .35, k => { arc.material.opacity = .85 * (1 - k); });
+        arc.rotation.x = -Math.PI / 2; arc.position.set(p.x, 1, p.z); addTfx(arc, .35, k => { arc.material.opacity = .85 * (1 - k); }); slashArc(p, dir, 4.8, 1.15, a.def.col, { w: .9, dur: .3, y: 1 });
         shakeT = Math.max(shakeT, .3); burst(p, a.def.col, 14, { spd: 7, up: 2, y: 1, life: .4 });
         const pd = pdist(p.x, p.z); let df = angP(m) - dir; while (df > Math.PI) df -= 6.283; while (df < -Math.PI) df += 6.283;
         if (pd < 4.8 && Math.abs(df) < 1.2) { hurtPlayer(bdmg(m, 1.7), m); shove(pl, Math.sin(dir), Math.cos(dir), 1.2); } }
@@ -5586,7 +5586,7 @@ const BT = {
       const p = m.mesh.position;
       while (!stop && t - w >= i * .06) { i++; const d = .8 + i * .9, x = p.x + Math.sin(dir) * d, z = p.z + Math.cos(dir) * d;
         if (i > 16 || !free(x, z, .1)) { stop = true; break; }
-        crack({ x, z }, .9, 2.5); burst({ x, z }, 0x5a5048, 5, { rock: 1, spd: 3, up: 7, y: .2, life: 1, sz: 1.5 }); burst({ x, z }, a.def.col, 3, { spd: 3, up: 4, y: .2, life: .5 });
+        crack({ x, z }, .9, 2.5); if (i % 2) { shock({ x, z }, vivid(a.def.col), 1.5, .35); glowDecal({ x, z }, a.def.col, 1, 1, .5); } burst({ x, z }, 0x5a5048, 5, { rock: 1, spd: 3, up: 7, y: .2, life: 1, sz: 1.5 }); burst({ x, z }, a.def.col, 3, { spd: 3, up: 4, y: .2, life: .5 });
         if (!hit && pdist(x, z) < 1.25) { hit = true; hurtPlayer(bdmg(m, 1.3), m); } }
       return stop && t > w + .4; } };
   },
@@ -5613,7 +5613,7 @@ const BT = {
       while (k < n && t >= .3 + k * gap) { k++; const pp = pl.mesh.position, x = pp.x + (k === 1 ? 0 : rnd(-2.6, 2.6)), z = pp.z + (k === 1 ? 0 : rnd(-2.6, 2.6)); if (!free(x, z, .2)) continue;
         scorch(x, z, 1.6, fall, 0x140804); const r = new T.Mesh(new T.IcosahedronGeometry(.55, 0), new T.MeshBasicMaterial({ color: 0xff7a30 }));
         addTfx(r, fall, q => { r.position.set(x + (1 - q) * 3, .4 + (1 - q) * 14, z - (1 - q) * 2); r.rotation.x += .2; }, () => { const c = { x, z }; boom(c); crack(c, 1.3, 3); burst(c, 0xff8a30, 14, { spd: 5, up: 6, y: .3, life: .7 }); burst(c, 0x4a3a2a, 8, { rock: 1, spd: 4, up: 7, y: .2, life: 1.1, sz: 1.5 });
-          flashAt(c, 0xff7a30, 4, .35, 1.5); shakeT = Math.max(shakeT, .2); if (!m.dead && pdist(x, z) < 1.65) hurtPlayer(bdmg(m, 1.5), m); }); }
+          flashAt(c, 0xff7a30, 4, .35, 1.5); impact(c, 0xff7a30, 1.8); glowDecal(c, 0xff6a20, 1.5, 2, .7); shakeT = Math.max(shakeT, .2); if (!m.dead && pdist(x, z) < 1.65) hurtPlayer(bdmg(m, 1.5), m); }); }
       return k >= n && t > .3 + n * gap + fall; } };
   },
   drain(m, a) {
