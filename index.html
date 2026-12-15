@@ -3765,15 +3765,22 @@ function pool(tex, add) {
   const pts = new T.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = add ? 3 : 2; scene.add(pts);
   return PFX[key] = { pts, geo, pos, col, al, sz, an, list: [], tex };
 }
-const _c0 = new T.Color(), _c1 = new T.Color();
+const _c0 = new T.Color(), _c1 = new T.Color(), _hsl = {}, VIV = {};
+// 효과 색 진하게: 연한 색(얼음 하늘색 등)이 밝은 바닥 위에서 하얗게 날아가지 않게 채도↑·명도 살짝↓ (흰색·회색은 그대로)
+function vivid(h) { if (VIV[h] != null) return VIV[h]; const c = new T.Color(h); c.getHSL(_hsl); if (_hsl.s < .08) return VIV[h] = h;
+  c.setHSL(_hsl.h, Math.min(1, _hsl.s + (1 - _hsl.s) * .55), _hsl.l > .55 ? .55 + (_hsl.l - .55) * .25 : _hsl.l); return VIV[h] = c.getHex(); }
+// 시작 색: 하양 대신 그 색의 밝은 빛 (심은 밝되 색이 남게)
+function hotOf(h) { const k = 'h' + h; if (VIV[k] != null) return VIV[k]; const c = new T.Color(vivid(h)).lerp(new T.Color(0xffffff), .45); return VIV[k] = c.getHex(); }
 // o: n 개수, p 위치, r 퍼짐 반경, y 높이, spd 바깥 속도[최소,최대], up 위 속도[최소,최대], v 고정 속도{x,y,z}, life[최소,최대], s 크기[처음,끝], c 색[처음,끝], a 투명도[처음,끝], g 중력, drag 감속, spin 회전, line 속도 방향으로 늘림
 function pfx(tex, o) {
-  const P = pool(tex, o.add !== false), n = Math.min(o.n || 1, PMAX - P.list.length), c0 = _c0.setHex(o.c ? o.c[0] : 0xffffff), c1 = _c1.setHex(o.c ? (o.c[1] != null ? o.c[1] : o.c[0]) : 0xffffff);
+  const add = o.add !== false, P = pool(tex, add), n = Math.min(o.n || 1, PMAX - P.list.length); let h1 = o.c ? (o.c[1] != null ? o.c[1] : o.c[0]) : 0xffffff, h0 = o.c ? o.c[0] : 0xffffff;
+  if (add) { h1 = vivid(h1); if (h0 === 0xffffff && h1 !== 0xffffff) h0 = hotOf(h1); }
+  const c0 = _c0.setHex(h0), c1 = _c1.setHex(h1), SZK = add ? 1.22 : 1;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.283, rr = (o.r || 0) * Math.sqrt(Math.random()), sp = o.spd ? o.spd[0] + Math.random() * (o.spd[1] - o.spd[0]) : 0, dx = Math.sin(a), dz = Math.cos(a);
     const q = { x: o.p.x + dx * rr, y: (o.y != null ? o.y : 1) + (o.ry ? (Math.random() - .5) * o.ry : 0), z: o.p.z + dz * rr,
       vx: dx * sp + (o.v ? o.v.x : 0), vy: (o.up ? o.up[0] + Math.random() * (o.up[1] - o.up[0]) : 0) + (o.v ? o.v.y : 0), vz: dz * sp + (o.v ? o.v.z : 0),
-      t: 0, life: o.life ? o.life[0] + Math.random() * (o.life[1] - o.life[0]) : .6, s0: (o.s ? o.s[0] : 1) * (o.sv ? 1 - o.sv / 2 + Math.random() * o.sv : 1), s1: (o.s ? (o.s[1] != null ? o.s[1] : o.s[0]) : 1),
+      t: 0, life: o.life ? o.life[0] + Math.random() * (o.life[1] - o.life[0]) : .6, s0: (o.s ? o.s[0] : 1) * (o.sv ? 1 - o.sv / 2 + Math.random() * o.sv : 1) * SZK, s1: (o.s ? (o.s[1] != null ? o.s[1] : o.s[0]) : 1) * SZK,
       r0: c0.r, g0: c0.g, b0: c0.b, r1: c1.r, g1: c1.g, b1: c1.b, a0: o.a ? o.a[0] : 1, a1: o.a ? o.a[1] : 0, g: o.g || 0, drag: o.drag || 0, ang: Math.random() * 6.283, spin: o.spin ? (Math.random() - .5) * o.spin : 0, line: !!o.line, floor: o.floor };
     if (o.inward) { q.vx = -dx * sp; q.vz = -dz * sp; }
     P.list.push(q);
@@ -3801,22 +3808,22 @@ function pfxUpdate(dt) {
 function vfxClear() { for (const k in PFX) { PFX[k].list.length = 0; PFX[k].geo.setDrawRange(0, 0); } }
 // 번쩍임: 카메라를 보는 빛 덩어리
 function flare(p, col, size, dur, y = 1, tex = 'flare') {
-  const s = new T.Sprite(new T.SpriteMaterial({ map: vtex(tex), color: col, transparent: true, blending: T.AdditiveBlending, depthWrite: false, depthTest: false })); s.position.set(p.x, y, p.z); s.renderOrder = 5;
+  const s = new T.Sprite(new T.SpriteMaterial({ map: vtex(tex), color: vivid(col), transparent: true, blending: T.AdditiveBlending, depthWrite: false, depthTest: false })); s.position.set(p.x, y, p.z); s.renderOrder = 5;
   addTfx(s, dur, k => { const z = size * (.55 + .45 * Math.sqrt(k)); s.scale.set(z, z, 1); s.material.opacity = (1 - k) * (1 - k); }); return s;
 }
 // 빛기둥: 바닥에서 솟는 부드러운 기둥 (늘 카메라 쪽을 봄)
 function pillar(p, col, w, h, dur) {
-  const s = new T.Sprite(new T.SpriteMaterial({ map: vtex('beam'), color: col, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.center.set(.5, 0); s.position.set(p.x, 0, p.z); s.renderOrder = 4;
+  const s = new T.Sprite(new T.SpriteMaterial({ map: vtex('beam'), color: vivid(col), transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.center.set(.5, 0); s.position.set(p.x, 0, p.z); s.renderOrder = 4;
   addTfx(s, dur, k => { const ww = w * (k < .12 ? .4 + k / .12 * .6 : 1 - (k - .12) * .7); s.scale.set(ww, h * (k < .1 ? k / .1 : 1), 1); s.material.opacity = k < .1 ? 1 : 1 - (k - .1) / .9; }); return s;
 }
 // 충격파: 바닥을 따라 퍼지는 빛 고리
 function shock(p, col, R, dur, op = 1, y = .08) {
-  const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ map: vtex('ring'), color: col, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, y, p.z); m.renderOrder = 3;
+  const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ map: vtex('ring'), color: vivid(col), transparent: true, blending: T.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, y, p.z); m.renderOrder = 3;
   addTfx(m, dur, k => { const e = 1 - Math.pow(1 - k, 3), z = .2 + R * e; m.scale.set(z, z, 1); m.material.opacity = op * (1 - k) * Math.min(1, k * 10); }); return m;
 }
 // 바닥에 남는 빛 웅덩이(달아오름)
 function glowDecal(p, col, R, dur, op = .8) {
-  const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ map: vtex('glow'), color: col, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, .07, p.z); m.scale.set(R, R, 1);
+  const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ map: vtex('glow'), color: vivid(col), transparent: true, blending: T.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, .07, p.z); m.scale.set(R, R, 1);
   addTfx(m, dur, k => { m.material.opacity = op * (k < .1 ? k / .1 : 1 - (k - .1) / .9); }); return m;
 }
 // 흙먼지 고리: 바깥으로 퍼지며 부풀다 사라짐
@@ -3839,7 +3846,9 @@ function arcFx(q, face, R, col, half = 1.5, n = 20) {
 }
 // 착지 충격: 번쩍 + 충격파 + 흙먼지 + 불꽃 + 돌 조각
 function impact(q, col, R = 2.5, o = {}) {
-  flare(q, col, R * 2, .3, .8); shock(q, col, R * 1.6, .5); shock(q, 0xffffff, R * .8, .22, .8, .1); glowDecal(q, col, R * .9, 1, .55);
+  pfx('smoke', { add: false, n: Math.round(4 + R * 2), p: q, r: R * .25, y: .5, spd: [R * .4, R * 1.1], up: [.4, 1.4], drag: 2.4, life: [.6, 1.1], s: [R * .7, R * 1.5], sv: .5, c: [0x0c0805, 0x2a2018], a: [.55, 0], spin: 1.5 });
+  flare(q, 0xffffff, R * 1.1, .12, .9); embers(q, col, Math.round(6 + R * 4), R * .7); if (R >= 2.5) hitStop = Math.max(hitStop, Math.min(.09, .03 + R * .012));
+  flare(q, col, R * 2.3, .34, .8); shock(q, col, R * 1.6, .5); shock(q, 0xffffff, R * .8, .22, .8, .1); glowDecal(q, col, R * .9, 1, .55);
   dustRing(q, R, Math.round(10 + R * 4), o.dust || 0x6a5a48); sparks(q, col, Math.round(10 + R * 6), 6 + R * 2, .4);
   if (o.rock !== false) burst(q, 0x5a5048, Math.round(6 + R * 3), { rock: 1, spd: 4 + R, up: 6, y: .3, life: 1, sz: 1.3 });
 }
@@ -3915,7 +3924,9 @@ function burst(p, color, n, o = {}) {
 // 빛 개수가 바뀌면 화면이 멈칫하므로 미리 만든 3개를 돌려 씀
 const FL = [0, 1, 2].map(() => { const l = new T.PointLight(0xffe0a0, 0, 14, 2); scene.add(l); return { l, t: 1, d: 1, i: 0 }; }); let flI = 0;
 function flashAt(p, color, inten = 4, dur = .35, y = 2) { const f = FL[flI++ % FL.length]; f.l.color.setHex(color); f.l.position.set(p.x, y, p.z); f.t = 0; f.d = dur; f.i = inten; }
-function addTfx(obj, dur, upd, end) { if (obj) scene.add(obj); tfx.push({ obj, t: 0, dur, upd, end }); }
+// 더하기 빛 재질은 색을 진하게 (고리·회오리·얼음 등 직접 만든 효과도 원소 색이 보이게)
+const vivObj = o => o.traverse(x => { const m = x.material; if (!m || m._viv || m.blending !== T.AdditiveBlending || !m.color) return; m._viv = 1; m.color.setHex(vivid(m.color.getHex())); });
+function addTfx(obj, dur, upd, end) { if (obj) { vivObj(obj); scene.add(obj); } tfx.push({ obj, t: 0, dur, upd, end }); }
 function endTfx(f) { if (f.obj) { scene.remove(f.obj); f.obj.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } if (f.end) f.end(); }
 function canvasTex(draw, s = 256) { const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s); return new T.CanvasTexture(c); }
 let crackSet = null, runeTex = null;
@@ -4361,6 +4372,20 @@ function slabs(x0, z0, a, steps, every) {
       addTfx(m, 2.2, (k, t) => { m.position.y = t < .1 ? -h / 2 + h * t / .1 : t < 1.4 ? h / 2 : h / 2 - (t - 1.4) / .8 * h * 1.1; if (t > 1.4) m.rotation.z += sd * .01; }, () => burst({ x: px, z: pz }, 0x5a4a40, 4, { rock: 1, spd: 3, up: 4, y: .5, life: 1.4, g: 20 })); }); });
 }
 // 베인 자국: 휘두른 부채꼴을 따라 땅에 금
+// 베기 초승달: 칼끝 쪽이 밝은 부채꼴 빛이 휘두르는 방향으로 펼쳐졌다 사라짐 (겉 색 + 흰 칼날 선)
+let slashArcTex = null;
+function slashArc(q, face, R, half, col, o = {}) {
+  slashArcTex = slashArcTex || canvasTex((g, S) => { const x = g.createLinearGradient(0, 0, S, 0); x.addColorStop(0, 'rgba(255,255,255,0)'); x.addColorStop(.75, 'rgba(255,255,255,.7)'); x.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = x; g.fillRect(0, 0, S, S);
+    g.globalCompositeOperation = 'destination-in'; const y = g.createLinearGradient(0, 0, 0, S); y.addColorStop(0, 'rgba(0,0,0,0)'); y.addColorStop(.55, 'rgba(0,0,0,.45)'); y.addColorStop(.88, 'rgba(0,0,0,1)'); y.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = y; g.fillRect(0, 0, S, S); }, 128);
+  const N = 26, dir = o.dir || 1, y = o.y != null ? o.y : 1, dur = o.dur || .26, w = o.w || .5, grp = new T.Group();
+  [[col, 1, 1], [0xffffff, .55, .9]].forEach(([c, ww, op]) => { const pos = [], uv = [], idx = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, a = face + dir * (-half + t * half * 2), r0 = R * (1 - w * ww), r1 = R; pos.push(Math.sin(a) * r0, 0, Math.cos(a) * r0, Math.sin(a) * r1, 0, Math.cos(a) * r1); uv.push(t, 0, t, 1); if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+    const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); ge.setIndex(idx);
+    const m = new T.Mesh(ge, new T.MeshBasicMaterial({ map: slashArcTex, color: c, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); m.userData.op = op; m.frustumCulled = false; m.renderOrder = 4; grp.add(m); });
+  grp.position.set(q.x, y, q.z); if (o.tilt) grp.rotation.z = o.tilt;
+  addTfx(grp, dur, k => { const sw = Math.min(1, k * 3.2), e = 1 + k * .12; grp.scale.set(e, 1, e);
+    grp.children.forEach(m => { m.geometry.setDrawRange(0, Math.max(6, Math.floor(N * sw) * 6)); m.material.opacity = m.userData.op * (k < .3 ? 1 : 1 - (k - .3) / .7); }); });
+}
 function scar(q, face, R, half, dur = 6) { for (let i = 0; i < 3; i++) { const a = face - half * .7 + i * half * .7, c = { x: q.x + Math.sin(a) * R * .75, z: q.z + Math.cos(a) * R * .75 }; if (free(c.x, c.z, .1)) crack(c, .8, dur); } }
 // 날아가는 검기(초승달): 지나가는 적을 한 번씩 벰
 function gsWave(x0, z0, fa, len, M, col = 0xffd8a0, w = 1.5) {
@@ -4386,10 +4411,10 @@ function gsSkill(k, sk, r, sy, p, face, dx, dz) {
     if (hasLp('titanfall')) [1, 2].forEach(i => later(.2 * i, () => gsBoom(gDest(pl.mesh.position, face, 1.8 + 2.1 * i), M * .8, 2.2, st, 1.2, 1))); } });
   if (id === 'leap') Object.assign(k, { dur: .95, hitAt: .66, hit: () => { const q = me(); gsBoom(q, (1.8 + .22 * r) * sy, 3, .8 + .1 * r, 1.6, 1.4); [0, 2.1, 4.2].forEach(a => fissure(q.x, q.z, face + a, 3, .5 * sy, .3)); } });
   if (id === 'cleave') Object.assign(k, { dur: .55, hitAt: .5, hit: () => { const q = me(); const n = aoeHit(q.x, q.z, 3.2, (1.3 + .15 * r) * sy, { arc: 1.65, face, kb: .9 });
-    arcFx(q, face, 3.1, 0xffd890, 1.65, 32); arcFx(q, face, 2.3, 0xffffff, 1.4, 24); scar(q, face, 2.6, 1.4); sparks(ahead(1.6), 0xffc070, 16, 9, 1); dustRing(ahead(1.2), 2, 14, 0x7a6a58); hitStop = n ? .1 : .03; shakeT = Math.max(shakeT, n ? .3 : .12); } });
+    slashArc(q, face, 3.4, 1.65, 0xffc060, { w: .55, dur: .3 }); slashArc(q, face, 2.6, 1.4, 0xffe0a0, { w: .4, dur: .22, y: 1.15 }); arcFx(q, face, 3.1, 0xffd890, 1.65, 32); scar(q, face, 2.6, 1.4); sparks(ahead(1.6), 0xffc070, 16, 9, 1); dustRing(ahead(1.2), 2, 14, 0x7a6a58); hitStop = n ? .1 : .03; shakeT = Math.max(shakeT, n ? .3 : .12); } });
   if (id === 'whirl') { let nh = .05; const bs = hasLp('bladestorm');
     Object.assign(k, { tick: () => { if (k.t < nh) return; nh += .27; const q = pl.mesh.position; const n = aoeHit(q.x, q.z, 2.9, (.7 + .1 * r) * sy, { kb: .4 }); if (n) hitStop = Math.max(hitStop, .03);
-      shock(q, 0xfff0c8, 3.2, .3, .7, .1); arcFx(q, pl.mesh.rotation.y + k.t * 11, 2.7, 0xffe0a0, Math.PI, 20); arcFx(q, pl.mesh.rotation.y + k.t * 11 + Math.PI, 2.7, 0xffffff, 1.2, 14); dustRing(q, 2.2, 8, 0x6a5a48); shakeT = Math.max(shakeT, .12); scar(q, pl.mesh.rotation.y + k.t * 11, 2.3, 1.2, 5);
+      shock(q, 0xfff0c8, 3.2, .3, .7, .1); slashArc(q, pl.mesh.rotation.y + k.t * 11, 3, 2.2, 0xffc860, { w: .5, dur: .24 }); arcFx(q, pl.mesh.rotation.y + k.t * 11, 2.7, 0xffe0a0, Math.PI, 20); arcFx(q, pl.mesh.rotation.y + k.t * 11 + Math.PI, 2.7, 0xffffff, 1.2, 14); dustRing(q, 2.2, 8, 0x6a5a48); shakeT = Math.max(shakeT, .12); scar(q, pl.mesh.rotation.y + k.t * 11, 2.3, 1.2, 5);
       if (bs) mons.forEach(o => { if (o.dead || o.boss) return; const m2 = o.mesh.position, d = Math.hypot(m2.x - q.x, m2.z - q.z); if (d < 5 && d > 1.3) knock(o, q.x - m2.x, q.z - m2.z, Math.min(d - 1.1, .9)); }); } });
     if (bs) later(1.6, () => { const q = me(); for (let i = 0; i < 8; i++) gsWave(q.x, q.z, i * Math.PI / 4, 7, (1.2 + .12 * r) * sy, 0xffc8a0, 1.1); shakeT = .4; flashAt(q, 0xffd8a0, 6, .4, 1.5); }); }
   if (id === 'rift') Object.assign(k, { dur: 1.0, hitAt: .55, hit: () => { const q = me(), M = (3.2 + .35 * r) * sy; gsBoom(ahead(1.2, q), M * .5, 1.8, 1, 1, 1); fissure(q.x, q.z, face, 12, M, 1, .045); slabs(q.x, q.z, face, 12, .045);
@@ -4400,8 +4425,8 @@ function gsSkill(k, sk, r, sy, p, face, dx, dz) {
     [1.6, 3.1, 4.6].forEach((rr, w) => later(.22 + w * .28, () => { spikeRing(c, rr, Math.round(6 + rr * 2.4), 1.2 + w * .35); aoeHit(c.x, c.z, rr + .8, Mw, { stun: .6, kb: 1.6 }); dustRing(c, rr + .8, 18, 0x6a5a48); shakeT = Math.max(shakeT, .35 + w * .1); snd('quake', .7); }));
     later(1.2, () => { gsBoom(c, M, 5, 2, 3.2, 2.4); crater(c, 4.6, 12); pillar(c, 0xffb060, 3.5, 10, .7); embers(c, 0xff8a40, 50, 4.5); burst(c, 0x5a5048, 40, { rock: 1, spd: 10, up: 12, y: .3, life: 2.6, sz: 1.8, g: 20 });
       shock(c, 0xffd890, 11, .8); flashAt(c, 0xffe0a0, 10, .6, 3); shakeT = 1; hitStop = .22; snd('quake'); }); } });
-  if (id === 'wave') Object.assign(k, { dur: .6, hitAt: .55, hit: () => { const q = me(); gsWave(q.x, q.z, face, 10, (2.6 + .3 * r) * sy, 0xffd8a0, 1.7); flashAt(q, 0xffe0b0, 4, .25, 1.2); shakeT = Math.max(shakeT, .25); } });
-  if (id === 'tempest') Object.assign(k, { dur: .5, hitAt: .4, hit: () => { pl.tempT = 4; pl.tempM = (.7 + .08 * r) * sy; const q = me(); shock(q, 0xffe0b0, 5, .5); flashAt(q, 0xffe0b0, 5, .4, 1.5); shakeT = .3; } });
+  if (id === 'wave') Object.assign(k, { dur: .6, hitAt: .55, hit: () => { const q = me(); slashArc(q, face, 2.4, 1.2, 0xffd8a0, { w: .5, dur: .22 }); gsWave(q.x, q.z, face, 10, (2.6 + .3 * r) * sy, 0xffc070, 2.2); flashAt(q, 0xffe0b0, 4, .25, 1.2); shakeT = Math.max(shakeT, .25); } });
+  if (id === 'tempest') Object.assign(k, { dur: .5, hitAt: .4, hit: () => { pl.tempT = 4; pl.tempM = (.7 + .08 * r) * sy; const q = me(); for (let i = 0; i < 4; i++) later(i * .07, () => slashArc(me(), face + i * 1.57, 3.2 - i * .2, 1.3, 0xffd080, { w: .45, dur: .3, y: .8 + i * .2, dir: i % 2 ? -1 : 1 })); sparks(q, 0xffd080, 24, 9, 1); shock(q, 0xffe0b0, 5, .5); flashAt(q, 0xffe0b0, 5, .4, 1.5); shakeT = .3; } });
   if (id === 'warcry') Object.assign(k, { dur: .75, hitAt: .55, hit: () => { pl.cryT = 8; pl.cryMul = .2 + .04 * r; const q = me();
     mons.forEach(o => { if (o.dead) return; const m2 = o.mesh.position; if (Math.hypot(m2.x - q.x, m2.z - q.z) < 6.5) o.stunT = Math.max(o.stunT || 0, o.boss ? .4 : 1.5); });
     shock(q, 0xff5030, 6.5, .5); shock(q, 0xffc0a0, 3.5, .3); ring(q, 0xff6040, 3); flashAt(q, 0xff5030, 7, .5, 2); embers(q, 0xff5030, 30, 2.5); shakeT = .45; num(q, '함성', '#ff8a6a'); } });
@@ -4589,7 +4614,7 @@ function mgSkill(k, sk, r, sy, p, face, dx, dz) {
     for (let i = 0; i < 10; i++) { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * 3.4, q = { x: c.x + Math.sin(a) * d, z: c.z + Math.cos(a) * d }; if (free(q.x, q.z, .1)) skyMeteor(q, .2 + i * .28, M, 1.9, i === 9 ? 1.5 : 1); } } }); }
   // 물(얼음)
   if (id === 'ispear') Object.assign(k, { dur: .5, hitAt: .55, hit: () => { const t0 = cast(0xbfe8ff), M = (1.7 + .2 * r) * sy * IK;
-    const sp = new T.Mesh(geo('ispr', () => new T.ConeGeometry(.12, 1.1, 6).rotateX(Math.PI / 2)), new T.MeshStandardMaterial({ color: 0xd8f2ff, emissive: 0x3a7ab0, roughness: .1, transparent: true, opacity: .9 }));
+    const sp = new T.Mesh(geo('ispr', () => new T.ConeGeometry(.2, 1.8, 6).rotateX(Math.PI / 2)), new T.MeshStandardMaterial({ color: 0x9fd8ff, emissive: 0x2a8ae0, roughness: .1, transparent: true, opacity: .9 }));
     mgProj(t0.x, t0.y - .3, t0.z, face, { col: 0x9fd8ff, sz: 1.2, spd: 32, len: 12, M, pierce: true, mesh: sp, onHit: h => { chill(h, 2); if (hasLp('frostcore')) freeze(h, 1); } }); snd('shot', .3); } });
   if (id === 'frost') { const M = (1.4 + .15 * r) * sy * IK; Object.assign(k, { dur: .8, hitAt: .45,
     tick: () => { const t0 = tip(); pfx('glow', { n: 4, p: t0, y: t0.y - .3, r: .1, v: { x: Math.sin(face) * 9, y: -1.2, z: Math.cos(face) * 9 }, spd: [.5, 2.5], drag: 1.2, life: [.35, .6], s: [.4, 1.6], c: [0xffffff, 0x8ac8ff], a: [.8, 0] }); },
@@ -5013,7 +5038,8 @@ function skTip(wt, sk) {
     <div class="cur">${sk.d(Math.max(1, r))}</div>${r && r < SK_MAX ? `<div class="nx">다음 단계: ${sk.d(r + 1)}</div>` : ''}${rq ? `<div class="rq">${rq}</div>` : ''}
     <div class="hint">${matchMedia('(pointer: coarse)').matches ? '탭: 1점 투자 · 길게 누르기: 설명 · − : 1점 빼기' : '클릭: 1점 투자 · − : 1점 빼기'}</div>`;
 }
-addEventListener('pointerdown', e => { const t = $('tip'); if (t && t.style.display === 'block' && !t.contains(e.target)) hideTip(); }, true);
+let skHold = 0; // 기술 버튼 꾹 누르는 중이면 다른 손가락(이동 등)이 눌러도 설명 유지
+addEventListener('pointerdown', e => { const t = $('tip'); if (t && t.style.display === 'block' && !t.contains(e.target) && !skHold) hideTip(); }, true);
 function showTip(html, el) {
   const t = $('tip'); t.innerHTML = html; t.style.display = 'block';
   const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
@@ -6067,19 +6093,19 @@ $('bPot').onclick = drinkPotion; $('bBag').onclick = () => togglePanel('bag'); $
 [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => { const b = $('bS' + i); let lt = 0, lp = false, armed = false, gh = null, over = null, sx = 0, sy = 0;
   const tip = () => { const wt = curWt(), id = slotsOf(wt)[i], sk = skDef(wt, id); if (sk) { showTip(skTip(wt, sk), b); const h = $('tip').querySelector('.hint'); if (h) h.remove(); } };
   const under = e => { const el = document.elementFromPoint(e.clientX, e.clientY), t = el && el.closest('#skg .sk'); return t && t !== b ? t : null; };
-  const endDrag = () => { armed = false; b.classList.remove('lift'); if (gh) { gh.remove(); gh = null; } if (over) { over.classList.remove('drop'); over = null; } };
+  const endDrag = () => { armed = false; skHold = 0; b.classList.remove('lift'); if (gh) { gh.remove(); gh = null; } if (over) { over.classList.remove('drop'); over = null; } };
   b.onclick = () => { if (lp) { lp = false; return; } useSkill(i); };
   b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !armed) tip(); });
   b.addEventListener('pointerleave', () => { if (!armed) { hideTip(); clearTimeout(lt); } });
   b.addEventListener('pointerdown', e => { lp = false; clearTimeout(lt); sx = e.clientX; sy = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (x) {}
-    lt = setTimeout(() => { lp = armed = true; b.classList.add('lift'); if (navigator.vibrate) navigator.vibrate(15); if (e.pointerType !== 'mouse') tip(); }, 420); });
+    lt = setTimeout(() => { lp = armed = true; skHold = 1; b.classList.add('lift'); if (navigator.vibrate) navigator.vibrate(15); if (e.pointerType !== 'mouse') tip(); }, 420); });
   b.addEventListener('pointermove', e => { if (!armed) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 14) clearTimeout(lt); return; }
-    if (!gh && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { hideTip(); gh = b.cloneNode(true); gh.removeAttribute('id'); gh.classList.add('skghost'); gh.style.width = b.offsetWidth + 'px'; gh.style.height = b.offsetHeight + 'px'; document.body.appendChild(gh); }
+    if (!gh && Math.hypot(e.clientX - sx, e.clientY - sy) > 26) { hideTip(); gh = b.cloneNode(true); gh.removeAttribute('id'); gh.classList.add('skghost'); gh.style.width = b.offsetWidth + 'px'; gh.style.height = b.offsetHeight + 'px'; document.body.appendChild(gh); }
     if (gh) { gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px'; const t = under(e); if (t !== over) { if (over) over.classList.remove('drop'); over = t; if (over) over.classList.add('drop'); } } });
   b.addEventListener('pointerup', e => { clearTimeout(lt); if (!armed) return; const t = gh && under(e), moved = !!gh; endDrag();
     if (t) { const j = +t.id.slice(2), wt = curWt(), s2 = slotsOf(wt); [s2[i], s2[j]] = [s2[j], s2[i]]; save(); if (navigator.vibrate) navigator.vibrate(10); msg(`${SLOTK[i]} ↔ ${SLOTK[j]} 자리를 바꿨습니다.`); }
-    else if (!moved && e.pointerType !== 'mouse') setTimeout(hideTip, 1800); });
-  b.addEventListener('pointercancel', () => { clearTimeout(lt); endDrag(); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
+    else if (!moved && e.pointerType !== 'mouse') hideTip(); });
+  b.addEventListener('pointercancel', () => { clearTimeout(lt); endDrag(); hideTip(); }); b.addEventListener('contextmenu', e => e.preventDefault()); });
 $('bAtk').onclick = attackBtn; $('bTown').onclick = recall;
 function recall() {
   if (state !== 'play') return;
