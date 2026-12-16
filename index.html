@@ -359,11 +359,11 @@ body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none}
 }
 @media (min-width:1600px) and (min-height:900px) and (pointer:fine){ /* PC 큰 화면: 고정 크기 UI가 너무 작던 것 */
  #hud,#top,#mini,#bSnd,#bChat,#chatw,#tgt,#log,#bossbar{zoom:1.3}
- #panel,#allyp,#qlist{zoom:1.25} #panel.two{height:min(640px,calc((100vh - 24px) / 1.25))}
+ #panel,#allyp,#qlist{zoom:1.25} #allyp .ap{max-height:calc(90vh / 1.25)} #panel.two{height:min(640px,calc((100vh - 24px) / 1.25))}
 }
 @media (min-width:2300px) and (min-height:1300px) and (pointer:fine){
  #hud,#top,#mini,#bSnd,#bChat,#chatw,#tgt,#log,#bossbar{zoom:1.6}
- #panel,#allyp,#qlist{zoom:1.5} #panel.two{height:min(640px,calc((100vh - 24px) / 1.5))}
+ #panel,#allyp,#qlist{zoom:1.5} #allyp .ap{max-height:calc(90vh / 1.5)} #panel.two{height:min(640px,calc((100vh - 24px) / 1.5))}
 }
 /* 일반 핸드폰을 세로로 들면: 가로로 돌리라는 안내만 */
 #rot{position:fixed;inset:0;z-index:50;display:none;place-items:center;text-align:center;background:#050403;color:var(--ink);font:20px var(--disp)}
@@ -6882,6 +6882,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Enter' && state === 'play') { e.preventDefault(); chatOpen(true); return; }
   if (e.repeat) return; const k = e.key.toLowerCase(); if (KEYBTN[k] && state === 'play' && !panelOpen) pressFx($(KEYBTN[k]));
   if (k === 'i' || k === 'ㅑ') togglePanel('bag');
+  else if (k === 'escape' && $('allyp').style.display === 'grid') allyPanel(false);
   else if (k === 'escape' && panelOpen) togglePanel();
   else if (k === '1') drinkPotion();
   else if (k === 'p' || k === 'ㅔ') allyPanel($('allyp').style.display !== 'grid');
@@ -7658,7 +7659,8 @@ function netLeave() {
    통로: Supabase Realtime broadcast 'co:<방 id>' (PC 주소 노출 없음). 메시지 { t, d } — hello/ok/xp/item/st/bye */
 const CO = { ch: null, role: null, g: null, rid: null, tmr: 0, log: [] }, CO_NAME = 'DIA와 같이', CO_JOIN = /[?&]co=join\b/.test(location.search);
 function coChan(rid, on) { coOff(); CO.rid = rid; CO.ch = NET.sb.channel('co:' + rid, { config: { broadcast: { self: false } } });
-  CO.ch.on('broadcast', { event: 'm' }, ({ payload }) => { try { on(payload || {}); } catch (e) { console.warn(e); } }).subscribe(st => { if (st === 'SUBSCRIBED' && CO.role === 'guest') coHello(); }); }
+  CO.ch.on('broadcast', { event: 'm' }, ({ payload }) => { try { on(payload || {}); } catch (e) { console.warn(e); } }).subscribe((st, err) => { if (st === 'SUBSCRIBED' && CO.role === 'guest') coHello();
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { const t = '같이 하기 통로 연결 실패' + (err && err.message ? ' — ' + err.message : ''); console.warn(t, err); if (CO.role === 'guest') coSt(t); else msg(t); } }); }
 function coSend(t, d) { if (CO.ch) try { CO.ch.send({ type: 'broadcast', event: 'm', payload: { t, d } }); } catch (e) {} }
 function coOff() { if (CO.ch && NET.sb) NET.sb.removeChannel(CO.ch); CO.ch = null; }
 /* 방장(폰) */
@@ -7763,7 +7765,7 @@ function lockLandscape() {
 }
 addEventListener('pointerdown', lockLandscape, { capture: true });
 /* 로그인·온라인 버튼: 어떤 기기든 전체 화면으로 (2026-12-16 사용자: "브라우저로 해도 로그인 누르면 전체화면") */
-function goFull() { if (document.fullscreenElement || document.webkitFullscreenElement) return; const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) Promise.resolve(rq.call(el, { navigationUI: 'hide' })).catch(() => {}); }
+function goFull() { if (document.fullscreenElement || document.webkitFullscreenElement) return; const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(() => { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); }).catch(() => {}); } /* PC: Esc 는 게임이 씀(창 닫기), 전체 화면은 Esc 길게 눌러야 풀림 (2026-12-16) */
 function loop(now) {
   requestAnimationFrame(loop);
   const GS = window.GSPD || 1, dt = Math.min(.05 * GS, (now - last) / 1000 * GS); last = now; frameDt = dt; // GSPD: 시험용 빨리 감기
