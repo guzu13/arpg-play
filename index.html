@@ -7457,7 +7457,7 @@ function toTitle() {
 }
 // 고른 캐릭터가 땅을 내리찍고 들어감
 function enterChar() { // 고르면 메인 화면을 다시 보이지 않고 바로 '불러오는 중'
-  if (titleBusy || !P) return; if (NET.on && !NET.room) return roomUI(); titleBusy = true; SAVE = slotKey(selSlot);
+  if (titleBusy || !P) return; goFull(); /* 이미 로그인돼 있어 입장 버튼을 안 거친 PC 브라우저도 시작하기에서 전체 화면 */ if (NET.on && !NET.room) return roomUI(); titleBusy = true; SAVE = slotKey(selSlot);
   const lo = document.createElement('div'); lo.id = 'loadov'; lo.innerHTML = `<div><b>${esc(P.nick || '순례자')}</b><span>불러오는 중…</span></div>`; document.body.appendChild(lo);
   csClose(); $('title').style.display = 'none';
   setTimeout(() => { titleBusy = false; pl.sk = null; start(P); }, 60);
