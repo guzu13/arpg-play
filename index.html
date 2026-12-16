@@ -5229,7 +5229,11 @@ function mgAim(root, X) { // 매 프레임: 지팡이 축 = 위 + 팔뚝 방향 
   const B = X.bones, W = X.mgS; if (!B || !B.RightHand || !B.RightForeArm || !W || !W.parent) return; root.updateMatrixWorld(true);
   B.RightForeArm.getWorldPosition(_gb); B.RightHand.getWorldPosition(_ga2); _gz2.subVectors(_ga2, _gb); if (_gz2.lengthSq() < 1e-10) return; _gz2.normalize();
   _gf.set(0, 0, 1).transformDirection(root.matrixWorld); _gf.y = 0; if (_gf.lengthSq() < 1e-6) _gf.set(0, 0, 1); _gf.normalize();
-  _gy.copy(_gu).addScaledVector(_gz2, .6).addScaledVector(_gf, .12).normalize();
+  /* 2026-12-16 사용자: "지팡이 집은 모습 디테일" — 손목이 아니라 손바닥 가운데를 쥐는 자리로, 자루는 주먹을 꿰뚫는 선(새끼 → 검지)에 위쪽을 섞어 세움 */
+  if (B.RightHandMiddle1 && B.RightHandIndex1 && B.RightHandPinky1) { B.RightHandMiddle1.getWorldPosition(_gc); _ga2.lerp(_gc, .55);
+    B.RightHandIndex1.getWorldPosition(_gx); B.RightHandPinky1.getWorldPosition(_gc); _gx.sub(_gc); if (_gx.dot(_gu) < 0) _gx.negate(); _gx.normalize();
+    _gy.copy(_gx).multiplyScalar(.55).add(_gu).addScaledVector(_gf, .08).normalize(); }
+  else _gy.copy(_gu).addScaledVector(_gz2, .6).addScaledVector(_gf, .12).normalize();
   _gx.crossVectors(_gy, _gf); if (_gx.lengthSq() < 1e-6) _gx.set(1, 0, 0); _gx.normalize(); _gz.crossVectors(_gx, _gy);
   _gs.setFromMatrixScale(W.parent.matrixWorld); const sc = _gs.x || 1;
   _gm.makeBasis(_gx, _gy, _gz).scale(_gs.set(sc, sc, sc)).setPosition(_ga2.addScaledVector(_gy, .17 * sc)); _gm.premultiply(W.parent.matrixWorld.clone().invert()); _gm.decompose(W.position, W.quaternion, W.scale);
