@@ -4163,7 +4163,7 @@ function spawnMonsters() {
 }
 function clearLevel() {
   mons.forEach(m => scene.remove(m.mesh)); projs.forEach(p => scene.remove(p.mesh)); drops.forEach(d => { scene.remove(d.mesh); d.el.remove(); }); fx.forEach(f => scene.remove(f.mesh)); nums.forEach(n => n.el.remove());
-  mons = []; projs = []; drops = []; fx = []; nums = []; riseSpots = []; boneTraps = [];
+  mrClear(); mons = []; projs = []; drops = []; fx = []; nums = []; riseSpots = []; boneTraps = [];
   const tf = tfx; tfx = []; tf.forEach(endTfx); vfxClear(); parts.forEach(q => scene.remove(q.m)); parts = [];
 }
 let zoneLoading = false;
@@ -4544,7 +4544,7 @@ const FL = [0, 1, 2].map(() => { const l = new T.PointLight(0xffe0a0, 0, 14, 2);
 function flashAt(p, color, inten = 4, dur = .35, y = 2) { const f = FL[flI++ % FL.length]; f.l.color.setHex(color); f.l.position.set(p.x, y, p.z); f.t = 0; f.d = dur; f.i = inten; }
 // 더하기 빛 재질은 색을 진하게 (고리·회오리·얼음 등 직접 만든 효과도 원소 색이 보이게)
 const vivObj = o => o.traverse(x => { const m = x.material; if (!m || m._viv || m.blending !== T.AdditiveBlending || !m.color) return; m._viv = 1; m.color.setHex(vivid(m.color.getHex())); });
-function addTfx(obj, dur, upd, end) { if (obj) { vivObj(obj); scene.add(obj); } tfx.push({ obj, t: 0, dur, upd, end, vis: VR ? 1 : 0, cov: VD || VCOV ? 1 : 0 }); }
+function addTfx(obj, dur, upd, end) { if (obj) { vivObj(obj); scene.add(obj); } tfx.push({ obj, t: 0, dur, upd, end, vis: VR ? 1 : 0, cov: VD || VCOV ? 1 : 0 }); if (obj) mrReg(obj); }
 function endTfx(f) { if (f.obj) { scene.remove(f.obj); f.obj.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } if (f.end) f.end(); }
 function canvasTex(draw, s = 256) { const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s); return new T.CanvasTexture(c); }
 let crackSet = null, runeTex = null;
@@ -7940,6 +7940,71 @@ var VR = 0, VD = 0, VCOV = 0, VQ = []; const VXF = {}, VXNO = { no: 1 };
 const vxOn = () => !VR && !VCOV && CO.ch && (CO.play || (CO.role === 'host' && PARTY.some(q => q.play && !q.apart))) && (state === 'play' || state === 'dead') && !zoneLoading;
 function vxIn(e, fn) { const sv = VR, sc = VCOV; if (e.vis) VR = 1; if (e.cov) VCOV = 1; try { return fn(); } finally { VR = sv; VCOV = sc; } }
 function vxFree(fn) { const sc = VCOV, sd = VD; VCOV = 0; VD = 0; try { return fn(); } finally { VCOV = sc; VD = sd; } }
+/* ===== 스킬이 직접 만든 3D 물체·몸에 붙은 효과·소환수도 그대로 (2026-12-17 사용자: "다 넘어가게") =====
+   addTfx 로 만든 물체(기록된 기본 효과 밖에서 만든 것)를 모양(뼈대 없는 메시·재질) 한 번 + 매 0.16초 위치·회전·크기·투명도로 보냄. 받는 쪽은 부드럽게 따라 그림.
+   내 몸(pl.mesh)에 새로 붙은 빛 효과(오라·보호막 등)는 받는 쪽 내 몸에 붙임. 소환수는 같은 모양 인형으로 */
+var MRID = 0; const MRS = [], MRR = {}, MRGS = new Set(), MRGR = {}, MRGOK = {}, MNP = {};
+const mr2 = v => Math.round(v * 100) / 100, mr3 = v => Math.round(v * 1000) / 1000;
+function mrReg(o, par) { if (VR || VD || VCOV || !o || o.userData.mr || !vxOn()) return; o.userData.mr = ++MRID; MRS.push({ id: MRID, o, par: par || 0, sent: 0, last: '', gv: {} }); }
+const MRTX = new WeakMap(); function mrTexName(t) { if (!t) return 0; if (MRTX.has(t)) return MRTX.get(t); let n = 0; for (const k in VT) if (VT[k] === t) { n = k; break; } MRTX.set(t, n); return n; }
+function mrMat(m) { if (!m) return 0; const o = { t: m.type, tr: m.transparent ? 1 : 0, o: mr2(m.opacity), b: m.blending, s: m.side, dw: m.depthWrite ? 1 : 0, dt: m.depthTest ? 1 : 0 };
+  if (m.color) o.c = m.color.getHex(); if (m.emissive) { o.e = m.emissive.getHex(); o.ei = mr2(m.emissiveIntensity); } if (m.map) o.m = mrTexName(m.map); if (m.vertexColors) o.vc = 1;
+  if (m.roughness != null) o.ro = mr2(m.roughness); if (m.metalness != null) o.me = mr2(m.metalness); if (m.size != null) { o.sz = mr2(m.size); o.sa = m.sizeAttenuation ? 1 : 0; } if (m.wireframe) o.w = 1; if (m.flatShading) o.fs = 1; return o; }
+function mrGeo(g, out) { if (!g) return 0; const id = g.uuid.slice(0, 13); if (out[id]) return id; /* 모양은 만들 때마다 같이 보냄(나중에 들어온 사람도 그릴 수 있게) */ const P = g.parameters, pos = g.attributes && g.attributes.position; if (!pos || pos.count > 4000) return 0;
+  let ok = MRGOK[id]; if (ok == null && P && T[g.type]) { try { const t = new T[g.type](...Object.values(P)), a = t.attributes.position, b = pos; ok = a.count === b.count && [0, 1, 2, b.count * 3 - 1, (b.count >> 1) * 3].every(i => Math.abs(a.array[i] - b.array[i]) < 1e-3); t.dispose(); } catch (e) { ok = false; } MRGOK[id] = ok; }
+  if (ok) out[id] = { t: g.type, p: Object.values(P) }; else { const A = {}; ['position', 'uv', 'color'].forEach(k => { const at = g.attributes[k]; if (at) A[k] = [at.itemSize, Array.from(at.array, mr3)]; }); out[id] = { a: A, i: g.index ? Array.from(g.index.array) : 0 }; }
+  return id; }
+function mrSpec(o, G) { const N = []; o.traverse(n => N.push(n)); return N.map(n => { const pi = N.indexOf(n.parent), t = n.isSprite ? 'S' : n.isPoints ? 'P' : n.isLineSegments ? 'LS' : n.isLine ? 'L' : n.isMesh && !n.isSkinnedMesh ? 'M' : n.isPointLight ? 'PL' : 'G';
+    const r = [pi, t]; if (t === 'PL') r.push(0, { c: n.color.getHex(), d: n.distance, dc: n.decay }); else if (t !== 'G') r.push(mrGeo(n.geometry, G), Array.isArray(n.material) ? mrMat(n.material[0]) : mrMat(n.material)); if (n.renderOrder) r.push(n.renderOrder); return r; }); }
+function mrState(o) { const A = []; o.traverse(n => { const p = n.position, q = n.rotation, c = n.scale, m = n.isPointLight ? null : Array.isArray(n.material) ? n.material[0] : n.material;
+    A.push(mr2(p.x), mr2(p.y), mr2(p.z), mr2(q.x), mr2(q.y), mr2(q.z), mr3(c.x), mr3(c.y), mr3(c.z), n.visible ? 1 : 0, n.isPointLight ? mr2(n.intensity) : m ? mr2(m.opacity) : 1, m && m.color ? m.color.getHex() : 0, m && m.isSpriteMaterial ? mr2(m.rotation) : m && m.emissive ? mr2(m.emissiveIntensity) : 0); }); return A; }
+function mrFx(c) { if (c.userData.mrBase) return false; let ok = false, bad = false; c.traverse(o => { if (o.isSkinnedMesh || o.isBone) bad = true; const m = o.material; if (m && !Array.isArray(m) && (m.blending === T.AdditiveBlending || m.transparent)) ok = true; }); return ok && !bad; }
+function vxPack() { try { return vxPack0(); } catch (e) { console.warn(e); VQ.length = 0; MRS.length = 0; return undefined; } } /* 효과 때문에 위치 메시지가 끊기면 안 됨 */
+function vxPack0() { if (!vxOn()) { VQ.length = 0; return undefined; } const X = {}, G = {}; let any = 0; if (VQ.length) { X.L = VQ.splice(0, 150); any = 1; }
+  if (pl && pl.mesh) { if (pl.mesh.userData.mrB !== 1) { pl.mesh.userData.mrB = 1; pl.mesh.children.forEach(c => c.userData.mrBase = 1); } else pl.mesh.children.forEach(c => { if (!c.userData.mr && mrFx(c)) mrReg(c, 1); }); }
+  const mk = [], st = {}, dy = {}, rm = [];
+  for (let i = MRS.length - 1; i >= 0; i--) { const r = MRS[i], o = r.o; if (r.bad) continue; try { if (!o.parent || (r.par && o.parent !== pl.mesh)) { rm.push(r.id); MRS.splice(i, 1); continue; }
+    let n = 0; o.traverse(() => n++); if (!r.sent || n !== r.n) { r.n = n; r.sent = 1; r.last = ''; mk.push([r.id, r.par, mrSpec(o, G)]); }
+    const a = mrState(o), j = a.join(','); if (j !== r.last) { r.last = j; st[r.id] = a; }
+    let k = 0; o.traverse(nd => { const g = nd.geometry, p = g && g.attributes && g.attributes.position; if (p && p.count <= 300 && p.version > 0 && r.gv[k] !== p.version) { if (r.gv[k] != null) { (dy[r.id] = dy[r.id] || {})[k] = [Array.from(p.array, mr2), g.attributes.color ? Array.from(g.attributes.color.array, mr2) : 0, g.drawRange.count]; } r.gv[k] = p.version; } k++; }); } catch (e) { r.bad = 1; console.warn(e); } }
+  const mn = (typeof mins !== 'undefined' ? mins : []).filter(m => !m.dead).map(m => { const p = m.mesh.position; m.mid = m.mid || ++MRID; return [m.mid, m.kind, Math.round(p.x * 10), Math.round(p.z * 10), Math.round(m.mesh.rotation.y * 100), m.moving ? 1 : 0, m.act > 0 ? 1 : 0, Math.round(p.y * 100)]; });
+  if (mk.length) { X.mk = mk; X.g = G; any = 1; } if (Object.keys(st).length) { X.st = st; any = 1; } if (Object.keys(dy).length) { X.dy = dy; any = 1; } if (rm.length) { X.rm = rm; any = 1; } if (mn.length || MNP.sent) { X.mn = mn; MNP.sent = mn.length; any = 1; }
+  return any ? X : undefined; }
+function mrMkMat(d) { if (!d) return new T.MeshBasicMaterial({ visible: false }); const C = !/Shader/.test(d.t) && T[d.t] || T.MeshBasicMaterial, m = new C();
+  if (d.c != null && m.color) m.color.setHex(d.c); if (d.e != null && m.emissive) { m.emissive.setHex(d.e); m.emissiveIntensity = d.ei; } if (d.m) m.map = vtex(d.m); if (d.vc) m.vertexColors = true;
+  m.transparent = !!d.tr; m.opacity = d.o; m.blending = d.b; m.side = d.s; m.depthWrite = !!d.dw; m.depthTest = !!d.dt; if (d.ro != null && 'roughness' in m) m.roughness = d.ro; if (d.me != null && 'metalness' in m) m.metalness = d.me;
+  if (d.sz != null && 'size' in m) { m.size = d.sz; m.sizeAttenuation = !!d.sa; } if (d.w) m.wireframe = true; if (d.fs) m.flatShading = true; m.needsUpdate = true; return m; }
+function mrMkGeo(u, id, G) { const k = u + id; if (MRGR[k]) return MRGR[k]; const d = G && G[id]; if (!d) return null; let g;
+  try { if (d.t) g = new T[d.t](...d.p); else { g = new T.BufferGeometry(); for (const n in d.a) g.setAttribute(n, new T.BufferAttribute(new Float32Array(d.a[n][1]), d.a[n][0])); if (d.i) g.setIndex(d.i); g.computeVertexNormals(); } } catch (e) { return null; }
+  return MRGR[k] = g; }
+function mrApply(u, X) { if (u === (NET.user && NET.user.id) || !pl || zoneLoading || (state !== 'play' && state !== 'dead')) return; if (CO.play && (!CO.w || CO.wReady !== CO.w.v)) return;
+  const q = PARTY.find(q => q.uid === u), body = q && q.ent;
+  (X.mk || []).forEach(([id, par, spec]) => { const key = u + ':' + id, old = MRR[key]; if (old && old.o.parent) old.o.parent.remove(old.o); const N = [];
+    spec.forEach(([pi, t, gid, md, ro]) => { let n; if (t === 'PL') { n = new T.PointLight(md.c, 0, md.d, md.dc); } else if (t === 'G') n = new T.Group(); else { const g = mrMkGeo(u, gid, X.g) || new T.BufferGeometry(), m = mrMkMat(md);
+        n = t === 'S' ? new T.Sprite(m) : t === 'P' ? new T.Points(g, m) : t === 'LS' ? new T.LineSegments(g, m) : t === 'L' ? new T.Line(g, m) : new T.Mesh(g, m); if (t === 'S') n.geometry; }
+      if (ro) n.renderOrder = ro; n.frustumCulled = false; if (pi >= 0 && N[pi]) N[pi].add(n); N.push(n); });
+    const o = N[0]; if (!o) return; if (par) { if (!body) return; body.mesh.add(o); } else scene.add(o); MRR[key] = { o, N, T: null, born: 1 }; });
+  for (const id in X.st || {}) { const r = MRR[u + ':' + id]; if (!r) continue; r.T = X.st[id]; if (r.born) { r.born = 0; mrSet(r, 1); } }
+  for (const id in X.dy || {}) { const r = MRR[u + ':' + id]; if (!r) continue; for (const k in X.dy[id]) { const n = r.N[k], [pa, ca, dc] = X.dy[id][k], g = n && n.geometry; if (!g || !g.attributes.position) continue;
+      if (g.attributes.position.array.length !== pa.length) { g.setAttribute('position', new T.BufferAttribute(new Float32Array(pa), 3)); } else { g.attributes.position.array.set(pa); g.attributes.position.needsUpdate = true; }
+      if (ca && g.attributes.color && g.attributes.color.array.length === ca.length) { g.attributes.color.array.set(ca); g.attributes.color.needsUpdate = true; } if (dc != null && dc !== Infinity) g.setDrawRange(0, dc); } }
+  (X.rm || []).forEach(id => { const k = u + ':' + id, r = MRR[k]; if (r) { if (r.o.parent) r.o.parent.remove(r.o); r.N.forEach(n => n.material && n.material.dispose && n.material.dispose()); delete MRR[k]; } });
+  if (X.mn) mnApply(u, X.mn); }
+function mrSet(r, k) { const A = r.T; if (!A) return; r.N.forEach((n, i) => { const b = i * 13; if (b + 12 >= A.length) return; const L = (a, v) => a + (v - a) * k, ang = (a, v) => { let d = v - a; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; return a + d * k; };
+    n.position.set(L(n.position.x, A[b]), L(n.position.y, A[b + 1]), L(n.position.z, A[b + 2])); n.rotation.set(ang(n.rotation.x, A[b + 3]), ang(n.rotation.y, A[b + 4]), ang(n.rotation.z, A[b + 5])); n.scale.set(L(n.scale.x, A[b + 6]), L(n.scale.y, A[b + 7]), L(n.scale.z, A[b + 8]));
+    n.visible = !!A[b + 9]; if (n.isPointLight) n.intensity = A[b + 10]; else { const m = n.material; if (m) { m.opacity = L(m.opacity, A[b + 10]); if (m.color && k === 1 || m.color && A[b + 11] !== m.color.getHex()) m.color.setHex(A[b + 11]); if (m.isSpriteMaterial) m.rotation = A[b + 12]; else if (m.emissive) m.emissiveIntensity = A[b + 12]; } } }); }
+function mrTick(dt) { const k = Math.min(1, dt * 14); for (const key in MRR) { const r = MRR[key]; if (!r.o.parent) { delete MRR[key]; continue; } mrSet(r, k); } for (const key in MNP) { const m = MNP[key]; if (!m || !m.mesh) continue; mnMove(m, dt); } }
+function mnApply(u, L) { const seen = new Set(); L.forEach(([id, kind, x, z, ry, mv, a, y]) => { const key = u + ':' + id; seen.add(key); let m = MNP[key];
+    if (!m) { const K = MINK[kind]; if (!K) return; const mesh = K.mk(); mesh.scale.multiplyScalar(K.sc); mesh.position.set(x / 10, 0, z / 10); scene.add(mesh); (mesh.userData.mats || []).forEach(q => { if (q.userData.noTint) return; if (q.color) q.color.multiply(new T.Color(K.tint)); if (q.emissive) q.emissive.setHex(0x1a4a26); });
+      m = MNP[key] = { kind, K, wt: K.wt, combo: 0, mesh, r: K.r, act: 0, moving: false, vNow: 0, walkT: 0, hitT: 0, minion: 1, u }; }
+    m.tx = x / 10; m.tz = z / 10; m.ty = (y || 0) / 100; m.ry = ry / 100; m.mv = mv; if (a && !(m.act > 0)) m.act = .01; });
+  for (const key in MNP) { const m = MNP[key]; if (key.startsWith(u + ':') && m && m.mesh && !seen.has(key)) { scene.remove(m.mesh); burst(m.mesh.position, 0xd8e8d0, 8, { rock: 1, spd: 3, up: 3, y: .8, life: .6, sz: .6 }); delete MNP[key]; } } }
+function mnMove(m, dt) { const p = m.mesh.position; if (m.tx == null) return; const dx = m.tx - p.x, dz = m.tz - p.z, d = Math.hypot(dx, dz);
+  if (d > 6) { p.x = m.tx; p.z = m.tz; } else if (d > .04) { const st = Math.min(d, Math.max(3, d * 8) * dt); p.x += dx / d * st; p.z += dz / d * st; } p.y += ((m.ty || 0) - p.y) * Math.min(1, dt * 10);
+  m.moving = !!m.mv || d > .3; m.vNow = m.K.spd; if (m.act > 0) { m.act += dt / .5; if (m.act >= 1) m.act = 0; } if (!m.moving && m.ry != null) m.mesh.rotation.y = m.ry; else if (d > .05) m.mesh.rotation.y = Math.atan2(dx, dz);
+  try { animate(m, dt); } catch (e) {} }
+function mrClear() { for (const k in MRR) { const r = MRR[k]; if (r.o.parent) r.o.parent.remove(r.o); delete MRR[k]; } for (const k in MNP) { const m = MNP[k]; if (m && m.mesh) scene.remove(m.mesh); delete MNP[k]; }
+  for (const k in MRGR) { try { MRGR[k].dispose(); } catch (e) {} delete MRGR[k]; } MRS.length = 0; MRGS.clear(); }
 function vxTake() { return VQ.length ? VQ.splice(0, 150) : undefined; }
 function vxEnc(a, d) { const NO = d ? undefined : { U: 1 };
   if (a === undefined) return NO; if (a === null || typeof a === 'string' || typeof a === 'boolean') return a; if (typeof a === 'number') return Number.isInteger(a) ? a : Math.round(a * 100) / 100; if (typeof a !== 'object') return NO;
@@ -7956,7 +8021,7 @@ function vxDec(x) { if (x === null || typeof x !== 'object') return x; if (Array
 function vxWrap(n, f) { VXF[n] = f; return function () { if (VD || !vxOn()) return f.apply(this, arguments); const a = Array.from(arguments);
   if (VQ.length < 150) try { VQ.push([n, a.map(x => vxEnc(x, 0))]); } catch (e) {}
   const p0 = projs.length; VD++; try { return f.apply(this, a); } finally { VD--; for (let i = p0; i < projs.length; i++) projs[i].cov = 1; } }; }
-function vxPlay(u, L) { if (!Array.isArray(L) || !pl || zoneLoading || (state !== 'play' && state !== 'dead') || u === (NET.user && NET.user.id)) return;
+function vxPlay(u, X) { const L = Array.isArray(X) ? X : X && X.L; if (X && !Array.isArray(X)) try { mrApply(u, X); } catch (e) { console.warn(e); } if (!Array.isArray(L) || !pl || zoneLoading || (state !== 'play' && state !== 'dead') || u === (NET.user && NET.user.id)) return;
   const q = PARTY.find(q => q.uid === u), body = q && q.ent, sh = shakeT, hs = hitStop; VR++;
   try { L.forEach(it => { if (!Array.isArray(it) || !Array.isArray(it[1])) return; const f = VXF[it[0]]; if (!f) return; const A = it[1].map(vxDec); if (A.includes(VXNO)) return; const p0 = projs.length;
       try { if (it[0] === 'castFx') { if (!body) return; const s = pl; pl = body; try { f.apply(null, A); } finally { pl = s; } } else f.apply(null, A); } catch (e) {}
@@ -7984,9 +8049,9 @@ function coTick(dt) { /* 방장: 위치 보내기 · 친구: 내 위치 보내�
     const a = [], M = []; mons.forEach(m => { if (m.dead || m.clone || !MON[m.type]) return; if (m.nid == null || m.nsent !== CO.wv) a.push(monSpec(m)); const p = m.mesh.position; M.push([m.nid, Math.round(p.x * 10), Math.round(p.z * 10), Math.round(m.hp), m.act > 0 ? 1 : 0, Math.round(m.mesh.rotation.y * 100)]); });
     const B = [], b = (k, e, mx, hp, c) => { const p = e.mesh.position; B.push([k, Math.round(p.x * 10), Math.round(p.z * 10), Math.round(e.mesh.rotation.y * 100), e.moving ? 1 : 0, e.act > 0 ? 1 : 0, c | 0, Math.round(hp / (mx || 1) * 100)]); };
     b(NET.user && NET.user.id, pl, P.s.maxHp, state === 'dead' ? 0 : pl.hp, pl.combo); PARTY.forEach(q => q.ent && b(q.uid, q.ent, q.ent.maxHp, q.ent.down > 0 ? 0 : q.ent.hp, q.ent.combo)); if (ally && allyOn()) b('a', ally, ally.maxHp, ally.down > 0 ? 0 : ally.hp, ally.combo);
-    const R = P.run; coSend('s', { u: NET.user && NET.user.id, x: vxTake(), v: CO.wv, a, m: M, b: B, rf: R && R.rift ? [R.rift, R.z, R.kc | 0, R.need | 0, Math.ceil(R.tT), R.done ? 1 : 0, R.fail ? 1 : 0, Math.ceil(R.outT || 0), R.gk ? 1 : 0, R.z === 3 && mons.some(o => o.riftBoss && !o.dead) ? mons.filter(o => o.seal && !o.dead).length : -1] : null });
+    const R = P.run; coSend('s', { u: NET.user && NET.user.id, x: vxPack(), v: CO.wv, a, m: M, b: B, rf: R && R.rift ? [R.rift, R.z, R.kc | 0, R.need | 0, Math.ceil(R.tT), R.done ? 1 : 0, R.fail ? 1 : 0, Math.ceil(R.outT || 0), R.gk ? 1 : 0, R.z === 3 && mons.some(o => o.riftBoss && !o.dead) ? mons.filter(o => o.seal && !o.dead).length : -1] : null });
   } else if (CO.play && pl && state !== 'title') { const p = pl.mesh.position;
-    coSend('p', { fx: vxTake(), v: CO.w && CO.w.v, u: NET.user && NET.user.id, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +pl.mesh.rotation.y.toFixed(2), m: pl.moving ? 1 : 0, a: pl.act > 0 ? 1 : 0, c: pl.combo | 0, h: state === 'dead' ? 0 : Math.round(pl.hp / P.s.maxHp * 100) });
+    coSend('p', { fx: vxPack(), v: CO.w && CO.w.v, u: NET.user && NET.user.id, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +pl.mesh.rotation.y.toFixed(2), m: pl.moving ? 1 : 0, a: pl.act > 0 ? 1 : 0, c: pl.combo | 0, h: state === 'dead' ? 0 : Math.round(pl.hp / P.s.maxHp * 100) });
     if (Date.now() - CO.seen > 25000) { coPlayEnd(); msg('방장과 연결이 끊겨 혼자 하기로 돌아왔습니다.'); }
   } else if (CO.apart && Date.now() - CO.seen > 25000) { coPlayEnd(true); msg('방장과 연결이 끊겨 파티를 나왔습니다.'); }
 }
@@ -8157,7 +8222,7 @@ function loop(now) {
   else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); csTick(dt); }
   else if (state === 'dead') animate(pl, dt);
   if (state !== 'play') PARTY.forEach(q => q.ent && (state === 'title' ? memDrop(q) : asPM(q, () => { allyLabel(dt); animate(ally, dt); })));
-  partyHud(dt); bodySweep(dt); if (CO.ch) coTick(dt);
+  partyHud(dt); bodySweep(dt); if (CO.ch) { coTick(dt); try { mrTick(dt); } catch (e) { console.warn(e); } }
   if (state !== 'play' && ally) { if (state === 'title') allyRemove(); else { allyLabel(dt); animate(ally, dt); } }
   updateFx(dt); dollTick(dt);
   const p = pl.mesh.position;
