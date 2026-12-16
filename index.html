@@ -6410,7 +6410,7 @@ function allySay(text, dur = 4, id) {
 function allyTalk(ev, force) {
   if (PM) return; /* 파티 플레이어는 정해진 대사 없음 (말은 그 사람·DIA 가 직접) */
   if (!ally || ally.down > 0 && ev !== 'down') return; const C = allyP(), L = C.L[ev]; if (!L || !L.length) return;
-  const now = performance.now() / 1000; if (!force && ally.lastT && now - ally.lastT < 6) return; ally.lastT = now; ally.chatT = C.chat * rnd(.7, 1.3); allySay(pick(L));
+  const now = performance.now() / 1000; if (!force && ally.lastT && now - ally.lastT < 6) return; ally.lastT = now; ally.chatT = C.chat * rnd(.7, 1.3); const R = ally.recent || (ally.recent = []), L2 = L.filter(x => !R.includes(x)), x = pick(L2.length ? L2 : L); R.push(x); if (R.length > Math.min(8, L.length - 1)) R.shift(); allySay(x); /* 같은 말 되풀이 막기 */
 }
 function chatPush(who, text, k, id) { if (k === 'a' && !id) id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); chatLog.push({ who, text, k, id, t: performance.now() }); if (chatLog.length > 30) chatLog.shift(); chatDraw(); if (k !== 'sys') chatKeep(who, text, k, id); }
 // 동료 대화를 폰에 모아 둠 (2026-12-16): 아티팩트·GitHub 판은 서버가 없어 기록이 안 남았음 → [📋 기록 복사]로 DIA 에 붙여 넣어 분석
@@ -6613,6 +6613,7 @@ function chatLocal(text, silent, replyOnly) {
 function monTarget(m) {
   if (mins.length && !m.boss && !m.d.ranged) { if (m.tauntT > 0 && m.tauntBy && !m.tauntBy.dead) return m.tauntBy; let b = null, bd = 1e9; for (const n of mins) { if (n.riseT > 0) continue; const d = dist(m, n); if (d < bd) { bd = d; b = n; } } if (b && bd < 2.6 && bd < dist(m, pl) * .8) return b; }
   if (ally && ally.down <= 0 && !m.boss && m.tauntA > performance.now() / 1000) return ally; // 강태호 '집합!'
+  { const nw = performance.now() / 1000; let b = null, bd = 7; [ally].concat(PARTY.map(q => q.ent)).forEach(e => { if (e && e.down <= 0 && e.tankT > nw) { const d = dist(m, e); if (d < bd) { bd = d; b = e; } } }); if (b) return b; } /* 몸빵 시킨 쪽으로 몰림 */
   if (PARTY.length && !m.boss) { let b = null, bd = dist(m, pl) * .75; PARTY.forEach(q => { const e = q.ent; if (e && e.down <= 0) { const d = dist(m, e); if (d < bd) { bd = d; b = e; } } }); if (b && !(ally && ally.down <= 0 && dist(m, ally) < bd)) return b; }
   if (!ally || ally.down > 0 || m.boss) return pl;
   const da = dist(m, ally), dp = dist(m, pl); if (m.lastBy === 'ally' && da < dp * 1.4) return ally; return da < dp * .75 ? ally : pl;
@@ -7745,7 +7746,19 @@ function partyPanel(show) {
 }
 let chatTo = 'ally';
 function chatTab(t) { chatTo = t; document.querySelectorAll('#chtab button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.body.classList.toggle('chpt', t === 'party'); $('chatq').placeholder = t === 'party' ? '파티에게 말하기' : '동료에게 말하기'; }
-function partyChat(text) { chatPush(P.nick || '나', text, 'me'); if (!CO.ch) return chatPush('알림', '파티가 없습니다.', 'sys'); coSend('chat', { uid: NET.user && NET.user.id, from: P.nick, text, z: zoneName(P.floor, P.run), lvl: P.lvl, hist: chatLog.slice(-7, -1).map(c => c.who + ': ' + c.text) }); }
+/* 2026-12-17 사용자: "너희들은 몸빵을 해" 에 dia 가 "전투 준비 완료!" — 명령을 실제로 몸에 적용하고, 무엇을 시켰는지·dia 상태를 DIA 에 같이 보냄 */
+const ORD = [['tank', /몸빵|탱커|탱킹|탱 ?해|막아|어그로|앞에서 ?싸|앞장서 ?싸/, '앞에서 적을 막아 줘(몸빵)'], ['retreat', /후퇴|도망|빠져|물러|튀어/, '뒤로 빠져'], ['wait', /기다|멈춰|대기|가만|서 ?있/, '그 자리에서 기다려'],
+  ['follow', /따라|붙어|이리 ?와|모여/, '나를 따라와'], ['attack', /공격|돌격|잡아|싸워|때려|죽여|쳐/, '적을 공격해']];
+function ordOf(text) { const o = ORD.find(([, re]) => re.test(text)); return o ? { k: o[0], d: o[2] } : null; }
+function ordApply(k) { const a = ally; if (!a) return; a.path = null; if (k === 'tank') { a.cmd = 'auto'; a.rt = 0; a.tankT = performance.now() / 1000 + 25; } else if (k === 'attack') { a.cmd = 'auto'; a.rt = 0; } else if (k === 'retreat') { a.cmd = 'retreat'; a.cmdT = 5; a.tgt = null; a.tankT = 0; } else { a.cmd = k; if (k !== 'follow') a.tankT = 0; } }
+const ALL_RE = /너희|너네|니들|다들|모두|전부|얘들아|둘 ?다|애들아/;
+function partyChat(text) { chatPush(P.nick || '나', text, 'me'); if (!CO.ch) return chatPush('알림', '파티가 없습니다.', 'sys');
+  const o = ordOf(text), all = ALL_RE.test(text), named = PARTY.filter(q => q.nick && text.includes(q.nick) || /디아|dia/i.test(text) && /^dia$/i.test(q.nick)), toAl = !all && !named.length && ally && allyName() && text.includes(allyName()), to = toAl ? [] : named.length && !all ? named : PARTY; /* 한결만 부르면 dia 에겐 남의 말 */
+  if (o) { to.forEach(q => q.ent && asPM(q, () => ordApply(o.k)));
+    if (ally && (all || allyName() && text.includes(allyName()))) { if (o.k === 'tank') { ordApply('tank'); setTimeout(() => allySay(pick({ brave: ['맡겨! 앞은 내가 막는다!', '다 덤벼! 내가 받아 준다!'], guard: ['앞은 제가 막겠습니다.', '방패는 제 몫입니다.'], joker: ['몸빵이요? 내 몸값 비싼데~ 알았어!', '맞는 건 자신 있지~'], hunter: ['앞에 선다.', '막는다.'] }[allyPerKey()] || ['알았어!']), 4), 500); } else chatLocal(text); } }
+  const mem = {}; PARTY.forEach(q => { const e = q.ent; if (e) mem[q.uid] = { hp: Math.round(e.hp / e.maxHp * 100), cmd: e.tankT > performance.now() / 1000 ? 'tank' : e.cmd, to: toAl ? false : !o || to.includes(q) }; });
+  coSend('chat', { uid: NET.user && NET.user.id, from: P.nick, text, z: zoneName(P.floor, P.run), lvl: P.lvl, hist: chatLog.slice(-7, -1).map(c => c.who + ': ' + c.text),
+    ctx: { hp: pl ? Math.round(pl.hp / P.s.maxHp * 100) : 100, near: mons.filter(m => !m.dead && dist(m, pl) < 9).length, boss: mons.some(m => m.boss && !m.dead && m.aggro), order: o ? o.d : '', all, toName: toAl ? allyName() : '', party: [P.nick + '(주인공)'].concat(PARTY.map(q => q.nick), ally ? [allyName() + '(동료 NPC)'] : []).join(', '), mem } }); }
 function memGone(uid, why) { const i = PARTY.findIndex(q => q.uid === uid); if (i < 0) return; const q = PARTY[i]; memDrop(q); PARTY.splice(i, 1); partySync(); msg(`<span class="pn">${esc(q.nick)}</span> ${why}`); }
 
 const CO = { ch: null, role: null, rid: null, tmr: 0, log: [], seen: 0 }, CO_NAME = 'DIA와 같이', CO_JOIN = /[?&]co=join\b/.test(location.search);
@@ -7821,7 +7834,8 @@ function coGuestMsg(m) {
 }
 /* DIA 서버 주소(/arpg/)로 연 DIA 창: 파티 대화에 진짜 DIA 가 답함 */
 function coAnswer(d) {
-  const ctx = { map: d.z || CO.z || '', lvl: d.lvl || P.lvl, hist: (d.hist || []).slice(-6) };
+  const x = d.ctx || {}, mine = (x.mem || {})[NET.user && NET.user.id] || {};
+  const ctx = { map: d.z || CO.z || '', lvl: d.lvl || P.lvl, hist: (d.hist || []).slice(-6), hp: x.hp, ahp: mine.hp, near: x.near, boss: x.boss, order: mine.to === false ? '' : x.order || '', oall: !!x.all, ocmd: mine.cmd || '', party: x.party || '', toOther: mine.to === false, toName: x.toName || '' };
   fetch('/api/game/ally', { method: 'POST', headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ name: P.nick || 'DIA', per: 'dia', msg: String(d.text).slice(0, 120), who: d.from, ctx }) })
     .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { if (j.say) { coSend('chat', { uid: NET.user.id, from: P.nick, text: j.say }); coLog(`${esc(P.nick)}: ${esc(j.say)}`); } }).catch(() => {});
 }
