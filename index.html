@@ -2368,7 +2368,7 @@ const ACTS = [
   { n: '매연의 공업도시', th: [0x5e5650, 0x48423c], mons: ['miner', 'rat', 'doll', 'overseer', 'golem'], lt: { fog: 0x0e0c0a, amb: 0x6e6862, hemi: 0xb0a898, torch: 0xffb060 }, maps: [
     /* 2026-12-16 사용자: "2막은 오픈필드 — 동네동네 웨이포인트, 가끔 던전". k:'field' = 들판 동네(역 시계탑), nw = 지나가는 던전(웨이포인트 없음) */
     { n: '석탄 마을', k: 'field' }, { n: '버려진 갱도', nw: 1 }, { n: '매연 거리', k: 'field' }, { n: '운하 부두', k: 'field' }, { n: '방직 공장 지대', k: 'field' }, { n: '공장 지하', nw: 1 }, { n: '증기 기관 단지', k: 'field' },
-    { n: '강철 용광로', boss: { id: 'b2', t: 'brute', n: '강철 공장장', hp: 18, dm: 2, sc: 1.6, e: 0x3a2800 } }] },
+    { n: '강철 용광로', boss: { id: 'b2', t: 'brute', mk: 'chief', n: '강철 공장장', hp: 18, dm: 2, sc: 1.6, e: 0x3a2800 } }] },
   { n: '썩은 늪', th: [0x3e4a34, 0x2e3a2a], mons: ['caster', 'caster', 'bat', 'ghoul', 'brute'], lt: { fog: 0x07110a, amb: 0x4a5e48, hemi: 0x80a080, torch: 0x9fe070 }, maps: [
     { n: '안개 늪' }, { n: '거미 굴' }, { n: '가라앉은 성채' },
     { n: '마녀의 둥지', boss: { id: 'b3', t: 'caster', n: '독안개 마녀', hp: 110, dm: 3, sc: 1.6, e: 0x0c3a10 } }] },
@@ -2444,7 +2444,7 @@ function bigRoar(m, f) { const T = m.boss ? [.7, .4, .15] : [.5]; m.rph = m.rph 
 const basePow = () => { const s = P.s, cr = Math.min(1, (s.crit || 0) / 100); return (s.min + s.max) / 2 * (1 + (s.dmgPct || 0) / 100) / (s.interval || 1) * (1 + cr * ((s.critMul || 2) - 1)); }; // 상태창 '기본 공격 초당'과 같은 식
 const bigHp = (m, sec) => { const need = Math.round(Math.max(P.dps || 0, basePow() * 1.5) * sec); if (need > m.hp) m.hp = m.maxHp = need; };
 function spawnBoss() {
-  const B = curMap().boss, m = spawn(B.t, stairs.x + 1.2, stairs.z + 1.2, true);
+  const B = curMap().boss, m = spawn(B.t, stairs.x + 1.2, stairs.z + 1.2, true, B.mk);
   m.hp = m.maxHp = Math.round(m.hp * B.hp * 1.5); bigHp(m, 70 + 20 * (curMap().a || 0)); m.dmg = m.dmg.map(v => v * (B.dm || 1.3)); m.xp *= B.hp; m.r *= B.sc * .85; m.mesh.scale.multiplyScalar(B.sc * 1.15 / 1.35); m.boss = 1; m.name = B.n; m.fin = B.fin; bossAI(m, B);
   if (B.e) (m.mesh.userData.mats || []).forEach(q => { if (q.emissive) { q.userData.e = B.e; q.emissive.setHex(B.e); } });
   stairs.locked = true; if (stairs.ring) stairs.ring.visible = false; stairLight.intensity = 0;
@@ -3779,11 +3779,12 @@ const M3 = {
   crawler: { src: 'crawler', scale: 1.5, stride: { walk: .9, run: 1.5 }, runAt: 2.2, atk: { s: .2, h: .55, e: 1.1 } },
   monk: { src: 'caster', scale: 1.5, tint: 0xa8b0a0, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .3, h: .78, e: 1.3 } },
   flagel: { src: 'zombie', scale: 1.55, tint: 0x8a8a8a, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: .86, e: 1.4 } },
-  miner: { src: 'zombie', scale: 1.5, tint: 0x7a7068, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: .86, e: 1.4 } },
-  overseer: { src: 'zombie', scale: 1.6, tint: 0x5e5e6e, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: .86, e: 1.4 } },
+  miner: { src: 'zombie', body: 'miner', scale: 1.5, tint: 0xb0a8a0, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: .86, e: 1.4 } },
+  overseer: { src: 'caster', body: 'overseer', scale: 1.55, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .3, h: .78, e: 1.3 } },
   rat: { src: 'parasite', scale: 1.0, tint: 0x4a4440, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: 1.0, h: 1.58, e: 2.0 } },
-  doll: { src: 'caster', scale: 1.5, tint: 0xd8b070, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .3, h: .78, e: 1.3 } },
-  golem: { src: 'brute', scale: 2.5, tint: 0x8a7058, stride: { walk: 2.15, run: 2.36 }, runAt: 3, atk: { s: 0, h: .32, e: .75 } },
+  doll: { src: 'caster', body: 'doll', scale: 1.4, tint: 0xe0c090, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .3, h: .78, e: 1.3 } },
+  golem: { src: 'brute', body: 'golem', scale: 2.4, tint: 0xc0a890, stride: { walk: 2.15, run: 2.36 }, runAt: 3, atk: { s: 0, h: .32, e: .75 } },
+  chief: { src: 'brute', body: 'chief', scale: 2.3, stride: { walk: 2.15, run: 2.36 }, runAt: 3, atk: { s: 0, h: .32, e: .75 } },
   bonebug: { src: 'parasite', scale: 1.0, tint: 0xe0d4b8, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: 1.0, h: 1.58, e: 2.0 } }
 };
 // 몸체 늦게 불러오기: 그 맵에서만 쓰는 것
@@ -3802,9 +3803,38 @@ function loadMon3D(cb) {
     }, undefined, e => { console.error(k, e); if (--left === 0) cb(); });
   }
 }
+/* 같은 Mixamo 뼈 이름이지만 쉴 때 뼈 방향이 다른 몸에 동작 옮기기: 세계 기준 '쉼 → 지금' 회전을 그대로 (뼈 길이는 그 몸 것) */
+function retargetClips(gs, gd) {
+  const S = T.SkeletonUtils.clone(gs.scene), D = T.SkeletonUtils.clone(gd.scene), sb = {}, db = [], q = new T.Quaternion();
+  S.traverse(o => { if (o.isBone && !/Hand(Thumb|Index|Middle|Ring|Pinky)/.test(o.name)) sb[o.name] = o; }); /* 손가락은 몸마다 뼈 배치가 달라 쉼 자세 그대로 */ D.traverse(o => { if (o.isBone) db.push(o); });
+  S.updateMatrixWorld(true); D.updateMatrixWorld(true);
+  const wq = o => o.getWorldQuaternion(new T.Quaternion()), Ws = {}, Wt = new Map(), Lt = new Map();
+  for (const n in sb) Ws[n] = wq(sb[n]);
+  for (const b of db) { Wt.set(b, wq(b)); Lt.set(b, b.quaternion.clone()); }
+  const top = db.filter(b => !b.parent.isBone), topP = new Map(top.map(b => [b, wq(b.parent)]));
+  const mx = new T.AnimationMixer(S), out = [];
+  for (const cl of gs.animations) {
+    const act = mx.clipAction(cl); act.play(); const fr = Math.max(2, Math.round(cl.duration * 30) + 1), times = new Float32Array(fr), V = new Map(db.map(b => [b, new Float32Array(fr * 4)]));
+    for (let i = 0; i < fr; i++) {
+      const t = Math.min(cl.duration, i / 30); times[i] = t; act.time = t; mx.update(0); S.updateMatrixWorld(true);
+      const At = new Map();
+      for (const b of db) {
+        const pw = b.parent.isBone ? At.get(b.parent) : topP.get(b), s0 = sb[b.name];
+        let a; if (s0) a = wq(s0).multiply(q.copy(Ws[b.name]).invert()).multiply(Wt.get(b)); else a = pw.clone().multiply(Lt.get(b));
+        At.set(b, a); const l = pw.clone().invert().multiply(a); l.toArray(V.get(b), i * 4);
+      }
+    }
+    act.stop(); mx.uncacheClip(cl);
+    const tr = db.filter(b => sb[b.name]).map(b => new T.QuaternionKeyframeTrack(b.name + '.quaternion', times, V.get(b)));
+    const hp = cl.tracks.find(t => /Hips\.position/.test(t.name)); if (hp) tr.push(hp);
+    out.push(new T.AnimationClip(cl.name, cl.duration, tr));
+  }
+  return out;
+}
 function makeMon3D(type) {
-  const c = M3[type], g0 = MG[c.src], g = new T.Group(); blob(g, .5 * c.scale / 1.5);
-  const m = T.SkeletonUtils.clone(g0.scene); m.scale.setScalar(c.scale); g.add(m);
+  const c = M3[type], g0 = MG[c.src], gb = (c.body && MG[c.body]) || g0, g = new T.Group(); blob(g, .5 * c.scale / 1.5);
+  const m = T.SkeletonUtils.clone(gb.scene);
+  if (gb !== g0) { /* 다른 몸(Mixamo 같은 뼈)에 원래 동작: 몸에 없는 뼈는 빈 자리 */ const have = new Set(); m.traverse(o => have.add(o.name)); const arm = m.getObjectByName('Armature') || m; for (const cl of g0.animations) for (const t of cl.tracks) { const n = t.name.split('.')[0]; if (!have.has(n)) { have.add(n); const d = new T.Object3D(); d.name = n; arm.add(d); } } } m.scale.setScalar(c.scale); g.add(m);
   const mats = [];
   m.traverse(o => {
     if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false;
@@ -3812,7 +3842,8 @@ function makeMon3D(type) {
     if (o.material.length === 1) o.material = o.material[0];
   });
   const mixer = new T.AnimationMixer(m), A = {}, w = {};
-  for (const cl of g0.animations) { const a = mixer.clipAction(cl); a.play(); a.setEffectiveWeight(0); A[cl.name] = a; w[cl.name] = 0; }
+  const clips = gb === g0 ? g0.animations : (gb._rt || (gb._rt = retargetClips(g0, gb))); // 다른 몸: 그 몸 뼈 방향에 맞춰 바꾼 동작
+  for (const cl of clips) { const a = mixer.clipAction(cl); a.play(); a.setEffectiveWeight(0); A[cl.name] = a; w[cl.name] = 0; }
   A.idle.time = Math.random() * A.idle.getClip().duration;
   g.userData = { kind: 'mixamo-mon', type, cfg: c, inner: m, mixer, A, w, mats, phase: Math.random(), acc: 0 };
   return g;
@@ -3969,7 +4000,7 @@ const MON = {
     onHit: () => { pl.slowT = Math.max(pl.slowT || 0, 1.4); num(pl.mesh.position, '석탄 가루', '#a8a098'); burst(pl.mesh.position, 0x2a2622, 8, { spd: 2, up: 2, y: 1, life: .6 }); } },
   rat: { n: '매연 쥐', hp: 8, dmg: [2, 3], spd: 4.8, range: 1.2, cd: .85, xp: 5, r: .35, swarm: 1, make: () => MG.parasite ? makeMon3D('rat') : makeBat() },
   doll: { n: '태엽 인형', hp: 18, dmg: [4, 7], spd: 2, range: 7.5, cd: 2, xp: 16, r: .45, ranged: 1, shot: 0xd8a040, make: () => MG.caster ? makeMon3D('doll') : makeCaster() },
-  overseer: { n: '공장 감독관', hp: 30, dmg: [4, 7], spd: 2.1, range: 1.6, cd: 1.5, xp: 20, r: .45, aura: 1, make: () => MG.zombie ? makeMon3D('overseer') : makeGhoul() },
+  overseer: { n: '공장 감독관', hp: 30, dmg: [4, 7], spd: 2.1, range: 1.6, cd: 1.5, xp: 20, r: .45, aura: 1, make: () => MG.caster ? makeMon3D('overseer') : makeGhoul() },
   golem: { n: '증기 골렘', hp: 70, dmg: [7, 12], spd: 1.5, range: 1.8, cd: 2, xp: 34, r: .7, steam: 1, make: () => { if (MG.brute) return makeMon3D('golem'); const g = makeBrute(); g.scale.setScalar(1.3); return g; } },
   bonebug: { n: '뼈 기생체', hp: 7, dmg: [2, 3], spd: 4.6, range: 1.2, cd: .9, xp: 5, r: .35, swarm: 1, make: () => MG.parasite ? makeMon3D('bonebug') : makeBat() }
 };
@@ -3993,11 +4024,11 @@ function makePlayer() {
   scene.add(mesh);
   pl = { mesh, r: .45, hp: 1, mp: 1, cds: {}, sk: null, guardT: 0, path: null, target: null, itemTarget: null, atkT: 0, act: 0, pending: null, walkT: 0, castT: 0, repath: 0, holdT: 0 };
 }
-function spawn(type, x, z, elite) {
+function spawn(type, x, z, elite, mk) {
   // 몬스터는 장비 성장만큼 함께 강해짐: 제 레벨 장비면 수월, 10레벨 뒤처지면 버거움
   // 레벨 1~10은 흥미 붙이게 쉽게 시작해 점점 제 세기로
   const d = MON[type], f = P.floor, gk = 1 + .042 * (f - 1), ez = Math.min(1, (f - 1) / 9), mul = (1 + .32 * (f - 1)) * gk * (.78 + .22 * ez) * (allyOn() ? PARTY_HP : 1); // 동료와 함께면 더 단단하게
-  const mesh = d.make(); mesh.position.set(x, 0, z); mesh.rotation.y = rnd(0, 6.28); scene.add(mesh);
+  const mesh = mk && M3[mk] && MG[M3[mk].src] ? makeMon3D(mk) : d.make(); mesh.position.set(x, 0, z); mesh.rotation.y = rnd(0, 6.28); scene.add(mesh);
   const m = { type, d, mesh, r: d.r, hp: Math.round(d.hp * mul), dmg: d.dmg.map(v => v * (1 + .24 * (f - 1)) * (1 + .048 * (f - 1)) * (.95 + .05 * ez) * (allyOn() ? PARTY_DM : 1)), spd: d.spd, range: d.range, cd: d.cd, cdT: rnd(0, 1),
     xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
   { const ms = mapSty(); if (ms.hk) { m.hp = Math.round(m.hp * ms.hk); m.dmg = m.dmg.map(v => v * ms.dk); } } // 맵별 세기 (1막 중반 두 맵: 봇 최저 체력 93~94%라 올림)
@@ -4055,7 +4086,7 @@ function clearLevel() {
 }
 let zoneLoading = false;
 function enterFloor() {
-  const list = P.floor === -1 ? ZP.town : isField() ? (indF() ? ZP.ind : ZP.field) : ZP.dungeon.concat(mapSty().props || []), mg = P.floor === -1 ? [] : (mapSty().mg || []);
+  const list = P.floor === -1 ? ZP.town : isField() ? (indF() ? ZP.ind : ZP.field) : ZP.dungeon.concat(mapSty().props || []), mg = P.floor === -1 ? [] : (mapSty().mg || []).concat((curMap() || {}).a === 1 ? ['miner', 'overseer', 'doll', 'golem', 'chief'] : []);
   if (list.every(k => PG[k]) && mg.every(k => MG[k])) return enterFloorNow();
   zoneLoading = true; banner('불러오는 중…');
   needProps(list, () => needMG(mg, () => { zoneLoading = false; enterFloorNow(); }));
