@@ -6535,7 +6535,7 @@ function exitDir() {
   return ['오른쪽', '오른쪽 아래', '아래쪽', '왼쪽 아래', '왼쪽', '왼쪽 위', '위쪽', '오른쪽 위'][((Math.round(a / 45) % 8) + 8) % 8];
 }
 function chatSend(text) {
-  text = (text || '').trim(); if (!text) return; if (chatTo === 'party') return partyChat(text); chatPush(P.nick || '나', text, 'me');
+  text = (text || '').trim(); if (!text) return; if (chatTo === 'party' || PARTY.length && (/디아|dia/i.test(text) || PARTY.some(q => q.nick && text.includes(q.nick)))) return partyChat(text); /* 파티원 이름을 부르면 탭과 상관없이 파티로 */ chatPush(P.nick || '나', text, 'me');
   if (!ally) { setTimeout(() => chatPush('알림', '동료가 없습니다. 동료 창에서 데려오세요.', 'sys'), 200); return; }
   if (!DIA_GAME || ally.down > 0) return chatLocal(text);
   const cmd0 = ally.cmd; chatLocal(text, true); const acted = ally.cmd !== cmd0;
@@ -7740,7 +7740,7 @@ function coHostMsg(m) {
   const d = m.d || {};
   if (m.t === 'hello' && d.uid && d.eq) { let q = PARTY.find(x => x.uid === d.uid);
     if (!q) { if (PARTY.length >= 3) return coSend('kick', { to: d.uid, why: '파티가 가득 찼습니다' }); q = { uid: d.uid, cfg: { on: 1, name: '', per: 'brave', col: 0, nl: 1 }, ent: null }; PARTY.push(q); q.nick = String(d.nick || '손님').slice(0, 12); q.cfg.name = q.nick;
-      if (state === 'play' || state === 'talk') { banner(`${q.nick} 합류`); chatPush('알림', `${q.nick} 이(가) 파티에 들어왔습니다.`, 'sys'); } }
+      if (state === 'play' || state === 'talk') { banner(`${q.nick} 합류`); chatPush('알림', `${q.nick} 이(가) 파티에 들어왔습니다.`, 'sys'); } chatTab('party'); }
     q.seen = Date.now(); q.lvl = d.lvl | 0; q.eq = d.eq; q.wt = d.wt || 'ss'; if (state === 'play' || state === 'talk') memBuild(q);
     coSend('ok', { to: d.uid, nick: P.nick, z: zoneName(P.floor, P.run) }); }
   else if (m.t === 'chat' && d.uid) { const q = PARTY.find(x => x.uid === d.uid); if (q) { q.seen = Date.now(); memSay(q, String(d.text || '').slice(0, 160)); } }
