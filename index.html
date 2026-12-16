@@ -4168,6 +4168,7 @@ function flyStep(m, dt) { // 날아가는 시체: 포물선, 벽에 막히면 �
     if (f.b++ < 1 && f.vy < -4) { f.vy *= -.3; f.vx *= .45; f.vz *= .45; f.sx *= .4; f.sy *= .4; } else { m.fly = null; m.mesh.rotation.x = m.mesh.rotation.z = 0; } }
 }
 function kill(m) {
+  if (PM) return noPM(() => kill(m)); /* 파티 플레이어가 막타를 쳐도 보상·동료 처리는 원래 자리에서 (안 그러면 동료 코드가 파티원 몸을 새로 만들어 옛 몸이 서 있었음 — 2026-12-16) */
   if (m.clone) { m.dead = true; m.gone = true; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null; burst(m.mesh.position, 0x4a6a30, 16, { spd: 3, up: 3, y: 1, life: .7 }); return; }
   if (m.boss) bossDown(m);
   if (P.run && P.run.trial) trialKill(m);
@@ -6382,6 +6383,7 @@ const pHp = (n = partyN()) => 1 + (PARTY_HP - 1) * n, pDm = (n = partyN()) => 1 
 function partySync() { const n = partyN(); mons.forEach(m => { const o = +m.pty || 0; if (m.chain || m.hp <= 0 || o === n) return; const k = pHp(n) / pHp(o), q = pDm(n) / pDm(o);
   m.hp = Math.max(1, Math.round(m.hp * k)); if (m.maxHp) m.maxHp = Math.round(m.maxHp * k); m.dmg = m.dmg.map(v => v * q); m.pty = n; }); }
 function allyEnsure() {
+  if (PM) return noPM(allyEnsure);
   partySync();
   if (!allyOn() || !KN3D || state === 'title') { allyRemove(); return; }
   const C = allyCfg(); if (ally && ally.cfgKey === allyKey()) { ally.el.firstChild.textContent = allyName(); return; } allyRemove();
@@ -7689,7 +7691,9 @@ function netLeave() {
    2단계(나중): 친구 폰이 들어와 자기 캐릭터를 직접 조작.
    통로: Supabase Realtime broadcast 'co:<방 id>' { t, d } — hello{uid,nick,lvl,eq,wt} ok st xp item{to,it} chat{uid,from,text} kick{to} bye{uid|host} */
 /* 방장 화면의 파티 플레이어 PARTY: { uid, nick, lvl, eq, wt, cfg, ent, seen } — ent 는 동료와 같은 모양(같은 싸움 코드) */
-function asPM(q, fn) { const sA = ally, sP = PM; ally = q.ent; PM = q; try { return fn(); } finally { ally = sA; PM = sP; } }
+let realAlly = null;
+function asPM(q, fn) { const sA = ally, sP = PM; if (!sP) realAlly = sA; ally = q.ent; PM = q; try { return fn(); } finally { ally = sP ? sA : realAlly; PM = sP; } } /* 바깥으로 나올 땐 원래 동료(안에서 바뀌었으면 바뀐 것)로 */
+function noPM(fn) { const sA = ally, sP = PM; ally = realAlly; PM = null; try { return fn(); } finally { realAlly = ally; ally = sA; PM = sP; } }
 const memKey = q => q.nick + '/' + EQ_SLOTS.map(k => q.eq && q.eq[k] ? q.eq[k].name + q.eq[k].r : '').join('|');
 function memDrop(q) { const e = q.ent; if (!e) return; scene.remove(e.mesh); e.el.remove(); if (e.bub) e.bub.el.remove(); q.ent = null; }
 function memBuild(q) {
