@@ -517,6 +517,19 @@ body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none}
 body.chat #chatw{max-height:calc(100vh - 160px);display:flex;flex-direction:column;pointer-events:auto;background:#0b0907e8;border:1px solid #4a3e2c;border-radius:6px;padding:8px}
 body.chat #chatlog{max-height:200px;overflow-y:auto;flex:0 1 auto;min-height:40px}
 body.chat #chatf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#chtab{display:none;gap:4px;width:100%}body.inparty #chtab{display:flex}#chtab button{flex:1;font-size:13px;padding:4px;background:#14100c;border:1px solid #3a3022;color:#a89878;border-radius:4px}#chtab button.on{color:#ffe0a0;border-color:#c9a84c;background:#2a2010}
+body.pt #chatqk{display:none!important}#chatlog .cl.p b{color:#7ab8ff}.pn{color:#7ab8ff}
+.lbl.ally.pty{color:#bfe0ff;border-color:#3a7ac8;background:#0a1830cc}
+#partyhud{position:absolute;left:10px;top:38%;z-index:6;display:none;flex-direction:column;gap:4px;pointer-events:auto}body.inparty #partyhud{display:flex}
+#partyhud .pm{width:150px;padding:4px 7px;background:#0b0f16d8;border:1px solid #2e4a6e;border-radius:5px;color:#dcecff;font-size:12.5px;cursor:pointer}#partyhud .pm.me{border-color:#5a4a30;color:#f0e0c0}
+#partyhud .pm b{font-weight:600}#partyhud .pm small{color:#8aa8c8;margin-left:4px}#partyhud .pm i{display:block;height:4px;background:#2a1010;margin-top:3px;border-radius:2px;overflow:hidden}#partyhud .pm i u{display:block;height:100%;background:#4ac060}
+#partyhud .pm.dn{opacity:.5}#partyhud .pm.off{opacity:.4}
+#partyw{position:fixed;inset:0;display:none;place-items:center;background:#0008;z-index:40}
+#partyw .pw{width:min(420px,94vw);max-height:90vh;overflow-y:auto;background:#0e1218;border:1px solid #3a5a80;border-radius:8px;padding:14px;color:#e0ecff}
+#partyw .aph{display:flex;justify-content:space-between;align-items:center;font:18px var(--disp);margin-bottom:8px}#partyw .x{background:none;border:0;color:#ccc;font-size:18px}
+#partyw .pr{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #24364e;border-radius:6px;margin:5px 0;background:#121a26}#partyw .pr b{flex:1}#partyw .pr small{color:#8aa8c8}
+#partyw .pr button,#partyw .pb button{background:#1a2638;border:1px solid #3a5a80;color:#dcecff;border-radius:4px;padding:4px 10px;font-size:12.5px}#partyw .pb{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+#partyw .pe{color:#8aa8c8;font-size:13px;line-height:1.6;margin:6px 0}
 #chatqk{display:flex;flex-wrap:wrap;gap:4px;width:100%}#chatqk button{font-size:12.5px;padding:4px 8px;background:#1d1812;border:1px solid #4a3e2c;color:#e8d6a8;border-radius:4px}
 #chatq{flex:1;min-width:0;font-size:16px;padding:6px 8px;background:#151109;border:1px solid #5a4a30;color:#f0e6d0;border-radius:4px}
 #chatgo{padding:6px 10px;background:#3a2c18;border:1px solid #7a6040;color:#f0e0c0;border-radius:4px}
@@ -524,7 +537,7 @@ body.chat #chatf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #bChat .ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2}
 body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:152px;width:38px;height:38px;border-radius:50%;background:#14100bd8;border:1px solid #5a4a30;z-index:6;padding:8px;color:#e8d6a8}#bSnd svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#bSnd .x{display:none}#bSnd.off .x{display:inline}#bSnd.off .w{display:none}#bSnd.off{color:#8a7a60}
 #allyp{position:fixed;inset:0;display:none;place-items:center;background:#0008;z-index:40}
-#allyp .ap{width:min(460px,94vw);max-height:90vh;overflow-y:auto;background:#120e0a;border:1px solid #6a5a3a;border-radius:8px;padding:14px;color:#e8dcc4}
+#allyp .ap{width:min(860px,96vw);max-height:90vh;overflow-y:auto;background:#120e0a;border:1px solid #6a5a3a;border-radius:8px;padding:14px;color:#e8dcc4}
 #allyp .aph{display:flex;justify-content:space-between;align-items:center;font:18px var(--disp);margin-bottom:8px}#allyp .x{background:none;border:0;color:#ccc;font-size:18px}
 #allyp .apon{display:block;margin:6px 0 10px;font-size:15px}#allyp .apr{display:flex;align-items:center;gap:10px;margin:8px 0 4px}#allyp .apr span{color:#b8a888;font-size:13px;min-width:40px}
 #allyp input#apn{flex:1;font-size:16px;padding:5px 8px;background:#1a140d;border:1px solid #5a4a30;color:#f0e6d0;border-radius:4px}
@@ -534,7 +547,9 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 #allyp .apst2{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:4px 0 6px;font-size:13px}#allyp .apst2 div{display:flex;justify-content:space-between;border-bottom:1px solid #2a2218;padding:2px 0}#allyp .apst2 span{color:#a89878}#allyp .apst2 b{color:#f0dca8;font-weight:500}
 #allyp .apeqs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}#allyp .apeqs div{aspect-ratio:1;background:#120e0a;border:1px solid #3a3022;border-radius:4px;display:grid;place-items:center;overflow:hidden}#allyp .apeqs img{width:100%;height:100%;object-fit:contain}#allyp .apeqs small{font-size:10px;color:#6a5a48}#allyp .apeqs .q1{border-color:#5a78d8}#allyp .apeqs .q2{border-color:#d8c040}#allyp .apeqs .q3{border-color:#d88a30}
 #allyp .apgo{margin-top:8px;padding:8px 12px;background:#2a2014;border:1px solid #c9a84c;border-radius:6px;color:#f0dca8;font-size:14px}.hd2 .who{margin-left:auto;display:flex;gap:4px}.hd2 .who b{padding:3px 12px;border:1px solid #5a4628;border-radius:4px;font-size:13px;color:#b8a888;cursor:pointer}.hd2 .who b.on{background:#3a2a14;color:#f0dca8;border-color:#c9a84c}#allyp .apst{font-size:13px;color:#d8c8a8;margin:4px 0}#allyp .apcard{margin-top:6px}#allyp .apit{padding:10px 12px;background:#0e0b08;border:1px solid #3a3022;border-radius:6px;font-size:13px}
-#allyp .aptip{margin-top:12px;font-size:12px;color:#a89878;line-height:1.5}
+#allyp .aptip{margin-top:10px;font-size:12px;color:#a89878;line-height:1.5}
+#allyp .apb{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}@media (max-width:640px){#allyp .apb{grid-template-columns:1fr}}
+#allyp .apc{padding:6px 8px}#allyp .apc b{font-size:13px;margin-bottom:1px}#allyp .apc small{font-size:11px;line-height:1.3}#allyp .apr{margin:6px 0 3px}
 
 /* 로그인 판 (A안: 어두운 유리판, 2026-12-16) */
 .lgp{width:min(300px,80vw);box-sizing:border-box;padding:18px 18px 12px;background:#15110ccc;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #6a5636;border-radius:10px;box-shadow:0 12px 40px #000a,inset 0 1px 0 #c8a05022;display:flex;flex-direction:column;gap:9px;animation:lgUp .6s cubic-bezier(.2,.8,.2,1) both}
@@ -555,7 +570,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 <div id="game"></div>
 <div id="bootl" style="position:fixed;inset:0;display:grid;place-items:center;color:#b5aa92;font:18px serif;letter-spacing:.1em;background:#050403;z-index:60">불러오는 중</div>
 <div id="labels" class="ov"></div>
-<div id="chatw"><div id="chatlog"></div><form id="chatf" autocomplete="off"><div id="chatqk"><button type="button">따라와</button><button type="button">공격</button><button type="button">기다려</button><button type="button">후퇴</button><button type="button">힐</button><button type="button">출구 어디?</button><button type="button">괜찮아?</button><button type="button" class="cpy">📋 기록 복사</button></div><input id="chatq" maxlength="40" placeholder="동료에게 말하기"><button id="chatgo">보내기</button></form></div>
+<div id="partyhud"></div><div id="partyw"></div><div id="chatw"><div id="chatlog"></div><form id="chatf" autocomplete="off"><div id="chtab"><button type="button" data-t="ally" class="on">동료</button><button type="button" data-t="party">파티</button></div><div id="chatqk"><button type="button">따라와</button><button type="button">공격</button><button type="button">기다려</button><button type="button">후퇴</button><button type="button">힐</button><button type="button">출구 어디?</button><button type="button">괜찮아?</button><button type="button" class="cpy">📋 기록 복사</button></div><input id="chatq" maxlength="40" placeholder="동료에게 말하기"><button id="chatgo">보내기</button></form></div>
 <button id="bDia" title="DIA 플레이">DIA</button><div id="diaLine"></div><button id="bChat" title="대화 (Enter)"><span class="ic" data-ic="chat"></span></button><button id="bSnd" title="소리 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 <div id="allyp"></div>
 <div id="nums" class="ov"></div>
@@ -573,7 +588,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
       <button class="sk atk" id="bAtk" title="공격 (A / Space)"><span class="ic"></span><small>A</small></button>
       <div id="skg"><button class="sk" id="bS0"><span class="ic"></span><i class="cdv"></i><small>Q</small></button><button class="sk" id="bS1"><span class="ic"></span><i class="cdv"></i><small>W</small></button><button class="sk" id="bS2"><span class="ic"></span><i class="cdv"></i><small>E</small></button><button class="sk" id="bS3"><span class="ic"></span><i class="cdv"></i><small>R</small></button><button class="sk" id="bS4"><span class="ic"></span><i class="cdv"></i><small>2</small></button><button class="sk" id="bS5"><span class="ic"></span><i class="cdv"></i><small>3</small></button><button class="sk" id="bS6"><span class="ic"></span><i class="cdv"></i><small>4</small></button><button class="sk" id="bS7"><span class="ic"></span><i class="cdv"></i><small>5</small></button></div>
       <div class="sep"></div>
-      <button class="sk mini" id="bAlly" title="동료 (P)"><span class="ic" data-ic="ally"></span><small>P</small></button>
+      <button class="sk mini" id="bAlly" title="동료 (O)"><span class="ic" data-ic="ally"></span><small>O</small></button><button class="sk mini" id="bParty" title="파티 (P)"><span class="ic" data-ic="party"></span><small>P</small></button>
       <button class="sk mini" id="bSkill" title="무예 수련 (S)"><span class="ic" data-ic="book"></span><small>S</small></button>
       <button class="sk mini" id="bBag" title="소지품 (I)"><span class="ic" data-ic="bag"></span><small>I</small></button>
       <button class="sk mini" id="bTown" title="귀환 (T)"><span class="ic" data-ic="town"></span><small>T</small></button>
@@ -1707,7 +1722,7 @@ const ICON = {
   exec: '<path d="M8 15a8 8 0 1 1 16 0v4l-2 1v4H10v-4l-2-1z"/><circle cx="12.5" cy="15" r="2.2"/><circle cx="19.5" cy="15" r="2.2"/><path d="M14 24v3M18 24v3M16 18v2"/>',
   potion: '<path d="M13 3h6M14 3v7L8 21a5 5 0 0 0 4.4 7h7.2A5 5 0 0 0 24 21l-6-11V3"/><path d="M9.6 19h12.8L24 21a5 5 0 0 1-4.4 7h-7.2A5 5 0 0 1 8 21z" fill="currentColor" opacity=".55"/>',
   book: '<path d="M4 7c4-2 8-2 12 1 4-3 8-3 12-1v19c-4-2-8-2-12 1-4-3-8-3-12-1z"/><path d="M16 8v19M8 12h4M8 16h4M20 12h4M20 16h4"/>',
-  town: '<path d="M6 27V14l10-8 10 8v13M13 27v-7h6v7"/>', ally: '<circle cx="11" cy="10" r="4"/><circle cx="22" cy="12" r="3.4"/><path d="M3 26c0-5 4-8 8-8s8 3 8 8M17 21c1-2 3-3 5-3 4 0 7 3 7 7"/>', chat: '<path d="M5 7h22v14H14l-6 5v-5H5z"/>', swap: '<path d="M5 11h20l-5-5M27 21H7l5 5"/>',
+  town: '<path d="M6 27V14l10-8 10 8v13M13 27v-7h6v7"/>', party: '<circle cx="9" cy="11" r="3.4"/><circle cx="16" cy="9" r="3.8"/><circle cx="23" cy="11" r="3.4"/><path d="M2 25c0-4 3-7 7-7M30 25c0-4-3-7-7-7M9 27c0-5 3-8 7-8s7 3 7 8"/>', ally: '<circle cx="11" cy="10" r="4"/><circle cx="22" cy="12" r="3.4"/><path d="M3 26c0-5 4-8 8-8s8 3 8 8M17 21c1-2 3-3 5-3 4 0 7 3 7 7"/>', chat: '<path d="M5 7h22v14H14l-6 5v-5H5z"/>', swap: '<path d="M5 11h20l-5-5M27 21H7l5 5"/>',
   bag: '<path d="M11 10c0-4 2-6 5-6s5 2 5 6"/><path d="M7 10h18l2 18H5z"/><path d="M12 16h8"/>',
   ss: '<path d="M4 7h11v9c0 6-5.5 10-5.5 10S4 22 4 16z"/><path d="M9.5 10v10M6.5 14h6"/><path d="M27 3l2 2-11 11-2-2zM17 14l-3 3 1 1 3-3M14.5 17.5l-2 2"/>',
   gs: '<path d="M24 2l6 0 0 6-15 15-6-6z"/><path d="M8 15l9 9M11 21l-6 6M4 26l2 2"/>',
@@ -4022,10 +4037,10 @@ function makePlayer() {
 function spawn(type, x, z, elite, mk) {
   // 몬스터는 장비 성장만큼 함께 강해짐: 제 레벨 장비면 수월, 10레벨 뒤처지면 버거움
   // 레벨 1~10은 흥미 붙이게 쉽게 시작해 점점 제 세기로
-  const d = MON[type], f = P.floor, gk = 1 + .042 * (f - 1), ez = Math.min(1, (f - 1) / 9), mul = (1 + .32 * (f - 1)) * gk * (.78 + .22 * ez) * (allyOn() ? PARTY_HP : 1); // 동료와 함께면 더 단단하게
+  const d = MON[type], f = P.floor, gk = 1 + .042 * (f - 1), ez = Math.min(1, (f - 1) / 9), mul = (1 + .32 * (f - 1)) * gk * (.78 + .22 * ez) * pHp(); // 동료와 함께면 더 단단하게
   const mesh = mk && M3[mk] && MG[M3[mk].src] ? makeMon3D(mk) : d.make(); mesh.position.set(x, 0, z); mesh.rotation.y = rnd(0, 6.28); scene.add(mesh);
-  const m = { type, d, mesh, r: d.r, hp: Math.round(d.hp * mul), dmg: d.dmg.map(v => v * (1 + .24 * (f - 1)) * (1 + .048 * (f - 1)) * (.95 + .05 * ez) * (allyOn() ? PARTY_DM : 1)), spd: d.spd, range: d.range, cd: d.cd, cdT: rnd(0, 1),
-    xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, pty: allyOn(), aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
+  const m = { type, d, mesh, r: d.r, hp: Math.round(d.hp * mul), dmg: d.dmg.map(v => v * (1 + .24 * (f - 1)) * (1 + .048 * (f - 1)) * (.95 + .05 * ez) * pDm()), spd: d.spd, range: d.range, cd: d.cd, cdT: rnd(0, 1),
+    xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, pty: partyN(), aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
   { const ms = mapSty(); if (ms.hk) { m.hp = Math.round(m.hp * ms.hk); m.dmg = m.dmg.map(v => v * ms.dk); } } // 맵별 세기 (1막 중반 두 맵: 봇 최저 체력 93~94%라 올림)
   { const df = Math.min(3, (P.run && P.run.df) || 0); if (df) { m.hp = Math.round(m.hp * (1 + .2 * df)); m.dmg = m.dmg.map(v => v * (1 + .1 * df)); } }
   if (elite) {
@@ -4098,7 +4113,7 @@ function enterFloorNow() { snd('portal');
   if (arenaBack) { arenaBack = 0; const n = npcs.find(o => o.mode === 'arena'); if (n) pl.mesh.position.set(n.spot.x, 0, n.spot.z); }
   if (!ARENA) arenaUI(false);
   banner(ARENA ? '수련장' : zoneName(P.floor)); save(); questReach(); questHud(); storyEnter(); wpMark();
-  allyEnsure(); if (ally) { allyPlace(); if (ally.sold) { msg(`<span class="rg">${esc(allyName())}</span>: 지난번 제 몫 남는 템 팔아서 ${ally.sold.toLocaleString()} 골드 보냈어요.`); ally.sold = 0; } ally.pots = Math.max(ally.pots || 0, 3); ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
+  PARTY.forEach(q => { memBuild(q); }); allyEnsure(); if (ally) { allyPlace(); if (ally.sold) { msg(`<span class="rg">${esc(allyName())}</span>: 지난번 제 몫 남는 템 팔아서 ${ally.sold.toLocaleString()} 골드 보냈어요.`); ally.sold = 0; } ally.pots = Math.max(ally.pots || 0, 3); ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
   { const lo = $('loadov'); if (lo) setTimeout(() => lo.remove(), 250); }
   if (P.floor === -1 && P.backAct) { const a = P.backAct; P.backAct = 0; save(); setTimeout(() => townCheer(a), 1500); }
 }
@@ -4178,7 +4193,7 @@ function kill(m) {
 const XPK = .55; // 동료와 다니면 너무 빨리 올라 막 끝 레벨이 몬스터보다 5 넘게 높았음 (1막 끝 16 → 목표 11~12)
 const xpGap = d => d <= 2 ? 1 : d === 3 ? .7 : d === 4 ? .45 : d === 5 ? .28 : .15; // 몬스터보다 레벨이 3 넘게 높으면 경험치 줄어듦
 function gainXp(v) {
-  if (CO.g && CO.role === 'host') coSend('xp', v); /* 같이 하면 DIA 도 같은 경험치 */
+  if (CO.role === 'host' && PARTY.length) coSend('xp', v); /* 파티는 경험치를 같이 */
   if (P.lvl >= MAX_LV) { P.xp = 0; return; }
   P.xp += v;
   while (P.lvl < MAX_LV && P.xp >= xpNext(P.lvl)) {
@@ -6221,11 +6236,11 @@ const ALLY_PER = {
       low: ['…긁혔을 뿐.', '물러난다.'], plow: ['피. 마셔.', '빠져.'], lvl: ['나쁘지 않군.'], loot: ['쓸 만하겠군.'], down: ['…방심했다.'], revive: ['다시 간다.'], pot: ['…'], heal: [],
       idle: ['…', '바람이 바뀌었다.', '너, 원래 세계로 돌아가고 싶나.'], clear: ['끝.'], kills: [] } }
 };
-const PARTY_HP = 2.2, PARTY_DM = 1.3; // 동료 화력이 주인공의 60% 쯤이라 몬스터 생명력 +60%, 피해 +10%
+const PARTY_HP = 2.2, PARTY_DM = 1.3; // 한 명 늘 때마다: 몬스터 생명력 +120%, 피해 +30% (2명 2.2배, 3명 3.4배)
 const ALLY_COLS = [0xc06a4a, 0x6a8ac0, 0x9ab04a, 0x8a6ab0, 0xd8c8a0];
-let ally = null;
-const allyOn = () => !!(P && (CO.g || allyCfg().on) && !ARENA); // 수련장은 혼자 (측정도 혼자 기준)
-function allyCfg() { P.ally = P.ally || { on: 1, name: '한결', per: 'joker', col: 2 }; return P.ally; }
+let ally = null, PM = null; const PARTY = []; /* PM: 지금 동료 코드로 움직이는 파티 플레이어 (아래 '파티') */
+const allyOn = () => !!(P && (PM || allyCfg().on) && !ARENA); // 수련장은 혼자 (측정도 혼자 기준)
+function allyCfg() { if (PM) return PM.cfg; P.ally = P.ally || { on: 1, name: '한결', per: 'joker', col: 2 }; return P.ally; }
 
 // 회사 동료 (2026-12-15): 주인공 김 부장과 같은 회사 사람들. 겉모습은 회사 옷 그대로(장비는 능력치만), 공격·기술은 사람마다 다름
 const CREW = {
@@ -6251,9 +6266,9 @@ const CREW = {
       low: ['아야… 산재 되나요?', '저 좀 위험해요!'], plow: ['부장님! 물약! 물약 드세요!', '부장님 쓰러지시면 저 혼자 어떡해요!'], lvl: ['부장님 레벨업! 저도 언젠가!'], loot: ['부장님! 이거 주웠습니다!', '반짝이는 거다!'],
       down: ['부장님… 저 반차 쓸게요…'], revive: ['살았다! 다시 출근!'], pot: ['꿀꺽!'], heal: [], idle: ['부장님, 점심 뭐 드실래요? …아 여기 식당이 없지.', '이 게임 월급은 나오나요?', '커피 한 잔 더 타 올까요?'], clear: ['청소 끝! 퇴근해도 되나요?'], kills: ['다섯 마리! 칭찬해 주세요!'] } }
 };
-const crewOf = () => { if (CO.g) return null; const C = P && P.ally; return C && C.who && CREW[C.who] && (P.crew || {})[C.who] ? CREW[C.who] : null; };
+const crewOf = () => { if (PM) return null; const C = P && P.ally; return C && C.who && CREW[C.who] && (P.crew || {})[C.who] ? CREW[C.who] : null; };
 const allyP = () => { const W = crewOf(); return W ? Object.assign({}, ALLY_PER[W.per], W.base, { n: W.n, L: W.L }) : ALLY_PER[allyCfg().per]; };
-const allyName = () => { if (CO.g) return CO.g.nick; const W = crewOf(); return W ? W.n : allyCfg().name; };
+const allyName = () => { if (PM) return PM.nick; const W = crewOf(); return W ? W.n : allyCfg().name; };
 const allyPerKey = () => { const W = crewOf(); return W ? W.per : allyCfg().per; };
 // 회사 옷: 그림 → 3D → 기사 뼈대에 입힌 몸(assets/crew3d). 같은 뼈라 기사 동작을 그대로 씀. 겉모습은 장비와 상관없이 그대로
 const CREW3D = {}, CREWP = {};
@@ -6337,28 +6352,30 @@ function allyStats() { if (!ally) return; const C = allyP(), s = calcStats(allyG
   ally.maxHp = Math.round(s.maxHp * C.hpm); ally.hp = Math.max(1, Math.min(ally.maxHp, r * ally.maxHp)); ally.dmg = [s.min * C.dm, s.max * C.dm]; ally.armor = s.armor; ally.crit = s.crit; ally.iv = Math.max(.55, s.interval * 1.1) * (crewOf() ? { lee: 1.45, jang: 1, park: .62 }[allyCfg().who] : 1); ally.spd = P.s.move * .95; const w = allyGear().weapon, wt = crewOf() ? crewOf().wt : (w && w.wt) || 'ss'; if (ally.wt !== wt) { ally.wt = wt; ally.mesh.userData.lastAtk = null; } }
 // 동료 장비: 주인공과 같은 칸. 처음엔 기본 장비(auto), auto 는 레벨이 5 넘게 앞서면 새것으로. 좋은 건 가방에서 넘겨줌
 function allyGear() {
-  if (CO.g) return CO.g.eq; /* DIA와 같이: DIA 계정 캐릭터가 입은 장비 그대로 */
+  if (PM) return PM.eq; /* 파티 플레이어: 그 사람 캐릭터가 입은 장비 그대로 */
   const C = allyCfg(), lv = clampLv(P.lvl);
   if (!C.eq || C.eq.lv != null) { const o = C.eq; C.eq = {}; EQ_SLOTS.forEach(k => C.eq[k] = null);
     [['weapon', 'ss'], ['armor'], ['helm']].forEach(([k, w]) => { const it = (o && o[k]) || makeItem(lv, 0, k, 0, w); it.auto = 1; C.eq[k] = it; }); save(); }
   [['weapon', 'ss'], ['armor'], ['helm']].forEach(([k, w]) => { const it = C.eq[k]; if (it && it.auto && lv - it.ilvl >= 5) { const n = makeItem(lv, 0, k, 0, w); n.auto = 1; C.eq[k] = n; } });
   return C.eq;
 }
-const allyKey = () => { const C = allyCfg(), e = allyGear(); return (CO.g ? 'co:' + CO.g.nick + '/' : '') + (crewOf() ? 'crew:' + C.who + '/' : C.per + C.col + '/') + ['weapon', 'armor', 'helm', 'gloves', 'boots'].map(k => e[k] ? e[k].name + e[k].r : '').join('|'); };
+const allyKey = () => { const C = allyCfg(), e = allyGear(); return (crewOf() ? 'crew:' + C.who + '/' : C.per + C.col + '/') + ['weapon', 'armor', 'helm', 'gloves', 'boots'].map(k => e[k] ? e[k].name + e[k].r : '').join('|'); };
 function makeAllyMesh(col) {
   const m = T.SkeletonUtils.clone(KN3D.scene); m.scale.setScalar(KSCALE); const g = new T.Group(); blob(g, .5); g.add(m); const mats = [];
   m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; });
   const mixer = new T.AnimationMixer(m), A = {}, w = {}; for (const c of KN3D.animations) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A[c.name] = a; w[c.name] = 0; }
   const eq = allyGear();
   try { applyLook(m, eq); } catch (e) {}
-  if (!CO.g) { const tc = new T.Color(col); m.traverse(o => { if (!o.isMesh) return; o.material = [].concat(o.material).map(q => { const c = q.clone(); if (c.color) c.color.lerp(tc, .42); return c; }); if (o.material.length === 1) o.material = o.material[0]; }); } // 한눈에 구분: 몸 전체를 성향 색으로 물들임
+  if (!PM) { const tc = new T.Color(col); m.traverse(o => { if (!o.isMesh) return; o.material = [].concat(o.material).map(q => { const c = q.clone(); if (c.color) c.color.lerp(tc, .42); return c; }); if (o.material.length === 1) o.material = o.material[0]; }); } // 한눈에 구분: 몸 전체를 성향 색으로 물들임
   m.traverse(o => { if (!o.isMesh) return; for (const q of [].concat(o.material)) { if (q.emissive) { q.userData.e = q.emissive.getHex(); mats.push(q); } } });
   g.userData = { kind: 'mixamo', inner: m, mixer, A, w, mats, phase: 0, lastAtk: null, setWeapon() {} };
   return g;
 }
 /* 동료가 들어오거나 나가면 이미 나와 있는 몬스터도 바로 맞춤 (2026-12-16 사용자: "파티 참석하면 더 강해지고 나가면 다시 약해지고") — 남은 체력 비율은 그대로 */
-function partySync() { const on = allyOn(); mons.forEach(m => { if (m.chain || m.hp <= 0 || !!m.pty === on) return; const k = on ? PARTY_HP : 1 / PARTY_HP, q = on ? PARTY_DM : 1 / PARTY_DM;
-  m.hp = Math.max(1, Math.round(m.hp * k)); if (m.maxHp) m.maxHp = Math.round(m.maxHp * k); m.dmg = m.dmg.map(v => v * q); m.pty = on; }); }
+const partyN = () => ARENA || !P ? 0 : (P.ally && P.ally.on ? 1 : 0) + PARTY.filter(q => q.ent).length; /* 함께 싸우는 수 (동료 + 파티 플레이어) */
+const pHp = (n = partyN()) => 1 + (PARTY_HP - 1) * n, pDm = (n = partyN()) => 1 + (PARTY_DM - 1) * n;
+function partySync() { const n = partyN(); mons.forEach(m => { const o = +m.pty || 0; if (m.chain || m.hp <= 0 || o === n) return; const k = pHp(n) / pHp(o), q = pDm(n) / pDm(o);
+  m.hp = Math.max(1, Math.round(m.hp * k)); if (m.maxHp) m.maxHp = Math.round(m.maxHp * k); m.dmg = m.dmg.map(v => v * q); m.pty = n; }); }
 function allyEnsure() {
   partySync();
   if (!allyOn() || !KN3D || state === 'title') { allyRemove(); return; }
@@ -6379,6 +6396,7 @@ function allySay(text, dur = 4, id) {
   chatPush(allyName(), text, 'a', id);
 }
 function allyTalk(ev, force) {
+  if (PM) return; /* 파티 플레이어는 정해진 대사 없음 (말은 그 사람·DIA 가 직접) */
   if (!ally || ally.down > 0 && ev !== 'down') return; const C = allyP(), L = C.L[ev]; if (!L || !L.length) return;
   const now = performance.now() / 1000; if (!force && ally.lastT && now - ally.lastT < 6) return; ally.lastT = now; ally.chatT = C.chat * rnd(.7, 1.3); allySay(pick(L));
 }
@@ -6517,7 +6535,7 @@ function exitDir() {
   return ['오른쪽', '오른쪽 아래', '아래쪽', '왼쪽 아래', '왼쪽', '왼쪽 위', '위쪽', '오른쪽 위'][((Math.round(a / 45) % 8) + 8) % 8];
 }
 function chatSend(text) {
-  text = (text || '').trim(); if (!text) return; chatPush(P.nick || '나', text, 'me');
+  text = (text || '').trim(); if (!text) return; if (chatTo === 'party') return partyChat(text); chatPush(P.nick || '나', text, 'me');
   if (!ally) { setTimeout(() => chatPush('알림', '동료가 없습니다. 동료 창에서 데려오세요.', 'sys'), 200); return; }
   if (!DIA_GAME || ally.down > 0) return chatLocal(text);
   const cmd0 = ally.cmd; chatLocal(text, true); const acted = ally.cmd !== cmd0;
@@ -6583,6 +6601,7 @@ function chatLocal(text, silent, replyOnly) {
 function monTarget(m) {
   if (mins.length && !m.boss && !m.d.ranged) { if (m.tauntT > 0 && m.tauntBy && !m.tauntBy.dead) return m.tauntBy; let b = null, bd = 1e9; for (const n of mins) { if (n.riseT > 0) continue; const d = dist(m, n); if (d < bd) { bd = d; b = n; } } if (b && bd < 2.6 && bd < dist(m, pl) * .8) return b; }
   if (ally && ally.down <= 0 && !m.boss && m.tauntA > performance.now() / 1000) return ally; // 강태호 '집합!'
+  if (PARTY.length && !m.boss) { let b = null, bd = dist(m, pl) * .75; PARTY.forEach(q => { const e = q.ent; if (e && e.down <= 0) { const d = dist(m, e); if (d < bd) { bd = d; b = e; } } }); if (b && !(ally && ally.down <= 0 && dist(m, ally) < bd)) return b; }
   if (!ally || ally.down > 0 || m.boss) return pl;
   const da = dist(m, ally), dp = dist(m, pl); if (m.lastBy === 'ally' && da < dp * 1.4) return ally; return da < dp * .75 ? ally : pl;
 }
@@ -6622,7 +6641,7 @@ function updateAlly(dt) {
   else if (a.act > 0) { const MGA = a.wt === 'mg' || a.wt === 'sm'; a.act += dt / (a.wt === 'gs' ? .75 : a.wt === 'gun' ? (a.combo === 2 ? .8 : .4) : MGA ? (a.combo === 2 ? .75 : .5) : .5); a.moving = false; if (tg) face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
     if (MGA && a.act >= .5 && !a.hitDone) { a.hitDone = true; if (tg) { const v = Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * (C.hunt && (tg.elite || tg.named || tg.boss) ? 1.25 : 1))), q = tg.mesh.position, tp = mgTip(a), fa = Math.atan2(q.x - tp.x, q.z - tp.z), sm = a.wt === 'sm'; // 동료 지팡이: 마력탄 두 발 → 터지는 구슬
       flashAt(tp, sm ? 0x7aff9a : 0x9ab8ff, 2, .12, tp.y);
-      if (a.combo === 2) { mgProj(tp.x, tp.y, tp.z, fa, { col: sm ? 0xb060ff : 0xb08aff, sz: 1.6, spd: 16, len: Math.min(9, Math.hypot(q.x - tp.x, q.z - tp.z) + .4), drop: -.1, onEnd: c => { if (!ally) return; mgBurst(c, 0, 1.8, sm ? 0xb060ff : 0xb08aff, { ally: Math.round(v * 1.4) }); if (sm) curseAt(c, 1.8, 3, .1); } }); snd('cannon', .15); }
+      if (a.combo === 2) { mgProj(tp.x, tp.y, tp.z, fa, { col: sm ? 0xb060ff : 0xb08aff, sz: 1.6, spd: 16, len: Math.min(9, Math.hypot(q.x - tp.x, q.z - tp.z) + .4), drop: -.1, onEnd: c => { if (!a.mesh.parent) return; mgBurst(c, 0, 1.8, sm ? 0xb060ff : 0xb08aff, { ally: Math.round(v * 1.4) }); if (sm) curseAt(c, 1.8, 3, .1); } }); snd('cannon', .15); }
       else { mgProj(tp.x, tp.y, tp.z, fa, { col: sm ? 0x8aff9a : 0x8ab4ff, sz: 1, spd: 25, len: 9, ally: v, drop: -.08 }); snd('shot', .12); } } }
     if (a.wt === 'gun' && a.act >= .4 && !a.hitDone) { a.hitDone = true; if (tg) { const v = Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * (C.hunt && (tg.elite || tg.named || tg.boss) ? 1.25 : 1))), q = tg.mesh.position;
       if (a.combo === 2) { const mz = muzW(a, 'c'), fa = Math.atan2(q.x - mz.x, q.z - mz.z); muzFx(mz, fa, 0xff9040, 1.4); snd('cannon', .5); gunRocket(mz.x, mz.z, fa, Math.hypot(q.x - mz.x, q.z - mz.z) + .5, 0, 2, { ally: Math.round(v * 1.5), y: mz.y, big: 1 }); }
@@ -6636,9 +6655,9 @@ function updateAlly(dt) {
     if (d < (a.wt === 'gs' ? 1.95 : RNG ? 7 : 1.6) + tg.r && (!RNG || d < 2.2 || los(p.x, p.z, tg.mesh.position.x, tg.mesh.position.z, .05))) { a.path = null; a.moving = false; face(a, tg.mesh.position.x - p.x, tg.mesh.position.z - p.z);
       const near = mons.filter(m => !m.dead && dist(m, a) < 2.8).length;
       if (a.skT <= 0 && (a.wt === 'mg' || a.wt === 'sm') && (near >= 2 || tg.elite || tg.named || tg.boss)) { a.skT = C.sk; a.castT = .35; const q = { x: tg.mesh.position.x, z: tg.mesh.position.z }, v = Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * 1.6)), sm = a.wt === 'sm'; // 동료 지팡이 기술: 불기둥 / 저주
-        later(.3, () => { if (!ally || ally.down > 0) return; if (sm) { curseAt(q, 3, 5, .2, { slow: 2 }); mgBurst(q, 0, 2.4, 0x7aff9a, { ally: v }); } else { mgBurst(q, 0, 2.4, 0xff7a20, { ally: v, big: 1.3 }); pillar(q, 0xff6a20, .6, 5, .4); embers(q, 0xff7a20, 10, 1.2); } }); }
+        later(.3, () => { if (a.down > 0 || !a.mesh.parent) return; if (sm) { curseAt(q, 3, 5, .2, { slow: 2 }); mgBurst(q, 0, 2.4, 0x7aff9a, { ally: v }); } else { mgBurst(q, 0, 2.4, 0xff7a20, { ally: v, big: 1.3 }); pillar(q, 0xff6a20, .6, 5, .4); embers(q, 0xff7a20, 10, 1.2); } }); }
       else if (a.skT <= 0 && near >= 2 && a.wt !== 'gun' && a.wt !== 'mg' && a.wt !== 'sm') { a.skT = C.sk; a.act = .01; a.hitDone = true; a.combo = 2; const q = tg.mesh.position;
-        setTimeout(() => { if (!ally || ally.down > 0) return; mons.forEach(m => { if (!m.dead && Math.hypot(m.mesh.position.x - p.x, m.mesh.position.z - p.z) < 2.8 + m.r) { hitMonster(m, Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * 1.5)), false, 'ally'); if (m.dead) allyKill(); } }); shock(p, 0xffc080, 2.8, .35); sparks(p, 0xffd070, 10, 6, .8); snd('swing', .6); }, 250); }
+        setTimeout(() => { if (a.down > 0 || !a.mesh.parent) return; mons.forEach(m => { if (!m.dead && Math.hypot(m.mesh.position.x - p.x, m.mesh.position.z - p.z) < 2.8 + m.r) { hitMonster(m, Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * 1.5)), false, 'ally'); if (m.dead) allyKill(); } }); shock(p, 0xffc080, 2.8, .35); sparks(p, 0xffd070, 10, 6, .8); snd('swing', .6); }, 250); }
       else if (a.atkT <= 0) { a.atkT = a.iv; a.act = .01; a.hitDone = false; a.combo = ((a.combo || 0) + 1) % 3; } }
     else { if ((a.repath -= dt) <= 0) { a.repath = .35; pathTo(a, tg.mesh.position.x, tg.mesh.position.z, 1200); } followPath(a, dt, a.spd); } }
   else if (a.cmd !== 'wait' && !allyCfg().nl && allyLoot(a, dt, dpl)) { }
@@ -6664,9 +6683,11 @@ function allyWearIt(it) {
   if (it.r >= 2) allyTalk('loot', true); save(); return true;
 }
 function allyOwnLoot(m) { // 몬스터가 쓰러질 때 동료 몫 굴림 (내 몫과 따로)
+  PARTY.forEach(q => { if (!q.ent || q.ent.down > 0) return; const R = Math.random(), lv = dropLv(P.floor + (m.elite || m.named || m.boss ? 1 : 0)); /* 파티 플레이어 몫: 그 사람 계정으로 보냄 */
+    const it = m.boss || m.named ? makeItem(lv, 2) : m.elite ? (R < .7 ? makeItem(lv, 1) : null) : R < .08 ? makeItem(lv) : null;
+    if (it) { coSend('item', { to: q.uid, it }); msg(`<span class="pn">${esc(q.nick)}</span> 몫: <span class="r${it.r}">${esc(itName(it))}</span>`); } });
   if (!allyOn() || !ally || ally.down > 0) return; const R = Math.random(), lv = dropLv(P.floor + (m.elite || m.named || m.boss ? 1 : 0));
   const it = m.boss ? makeItem(lv, 2) : m.named ? makeItem(lv, 2) : m.elite ? (R < .7 ? makeItem(lv, 1) : null) : R < .08 ? makeItem(lv) : null;
-  if (CO.g) { if (it) { coSend('item', it); msg(`<span class="rg">${esc(CO.g.nick)}</span> 몫: <span class="r${it.r}">${esc(itName(it))}</span>`); } return; } /* DIA 몫은 DIA 계정으로 보냄 */
   if (it && !allyWearIt(it)) { const g = Math.round(it.val * (1 + P.s.gf / 100)); P.gold += g; ecoGain && ecoGain(g); ally.sold = (ally.sold || 0) + g; } // 안 입는 건 알아서 팔고 골드는 내 몫으로
   if (ally.pots < 5 && Math.random() < (m.boss || m.named ? 1 : m.elite ? .5 : .1)) ally.pots++; // 물약도 제 몫으로 챙김
 }
@@ -6684,15 +6705,15 @@ function allyKill() { if (!ally) return; ally.kills++; if (ally.kills % 5 === 0)
 // 동료 설정 창
 function allyPanel(show) {
   const d = $('allyp'); if (!show) { d.style.display = 'none'; return; } const C = allyCfg(); d.style.display = 'grid';
-  d.innerHTML = `<div class="ap"><div class="aph"><b>동료</b><button class="x" id="apx">✕</button></div>
-    <label class="apon"><input type="checkbox" id="apon" ${C.on ? 'checked' : ''}> 함께 다니기</label>
+  d.innerHTML = `<div class="ap"><div class="aph"><b>동료 (O)</b><button class="x" id="apx">✕</button></div>
+    <label class="apon"><input type="checkbox" id="apon" ${C.on ? 'checked' : ''}> 함께 다니기</label><div class="apb"><div>
     <div class="apr"><span>누구와</span></div><div class="apg">${['han', ...Object.keys(CREW)].map(k => { const W = CREW[k], got = k === 'han' || (P.crew || {})[k], on = (crewOf() ? C.who : 'han') === k;
       return `<button class="apc ${on ? 'on' : ''}" ${got ? `data-crew="${k}"` : 'disabled'}><b>${k === 'han' ? esc(C.name) + ' (기사)' : got ? W.n + ` <i class="rel">${W.rel}</i>` : '??? 낯익은 사람'}</b><small>${k === 'han' ? '이름·성향·옷 색을 고르는 기사. 장비가 겉모습에 보임' : got ? W.role : W.hint + '에서 만날 수 있음'}</small></button>`; }).join('')}</div>
     ${crewOf() ? '' : `<div class="apr"><span>이름</span><input id="apn" maxlength="8" value="${esc(C.name)}"></div>
     <div class="apr"><span>성향</span></div><div class="apg">${Object.entries(ALLY_PER).map(([k, v]) => `<button class="apc ${C.per === k ? 'on' : ''}" data-per="${k}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>
-    <div class="apr"><span>옷 색</span><div class="apcol">${ALLY_COLS.map((c, i) => `<button class="${C.col === i ? 'on' : ''}" data-col="${i}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div></div>`}
+    <div class="apr"><span>옷 색</span><div class="apcol">${ALLY_COLS.map((c, i) => `<button class="${C.col === i ? 'on' : ''}" data-col="${i}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div></div>`}</div><div>
     ${ally ? `<div class="apr"><span>능력</span></div><div class="apst2">${(() => { const q = ally.s || {}, r = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`; return r('생명력', `${Math.round(ally.hp)} / ${ally.maxHp}`) + r('피해', `${Math.round(ally.dmg[0])}–${Math.round(ally.dmg[1])}`) + r('초당 공격', (1 / ally.iv).toFixed(2)) + r('방어', `${Math.round(ally.armor)} (−${Math.round(100 - 6000 / (60 + ally.armor))}%)`) + r('치명타', `${Math.round(ally.crit || 5)}%`) + r('회피', `${q.dodge || 0}%`) + r('물약', ally.pots + '개') + r('처치', ally.kills || 0); })()}</div><div class="apeqs">${EQ_SLOTS.filter(k => k !== 'weapon2').map(k => { const it = allyGear()[k]; return `<div class="q${it ? it.r : ''}" title="${SLOTN[k]}${it ? ' · ' + esc(itName(it)) : ''}">${it ? iconOf(it) : `<small>${SLOTN[k]}</small>`}</div>`; }).join('')}</div><button class="apgo" id="apgo">장비 보기·넘겨주기 (I 가방 → 동료)</button>` : ''}
-    <div class="aptip">동료 이름표를 누르거나 💬 버튼으로 말을 걸 수 있습니다. "따라와", "공격", "기다려", "후퇴", "힐", "출구 어디?", "줍지 마", "주워" 같은 말을 알아듣습니다. 아이템은 각자 몫이 따로 떨어지고, 동료는 제 몫을 알아서 입습니다. 골드·물약은 주워 줍니다.</div></div>`;
+    <div class="aptip">💬 로 말 걸기 — "따라와", "공격", "기다려", "후퇴", "힐", "줍지 마"</div></div></div></div>`;
   $('apx').onclick = () => allyPanel(false);
   $('apon').onchange = e => { C.on = e.target.checked ? 1 : 0; save(); allyEnsure(); if (ally) allyTalk('enter', true); };
   d.querySelectorAll('[data-crew]').forEach(b => b.onclick = () => { C.who = b.dataset.crew === 'han' ? null : b.dataset.crew; save(); allyEnsure(); if (ally) allyTalk('enter', true); allyPanel(true); });
@@ -6735,7 +6756,7 @@ function updateMonsters(dt) {
     else if (m.act > 0) {
       m.act += dt / .55; m.moving = false; face(m, pp.x - p.x, pp.z - p.z);
       if (m.d.ranged && m.act < .55 && Math.random() < .85) { const f = m.mesh.rotation.y, h = { x: p.x + Math.sin(f) * .6, z: p.z + Math.cos(f) * .6 }; pfx('glow', { n: 1, p: h, y: 1.4, r: 1, spd: [2.6, 3.4], inward: 1, life: [.28, .34], s: [.12, .4], c: [0x6cff3a, 0xffffff], a: [.25, 1] }); if (Math.random() < .3) pfx('glow', { n: 1, p: h, y: 1.4, life: [.15, .2], s: [.5 + m.act, .7 + m.act * 1.5], c: [0x6cff3a, 0x9cff6a], a: [.6, 0] }); }
-      if (m.act >= .55 && !m.hitDone) { m.hitDone = true; if (m.d.ranged) monShoot(m); else if (d < m.range + .7 + (m.reach || 0)) { monSwing(m, tg); if (tg === ally) hurtAlly(rnd(m.dmg[0], m.dmg[1]), m); else if (tg.minion) hurtMin(tg, rnd(m.dmg[0], m.dmg[1])); else hurtPlayer(rnd(m.dmg[0], m.dmg[1]), m); if (m.d.onHit && state === 'play') m.d.onHit(m); } }
+      if (m.act >= .55 && !m.hitDone) { m.hitDone = true; if (m.d.ranged) monShoot(m); else if (d < m.range + .7 + (m.reach || 0)) { monSwing(m, tg); if (tg.pm) asPM(tg.pm, () => hurtAlly(rnd(m.dmg[0], m.dmg[1]), m)); else if (tg === ally) hurtAlly(rnd(m.dmg[0], m.dmg[1]), m); else if (tg.minion) hurtMin(tg, rnd(m.dmg[0], m.dmg[1])); else hurtPlayer(rnd(m.dmg[0], m.dmg[1]), m); if (m.d.onHit && state === 'play') m.d.onHit(m); } }
       if (m.act >= 1) m.act = 0;
     } else if (m.aggro && state === 'play') {
       const rg = (m.d.rage ? 1 + 1.3 * (1 - m.hp / m.maxHp) : 1) * (m.hasteT > 0 ? 1.4 : 1), sp = m.spd * rg * (m.slowT > 0 ? .45 : 1);
@@ -6883,9 +6904,11 @@ addEventListener('keydown', e => {
   if (e.repeat) return; const k = e.key.toLowerCase(); if (KEYBTN[k] && state === 'play' && !panelOpen) pressFx($(KEYBTN[k]));
   if (k === 'i' || k === 'ㅑ') togglePanel('bag');
   else if (k === 'escape' && $('allyp').style.display === 'grid') allyPanel(false);
+  else if (k === 'escape' && $('partyw').style.display === 'grid') partyPanel(false);
   else if (k === 'escape' && panelOpen) togglePanel();
   else if (k === '1') drinkPotion();
-  else if (k === 'p' || k === 'ㅔ') allyPanel($('allyp').style.display !== 'grid');
+  else if (k === 'p' || k === 'ㅔ') partyPanel($('partyw').style.display !== 'grid');
+  else if (k === 'o' || k === 'ㅐ') allyPanel($('allyp').style.display !== 'grid');
   else if (k === 'a' || k === 'ㅁ' || k === ' ') { e.preventDefault(); attackBtn(); }
   else if (k === 'q' || k === 'ㅂ') useSkill(0);
   else if (k === 'w' || k === 'ㅈ') useSkill(1);
@@ -6902,7 +6925,8 @@ function aimPoint() {
   if (!t) { const a = pl.mesh.rotation.y; t = { x: pl.mesh.position.x + Math.sin(a) * 5, z: pl.mesh.position.z + Math.cos(a) * 5 }; }
   return t;
 }
-$('bAlly').onclick = () => allyPanel($('allyp').style.display !== 'grid'); $('quest').addEventListener('pointerdown', e => { e.stopPropagation(); if (state === 'play') qPanel($('qlist').style.display !== 'block'); }); $('bChat').onclick = () => chatOpen(!document.body.classList.contains('chat')); $('bSnd').onclick = sndToggle; $('bSnd').classList.toggle('off', SND_OFF);
+$('bAlly').onclick = () => allyPanel($('allyp').style.display !== 'grid'); $('bParty').onclick = () => partyPanel($('partyw').style.display !== 'grid'); $('quest').addEventListener('pointerdown', e => { e.stopPropagation(); if (state === 'play') qPanel($('qlist').style.display !== 'block'); }); $('bChat').onclick = () => chatOpen(!document.body.classList.contains('chat')); $('bSnd').onclick = sndToggle; $('bSnd').classList.toggle('off', SND_OFF);
+document.querySelectorAll('#chtab button').forEach(b => b.onclick = () => chatTab(b.dataset.t));
 $('chatf').onsubmit = e => { e.preventDefault(); const q = $('chatq'); chatSend(q.value); q.value = ''; };
 document.querySelectorAll('#chatqk button:not(.cpy)').forEach(b => b.onclick = () => chatSend(b.textContent)); document.querySelector('#chatqk .cpy').onclick = e => { e.preventDefault(); chatCopy(); };
 // 어색한 대답 👎 → DIA 가 그 본보기를 끄고 기억에서 뺌
@@ -7545,7 +7569,7 @@ function loginWire() {
       if (r.error) throw r.error;
       if (!r.data.session) { busy = false; return er('서버 준비 중입니다'); }
       const rm = $('lrm') ? $('lrm').checked : true; try { localStorage.setItem('abyss.lrm', rm ? '1' : '0'); rm ? localStorage.setItem('abyss.lid', a) : localStorage.removeItem('abyss.lid'); } catch (e) {}
-      NET.user = r.data.session.user; netShut(); modeMenu(); netEnter();
+      NET.user = r.data.session.user; netShut(); if (CO_JOIN) { coAuto(); return; } modeMenu(); netEnter();
     } catch (e) { busy = false; er(netErr(e)); }
   };
   $('lgo').onclick = e => { e.stopPropagation(); run(false); }; $('lsu').onclick = e => { e.stopPropagation(); run(true); };
@@ -7642,53 +7666,98 @@ async function roomJoin(rid, host) {
     await NET.sb.from('rooms').delete().eq('host_id', uid).neq('id', rid); /* 전에 만든 내 방은 정리 */
     const { error } = await NET.sb.from('room_members').insert({ room_id: rid, char_id: c.id, nick: (P.nick || '순례자').slice(0, 12), lvl: P.lvl, wt: curWt() });
     if (error) throw error;
-    NET.room = { id: rid, host }; clearInterval(NET.hb);
+    NET.room = { id: rid, host }; clearInterval(NET.hb); if (host) coHostStart(rid);
     if (host) NET.hb = setInterval(() => { if (NET.room) NET.sb.from('rooms').update({ seen_at: new Date().toISOString(), zone: zoneName(P.floor, P.run) }).eq('id', NET.room.id).then(() => {}, () => {}); }, 60e3);
     netShut(); enterChar();
   } catch (e) { if ($('rer')) $('rer').textContent = netErr(e); else netAlert('들어가지 못했습니다', netErr(e)); }
 }
 function netLeave() {
-  if (CO.role === 'host') { coSend('bye'); coOff(); CO.role = null; CO.g = null; clearInterval(CO.tmr); }
+  if (CO.role === 'host') { coSend('bye', { host: 1 }); coOff(); CO.role = null; clearInterval(CO.tmr); PARTY.splice(0).forEach(memDrop); if ($('partyw').style.display === 'grid') partyPanel(false); chatTab('ally'); }
   const r = NET.room; NET.room = null; clearInterval(NET.hb); if (!r || !NET.sb || !NET.user) return;
   NET.sb.from('room_members').delete().eq('room_id', r.id).eq('user_id', NET.user.id).then(() => {}, () => {});
   if (r.host) NET.sb.from('rooms').delete().eq('id', r.id).then(() => {}, () => {});
 }
-/* ---------- DIA와 같이 하기 (2026-12-16) ----------
-   폰 = 방장: 몬스터·전투를 계산하고 DIA 캐릭터는 동료 자리에 (DIA 계정 캐릭터의 이름·장비).
-   PC 의 DIA 창(주소 ?co=join, 크롬 프로필 F:\DIA\dia\dia\data\game-profile): 'DIA와 같이' 방에 들어와 경험치·DIA 몫 전리품을 받아 자기 캐릭터에 저장.
-   통로: Supabase Realtime broadcast 'co:<방 id>' (PC 주소 노출 없음). 메시지 { t, d } — hello/ok/xp/item/st/bye */
-const CO = { ch: null, role: null, g: null, rid: null, tmr: 0, log: [] }, CO_NAME = 'DIA와 같이', CO_JOIN = /[?&]co=join\b/.test(location.search);
+/* ---------- 파티 (2026-12-16 사용자: "동료하고 dia 는 다른 거 아니야? 파티 창이 따로 있어야지, 나중에 친구들이랑 할 때도 플레이어 개념") ----------
+   방 = 파티. 방장 화면이 몬스터·전투를 계산하고, 들어온 플레이어는 방장 세계에 '따로 서는 사람'(동료 한결과 별개)으로 나온다.
+   1단계: DIA 가 첫 플레이어 — PC 의 DIA 창(주소 ?co=join, DIA 서버 /arpg/ 로 열면 말은 진짜 DIA 가)이 방을 찾아 들어와 경험치·자기 몫 전리품을 받아 저장.
+   2단계(나중): 친구 폰이 들어와 자기 캐릭터를 직접 조작.
+   통로: Supabase Realtime broadcast 'co:<방 id>' { t, d } — hello{uid,nick,lvl,eq,wt} ok st xp item{to,it} chat{uid,from,text} kick{to} bye{uid|host} */
+/* 방장 화면의 파티 플레이어 PARTY: { uid, nick, lvl, eq, wt, cfg, ent, seen } — ent 는 동료와 같은 모양(같은 싸움 코드) */
+function asPM(q, fn) { const sA = ally, sP = PM; ally = q.ent; PM = q; try { return fn(); } finally { ally = sA; PM = sP; } }
+const memKey = q => q.nick + '/' + EQ_SLOTS.map(k => q.eq && q.eq[k] ? q.eq[k].name + q.eq[k].r : '').join('|');
+function memDrop(q) { const e = q.ent; if (!e) return; scene.remove(e.mesh); e.el.remove(); if (e.bub) e.bub.el.remove(); q.ent = null; }
+function memBuild(q) {
+  if (q.ent && q.key === memKey(q) && q.ent.mesh.parent) return; memDrop(q);
+  if (!KN3D || state === 'title' || ARENA || !pl) return;
+  asPM(q, () => { const mesh = makeAllyMesh(0); scene.add(mesh);
+    const el = document.createElement('div'); el.className = 'lbl ally pty'; el.innerHTML = `<span></span><i><b></b></i>`; el.firstChild.textContent = q.nick; el.style.pointerEvents = 'none'; $('labels').appendChild(el);
+    ally = { mesh, r: .45, hp: 1, maxHp: 1, sk: null, act: 0, combo: 0, atkT: 0, castT: 0, hitT: 0, path: null, repath: 0, rt: 0, skT: 3, healT: 4, down: 0, cmd: 'auto', cmdT: 0, pots: 3, el, bub: null, chatT: 1e9, kills: 0, crew: null, pm: q };
+    q.ent = ally; allyStats(); ally.hp = ally.maxHp; allyPlace(); });
+  q.key = memKey(q); partySync();
+}
+function memSay(q, text) { chatPush(q.nick, text, 'p'); const e = q.ent; if (!e) return; if (e.bub) e.bub.el.remove(); const el = document.createElement('div'); el.className = 'say allys'; el.textContent = text; $('labels').appendChild(el); e.bub = { el, t: 5 }; }
+function partyIn() { return !!(NET.room || PARTY.length); }
+let phT = 0;
+function partyHud(dt) {
+  document.body.classList.toggle('inparty', partyIn() && state !== 'title'); if (!partyIn() || state === 'title' || (phT -= dt || 0) > 0) return; phT = .25;
+  const hp = (h, m) => `<i><u style="width:${Math.max(0, Math.min(100, h / (m || 1) * 100))}%"></u></i>`;
+  $('partyhud').innerHTML = `<div class="pm me"><b>${esc(P.nick || '나')}</b><small>${P.lvl}</small>${pl ? hp(pl.hp, P.s.maxHp) : ''}</div>` +
+    PARTY.map(q => { const e = q.ent; return `<div class="pm${e && e.down > 0 ? ' dn' : ''}${e ? '' : ' off'}"><b>${esc(q.nick)}</b><small>${q.lvl}</small>${e ? hp(e.hp, e.maxHp) : hp(0, 1)}</div>`; }).join('');
+}
+function partyPanel(show) {
+  const d = $('partyw'); if (!show) { d.style.display = 'none'; return; } d.style.display = 'grid'; const host = CO.role === 'host';
+  const row = (n, l, w, st, k) => `<div class="pr"><b>${esc(n)}</b><small>레벨 ${l} · ${WT[w] || ''} · ${st}</small>${k ? `<button data-kick="${k}">내보내기</button>` : ''}</div>`;
+  d.innerHTML = `<div class="pw"><div class="aph"><b>파티 (P)</b><button class="x" id="pwx">✕</button></div>` +
+    (partyIn() ? row(P.nick || '나', P.lvl, curWt(), host ? '방장' : '나', '') + PARTY.map(q => row(q.nick, q.lvl, q.wt, q.ent ? (q.ent.down > 0 ? '쓰러짐' : '같이 하는 중') : '들어오는 중', host ? q.uid : '')).join('') +
+      (PARTY.length ? '' : `<p class="pe">아직 아무도 없습니다. DIA 에게 "게임 같이하자" 라고 하면 들어옵니다.</p>`) +
+      `<div class="pb"><button id="pwout">파티 나가기</button></div>`
+    : `<p class="pe">파티가 없습니다.<br>온라인 → 시작하기 → 방 목록에서 [DIA와 같이] 또는 [방 만들기].</p>`) + `</div>`;
+  d.onclick = e => { if (e.target === d) partyPanel(false); }; $('pwx').onclick = () => partyPanel(false);
+  if ($('pwout')) $('pwout').onclick = () => { partyPanel(false); toTitle(); };
+  d.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { coSend('kick', { to: b.dataset.kick }); memGone(b.dataset.kick, '내보냈습니다'); partyPanel(true); });
+}
+let chatTo = 'ally';
+function chatTab(t) { chatTo = t; document.querySelectorAll('#chtab button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.body.classList.toggle('pt', t === 'party'); $('chatq').placeholder = t === 'party' ? '파티에게 말하기' : '동료에게 말하기'; }
+function partyChat(text) { chatPush(P.nick || '나', text, 'me'); if (!CO.ch) return chatPush('알림', '파티가 없습니다.', 'sys'); coSend('chat', { uid: NET.user && NET.user.id, from: P.nick, text, z: zoneName(P.floor, P.run), lvl: P.lvl, hist: chatLog.slice(-7, -1).map(c => c.who + ': ' + c.text) }); }
+function memGone(uid, why) { const i = PARTY.findIndex(q => q.uid === uid); if (i < 0) return; const q = PARTY[i]; memDrop(q); PARTY.splice(i, 1); partySync(); msg(`<span class="pn">${esc(q.nick)}</span> ${why}`); }
+
+const CO = { ch: null, role: null, rid: null, tmr: 0, log: [], seen: 0 }, CO_NAME = 'DIA와 같이', CO_JOIN = /[?&]co=join\b/.test(location.search);
 function coChan(rid, on) { coOff(); CO.rid = rid; CO.ch = NET.sb.channel('co:' + rid, { config: { broadcast: { self: false } } });
   CO.ch.on('broadcast', { event: 'm' }, ({ payload }) => { try { on(payload || {}); } catch (e) { console.warn(e); } }).subscribe((st, err) => { if (st === 'SUBSCRIBED' && CO.role === 'guest') coHello();
-    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { const t = '같이 하기 통로 연결 실패' + (err && err.message ? ' — ' + err.message : ''); console.warn(t, err); if (CO.role === 'guest') coSt(t); else msg(t); } }); }
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { const t = '파티 통로 연결 실패' + (err && err.message ? ' — ' + err.message : ''); console.warn(t, err); if (CO.role === 'guest') coSt(t); else msg(t); } }); }
 function coSend(t, d) { if (CO.ch) try { CO.ch.send({ type: 'broadcast', event: 'm', payload: { t, d } }); } catch (e) {} }
 function coOff() { if (CO.ch && NET.sb) NET.sb.removeChannel(CO.ch); CO.ch = null; }
-/* 방장(폰) */
+/* 방장: 방을 만들면(방 만들기·DIA와 같이 모두) 파티 통로를 엶 */
+function coHostStart(rid) { CO.role = 'host'; PARTY.splice(0).forEach(memDrop); coChan(rid, coHostMsg); clearInterval(CO.tmr);
+  CO.tmr = setInterval(() => { coSend('st', { z: zoneName(P.floor, P.run), nick: P.nick, lvl: P.lvl, n: PARTY.map(q => q.nick) }); PARTY.slice().forEach(q => { if (Date.now() - q.seen > 40000) memGone(q.uid, '연결이 끊겼습니다'); }); }, 8000); }
 async function coHost() {
   if (!NET.chars[selSlot]) return;
-  try { const { data, error } = await NET.sb.from('rooms').insert({ name: CO_NAME, host_nick: (P.nick || '순례자').slice(0, 12), zone: zoneName(P.floor, P.run), max_players: 2 }).select('id').single();
-    if (error) throw error; CO.role = 'host'; CO.g = null; coChan(data.id, coHostMsg);
-    clearInterval(CO.tmr); CO.tmr = setInterval(() => coSend('st', { z: zoneName(P.floor, P.run), nick: P.nick, lvl: P.lvl }), 8000);
-    roomJoin(data.id, true); setTimeout(() => { if (CO.role === 'host' && !CO.g) msg('DIA 를 기다리는 중 — DIA 에게 "게임 같이하자"'); }, 2500);
+  try { const { data, error } = await NET.sb.from('rooms').insert({ name: CO_NAME, host_nick: (P.nick || '순례자').slice(0, 12), zone: zoneName(P.floor, P.run), max_players: 4 }).select('id').single();
+    if (error) throw error; roomJoin(data.id, true); setTimeout(() => { if (CO.role === 'host' && !PARTY.length) msg('DIA 를 기다리는 중 — DIA 에게 "게임 같이하자"'); }, 2500);
   } catch (e) { if ($('rer')) $('rer').textContent = netErr(e); }
 }
 function coHostMsg(m) {
-  if (m.t === 'hello' && m.d && m.d.eq) { const first = !CO.g || CO.g.nick !== m.d.nick; CO.g = { nick: String(m.d.nick || 'DIA').slice(0, 12), lvl: m.d.lvl | 0, eq: m.d.eq };
-    coSend('ok', { nick: P.nick, z: zoneName(P.floor, P.run) });
-    if (state === 'play' || state === 'talk') { allyEnsure(); if (first && ally) { allyPlace(); banner(`${CO.g.nick} 합류`); allySay('왔어. 같이 가자.', 4); } } }
-  else if (m.t === 'bye') { const n = CO.g && CO.g.nick; CO.g = null; if (state === 'play') { allyEnsure(); if (n) msg(`<span class="rg">${esc(n)}</span> 이(가) 나갔습니다.`); } }
+  const d = m.d || {};
+  if (m.t === 'hello' && d.uid && d.eq) { let q = PARTY.find(x => x.uid === d.uid);
+    if (!q) { if (PARTY.length >= 3) return coSend('kick', { to: d.uid, why: '파티가 가득 찼습니다' }); q = { uid: d.uid, cfg: { on: 1, name: '', per: 'brave', col: 0, nl: 1 }, ent: null }; PARTY.push(q); q.nick = String(d.nick || '손님').slice(0, 12); q.cfg.name = q.nick;
+      if (state === 'play' || state === 'talk') { banner(`${q.nick} 합류`); chatPush('알림', `${q.nick} 이(가) 파티에 들어왔습니다.`, 'sys'); } }
+    q.seen = Date.now(); q.lvl = d.lvl | 0; q.eq = d.eq; q.wt = d.wt || 'ss'; if (state === 'play' || state === 'talk') memBuild(q);
+    coSend('ok', { to: d.uid, nick: P.nick, z: zoneName(P.floor, P.run) }); }
+  else if (m.t === 'chat' && d.uid) { const q = PARTY.find(x => x.uid === d.uid); if (q) { q.seen = Date.now(); memSay(q, String(d.text || '').slice(0, 160)); } }
+  else if (m.t === 'bye' && d.uid) memGone(d.uid, '이(가) 나갔습니다.');
 }
-/* DIA 창(PC) */
+/* 손님(DIA 창) */
 function coBox(st) {
   const L = CO.log.slice(-8).map(x => `<div class="nr"><b>${x}</b></div>`).join('');
-  netBox(`<b class="ct">${esc(P.nick || 'DIA')} — 같이 하기</b><p id="cost">${st}</p><div class="nl" id="colog">${L || '<p>받은 것이 아직 없습니다</p>'}</div><p>레벨 <b id="colv">${P.lvl}</b></p><div class="bt"><button id="cobk">나가기</button></div>`, 1);
+  netBox(`<b class="ct">${esc(P.nick || 'DIA')} — 파티</b><p id="cost">${st}</p><div class="nl" id="colog">${L || '<p>받은 것이 아직 없습니다</p>'}</div><p>레벨 <b id="colv">${P.lvl}</b></p><div class="bt"><button id="cobk">나가기</button></div>`, 1);
   $('cobk').onclick = () => { coLeave(); modeMenu(); };
 }
 function coSt(t) { if ($('cost')) $('cost').innerHTML = t; else coBox(t); }
-function coHello() { coSend('hello', { nick: P.nick || 'DIA', lvl: P.lvl, eq: P.eq }); }
+function coLog(x) { CO.log.push(x); coBox($('cost') ? $('cost').innerHTML : ''); }
+function coHello() { coSend('hello', { uid: NET.user && NET.user.id, nick: P.nick || 'DIA', lvl: P.lvl, eq: P.eq, wt: curWt() }); }
 /* DIA 창이 둘 열리면(같은 말 두 번) 먼저 열린 창은 멈춤 — 경험치·전리품이 두 번 저장되지 않게 */
 const CO_BC = 'BroadcastChannel' in window ? new BroadcastChannel('arpg-co') : null;
-if (CO_BC) CO_BC.onmessage = e => { if (e.data === 'new' && CO.role === 'guest') { coSend('bye'); coOff(); clearInterval(CO.tmr); clearTimeout(CO.tmr); CO.role = null; NET.room = null; netBox('<p>새 창에서 같이 하는 중입니다. 이 창은 닫아도 됩니다.</p>', 1); } };
+if (CO_BC) CO_BC.onmessage = e => { if (e.data === 'new' && CO.role === 'guest') { coSend('bye', { uid: NET.user && NET.user.id }); coOff(); clearInterval(CO.tmr); clearTimeout(CO.tmr); CO.role = null; NET.room = null; netBox('<p>새 창에서 같이 하는 중입니다. 이 창은 닫아도 됩니다.</p>', 1); } };
 async function coAuto() { // ?co=join: 저장된 로그인으로 들어와 첫 캐릭터로 방을 찾아 들어감
   if (CO_BC) CO_BC.postMessage('new');
   try { await netLoad(); } catch (e) { return; }
@@ -7701,7 +7770,7 @@ async function coFind() {
   if (CO.role !== 'guest') return; coSt('방을 찾는 중…');
   try { const since = new Date(Date.now() - 3 * 60e3).toISOString();
     const { data } = await NET.sb.from('rooms').select('id,host_nick,host_id').eq('name', CO_NAME).eq('is_open', true).gt('seen_at', since).order('created_at', { ascending: false }).limit(1);
-    const r = data && data[0]; if (!r) { coSt('폰에서 [DIA와 같이] 방을 기다리는 중'); clearTimeout(CO.tmr); CO.tmr = setTimeout(coFind, 5000); return; }
+    const r = data && data[0]; if (!r) { coSt('[DIA와 같이] 방을 기다리는 중'); clearTimeout(CO.tmr); CO.tmr = setTimeout(coFind, 5000); return; }
     const uid = NET.user.id, c = NET.chars[selSlot]; await NET.sb.from('room_members').delete().eq('user_id', uid);
     await NET.sb.from('room_members').insert({ room_id: r.id, char_id: c.id, nick: (P.nick || 'DIA').slice(0, 12), lvl: P.lvl, wt: curWt() });
     NET.room = { id: r.id, host: false }; CO.host = r.host_nick; coChan(r.id, coGuestMsg); coSt(`${esc(r.host_nick)} 의 방에 들어가는 중…`);
@@ -7710,20 +7779,28 @@ async function coFind() {
   } catch (e) { coSt('연결 실패 — 다시 찾는 중'); clearTimeout(CO.tmr); CO.tmr = setTimeout(coFind, 8000); }
 }
 function coGuestMsg(m) {
-  const d = m.d; CO.seen = Date.now();
-  if (m.t === 'ok' || m.t === 'st') coSt(`<b>${esc((d && d.nick) || CO.host || '')}</b> 와 같이 하는 중 · ${esc((d && d.z) || '')}`);
-  else if (m.t === 'xp') { const l0 = P.lvl; P.xp = (P.xp || 0) + (+d || 0); while (P.lvl < MAX_LV && P.xp >= xpNext(P.lvl)) { P.xp -= xpNext(P.lvl); P.lvl++; } if (P.lvl >= MAX_LV) P.xp = 0;
-    if (P.lvl !== l0) { recalc(); CO.log.push(`레벨 ${P.lvl}`); coHello(); coBox($('cost') ? $('cost').innerHTML : ''); } else if ($('colv')) $('colv').textContent = P.lvl; save(); }
-  else if (m.t === 'item' && d && d.slot) { const it = d; let t;
+  const d = m.d || {}, me = NET.user && NET.user.id; CO.seen = Date.now();
+  if (m.t === 'ok' || m.t === 'st') { if (m.t === 'ok' && d.to !== me) return; CO.z = d.z; coSt(`<b>${esc(d.nick || CO.host || '')}</b> 와 같이 하는 중 · ${esc(d.z || '')}`); }
+  else if (m.t === 'xp') { const l0 = P.lvl; P.xp = (P.xp || 0) + (+m.d || 0); while (P.lvl < MAX_LV && P.xp >= xpNext(P.lvl)) { P.xp -= xpNext(P.lvl); P.lvl++; } if (P.lvl >= MAX_LV) P.xp = 0;
+    if (P.lvl !== l0) { recalc(); coHello(); coLog(`레벨 ${P.lvl}`); } else if ($('colv')) $('colv').textContent = P.lvl; save(); }
+  else if (m.t === 'item' && d.to === me && d.it && d.it.slot) { const it = d.it; let t;
     const G = P.eq, sl = it.slot === 'ring' ? (!G.ring ? 'ring' : !G.ring2 ? 'ring2' : 'ring') : it.slot; /* 더 좋으면 바로 입음, 아니면 가방, 가방이 차면 팜 */
     if (EQ_SLOTS.includes(sl) && it.ilvl <= P.lvl && (!G[sl] || iVal(it) > iVal(G[sl])) && !(it.slot === 'weapon' && it.wt && !WT_ON.includes(it.wt))) { if (G[sl]) bagAdd(G[sl]) || (P.gold += G[sl].val); G[sl] = it; recalc(); t = '입음'; coHello(); }
     else if (bagAdd(it)) t = '가방'; else { P.gold += it.val; t = '팔기'; }
-    CO.log.push(`<span class="r${it.r}">${esc(itName(it))}</span> · ${t}`); save(); coBox($('cost') ? $('cost').innerHTML : ''); }
-  else if (m.t === 'bye') { coOff(); NET.room = null; coSt('방장이 나갔습니다 — 다시 기다리는 중'); clearInterval(CO.tmr); CO.tmr = setTimeout(coFind, 5000); }
+    save(); coLog(`<span class="r${it.r}">${esc(itName(it))}</span> · ${t}`); }
+  else if (m.t === 'chat' && d.text) { coLog(`${esc(d.from || '')}: ${esc(d.text)}`); if (DIA_GAME) coAnswer(d); }
+  else if (m.t === 'kick' && d.to === me) { coLeave(true); netBox(`<p>${esc(d.why || '방장이 파티에서 내보냈습니다.')}</p>`, 1); }
+  else if (m.t === 'bye' && d.host) { coOff(); NET.room = null; coSt('방장이 나갔습니다 — 다시 기다리는 중'); clearInterval(CO.tmr); CO.tmr = setTimeout(coFind, 5000); }
 }
-function coLeave() { if (CO.role === 'guest') { coSend('bye'); coOff(); clearInterval(CO.tmr); clearTimeout(CO.tmr); if (NET.room && NET.user) NET.sb.from('room_members').delete().eq('user_id', NET.user.id).then(() => {}, () => {}); NET.room = null; CO.role = null; netShut(); } }
+/* DIA 서버 주소(/arpg/)로 연 DIA 창: 파티 대화에 진짜 DIA 가 답함 */
+function coAnswer(d) {
+  const ctx = { map: d.z || CO.z || '', lvl: d.lvl || P.lvl, hist: (d.hist || []).slice(-6) };
+  fetch('/api/game/ally', { method: 'POST', headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ name: P.nick || 'DIA', per: 'dia', msg: String(d.text).slice(0, 120), who: d.from, ctx }) })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { if (j.say) { coSend('chat', { uid: NET.user.id, from: P.nick, text: j.say }); coLog(`${esc(P.nick)}: ${esc(j.say)}`); } }).catch(() => {});
+}
+function coLeave(quiet) { if (CO.role === 'guest') { if (!quiet) coSend('bye', { uid: NET.user && NET.user.id }); coOff(); clearInterval(CO.tmr); clearTimeout(CO.tmr); if (NET.room && NET.user) NET.sb.from('room_members').delete().eq('user_id', NET.user.id).then(() => {}, () => {}); NET.room = null; CO.role = null; if (!quiet) netShut(); } }
 /* 창·앱을 닫을 때: 같이 하는 상대에게 알리고 내 방·자리를 바로 지움 (2026-12-16 사용자: "게임 종료했는데 방이 계속 있네"). 닫힐 때도 가는 keepalive 요청 */
-function netGone() { if (CO.role) coSend('bye'); const r = NET.room; if (!r || !NET.user || !NET.tok) return; const h = { apikey: SB_KEY, Authorization: 'Bearer ' + NET.tok };
+function netGone() { if (CO.role) coSend('bye', CO.role === 'host' ? { host: 1 } : { uid: NET.user && NET.user.id }); const r = NET.room; if (!r || !NET.user || !NET.tok) return; const h = { apikey: SB_KEY, Authorization: 'Bearer ' + NET.tok };
   try { fetch(`${SB_URL}/rest/v1/room_members?room_id=eq.${r.id}&user_id=eq.${NET.user.id}`, { method: 'DELETE', headers: h, keepalive: true }); if (r.host) fetch(`${SB_URL}/rest/v1/rooms?id=eq.${r.id}`, { method: 'DELETE', headers: h, keepalive: true }); } catch (e) {} }
 addEventListener('pagehide', netGone);
 /* 랭크: 공격력 · 버티기 · 레벨, 무기별 */
@@ -7773,9 +7850,11 @@ function loop(now) {
   if (rotBlock.matches || zoneLoading) return;
   if (state === 'talk') { animate(pl, dt); updateMonsters(0); }
   if (document.body.classList.contains('pnl') !== panelOpen) document.body.classList.toggle('pnl', panelOpen);
-  if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); qArrow(); updateMonsters(gdt); smTick(gdt); updateAlly(gdt); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT || MQE) evtTick(gdt); }
+  if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); qArrow(); updateMonsters(gdt); smTick(gdt); updateAlly(gdt); PARTY.forEach(q => q.ent && asPM(q, () => updateAlly(gdt))); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT || MQE) evtTick(gdt); }
   else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); csTick(dt); }
   else if (state === 'dead') animate(pl, dt);
+  if (state !== 'play') PARTY.forEach(q => q.ent && (state === 'title' ? memDrop(q) : asPM(q, () => { allyLabel(dt); animate(ally, dt); })));
+  partyHud(dt);
   if (state !== 'play' && ally) { if (state === 'title') allyRemove(); else { allyLabel(dt); animate(ally, dt); } }
   updateFx(dt); dollTick(dt);
   const p = pl.mesh.position;
