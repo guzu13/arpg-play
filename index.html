@@ -295,11 +295,11 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#b48c4a)}.orn::after{transform:scaleX(-1)}
 .orn svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.6}
 .scr p{color:#b5aa92;max-width:520px;margin:8px auto 14px;font-size:16px}
-#title.sel #tworker,#title.sel #tcrack,#title.sel .tbox p{display:none}#title.sel .tbox h1{display:none}#cshd{display:none}#title.sel #cshd{display:block;font-family:var(--disp);font-size:clamp(30px,5vw,46px);letter-spacing:.12em;margin-top:1vh}#title.sel .orn{margin:0 auto}#title.sel .tbox{align-self:stretch;padding:2vh 0 0}#title.sel .csb{display:flex;gap:8px;align-items:stretch;justify-content:center}#title.sel .csb button{flex:0 0 auto;width:clamp(84px,21vw,140px);height:48px;margin:0;padding:0 6px;font-size:15px;line-height:1.2;letter-spacing:0}#title.sel .csb button.big{font-size:17px}
+#title.sel #tworker,#title.sel #tcrack,#title.sel .tbox p{display:none}#title.sel .tbox h1{display:none}#cshd{display:none}#title.sel #cshd{display:block;font-family:var(--disp);font-size:clamp(30px,5vw,46px);letter-spacing:.12em;margin-top:1vh}#title.sel .orn{margin:0 auto}#title.sel .tbox{align-self:stretch;padding:2vh 0 0}#title.sel .csb{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;max-width:96vw}#title.sel .csb button{flex:0 0 auto;width:clamp(76px,17vw,140px);height:48px;margin:0;padding:0 6px;font-size:15px;line-height:1.2;letter-spacing:0}#title.sel .csb button.big{font-size:17px}
 #title.sel #tbtn{position:fixed;left:50%;bottom:max(2vh,10px);transform:translateX(-50%);z-index:6}
 .csp{position:fixed;transform:translate(-50%,14px);z-index:5;text-align:center;width:clamp(96px,26vw,160px);height:76px;box-sizing:border-box;justify-content:center;padding:6px 8px;background:linear-gradient(#1c1610ee,#0c0a08ee);border:1px solid #4a3f2c;border-radius:6px;color:#e8dcc4;cursor:pointer;display:flex;flex-direction:column;gap:2px;pointer-events:auto}.csp b{font-size:17px;color:#f0dca8}.csp span{font-size:13px}.csp small{font-size:12px;color:#a89878}.csp.on{border-color:#c9a84c;box-shadow:0 0 16px #c9a84c99}.csp.nw{opacity:.8}.csp.nw b{font-size:22px}
 .tap{margin-top:16px;font-size:16px;color:#e8dcc4;letter-spacing:.2em;animation:tapb 1.6s ease-in-out infinite}@keyframes tapb{50%{opacity:.35}}
-#csm .cm.wd{width:min(520px,94vw);max-height:90vh;display:flex;flex-direction:column}#csm .cm>input+input{margin-top:8px}#csm .bt+.bt{margin-top:8px}#csm .bt button.sm2{height:36px;font-size:13px}#csm .nl{overflow:auto;min-height:90px;max-height:50vh;margin:4px 0;text-align:left;border-top:1px solid #3a3020}#csm .nl p{text-align:center;margin:18px 0}#csm .nr{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid #3a302088;font-size:14px}#csm .nr b{flex:1;min-width:0;color:#f0dcaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#csm .nr i{width:22px;font:600 13px var(--num);color:#a89878;font-style:normal;text-align:right}#csm .nr span,#csm .nr small{color:#a89878;font-size:12px;white-space:nowrap}#csm .nr em{font:700 14px var(--num);color:#ffd870;font-style:normal;white-space:nowrap}#csm .nr.me{background:#5a441a66}#csm .nr.me b{color:#ffe08a}#csm .nr button{height:32px;padding:0 12px;margin:0;font-size:13px}#csm .nr button:disabled{opacity:.4}#csm .rtab{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0 6px}#csm .rtab button{height:30px;padding:0 10px;margin:0;background:#0c0a08;border:1px solid #4a3f2c;color:#a89a7c;font:600 12.5px var(--body);cursor:pointer}#csm .rtab button.on{border-color:#e8b830;color:#ffd870}.csb.mm{flex-direction:column}.csb.mm .big{min-width:220px}.mm2{display:flex;gap:8px}.mmu{color:#a89878;font-size:12px;margin-top:6px;text-align:center}@media (max-height:560px){#csm .cm.wd{padding:12px 14px 10px}#csm .nl{max-height:44vh}#csm .ct{margin-bottom:4px}.csb.mm{flex-direction:row;flex-wrap:wrap}}
+#csm .cm.wd{width:min(520px,94vw);max-height:90vh;display:flex;flex-direction:column}#csm .cm>input+input{margin-top:8px}#csm .bt+.bt{margin-top:8px}#csm .bt button.sm2{height:36px;font-size:13px}#csm .nl{overflow:auto;min-height:90px;max-height:50vh;margin:4px 0;text-align:left;border-top:1px solid #3a3020}#csm .nl p{text-align:center;margin:18px 0}#csm .nr{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid #3a302088;font-size:14px}#csm .nr b{flex:1;min-width:0;color:#f0dcaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#csm .nr i{width:22px;font:600 13px var(--num);color:#a89878;font-style:normal;text-align:right}#csm .nr span,#csm .nr small{color:#a89878;font-size:12px;white-space:nowrap}#csm .nr em{font:700 14px var(--num);color:#ffd870;font-style:normal;white-space:nowrap}#csm .nr.me{background:#5a441a66}#csm .nr.me b{color:#ffe08a}#csm .nr button{height:32px;padding:0 12px;margin:0;font-size:13px}#csm .nr button:disabled{opacity:.4}#csm .rtab{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0 6px}#csm .rtab button{height:30px;padding:0 10px;margin:0;background:#0c0a08;border:1px solid #4a3f2c;color:#a89a7c;font:600 12.5px var(--body);cursor:pointer}#csm .rtab button.on{border-color:#e8b830;color:#ffd870}.csb.mm{flex-direction:column}.csb.mm .big{min-width:220px}.mm2{display:flex;gap:8px}.mmu{color:#a89878;font-size:12px;margin-top:6px;text-align:center}.csb.mm.lg{gap:7px;align-items:center}.csb.mm.lg input[type=text],.csb.mm.lg input[type=password]{width:240px;box-sizing:border-box;height:42px;padding:0 10px;font-size:16px;text-align:center;background:#0a0806e8;color:#f0e4c8;border:1px solid #6a5838;border-radius:5px}.csb.mm.lg .lrm{color:#a89878;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer}.csb.mm.lg .lrm input{width:16px;height:16px;accent-color:#c8a040}.csb.mm.lg .er{height:16px;font-size:12px;color:#e07a60}.csb.mm.lg .big{margin:0}@media (max-height:560px){#csm .cm.wd{padding:12px 14px 10px}#csm .nl{max-height:44vh}#csm .ct{margin-bottom:4px}.csb.mm{flex-direction:row;flex-wrap:wrap}.csb.mm.lg{flex-direction:column;flex-wrap:nowrap;gap:5px}.csb.mm.lg input[type=text],.csb.mm.lg input[type=password]{height:34px}#title:has(.lg) .tbox p{display:none}.csb.mm.lg .big{height:38px}.csb.mm.lg .er{height:13px}}
 #csm{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#000a}#csm .cm{width:min(340px,88vw);padding:20px 20px 16px;background:linear-gradient(#1e1812,#0e0b08);border:1px solid #6a5838;border-radius:8px;box-shadow:0 10px 40px #000c;text-align:center;color:#e8dcc4}#csm .ct{display:block;font:22px var(--disp);color:var(--gold2);margin-bottom:10px}#csm p{font-size:13px;line-height:1.6;color:#b8a888;margin:0 0 10px}#csm p b{color:#f0dca8}#csm input{width:100%;box-sizing:border-box;height:42px;padding:0 10px;font-size:17px;text-align:center;background:#0a0806;color:#f0e4c8;border:1px solid #6a5838;border-radius:5px}#csm .er{height:18px;font-size:12px;color:#e07a60;margin:4px 0}#csm .bt{display:flex;gap:8px}#csm .bt button{flex:1;height:44px;margin:0;font-size:15px}#csm .bt button.dl{color:#ff9a80;border-color:#8a3a2a}
 @media (max-height:460px){
 #top{top:6px;left:8px;padding:3px 10px 4px 8px}#floor{font-size:16px}#goldt{font-size:11px;margin-top:0}#goldt::before{width:8px;height:8px}
@@ -7186,7 +7186,7 @@ function layoutPanel() { // 화면 높이에 맞춰 장비 칸·가방 칸 크�
 addEventListener('resize', () => { if (panelOpen) layoutPanel(); });
 function statsHTML2(s) {
   const row = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`, h = t => `<h4>${t}</h4>`;
-  const AWs = EQ() !== P.eq; return `<div class="nickh"><b>${AWs ? esc(allyName()) + ' (동료)' : esc(P.nick || '순례자')}</b> · 레벨 ${P.lvl}${P.floor === -1 ? '<button class="sm" id="toTitle">캐릭터 선택</button>' : ''}<button class="sm" id="rankB">랭크</button></div><div class="st3">${h('공격')}${row('피해', `${s.min.toLocaleString()}–${s.max.toLocaleString()}`)}${row('초당 공격', (1 / s.interval).toFixed(2))}${row('치명타 확률', s.crit + '%')}${row('치명타 피해', '+' + Math.round((s.critMul - 1) * 100) + '%')}${row('스킬 피해', '+' + s.fire + '%')}${row('생명력 흡수', s.ls + '%')}
+  const AWs = EQ() !== P.eq; return `<div class="nickh"><b>${AWs ? esc(allyName()) + ' (동료)' : esc(P.nick || '순례자')}</b> · 레벨 ${P.lvl}${P.floor === -1 ? '<button class="sm" id="toTitle">캐릭터 선택</button>' : ''}</div><div class="st3">${h('공격')}${row('피해', `${s.min.toLocaleString()}–${s.max.toLocaleString()}`)}${row('초당 공격', (1 / s.interval).toFixed(2))}${row('치명타 확률', s.crit + '%')}${row('치명타 피해', '+' + Math.round((s.critMul - 1) * 100) + '%')}${row('스킬 피해', '+' + s.fire + '%')}${row('생명력 흡수', s.ls + '%')}
   ${h('방어')}${row('방어', s.armor.toLocaleString())}${row('받는 피해', '−' + Math.round(100 - 6000 / (60 + s.armor) * (1 - (s.dr || 0) / 100)) + '%')}${row('최대 생명력', s.maxHp.toLocaleString())}${row('초당 생명력', '+' + (.4 + s.regen).toFixed(1))}${row('회피 확률', (s.dodge || 0) + '%')}${row('막기 확률', s.block + '%')}${row('최대 마나', s.maxMp)}
   ${h('기타')}${row('재사용 대기', '−' + s.cdr + '%')}${row('이동 속도', '+' + s.speed + '%')}${row('골드 획득', '+' + s.gf + '%')}${row('최고 기록', P.dfo ? DIFF[Math.min(3, P.dfo)] + ' 열림' : '노멀')}</div>`;
 }
@@ -7351,18 +7351,21 @@ function csOpen() {
     el.innerHTML = sv ? `<b>${esc(sv.nick || '순례자')}</b><span>${sv.lvl}레벨 · ${WT[(sv.eq.weapon && sv.eq.weapon.wt) || 'ss'] || ''}</span><small>${esc(zoneName(sv.floor, sv.run))}</small>` : '<b>＋</b><span>새 캐릭터</span>';
     el.onclick = e => { e.stopPropagation(); csPick(k); }; $('title').appendChild(el);
     CS.m.push({ g, m, mix, el, k, sv, z: 0 }); }
-  const sp = new T.SpotLight(0xffe2b8, 2.2, 12, .32, .8, 2); sp.position.set(p.x, 7, p.z + 2.5); scene.add(sp, sp.target); CS.sp = sp;
-  camLock = () => { const port = innerWidth < innerHeight, D = (port ? 13 : 7.6) * Math.max(1, (n - 1) * gp / 4.75); camera.position.set(p.x, port ? 2.6 : 2.2, p.z + D); camera.lookAt(p.x, port ? 1.4 : 1.15, p.z); };
+  /* 캐릭터 선택 조명: 머리 위 스포트(넓게) + 앞에서 비추는 빛 (2026-12-16 사용자: "캐릭터가 왜 어둡지") */
+  const sp = new T.SpotLight(0xffe2b8, 1.4, 16, .6, .8, 1.5); sp.position.set(p.x, 7, p.z + 3); sp.target.position.set(p.x, 0, p.z); scene.add(sp, sp.target); CS.sp = sp;
+  const fl = new T.DirectionalLight(0xfff0dc, .55); fl.position.set(p.x + 1.5, 3.5, p.z + 8); fl.target.position.set(p.x, 1, p.z); scene.add(fl, fl.target); CS.fl = fl;
+  /* 카메라: 줄 전체 + 머리 위 여유가 들어오게 화면 비율로 거리 계산 ("좀 더 멀리") */
+  camLock = () => { const asp = innerWidth / innerHeight, w = (n - 1) * gp + 2.4, hf = Math.tan(camera.fov * Math.PI / 360), D = Math.max(3.4 / hf, w / 2 / (hf * asp)) * 1.15; camera.position.set(p.x, 1.9 + D * .08, p.z + D); camera.lookAt(p.x, 1.05, p.z); };
   csButtons();
 }
 function csClose() {
-  if (!CS) return; CS.m.forEach(o => { scene.remove(o.g); o.el.remove(); }); scene.remove(CS.sp, CS.sp.target); CS = null; camLock = null;
+  if (!CS) return; CS.m.forEach(o => { scene.remove(o.g); o.el.remove(); }); scene.remove(CS.sp, CS.sp.target, CS.fl, CS.fl.target); CS = null; camLock = null;
   $('title').classList.remove('sel'); pl.mesh.visible = true; showcase.forEach(g => g.visible = true);
 }
 function csButtons() {
   CS.m.forEach(o => o.el.classList.toggle('on', o.k === selSlot && !!o.sv));
-  $('tbtn').innerHTML = `<div class="csb"><button class="big" id="cont">시작하기</button><button class="sm" id="cren">별명 바꾸기</button><button class="sm dl" id="cdel">지우기</button>${NET.on ? '<button class="sm" id="cimp">기기 저장</button><button class="sm" id="crk">랭크</button>' : ''}<button class="sm" id="cbk">뒤로</button></div>`;
-  if (NET.on) { $('cimp').onclick = e => { e.stopPropagation(); importForm(); }; $('crk').onclick = e => { e.stopPropagation(); rankUI(); }; }
+  $('tbtn').innerHTML = `<div class="csb"><button class="big" id="cont">시작하기</button><button class="sm" id="cren">별명 바꾸기</button><button class="sm dl" id="cdel">지우기</button>${NET.on ? '<button class="sm" id="cimp">기기 저장</button>' : ''}<button class="sm" id="cbk">뒤로</button></div>`;
+  if (NET.on) { $('cimp').onclick = e => { e.stopPropagation(); importForm(); }; }
   $('cont').onclick = e => { e.stopPropagation(); enterChar(); };
   $('cbk').onclick = e => { e.stopPropagation(); showTitle(); };
   $('cren').onclick = e => { e.stopPropagation(); csModal({ t: '별명 바꾸기', v: P.nick || '', ph: '별명 (2~8자)', ok: '바꾸기',
@@ -7484,13 +7487,21 @@ function netBox(html, wide) { // 화면 위 작은 창 (로그인·방·랭크)
 function netShut() { const w = document.querySelector('#csm.nb'); if (w) w.remove(); if (NET.ch && NET.sb) { NET.sb.removeChannel(NET.ch); NET.ch = null; } }
 function netAlert(t, d) { netBox(`<b class="ct">${t}</b><p>${d}</p><div class="bt"><button id="nok2">확인</button></div>`); $('nok2').onclick = netShut; }
 /* 타이틀 → 로그인 / 혼자 하기 / 랭크 */
+/* 혼자 하기·랭크 버튼은 뺌 (2026-12-16 사용자: 온라인만, 랭크는 나중에 쓰임새 정해서). 혼자 하기는 주소 끝 ?solo 로만 (시험·예전 기기 캐릭터용) */
+const SOLO = /[?&]solo\b/.test(location.search);
 function modeMenu() {
   const u = NET.user;
-  $('tbtn').innerHTML = `<div class="csb mm"><button class="big" id="mOn">${u ? '온라인' : '로그인'}</button><button class="big" id="mSolo">혼자 하기</button><div class="mm2"><button class="sm" id="mRank">랭크</button>${u ? '<button class="sm" id="mOut">로그아웃</button>' : ''}</div></div>${u ? `<div class="mmu">${esc(idOf(u))}</div>` : ''}`;
-  $('mOn').onclick = e => { e.stopPropagation(); u ? netEnter() : loginForm(); };
-  $('mSolo').onclick = e => { e.stopPropagation(); soloGo(); };
-  $('mRank').onclick = e => { e.stopPropagation(); rankUI(); };
-  if ($('mOut')) $('mOut').onclick = async e => { e.stopPropagation(); try { await NET.sb.auth.signOut(); } catch (er) {} NET.user = null; NET.on = false; NET.chars = []; modeMenu(); };
+  if (!u) { /* 로그인 전: 타이틀에 바로 아이디·비밀번호 칸 (2026-12-16 사용자: "로그인 버튼 말고 입력창, 가입은 그 밑에, 아이디 기억하기") */
+    const rm = localStorage.getItem('abyss.lrm') !== '0', lid = rm ? localStorage.getItem('abyss.lid') || '' : '';
+    $('tbtn').innerHTML = `<div class="csb mm lg"><input id="lem" type="text" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80" value="${esc(lid)}"><input id="lpw" type="password" placeholder="비밀번호" autocomplete="current-password" maxlength="72"><label class="lrm"><input type="checkbox" id="lrm"${rm ? ' checked' : ''}> 아이디 기억하기</label><div class="er" id="ler"></div><button class="big" id="lgo">로그인</button><button class="sm" id="lsu">처음이면 가입하기</button>${SOLO ? '<button class="sm" id="mSolo">혼자 하기</button>' : ''}</div>`;
+    $('tbtn').querySelectorAll('input,label').forEach(el => { el.onclick = el.onpointerdown = e => e.stopPropagation(); });
+    loginWire(); if (SOLO) $('mSolo').onclick = e => { e.stopPropagation(); soloGo(); };
+    setTimeout(() => (lid ? $('lpw') : $('lem')).focus(), 50); return;
+  }
+  $('tbtn').innerHTML = `<div class="csb mm"><button class="big" id="mOn">온라인</button>${SOLO ? '<button class="big" id="mSolo">혼자 하기</button>' : ''}<div class="mm2"><button class="sm" id="mOut">로그아웃</button></div></div><div class="mmu">${esc(idOf(u))}</div>`;
+  $('mOn').onclick = e => { e.stopPropagation(); goFull(); netEnter(); };
+  if (SOLO) $('mSolo').onclick = e => { e.stopPropagation(); soloGo(); };
+  $('mOut').onclick = async e => { e.stopPropagation(); try { await NET.sb.auth.signOut(); } catch (er) {} NET.user = null; NET.on = false; NET.chars = []; modeMenu(); };
 }
 function soloGo() {
   NET.on = false; const S = slots(); if (!S.some(Boolean)) return newCharForm(0, true);
@@ -7498,23 +7509,24 @@ function soloGo() {
 }
 /* 아이디만으로 가입 (2026-12-16 사용자: "이메일 필요없이 아이디만") — 안에서는 아이디@ID_DOM 주소로 씀, '@' 를 넣으면 예전 이메일 계정 */
 const ID_DOM = 'id.arpg.app', idMail = a => a.includes('@') ? a : a.toLowerCase() + '@' + ID_DOM, idOf = u => String(u.email || '').replace('@' + ID_DOM, '');
-function loginForm() {
-  netBox(`<b class="ct">로그인</b><input id="lem" type="text" placeholder="아이디 (영문·숫자)" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80"><input id="lpw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" maxlength="72"><div class="er" id="ler"></div><div class="bt"><button id="lgo">로그인</button><button id="lsu">가입하기</button></div><div class="bt"><button id="lbk" class="sm2">뒤로</button></div>`);
-  const er = t => { $('ler').textContent = t; }, em = $('lem'), pw = $('lpw'); setTimeout(() => em.focus(), 50);
+function loginForm() { netShut(); modeMenu(); } /* 예전 작은 창 대신 타이틀 입력칸 */
+function loginWire() {
+  const er = t => { $('ler').textContent = t; }, em = $('lem'), pw = $('lpw');
   let busy = false;
   const run = async up => {
     if (busy) return; const a = em.value.trim(), b = pw.value;
     if (!/^[A-Za-z0-9_]{3,16}$/.test(a) && !(!up && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a))) return er('아이디는 영문·숫자 3~16자'); if (b.length < 6) return er('비밀번호는 6자 이상');
-    busy = true; er(up ? '가입하는 중…' : '들어가는 중…');
+    goFull(); busy = true; er(up ? '가입하는 중…' : '들어가는 중…');
     try { const sb = await netLoad();
       const r = up ? await sb.auth.signUp({ email: idMail(a), password: b }) : await sb.auth.signInWithPassword({ email: idMail(a), password: b });
       if (r.error) throw r.error;
       if (!r.data.session) { busy = false; return er('서버 준비 중입니다'); }
+      const rm = $('lrm') ? $('lrm').checked : true; try { localStorage.setItem('abyss.lrm', rm ? '1' : '0'); rm ? localStorage.setItem('abyss.lid', a) : localStorage.removeItem('abyss.lid'); } catch (e) {}
       NET.user = r.data.session.user; netShut(); modeMenu(); netEnter();
     } catch (e) { busy = false; er(netErr(e)); }
   };
-  $('lgo').onclick = () => run(false); $('lsu').onclick = () => run(true); $('lbk').onclick = netShut;
-  pw.onkeydown = em.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') run(false); else if (e.key === 'Escape') netShut(); };
+  $('lgo').onclick = e => { e.stopPropagation(); run(false); }; $('lsu').onclick = e => { e.stopPropagation(); run(true); };
+  pw.onkeydown = em.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') run(false); };
 }
 /* 서버 캐릭터 불러오기 → 3D 캐릭터 고르기 */
 async function netEnter() {
@@ -7655,6 +7667,8 @@ function lockLandscape() {
   Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
 }
 addEventListener('pointerdown', lockLandscape, { capture: true });
+/* 로그인·온라인 버튼: 어떤 기기든 전체 화면으로 (2026-12-16 사용자: "브라우저로 해도 로그인 누르면 전체화면") */
+function goFull() { if (document.fullscreenElement || document.webkitFullscreenElement) return; const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) Promise.resolve(rq.call(el, { navigationUI: 'hide' })).catch(() => {}); }
 function loop(now) {
   requestAnimationFrame(loop);
   const GS = window.GSPD || 1, dt = Math.min(.05 * GS, (now - last) / 1000 * GS); last = now; frameDt = dt; // GSPD: 시험용 빨리 감기
