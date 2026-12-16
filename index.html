@@ -5099,10 +5099,12 @@ function mgProj(x, y, z, a, o) {
   const core = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: col, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); core.scale.set(.9 * sz, .9 * sz, 1); g.add(core);
   const hot = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xffffff, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false })); hot.scale.set(.32 * sz, .32 * sz, 1); g.add(hot);
   if (o.mesh) g.add(o.mesh);
-  g.position.set(x, y, z); g.rotation.y = a; const fx = Math.sin(a), fz = Math.cos(a), hit = new Set(); let d = 0, done = false;
+  g.position.set(x, y, z); g.rotation.y = a; let fx = Math.sin(a), fz = Math.cos(a), cx = x, cz = z; const hit = new Set(); let d = 0, done = false;
   const end = q => { if (done) return; done = true; g.visible = false; if (o.onEnd) o.onEnd(q); };
   addTfx(g, len / sp + .15, (k, t, dt) => { if (done) return true; const st = sp * dt, n = Math.max(1, Math.ceil(st / .35));
-    for (let i = 0; i < n; i++) { d += st / n; const px = x + fx * d, pz = z + fz * d, py = Math.max(.5, y + (o.drop || 0) * d); g.position.set(px, py, pz);
+    for (let i = 0; i < n; i++) { d += st / n;
+      if (o.home && !o.home.dead) { const hq = o.home.mesh.position, hx = hq.x - cx, hz = hq.z - cz, hl = Math.hypot(hx, hz); if (hl > .01) { const k = Math.min(1, 9 * dt / n); fx += (hx / hl - fx) * k; fz += (hz / hl - fz) * k; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; g.rotation.y = Math.atan2(fx, fz); } } /* 일반 탄: 움직이는 목표를 살짝 따라감 */
+      cx += fx * st / n; cz += fz * st / n; const px = cx, pz = cz, py = Math.max(.5, y + (o.drop || 0) * d); g.position.set(px, py, pz);
       if (!free(px, pz, .05)) { end({ x: px - fx * .3, z: pz - fz * .3 }); return true; }
       const h = mons.find(q => !q.dead && !hit.has(q) && Math.hypot(q.mesh.position.x - px, q.mesh.position.z - pz) < q.r + .3 * sz);
       if (h) { hit.add(h);
@@ -5142,11 +5144,13 @@ function skyMeteor(c, delay, M, R, big = 1) { glowDecal(c, 0xff5a10, R * .8, del
   addTfx(g, delay + .45, (k, t) => { if (t < delay) return; g.visible = true; const q = (t - delay) / .45; g.position.set(c.x - 4 * (1 - q), 16 * (1 - q) + .3, c.z - 3 * (1 - q)); rock.rotation.x += .3;
     pfx('glow', { n: 2, p: { x: g.position.x, z: g.position.z }, y: g.position.y, r: .2 * big, spd: [.1, .5], life: [.3, .6], s: [1.1 * big, 0], c: [0xffd080, 0xff3a10], a: [.9, 0] }); pfx('smoke', { add: false, n: 1, p: { x: g.position.x, z: g.position.z }, y: g.position.y, r: .2, spd: [.1, .3], life: [.5, .9], s: [.6 * big, 1.6 * big], c: [0x3a2a20, 0x1a1410], a: [.55, 0], spin: 1 }); },
     () => { gunBoom(c, M, R, .6, 1.4, 1.2 * big); if (big > 1.3) crater(c, R * .7); }); }
+function mgRetgt(m) { if (!m.dead) return m; const p = pl.mesh.position; let b = null, bd = 9; mons.forEach(o => { if (o.dead) return; const d = dist(o, pl); if (d < bd && los(p.x, p.z, o.mesh.position.x, o.mesh.position.z, .05)) { bd = d; b = o; } });
+  return b || { mesh: { position: m.mesh.position.clone() } }; }
 function mgFire(c, m, s) {
   const p = pl.mesh.position, mp = m.mesh.position, fa = Math.atan2(mp.x - p.x, mp.z - p.z); pl.mesh.rotation.y = fa; const tp = mgTip(pl), a2 = Math.atan2(mp.x - tp.x, mp.z - tp.z);
   flashAt(tp, 0x9ab8ff, 2, .12, tp.y); pfx('glow', { n: 6, p: tp, y: tp.y, r: .1, spd: [1, 2.5], drag: 2, life: [.15, .35], s: [.4, 0], c: [0xffffff, 0x9ab8ff], a: [1, 0] });
   if (c < 2) { const eh = hasLp('emberheart');
-    mgProj(tp.x, tp.y, tp.z, a2, { col: eh ? 0xff8a30 : 0x8ab4ff, sz: 1.1, spd: 26, len: 9, M: 1, basic: 1, drop: -.08, onHit: eh ? (h, q) => fireField(q, .9, 1.2, .2 * fireK()) : null }); snd('shot', .2); }
+    mgProj(tp.x, tp.y, tp.z, a2, { col: eh ? 0xff8a30 : 0x8ab4ff, sz: 1.1, spd: 26, len: 9, M: 1, basic: 1, home: m.dead === undefined ? null : m, drop: -.08, onHit: eh ? (h, q) => fireField(q, .9, 1.2, .2 * fireK()) : null }); snd('shot', .2); }
   else { const dd = Math.hypot(mp.x - tp.x, mp.z - tp.z) + .4;
     mgProj(tp.x, tp.y, tp.z, a2, { col: 0xb08aff, sz: 1.9, spd: 17, len: Math.min(9, dd), drop: -.1, onEnd: q => { mgBurst(q, 1.7, 2, 0xb08aff, { stun: .25, kb: .8, big: 1.2 });
       if (hasLp('stormeye')) mons.filter(o => !o.dead && Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z) < 6).sort((a, b) => dist(a, pl) - dist(b, pl)).slice(0, 3).forEach(o => { zap(q, o.mesh.position, 0xcfe8ff, 1, .25); const [v, cr] = wdmg(.8 * windK()); hitMonster(o, v, cr); }); } }); snd('cannon', .25); }
@@ -5378,7 +5382,7 @@ function plagueAt(c, R, dur, M) { let nt = 0; glowDecal(c, 0x5aff4a, R, dur, .65
 function smFire(c, m, s) {
   const p = pl.mesh.position, mp = m.mesh.position; pl.mesh.rotation.y = Math.atan2(mp.x - p.x, mp.z - p.z); const tp = mgTip(pl), a2 = Math.atan2(mp.x - tp.x, mp.z - tp.z);
   flashAt(tp, 0x7aff9a, 2, .12, tp.y); pfx('glow', { n: 6, p: tp, y: tp.y, r: .1, spd: [1, 2.5], drag: 2, life: [.15, .35], s: [.4, 0], c: [0xffffff, 0x7aff9a], a: [1, 0] });
-  if (c < 2) { mgProj(tp.x, tp.y, tp.z, a2, { col: 0x8aff9a, sz: 1, spd: 25, len: 9, M: 1, basic: 1, drop: -.08 }); snd('shot', .18); }
+  if (c < 2) { mgProj(tp.x, tp.y, tp.z, a2, { col: 0x8aff9a, sz: 1, spd: 25, len: 9, M: 1, basic: 1, home: m.dead === undefined ? null : m, drop: -.08 }); snd('shot', .18); }
   else { const dd = Math.hypot(mp.x - tp.x, mp.z - tp.z) + .4;
     mgProj(tp.x, tp.y, tp.z, a2, { col: 0xb060ff, sz: 1.8, spd: 16, len: Math.min(9, dd), drop: -.1, onEnd: q => { mgBurst(q, 1.5, 1.8, 0xb060ff, { kb: .5 }); curseAt(q, 1.8, 3 * curK(), .1 * curK()); } }); snd('cannon', .2); }
 }
@@ -5875,8 +5879,8 @@ function updatePlayer(dt) {
     pl.act += dt / pl.actDur;
     if (pl.pending && curWt() === 'gs' && pl.act > GS_HQ[pl.combo || 0]) { const m = pl.pending; pl.pending = null; if (!m.dead) { slash(pl, (pl.combo || 0) === 2, pl.combo || 0); gsStrike(pl.combo || 0, m, s); } }
     if (pl.pending && curWt() === 'gun' && pl.act > GUN_HQ[pl.combo || 0]) { const m = pl.pending; pl.pending = null; if (!m.dead) gunFire(pl.combo || 0, m, s); }
-    if (pl.pending && curWt() === 'mg' && pl.act > MG_HQ[pl.combo || 0]) { const m = pl.pending; pl.pending = null; if (!m.dead) mgFire(pl.combo || 0, m, s); }
-    if (pl.pending && curWt() === 'sm' && pl.act > MG_HQ[pl.combo || 0]) { const m = pl.pending; pl.pending = null; if (!m.dead) smFire(pl.combo || 0, m, s); }
+    /* 2026-12-17 사용자: "지팡이·주문서 일반공격이 모션만 있고 안 나감" — 휘두르는 사이 목표가 (동료·파티원·앞 탄에) 먼저 죽으면 탄을 버렸음. 이제 가까운 다른 적, 없으면 그 자리로라도 쏨 */
+    if (pl.pending && (curWt() === 'mg' || curWt() === 'sm') && pl.act > MG_HQ[pl.combo || 0]) { const m = mgRetgt(pl.pending); pl.pending = null; (curWt() === 'mg' ? mgFire : smFire)(pl.combo || 0, m, s); }
     if (pl.pending && curWt() === 'ss' && pl.act > (pl.combo === 2 ? .58 : .5)) {
       const c = pl.combo || 0, big = c === 2, m = pl.pending, mp = m.mesh.position, dx = mp.x - p.x, dz = mp.z - p.z;
       slash(pl, big, c); const crit = Math.random() * 100 < s.crit;
@@ -6244,7 +6248,7 @@ const ALLY_PER = {
 };
 const PARTY_HP = 2.2, PARTY_DM = 1.3; // 한 명 늘 때마다: 몬스터 생명력 +120%, 피해 +30% (2명 2.2배, 3명 3.4배)
 const ALLY_COLS = [0xc06a4a, 0x6a8ac0, 0x9ab04a, 0x8a6ab0, 0xd8c8a0];
-let ally = null, PM = null; const PARTY = []; /* PM: 지금 동료 코드로 움직이는 파티 플레이어 (아래 '파티') */
+let ally = null, PM = null; const PARTY = [], BODIES = new Set(); /* BODIES: 만든 동료·파티원 몸 장부 (아래 bodySweep) */ /* PM: 지금 동료 코드로 움직이는 파티 플레이어 (아래 '파티') */
 const allyOn = () => !!(P && (PM || allyCfg().on) && !ARENA); // 수련장은 혼자 (측정도 혼자 기준)
 function allyCfg() { if (PM) return PM.cfg; P.ally = P.ally || { on: 1, name: '한결', per: 'joker', col: 2 }; return P.ally; }
 
@@ -6391,6 +6395,7 @@ function allyEnsure() {
   const el = document.createElement('div'); el.className = 'lbl ally'; el.innerHTML = `<span></span><i><b></b></i>`; el.firstChild.textContent = allyName(); $('labels').appendChild(el);
   el.style.pointerEvents = 'none'; // 이름표 눌러 대화창 열리던 것: 이동하다 자꾸 눌려서 뺌 (대화는 💬 단추로)
   ally = { mesh, r: .45, hp: 1, maxHp: 1, sk: null, act: 0, combo: 0, atkT: 0, castT: 0, hitT: 0, path: null, repath: 0, rt: 0, skT: 3, healT: 4, down: 0, cmd: 'auto', cmdT: 0, pots: 2, el, bub: null, chatT: 8, cfgKey: allyKey(), kills: 0, crew: W ? C.who : null };
+  BODIES.add(ally);
   allyStats(); ally.hp = ally.maxHp; allyPlace();
 }
 function allyRemove() { if (!ally) return; scene.remove(ally.mesh); ally.el.remove(); if (ally.bub) ally.bub.el.remove(); ally = null; }
@@ -7692,6 +7697,10 @@ function netLeave() {
    통로: Supabase Realtime broadcast 'co:<방 id>' { t, d } — hello{uid,nick,lvl,eq,wt} ok st xp item{to,it} chat{uid,from,text} kick{to} bye{uid|host} */
 /* 방장 화면의 파티 플레이어 PARTY: { uid, nick, lvl, eq, wt, cfg, ent, seen } — ent 는 동료와 같은 모양(같은 싸움 코드) */
 let realAlly = null;
+let bodyT = 0;
+function bodySweep(dt) { /* 2초마다: 지금 쓰는 몸(동료·파티원)이 아닌 것은 이름표째 지움 — 어떤 길로든 몸이 남아 서 있는 일 막기 */
+  if ((bodyT -= dt) > 0 || PM) return; bodyT = 2; const live = new Set([ally, ...PARTY.map(q => q.ent)].filter(Boolean));
+  BODIES.forEach(b => { if (live.has(b)) return; if (b.mesh.parent) b.mesh.parent.remove(b.mesh); b.el.remove(); if (b.bub) b.bub.el.remove(); BODIES.delete(b); }); }
 function asPM(q, fn) { const sA = ally, sP = PM; if (!sP) realAlly = sA; ally = q.ent; PM = q; try { return fn(); } finally { ally = sP ? sA : realAlly; PM = sP; } } /* 바깥으로 나올 땐 원래 동료(안에서 바뀌었으면 바뀐 것)로 */
 function noPM(fn) { const sA = ally, sP = PM; ally = realAlly; PM = null; try { return fn(); } finally { realAlly = ally; ally = sA; PM = sP; } }
 const memKey = q => q.nick + '/' + EQ_SLOTS.map(k => q.eq && q.eq[k] ? q.eq[k].name + q.eq[k].r : '').join('|');
@@ -7702,7 +7711,7 @@ function memBuild(q) {
   asPM(q, () => { const mesh = makeAllyMesh(0); scene.add(mesh);
     const el = document.createElement('div'); el.className = 'lbl ally pty'; el.innerHTML = `<span></span><i><b></b></i>`; el.firstChild.textContent = q.nick; el.style.pointerEvents = 'none'; $('labels').appendChild(el);
     ally = { mesh, r: .45, hp: 1, maxHp: 1, sk: null, act: 0, combo: 0, atkT: 0, castT: 0, hitT: 0, path: null, repath: 0, rt: 0, skT: 3, healT: 4, down: 0, cmd: 'auto', cmdT: 0, pots: 3, el, bub: null, chatT: 1e9, kills: 0, crew: null, pm: q };
-    q.ent = ally; allyStats(); ally.hp = ally.maxHp; allyPlace(); });
+    q.ent = ally; BODIES.add(ally); allyStats(); ally.hp = ally.maxHp; allyPlace(); });
   q.key = memKey(q); partySync();
 }
 function memSay(q, text) { chatPush(q.nick, text, 'p'); const e = q.ent; if (!e) return; if (e.bub) e.bub.el.remove(); const el = document.createElement('div'); el.className = 'say allys'; el.textContent = text; $('labels').appendChild(el); e.bub = { el, t: 5 }; }
@@ -7872,7 +7881,7 @@ function loop(now) {
   else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); csTick(dt); }
   else if (state === 'dead') animate(pl, dt);
   if (state !== 'play') PARTY.forEach(q => q.ent && (state === 'title' ? memDrop(q) : asPM(q, () => { allyLabel(dt); animate(ally, dt); })));
-  partyHud(dt);
+  partyHud(dt); bodySweep(dt);
   if (state !== 'play' && ally) { if (state === 'title') allyRemove(); else { allyLabel(dt); animate(ally, dt); } }
   updateFx(dt); dollTick(dt);
   const p = pl.mesh.position;
