@@ -983,6 +983,7 @@ function mqTick() { const E = MQE; if (!E || E.list.some(m => !m.dead)) return;
 // 우연한 사건
 let EVT = null;
 function mapExtras(force) {
+  if (P.run && P.run.rift) { EVT = null; MQE = null; return; }
   EVT = null; MQE = null; const M = curMap(); if (force) { npcs.forEach(n => n.el.remove()); npcs = []; } const HK = M ? HIDDEN.findIndex(h => h.from === M.n && h.a) : -1; if (!M || bossMap() || (M.a !== 0 || isField()) && HK < 0 && P.run.hid == null) return;
   if (!P.run.df && M.a === 0 && !isField()) mqExtras(M);
   const hk = HIDDEN.findIndex(h => h.from === M.n); if (P.run.hid == null && hk >= 0 && (HIDDEN[hk].a || P.q && P.q.i >= 2)) { const p = roomPt(rooms[Math.floor(rooms.length / 2)]), g = new T.Group();
@@ -1075,7 +1076,7 @@ const MAP_LINE = {
 const CHEER = { 9: { stash: '매연의 기차역이오. 맡긴 짐은 창고에 그대로 있소.', herb: '처음 보는 얼굴이네요. 기침 나면 언제든 와요.', smith: '새 얼굴이군. 연장 고칠 일 있으면 공방으로 오시오.', trader: '막 내린 손님이군! 첫 거래는 싸게 해 주지.' }, 1: { stash: '병원장을 쓰러뜨렸다고? 쉼터가 온통 그 얘기일세!', herb: '돌아왔군요! 다친 데부터 봐요, 얼른요.', smith: '그 칼로? …허, 내 칼이 일을 했구먼.' } };
 function townCheer(a) { const C = CHEER[a]; if (!C) return; npcs.forEach((n, i) => { if (C[n.mode]) setTimeout(() => npcSay(n, C[n.mode], 4.5), i * 900); }); }
 // 비석: 직접 가 본 맵만 바로 갈 수 있음 (2026-12-16 사용자)
-function wpMark() { const R = P.run; if (!R || P.floor === -1 || R.trial || R.hid != null || R.df > 2 || R.g == null) return; P.vis = P.vis || {}; (P.vis[R.df] = P.vis[R.df] || {})[R.g] = 1; }
+function wpMark() { const R = P.run; if (!R || P.floor === -1 || R.trial || R.rift || R.hid != null || R.df > 2 || R.g == null) return; P.vis = P.vis || {}; (P.vis[R.df] = P.vis[R.df] || {})[R.g] = 1; }
 const wpVis = (df, m) => m.g === 0 || !!(P.vis && P.vis[df] && P.vis[df][m.g]) || (df === 0 && !!(P.seen && P.seen[m.a + ':' + m.n])) || !!(m.boss && (P.kb || {})[df + ',' + m.boss.id]);
 function storyEnter() { // 맵에 처음 들어올 때
   const M = curMap(); if (!M || P.floor === -1 || !P.run || P.run.df) return; P.seen = P.seen || {};
@@ -2439,7 +2440,7 @@ const curKind = () => P.floor === -1 ? 'town' : (curMap() || {}).k || 'dun';
 const isField = () => curKind() === 'field';
 const bossMap = () => !!(P.run && P.floor !== -1 && curMap() && curMap().boss);
 const endOfAct = R => R.df === 3 ? R.i === ENDLESS.length - 1 : MAPS[R.g].i === ACTS[MAPS[R.g].a].maps.length - 1;
-const zoneName = (f, R = P && P.run) => f === -1 ? (P && P.camp ? '매연의 기차역' : '순례자의 쉼터') : R && curMap(R) ? (R.trial ? `시련의 문 · ${R.trial}단계` : R.df === 3 ? `${curMap(R).n} · ${R.t}단계` : curMap(R).n + (R.df ? ` · ${DIFF[R.df]}` : '')) : `심연 ${f}층`;
+const zoneName = (f, R = P && P.run) => f === -1 ? (P && P.camp ? '매연의 기차역' : '순례자의 쉼터') : R && R.rift ? `균열 ${R.rift}단계 · ${R.z}구역` : R && curMap(R) ? (R.trial ? `시련의 문 · ${R.trial}단계` : R.df === 3 ? `${curMap(R).n} · ${R.t}단계` : curMap(R).n + (R.df ? ` · ${DIFF[R.df]}` : '')) : `심연 ${f}층`;
 function openMap(df, g) { P.wp = P.wp || [1, 0, 0]; P.wp[df] = Math.min(MAPS.length, Math.max(P.wp[df] || 0, g + 1)); }
 function startMap(df, g, t) { P.run = df === 3 ? { df, t, i: 0 } : { df, g }; if (df < 3) openMap(df, g); P.retFloor = null; P.floor = runLv(P.run); enterFloor(); }
 const trialLv = t => clampLv(Math.max(P.lvl, 1) + (t - 1) * 2);
@@ -2461,6 +2462,63 @@ function trialTick(dt) { const R = P.run, el = $('trialHud'); if (!R || !R.trial
   if (!R.done) { R.tT -= dt; if (R.tT <= 0) { R.done = 1; R.fail = 1; banner('시간 초과 — 시련 실패'); setTimeout(() => { if (P.run === R) { P.run = null; P.floor = -1; enterFloor(); } }, 3500); } }
   if (!el) return; el.style.display = 'block'; const s = Math.max(0, R.tT);
   el.innerHTML = `<b>시련 ${R.trial}단계</b> <span class="${s < 30 && !R.done ? 'lo' : ''}">${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}</span><i>${R.done ? (R.fail ? '실패' : '통과 — 계단으로 나가기') : R.gk ? '문지기를 쓰러뜨려라' : `처치 ${R.kc}/${R.need}`}</i>`; }
+/* ===== 균열 공략 (2026-12-17 사용자: "친구들이랑 같이 할 콘텐츠" → 균열 공략) =====
+   파티 레이드: 3구역. 1·2구역은 적을 쓸어 균열을 채우면 다음 구역으로 바로 넘어감(걷지 않음). 3구역은 균열 수호자 + 떨어진 봉인석 둘.
+   봉인석이 남아 있으면 수호자에게 피해가 15%만 → 나눠서 깨야 함. 수호자는 주기적으로 누군가의 자리를 내려찍음(빨간 원 → 피하기).
+   깨면 파티원마다 보상(각자 몫), 단계가 오름. 시간 6분. 혼자(동료와)도 가능 */
+const RIFT_T = 360;
+const riftLv = t => clampLv(Math.max(P.lvl, 1) - 1 + t);
+function riftMapPick(not) { const ta = P.lvl >= 50 ? 2 : P.lvl >= 30 ? 1 : 0, L = MAPS.filter(m => m.a === ta && !m.boss && !m.nw && (m.k || 'dun') === 'dun' && m.g !== not); return (pick(L.length ? L : MAPS.filter(m => !m.boss && (m.k || 'dun') === 'dun')) || MAPS[0]).g; } /* 던전형만 (들판은 넓어 오래 걸음) */
+function riftGo(t) { if (CO.play) { msg('균열은 방장이 엽니다.'); return; } if (P.floor !== -1 && P.run && P.run.rift) return; t = Math.max(1, Math.min(60, t | 0));
+  P.run = { df: 0, g: riftMapPick(), rift: t, lv: riftLv(t), z: 1, tT: RIFT_T, kc: 0 }; P.retFloor = null; P.floor = P.run.lv; banner(`균열 ${t}단계`); enterFloor(); }
+function riftStart() { const R = P.run; R.kc = 0; R.gk = 0; R.need = R.z < 3 ? Math.max(8, Math.min(40, Math.ceil(mons.filter(m => !m.dead).length * .45))) : 0;
+  mons.forEach(m => { const k = 1 + (R.rift - 1) * .08; m.hp = m.maxHp = Math.round(m.maxHp * k); });
+  stairs.locked = true; if (stairs.ring) stairs.ring.visible = false; stairLight.intensity = 0;
+  banner(R.z < 3 ? `균열 ${R.rift}단계 · ${R.z}구역` : '균열 수호자');
+  if (R.z === 3) riftBoss(); }
+function riftBoss() { const R = P.run, rs = rooms.slice(1).sort((a, b) => Math.hypot(a.cx - rooms[0].cx, a.cy - rooms[0].cy) - Math.hypot(b.cx - rooms[0].cx, b.cy - rooms[0].cy));
+  const r1 = rs[0] || rooms[0], r2 = rs[1] || r1, r3 = rs[2] || r2, ta = curMap() ? curMap().a : 0;
+  const b = spawn(ta === 1 ? 'golem' : 'brute', r1.cx * TS, r1.cy * TS, true); const n = partyN();
+  b.hp = b.maxHp = Math.round(b.maxHp * (6 + R.rift * .7)); b.dmg = b.dmg.map(v => v * 1.35); b.xp *= 6; b.name = '균열 수호자'; b.riftBoss = 1; b.aggro = true; b.mesh.scale.multiplyScalar(1.35); b.r *= 1.3;
+  try { bigHp(b, 70 + 10 * ta); } catch (e) {} (b.mesh.userData.mats || []).forEach(q => { if (q.emissive) { q.userData.e = 0x3a1060; q.emissive.setHex(0x3a1060); } });
+  [r2, r3].forEach((r, i) => { const s = spawn('ghoul', r.cx * TS + (i ? 1 : -1), r.cy * TS); s.hp = s.maxHp = Math.round(b.maxHp * .07); s.name = '봉인석'; s.seal = 1; s.xp = Math.round(s.xp * 3); s.dmg = [0, 0]; s.spd = 0; s.aggro = false; sealMake(s); });
+  msg('<span class="r3">봉인석 둘을 깨야 수호자에게 피해가 제대로 들어갑니다.</span>'); }
+function sealMake(m) { const g = m.mesh; g.children.forEach(c => c.visible = false); m.seal = 1; m.spd = 0;
+  const cr = new T.Mesh(new T.OctahedronGeometry(.55, 0), new T.MeshStandardMaterial({ color: 0x8a50ff, emissive: 0x5a20c0, emissiveIntensity: 1.2, metalness: .3, roughness: .3 })); cr.position.y = 1.3; cr.scale.set(1, 1.8, 1); g.add(cr); m.cr = cr;
+  const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xa070ff, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.set(2.6, 2.6, 1); gl.position.y = 1.3; g.add(gl); }
+function sealTick(m, dt) { if (m.cr) { m.cr.rotation.y += dt * 1.6; m.cr.position.y = 1.3 + Math.sin(performance.now() / 400) * .12; } if (m.flashT > 0 && (m.flashT -= dt) <= 0) (m.mesh.userData.mats || []).forEach(q => q.emissive && q.emissive.setHex(q.userData.e || 0)); }
+function riftFx(d) { if (d.k !== 'slam') return; const g = new T.Group(), mat = new T.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: .25, depthWrite: false }), rim = new T.MeshBasicMaterial({ color: 0xff5030, transparent: true, opacity: .8, depthWrite: false });
+  const disc = new T.Mesh(new T.CircleGeometry(d.r, 32), mat); disc.rotation.x = -Math.PI / 2; disc.position.y = .05; g.add(disc);
+  const ed = new T.Mesh(new T.RingGeometry(d.r - .12, d.r, 40), rim); ed.rotation.x = -Math.PI / 2; ed.position.y = .06; g.add(ed);
+  const fill = new T.Mesh(new T.CircleGeometry(d.r, 32), new T.MeshBasicMaterial({ color: 0xff6040, transparent: true, opacity: .35, depthWrite: false })); fill.rotation.x = -Math.PI / 2; fill.position.y = .055; g.add(fill);
+  g.position.set(d.x, 0, d.z); addTfx(g, 1.3, (k, t) => { const u = Math.min(1, t / 1.3); fill.scale.setScalar(Math.max(.01, u)); mat.opacity = .2 + .15 * Math.sin(t * 18); },
+    () => { shock({ x: d.x, z: d.z }, 0xff6030, d.r * 1.2, .45, .9); burst({ x: d.x, z: d.z }, 0x6a5040, 14, { rock: 1, spd: 8, up: 5, y: .4, life: 1 }); shakeT = Math.max(shakeT, .25); }); }
+function riftSlam(m) { const L = [pl].concat(ally && ally.down <= 0 ? [ally] : [], PARTY.map(q => q.ent).filter(e => e && !(e.down > 0))), t = pick(L), q = { x: t.mesh.position.x, z: t.mesh.position.z }, r = 2.6;
+  m.act = .01; m.hitDone = true; num(m.mesh.position, '쿵!', '#ff8060', true); const d = { k: 'slam', x: +q.x.toFixed(2), z: +q.z.toFixed(2), r }; riftFx(d); coSend('fx', d);
+  later(1.3, () => { if (m.dead || state !== 'play') return; const v = rnd(m.dmg[0], m.dmg[1]) * 2.2, near = e => Math.hypot(e.mesh.position.x - q.x, e.mesh.position.z - q.z) < r + (e.r || .4) * .5;
+    if (near(pl)) hurtPlayer(v, m); if (ally && ally.down <= 0 && near(ally)) hurtAlly(v, m); PARTY.forEach(p => { const e = p.ent; if (e && !(e.down > 0) && near(e)) asPM(p, () => hurtAlly(v, m)); }); }); }
+function riftKill(m) { const R = P.run; if (!R || !R.rift || R.done) return;
+  if (m.riftBoss) return riftWin(m);
+  if (m.seal) { if (m.cr) { m.cr.visible = false; m.mesh.children.forEach(c => { if (c.isSprite) c.visible = false; }); } shock(m.mesh.position, 0xa070ff, 3, .4); if (!mons.some(o => o.seal && !o.dead && o !== m)) { const b = mons.find(o => o.riftBoss && !o.dead); if (b) { b.stunT = 3; b.vulT = performance.now() + 9000; } banner('봉인이 풀렸다!'); coSend('fx', { k: 'none' }); } else msg('봉인석 하나가 깨졌습니다. 하나 남았습니다.'); return; }
+  if (R.z < 3 && !R.gk && ++R.kc >= R.need) { R.gk = 1; banner('균열이 다음 구역으로 열립니다'); later(2.5, () => { if (P.run !== R || R.done) return; R.z++; R.g = riftMapPick(R.g); R.kc = 0; R.gk = 0; enterFloor(); }); } }
+function riftWin(m) { const R = P.run, q = { x: m.mesh.position.x, z: m.mesh.position.z }, t = R.rift, il = clampLv(R.lv + 2), M = mats(); R.done = 1; R.outT = 25;
+  P.riftMax = Math.max(P.riftMax || 0, t); const leg = Math.min(.22, .05 + t * .008), mk = () => Math.random() < leg ? makeItem(il, 0, null, Math.random() < .5 ? 3 : 4) : makeItem(il, 2);
+  dropItem(q, mk()); dropItem(q, mk()); dropItem(q, makeItem(il, 2)); dropGold(q, Math.round(ri(200, 320) * Math.max(1, R.lv) * (1 + t * .1)));
+  const gc = 2 + Math.floor(t / 2); M.cry = (M.cry || 0) + gc; if (t >= 3 && Math.random() < .5) M.ess = (M.ess || 0) + 1;
+  PARTY.forEach(p => { for (let i = 0; i < 2; i++) coSend('item', { to: p.uid, it: mk() }); }); coSend('rw', { t });
+  msg(`균열 보상: 장비 · <span class="r2">빛 결정 ${gc}</span> · 파티원도 각자 몫을 받았습니다`); banner(`균열 ${t}단계 공략 성공!`);
+  sparks(q, 0xc890ff, 36, 8, .8); shock(q, 0xc890ff, 6, .6); stairs.locked = false; if (stairs.ring) stairs.ring.visible = true; stairLight.intensity = 2; save(); }
+function riftTick(dt) { const R = P.run, el = $('trialHud'), rf = CO.play ? CO.rf : null; if (!el) return;
+  if (CO.play) { if (!rf || P.floor === -1) return; const [t, z, kc, need, tl, dn, fl, out, gk, sl] = rf; el.style.display = 'block'; el.innerHTML = riftHudHtml(t, z, kc, need, tl, dn, fl, out, gk, sl); return; }
+  if (!R || !R.rift || P.floor === -1) return;
+  if (!R.done) { R.tT -= dt; if (R.tT <= 0) { R.done = 1; R.fail = 1; R.outT = 4; banner('시간 초과 — 균열이 닫힙니다'); } }
+  else if (R.outT > 0 && (R.outT -= dt) <= 0) { if (P.run === R) { P.run = null; P.floor = -1; enterFloor(); } return; }
+  const b = R.z === 3 && mons.find(o => o.riftBoss && !o.dead), sl = mons.filter(o => o.seal && !o.dead).length;
+  el.style.display = 'block'; el.innerHTML = riftHudHtml(R.rift, R.z, R.kc, R.need, R.tT, R.done, R.fail, R.outT, R.gk, b ? sl : -1); }
+function riftHudHtml(t, z, kc, need, tl, dn, fl, out, gk, sl) { const s = Math.max(0, tl | 0);
+  return `<b>균열 ${t}단계 · ${z}구역</b> <span class="${s < 45 && !dn ? 'lo' : ''}">${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span><i>${dn ? (fl ? '실패 — 곧 돌아갑니다' : `성공! ${Math.ceil(out || 0)}초 뒤 마을로 (계단으로 바로 나가기)`) : z < 3 ? (gk ? '다음 구역으로…' : `균열 채우기 ${Math.min(100, Math.round(kc / Math.max(1, need) * 100))}%`) : sl > 0 ? `봉인석 ${sl}개 남음 — 나눠서 깨기` : '수호자를 쓰러뜨려라'}</i>`; }
+function riftRow() { const top = Math.min(60, (P.riftMax || 0) + 1), ts = []; for (let t = Math.max(1, top - 3); t <= top; t++) ts.push(t);
+  return `<div class="dg tri"><b>◈ 균열 공략</b><small>파티 콘텐츠 · 3구역 · 마지막에 균열 수호자(봉인석 둘을 깨야 함) · 6분${P.riftMax ? ` · ${P.riftMax}단계까지 깸` : ''}</small><div class="dt">${ts.map(t => `<button class="big" data-rift="${t}">${t}단계</button>`).join('')}</div></div>`; }
 function startRun(a) { startMap(0, MAPS.findIndex(m => m.a === (a || 0))); }
 function nextRunFloor() { const R = P.run; if (R.df === 3) R.i++; else { R.g++; openMap(R.df, R.g); } R.bk = 0; R.done = 0; P.floor = runLv(R); enterFloor(); }
 function actLight() { // 액트마다 안개·빛 색
@@ -4121,7 +4179,7 @@ function enterFloorNow() { snd('portal');
   clearLevel(); stairLight.color.setHex(0xff5a20); if (!CO.play) WSEED = (Math.random() * 2147483647) | 0; /* 같이 하기: 친구도 같은 씨앗으로 같은 맵 */
   seeded(WSEED, () => { if (P.floor === -1 && ARENA) { genArena(); buildArena(); } else if (P.floor === -1) { ARENA = 0; genTown(); buildTown(); } else if (isField()) { genField(); buildField(); } else { genDungeon(); buildLevel(); } });
   if (P.floor !== -1) { npcs.forEach(n => n.el.remove()); npcs = []; }
-  zoneLight(P.floor === -1 || isField()); if (P.floor === -1) { amb.intensity = 1; hemi.intensity = .9; } actLight(); if (P.floor !== -1) { spawnMonsters(); if (bossMap() && !P.run.bk) spawnBoss(); mapExtras(); mapGates(); crewExtras(); if (P.run && P.run.trial) trialStart(); } else EVT = null; pl.recallT = 0; pl.npcTarget = null;
+  zoneLight(P.floor === -1 || isField()); if (P.floor === -1) { amb.intensity = 1; hemi.intensity = .9; } actLight(); if (P.floor !== -1) { spawnMonsters(); if (bossMap() && !P.run.bk) spawnBoss(); mapExtras(); mapGates(); crewExtras(); if (P.run && P.run.trial) trialStart(); if (P.run && P.run.rift && !CO.play) riftStart(); } else EVT = null; pl.recallT = 0; pl.npcTarget = null;
   const s = rooms[0]; pl.mesh.position.set(s.cx * TS, 0, s.cy * TS); stairAsk(false); stairGo = false; townPortal();
   if (P.run && P.run.back && P.floor !== -1) { P.run.back = 0; let ok = 0; for (let r = 2; r < 5 && !ok; r += .5) for (let a = 0; a < 6.28; a += .4) { const x = stairs.x + Math.sin(a) * r, z = stairs.z + Math.cos(a) * r; if (free(x, z, .6)) { pl.mesh.position.set(x, 0, z); ok = 1; break; } } }
   Object.assign(pl, { path: null, target: null, itemTarget: null, act: 0, pending: null });
@@ -4145,6 +4203,7 @@ function hitMonster(m, dmg, crit, by) {
   if (m.curseT > 0 && m.curseK) dmg = Math.round(dmg * (1 + m.curseK)); if (m.leechT > 0 && pl && !by) pl.hp = Math.min(P.s.maxHp, pl.hp + dmg * .04 * curK());
   if (m.armor > 0) { const ab = Math.min(m.armor, dmg); m.armor -= ab; dmg = Math.max(1, Math.round(dmg - ab * .85)); burst(m.mesh.position, 0xffa040, 3, { spd: 3, up: 2, y: 1.4, life: .3 }); }
   if (m.chain && TEST) testHit(dmg, crit, by);
+  if (m.riftBoss && !CO.netHit) { if (mons.some(o => o.seal && !o.dead)) { dmg = Math.max(1, Math.round(dmg * .15)); if (!(m.shT > performance.now())) { m.shT = performance.now() + 1400; num(m.mesh.position, '봉인', '#c890ff', true); } } else if (m.vulT > performance.now()) dmg = Math.round(dmg * 1.3); } /* 균열 수호자: 봉인석이 남아 있으면 거의 안 들어감 */
   const hp0 = m.hp; if (by !== 'ally' && (m.elite || m.boss || m.named)) dpsNote(m, dmg); if (m.boss || m.named) bigRoar(m, (hp0 - dmg) / m.maxHp); /* 한 방에 안 죽는 놈으로만 잼, 넘치는 피해도 셈 */ m.hp -= dmg; m.aggro = true; if (CO.play && m.nid != null) { coSend('h', { u: NET.user && NET.user.id, i: m.nid, d: dmg, c: crit ? 1 : 0 }); if (m.hp < 1) m.hp = 1; } /* 친구 화면: 피해는 방장에게, 죽음은 방장이 정함 */ if (m.d.steam && m.hp > 0 && !(m.stmT > performance.now())) { m.stmT = performance.now() + 3500; steamBurst(m); } flash(m, crit ? 0xfff0c0 : 0xb86050); m.punch = crit ? 1.4 : 1;
   { const q = m.mesh.position, pp = pl.mesh.position, dx = q.x - pp.x, dz = q.z - pp.z, dl = Math.hypot(dx, dz) || 1, hy = 1 + (m.r || .5) * .6, hp = { x: q.x - dx / dl * (m.r || .5) * .6, z: q.z - dz / dl * (m.r || .5) * .6 };
     pfx('spark', { n: crit ? 10 : 4, p: hp, y: hy, spd: [3, crit ? 11 : 7], up: [0, 2.5], v: { x: dx / dl * 5, y: 0, z: dz / dl * 5 }, drag: 3, g: 6, life: [.1, .25], s: [crit ? .6 : .4, .1], c: [0xffffff, crit ? 0xffd84a : 0xffb070], a: [1, 0], line: true });
@@ -4188,6 +4247,7 @@ function kill(m) {
   if (m.clone) { m.dead = true; m.gone = true; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null; burst(m.mesh.position, 0x4a6a30, 16, { spd: 3, up: 3, y: 1, life: .7 }); return; }
   if (m.boss) bossDown(m);
   if (P.run && P.run.trial) trialKill(m);
+  if (P.run && P.run.rift) riftKill(m);
   if (pl && pl.bzT > 0 && m.lastBy !== 'ally' && hasLp('bloodlust')) { pl.bzT += 1; pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * .05); num(pl.mesh.position, '+5%', '#ff6a5a'); }
   m.dead = true; m.deadT = 0; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null;
   gainXp(m.xp * XPK * xpGap(P.lvl - (m.lv || P.lvl))); questKill(); btyKill(m); cdxKill(m);
@@ -5857,7 +5917,7 @@ function updatePlayer(dt) {
     if (pl.bzT <= 0 && pl.bzFx) { pl.mesh.remove(pl.bzFx); pl.bzFx = null; } }
   if (pl.ohT > 0) { pl.ohT -= dt; if ((pl.ohP = (pl.ohP || 0) - dt) <= 0) { pl.ohP = .1; pfx('smoke', { add: false, n: 1, p, y: 1.6, r: .3, spd: [.2, .6], up: [.8, 1.6], drag: 1, life: [.6, 1], s: [.4, 1], c: [0x8a8078, 0x5a5048], a: [.4, 0] }); burst({ x: p.x + rnd(-.4, .4), z: p.z + rnd(-.4, .4) }, 0xff8a30, 1, { spd: .3, up: 2.4, y: .4, g: -2, life: .6 }); }
     if (pl.ohFx) { pl.ohFx.rotation.y += dt * 4; pl.ohFx.children[1].material.opacity = .09 + Math.sin(pl.ohT * 11) * .04; } if (pl.ohT <= 0 && pl.ohFx) { pl.mesh.remove(pl.ohFx); pl.ohFx = null; } }
-  trialTick(dt);
+  trialTick(dt); riftTick(dt);
   if (pl.tempT > 0) { pl.tempT -= dt;
     if ((pl.tempN = (pl.tempN || 0) - dt) <= 0) { pl.tempN = .25; aoeHit(p.x, p.z, 3.4, pl.tempM || 1); { const a0 = Math.random() * 6.283; slashArc(p, a0, 3.3, 1.2, 0xffc860, { w: .45, dur: .24, y: rnd(.6, 1.5), dir: Math.random() < .5 ? 1 : -1 }); slashArc(p, a0 + 3.1, 2.6, 1, 0xffe0a0, { w: .4, dur: .2, y: rnd(.6, 1.5) }); } shock(p, 0xffe0b0, 3.6, .25, .45);
       const a = Math.random() * 6.283, rr = rnd(1.2, 3), cq = { x: p.x + Math.sin(a) * rr, z: p.z + Math.cos(a) * rr }; crack(cq, .9, 5); burst(cq, 0x5a4a40, 4, { rock: 1, spd: 6, up: 7, y: .3, life: 1.8, g: 20 }); }
@@ -5924,7 +5984,7 @@ function updatePlayer(dt) {
   if (onSt && (P.floor === -1 || stairGo)) { stairGo = false;
     if (P.floor === -1 && ARENA) { if (!TEST) leaveArena(); }
     else if (P.floor === -1) { arrivedT = 2.5; pl.path = null; openNpc({ mode: 'wp' }); }
-    else if (P.run && P.run.trial) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
+    else if (P.run && (P.run.trial || P.run.rift)) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
     else if (P.run && P.run.hid != null) { msg('지상으로 돌아갑니다…'); const g = P.run.g; P.run = { df: 0, g }; P.floor = runLv(P.run); enterFloor(); }
     else if (!P.run || P.run.done) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
     else if (P.run.df < 3 && MAPS[P.run.g + 1] && MAPS[P.run.g + 1].boss && P.lvl < recLv(P.run.g + 1) && !P.run.warn) { P.run.warn = 1; arrivedT = 3; pl.path = null; say(`이 너머는 위험하다. 권장 ${recLv(P.run.g + 1)}레벨 — 그래도 가려면 다시 밟자`, 4); }
@@ -6363,7 +6423,7 @@ function crewFight(a, tg, dt) {
   return true;
 }
 // 1막에서 만나기: 몬스터에 둘러싸인 낯익은 사람 → 주변을 정리하고 말 걸면 합류
-function crewExtras() { const R = P.run; if (!R || P.floor === -1 || R.df || R.trial || R.hid != null) return; const M = curMap(); if (!M) return; P.crew = P.crew || {};
+function crewExtras() { const R = P.run; if (!R || P.floor === -1 || R.df || R.trial || R.rift || R.hid != null) return; const M = curMap(); if (!M) return; P.crew = P.crew || {};
   for (const k in CREW) { const W = CREW[k]; if (W.map !== M.n || P.crew[k]) continue;
     const r = rooms[Math.max(1, Math.floor(rooms.length * .55))]; let x = r.cx * TS, z = r.cy * TS; if (!free(x, z, .6)) { const q = roomPt(r); x = q.x; z = q.z; }
     crewLoad(k); const g = makeCrewMesh(W), ent = { mesh: g, moving: false, act: 0, wt: W.wt, walkT: 0, combo: 0, hitT: 0, sk: null };
@@ -6772,6 +6832,7 @@ function updateMonsters(dt) {
       if (m.deadT > 2.5) { scene.remove(m.mesh); mons.splice(i, 1); }
       continue;
     }
+    if (m.seal) { sealTick(m, dt); continue; }
     if (m.pup) { pupMon(m, dt); continue; }
     if (m.riseT > 0) { m.riseT -= dt; p.y = -1.5 * Math.max(0, m.riseT / 1.2); if (Math.random() < .3) dustRing(p, .8, 4); if (m.riseT <= 0) p.y = 0; animate(m, dt); continue; }
     applyShove(m, dt);
@@ -6781,6 +6842,7 @@ function updateMonsters(dt) {
     if (m.named && m.aggro && !m.seen) { m.seen = 1; banner(m.name); allyTalk('elite', true); }
     else if (m.elite && m.aggro && !m.seen && !m.boss) { m.seen = 1; if (Math.random() < .5) allyTalk('elite'); }
     if (m.named && m.aggro && state === 'play' && !(m.stunT > 0) && (m.skT = (m.skT == null ? 3 : m.skT) - dt) <= 0) namedSkill(m, d);
+    if (m.riftBoss && m.aggro && state === 'play' && !(m.stunT > 0) && (m.slT = (m.slT == null ? 4 : m.slT) - dt) <= 0) { m.slT = Math.max(3.5, 6.5 - (P.run && P.run.rift || 1) * .1); riftSlam(m); }
     if (m.fleeT > 0 && state === 'play') { m.fleeT -= dt; const dx = p.x - pp.x, dz = p.z - pp.z, dd = Math.hypot(dx, dz) || 1, sp = m.spd * 1.7, nx = p.x + dx / dd * sp * dt, nz = p.z + dz / dd * sp * dt; if (free(nx, nz, m.r * .7)) { p.x = nx; p.z = nz; } m.moving = true; m.vNow = sp; face(m, dx, dz); animate(m, dt); continue; }
     m.cdT -= dt; m.repath -= dt; if (m.slowT > 0) m.slowT -= dt; if (m.hasteT > 0) m.hasteT -= dt;
     if (m.d.aura && m.aggro && state === 'play' && (m.auT = (m.auT == null ? 1 : m.auT) - dt) <= 0) { m.auT = 4; const L = mons.filter(o => !o.dead && o !== m && dist(o, m) < 6); if (L.length) { L.forEach(o => { o.hasteT = 3.5; o.aggro = true; burst(o.mesh.position, 0xe8c870, 4, { spd: 2, up: 2, y: 1.6, life: .5 }); }); num(p, '일해라!', '#e8c870', true); ring(p, 0xe8c870, 6); } }
@@ -7009,7 +7071,7 @@ function clockPost() { // 2막 웨이포인트: 쇠기둥 위 둥근 시계 (파
   const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0x6ab0ff, transparent: true, opacity: .45, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(2.2); gl.position.y = 2.7; g.add(gl);
   return g;
 }
-function mapGates() { const R = P.run; if (!R || R.trial || P.floor === -1 || ARENA) return; const s = rooms[0], c = { x: s.cx * TS, z: s.cy * TS };
+function mapGates() { const R = P.run; if (!R || R.trial || R.rift || P.floor === -1 || ARENA) return; const s = rooms[0], c = { x: s.cx * TS, z: s.cy * TS };
   const spot = r0 => { for (let r = r0; r < r0 + 3; r += .5) for (let a = 0; a < 6.28; a += .45) { const x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; if (free(x, z, .9) && Math.hypot(x - stairs.x, z - stairs.z) > 3 && !npcs.some(n => Math.hypot(n.pos.x - x, n.pos.z - z) < 2.2)) return { x, z }; } return null; };
   const CM = R.df !== 3 && curMap(); if (CM && CM.a === 1) { if (!CM.nw) { const w = spot(2.2); if (w) mapObj(WPN(), w.x, w.z, clockPost(), () => openNpc({ mode: 'wp' })); } }
   else { const w = spot(2.2); if (w) { const g = new T.Group(), st = new T.Mesh(new T.BoxGeometry(.75, 1.7, .32), stdM(0x6a6458, 0, .9)); st.position.y = .85; st.castShadow = true; g.add(st);
@@ -7192,7 +7254,7 @@ function renderWp() {
     return `<div class="dg"><b>액트 ${a + 1} · ${A.n}${got === bs.length ? ' ✓' : ''}</b><small>${A.maps.filter(m => !m.nw).length}곳 · 끝에 ${bs.map(m => m.boss.n).join(', ')}</small><div class="dt">${A.maps.filter(m => !m.nw).map(m => wpVis(wpDf, m) && m.g < (P.wp[wpDf] || 0) ? `<button class="big" data-map="${wpDf},${m.g}">${m.boss ? '☠ ' : ''}${m.n}<i>레벨 ${mapLv(wpDf, m.g)}</i></button>` : `<button class="big nv" disabled>${m.boss ? '☠ ' : ''}${m.g < (P.wp[wpDf] || 0) ? m.n : '???'}<i>${m.g < (P.wp[wpDf] || 0) ? '아직 안 가 봄' : '잠김'}</i></button>`).join('')}</div></div>`;
   }).join('');
   $('panel').innerHTML = `<h2><span class="gt">${WPN()}</span><button class="x" id="pclose">✕</button></h2>${tabs}
-  ${P.floor !== -1 ? '<div style="margin:4px 0 8px"><button class="big" id="wpTown" style="width:100%">⌂ ' + (P.camp ? '기차역으로' : '쉼터로') + ' (돌아가는 문이 남습니다)</button></div>' : ''}<p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${trialRow()}${rows}</div>`;
+  ${P.floor !== -1 ? '<div style="margin:4px 0 8px"><button class="big" id="wpTown" style="width:100%">⌂ ' + (P.camp ? '기차역으로' : '쉼터로') + ' (돌아가는 문이 남습니다)</button></div>' : ''}<p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${riftRow()}${trialRow()}${rows}</div>`;
 }
 
 /* ---------- 가방 패널 ---------- */
@@ -7320,6 +7382,7 @@ $('panel').addEventListener('click', e => {
   if (b.id === 'rankB') return rankUI();
   if (b.id === 'toTitle') { save(); panelOpen = false; $('panel').style.display = 'none'; toTitle(); return; }
   if (b.id === 'wpTown') { panelOpen = false; $('panel').style.display = 'none'; goTownKeep(); return; }
+  if (b.dataset.rift != null) { panelOpen = false; $('panel').style.display = 'none'; riftGo(+b.dataset.rift); return; }
   if (b.dataset.trial != null) { panelOpen = false; $('panel').style.display = 'none'; if (!trialGo(+b.dataset.trial)) { panelOpen = true; $('panel').style.display = ''; renderPanel(); } return; }
   if (b.dataset.map != null) { const [df, g, t] = b.dataset.map.split(',').map(Number); panelOpen = false; $('panel').style.display = 'none'; startMap(df, g, t); return; }
   if (b.id === 'buyPot' || b.id === 'buyPotAll') { const c = potPrice(); let n = b.id === 'buyPot' ? 1 : 9 - P.potions; if (P.potions >= 9) msg('물약은 9개까지 들 수 있습니다.'); else if (P.gold < c) msg('골드가 부족합니다.'); else { while (n-- > 0 && P.gold >= c && P.potions < 9) { P.gold -= c; P.potions++; } } }
@@ -7757,10 +7820,11 @@ function partyPanel(show) {
     (partyIn() ? row(P.nick || '나', P.lvl, curWt(), host ? '방장' : '나', '') + PARTY.map(q => row(q.nick, q.lvl, q.wt, q.ent ? (q.ent.down > 0 ? '쓰러짐' : '같이 하는 중') : '들어오는 중', host ? q.uid : '', q)).join('') +
       (PARTY.length ? `<p class="pe">상태: 장비·능력 보기 · 거래: 아이템 주고받기</p>` : '') +
       (PARTY.length ? '' : `<p class="pe">아직 아무도 없습니다. DIA 에게 "게임 같이하자" 라고 하면 들어옵니다.</p>`) +
-      `<div class="pb"><button id="pwout">파티 나가기</button></div>`
+      `<div class="pb">${CO.play ? '' : '<button id="pwrift">균열 공략</button>'}<button id="pwout">파티 나가기</button></div>`
     : `<p class="pe">파티가 없습니다.<br>온라인 → 시작하기 → 방 목록에서 [DIA와 같이] 또는 [방 만들기].</p>`) + `</div>`;
   d.onclick = e => { if (e.target === d) partyPanel(false); }; $('pwx').onclick = () => partyPanel(false);
   if ($('pwout')) $('pwout').onclick = () => { partyPanel(false); toTitle(); };
+  if ($('pwrift')) $('pwrift').onclick = () => { partyPanel(false); riftGo((P.riftMax || 0) + 1); };
   d.querySelectorAll('[data-sel]').forEach(b => b.onclick = e => { if (e.target.closest('.pd,button')) return; partySel = partySel === b.dataset.sel ? null : b.dataset.sel; partyPanel(true); });
   d.querySelectorAll('[data-pit]').forEach(b => b.onclick = e => { e.stopPropagation(); const q = PARTY.find(x => x.uid === partySel), it = q && q.eq && q.eq[b.dataset.pit]; if (it) $('pit').innerHTML = itemHTML(it); });
   d.querySelectorAll('[data-st]').forEach(b => b.onclick = e => { e.stopPropagation(); partySel = partySel === b.dataset.st ? null : b.dataset.st; partyPanel(true); });
@@ -7807,7 +7871,7 @@ function coHostMsg(m) {
     q.seen = Date.now(); q.lvl = d.lvl | 0; q.eq = d.eq; q.wt = d.wt || 'ss'; if (d.play) q.play = 1; q.dia = !!d.dia; if (state === 'play' || state === 'talk') memBuild(q);
     coSend('ok', { to: d.uid, nick: P.nick, z: zoneName(P.floor, P.run) }); if (q.play) { if ((q.wv == null || q.wv !== CO.wv) && state !== 'title') { CO.wv = CO.wv || 1; q.wv = CO.wv; coWorld(d.uid); } coRoster(true); } }
   else if (m.t === 'p' && d.u) { const q = PARTY.find(x => x.uid === d.u); if (q) { q.seen = Date.now(); const e = q.ent; if (e) { e.tx = d.x; e.tz = d.z; e.ry = d.r; e.mv = d.m; if (d.a && !(e.act > 0)) { e.act = .01; e.combo = d.c | 0; } e.hp = (d.h / 100) * e.maxHp; e.down = d.h <= 0 ? 5 : 0; } } }
-  else if (m.t === 'h' && d.i != null) { const mo = mons.find(o => o.nid === d.i); if (mo && !mo.dead) { const q = PARTY.find(x => x.uid === d.u); const f = () => hitMonster(mo, Math.max(1, Math.round(+d.d || 1)), !!d.c, 'ally'); if (q && q.ent) asPM(q, f); else f(); } }
+  else if (m.t === 'h' && d.i != null) { const mo = mons.find(o => o.nid === d.i); if (mo && !mo.dead) { const q = PARTY.find(x => x.uid === d.u); const f = () => { CO.netHit = 1; try { hitMonster(mo, Math.max(1, Math.round(+d.d || 1)), !!d.c, 'ally'); } finally { CO.netHit = 0; } }; if (q && q.ent) asPM(q, f); else f(); } }
   else if (m.t === 'chat' && d.uid) { const q = PARTY.find(x => x.uid === d.uid); if (q) { q.seen = Date.now(); memSay(q, String(d.text || '').slice(0, 160)); } }
   else if (m.t === 'bye' && d.uid) memGone(d.uid, '이(가) 나갔습니다.');
 }
@@ -7865,7 +7929,7 @@ function coGuestMsg(m) {
 let WSEED = 0;
 function seeded(seed, fn) { const R = Math.random; let a = (seed >>> 0) || 1; Math.random = () => (a = (Math.imul(a, 1664525) + 1013904223) >>> 0) / 4294967296; try { return fn(); } finally { Math.random = R; } }
 function monSpec(m) { if (m.nid == null) m.nid = CO.nid = (CO.nid || 0) + 1; m.nsent = CO.wv; const p = m.mesh.position;
-  return [m.nid, m.type, +p.x.toFixed(2), +p.z.toFixed(2), m.elite ? 1 : 0, m.boss ? 1 : 0, m.named ? 1 : 0, Math.round(m.hp), Math.round(m.maxHp), m.name, m.mk || '', +m.mesh.scale.x.toFixed(3), +m.r.toFixed(2)]; }
+  return [m.nid, m.type, +p.x.toFixed(2), +p.z.toFixed(2), m.elite ? 1 : 0, m.boss ? 1 : 0, m.named ? 1 : 0, Math.round(m.hp), Math.round(m.maxHp), m.name, m.mk || '', +m.mesh.scale.x.toFixed(3), +m.r.toFixed(2), m.seal ? 'seal' : m.riftBoss ? 'rb' : '']; }
 function coWorld(to) { if (CO.role !== 'host') return; if (!to) CO.wv = (CO.wv || 0) + 1; CO.wv = CO.wv || 1; PARTY.forEach(q => { if (q.play && !to) q.wv = CO.wv; });
   coSend('w', { to: to || '', v: CO.wv, fl: P.floor, run: P.run, ar: ARENA ? 1 : 0, seed: WSEED, hx: pl.mesh.position.x, hz: pl.mesh.position.z, m: mons.filter(m => !m.dead && !m.clone && MON[m.type]).map(monSpec) }); coRoster(true); }
 function coBodies() { const L = [{ k: NET.user && NET.user.id, nick: P.nick || '방장', lvl: P.lvl, eq: P.eq, wt: curWt(), host: 1 }];
@@ -7880,7 +7944,7 @@ function coTick(dt) { /* 방장: 위치 보내기 · 친구: 내 위치 보내�
     const a = [], M = []; mons.forEach(m => { if (m.dead || m.clone || !MON[m.type]) return; if (m.nid == null || m.nsent !== CO.wv) a.push(monSpec(m)); const p = m.mesh.position; M.push([m.nid, Math.round(p.x * 10), Math.round(p.z * 10), Math.round(m.hp), m.act > 0 ? 1 : 0, Math.round(m.mesh.rotation.y * 100)]); });
     const B = [], b = (k, e, mx, hp, c) => { const p = e.mesh.position; B.push([k, Math.round(p.x * 10), Math.round(p.z * 10), Math.round(e.mesh.rotation.y * 100), e.moving ? 1 : 0, e.act > 0 ? 1 : 0, c | 0, Math.round(hp / (mx || 1) * 100)]); };
     b(NET.user && NET.user.id, pl, P.s.maxHp, state === 'dead' ? 0 : pl.hp, pl.combo); PARTY.forEach(q => q.ent && b(q.uid, q.ent, q.ent.maxHp, q.ent.down > 0 ? 0 : q.ent.hp, q.ent.combo)); if (ally && allyOn()) b('a', ally, ally.maxHp, ally.down > 0 ? 0 : ally.hp, ally.combo);
-    coSend('s', { v: CO.wv, a, m: M, b: B });
+    const R = P.run; coSend('s', { v: CO.wv, a, m: M, b: B, rf: R && R.rift ? [R.rift, R.z, R.kc | 0, R.need | 0, Math.ceil(R.tT), R.done ? 1 : 0, R.fail ? 1 : 0, Math.ceil(R.outT || 0), R.gk ? 1 : 0, R.z === 3 && mons.some(o => o.riftBoss && !o.dead) ? mons.filter(o => o.seal && !o.dead).length : -1] : null });
   } else if (CO.play && pl && state !== 'title') { const p = pl.mesh.position;
     coSend('p', { u: NET.user && NET.user.id, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +pl.mesh.rotation.y.toFixed(2), m: pl.moving ? 1 : 0, a: pl.act > 0 ? 1 : 0, c: pl.combo | 0, h: state === 'dead' ? 0 : Math.round(pl.hp / P.s.maxHp * 100) });
     if (Date.now() - CO.seen > 25000) { coPlayEnd(); msg('방장과 연결이 끊겨 혼자 하기로 돌아왔습니다.'); }
@@ -7892,9 +7956,9 @@ function coPlayEnd(quiet) { if (!CO.play) return; coSend('bye', { uid: NET.user 
   if (my) { P.floor = my.fl; P.run = my.run; } save(); if (!quiet && state !== 'title') { NET.room = null; P.floor = -1; enterFloor(); } }
 function coBack() { if (CO.w) { P.floor = CO.w.fl; P.run = CO.w.run ? JSON.parse(JSON.stringify(CO.w.run)) : null; } msg('같이 하는 중에는 방장을 따라 이동합니다.'); }
 function pupAdd(sp) { const [i, t, x, z, el, bo, nm, hp, mx, name, mk, sc, r] = sp; if (!MON[t] || mons.some(o => o.nid === i)) return;
-  const m = seeded(i, () => spawn(t, x, z, el, mk || undefined)); m.nid = i; m.pup = 1; m.hp = hp; m.maxHp = mx; m.name = name; m.boss = !!bo; m.named = nm || 0; m.mesh.scale.setScalar(sc); m.r = r; m.tx = x; m.tz = z; m.aggro = true;
+  const m = seeded(i, () => spawn(t, x, z, el, mk || undefined)); m.nid = i; m.pup = 1; if (sp[13] === 'seal') sealMake(m); if (sp[13] === 'rb') m.riftBoss = 1; m.hp = hp; m.maxHp = mx; m.name = name; m.boss = !!bo; m.named = nm || 0; m.mesh.scale.setScalar(sc); m.r = r; m.tx = x; m.tz = z; m.aggro = true;
   if (bo && typeof bigHp === 'function') try { bigHp(m, 70); } catch (e) {} }
-function pupDie(m) { m.pupKill = 1; m.dead = true; m.deadT = 0; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null; burst(m.mesh.position, 0xffc080, 10, { spd: 6, up: 4, y: 1, life: .45, sz: .9 }); sfx('kill'); }
+function pupDie(m) { if (m.cr) { m.cr.visible = false; m.mesh.children.forEach(c => { if (c.isSprite) c.visible = false; }); } m.pupKill = 1; m.dead = true; m.deadT = 0; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null; burst(m.mesh.position, 0xffc080, 10, { spd: 6, up: 4, y: 1, life: .45, sz: .9 }); sfx('kill'); }
 function pupMon(m, dt) { const p = m.mesh.position; if (m.tx != null) { const dx = m.tx - p.x, dz = m.tz - p.z, d = Math.hypot(dx, dz);
     if (d > 5) { p.x = m.tx; p.z = m.tz; } else if (d > .04) { const st = Math.min(d, Math.max(m.spd * 1.3, d * 7) * dt); p.x += dx / d * st; p.z += dz / d * st; m.moving = true; m.vNow = m.spd; face(m, dx, dz); } else m.moving = false; }
   if (m.act > 0) { m.act += dt / .55; m.moving = false; if (m.ry != null) m.mesh.rotation.y = m.ry; if (m.act >= 1) m.act = 0; }
@@ -7913,13 +7977,15 @@ function coPlayMsg(m, d, me) { /* 직접 조작하는 친구 쪽: 처리했으�
     L.forEach(b => { if (!b || b.k === me || !b.eq) return; keep.add(b.k); let q = PARTY.find(x => x.uid === b.k); if (!q) { q = { uid: b.k, play: 1, cfg: { on: 1, name: b.nick, per: 'brave', col: 0, nl: 1 }, ent: null }; PARTY.push(q); }
       q.nick = String(b.nick || '?').slice(0, 12); q.cfg.name = q.nick; q.lvl = b.lvl | 0; q.eq = b.eq; q.wt = b.wt || 'ss'; q.host = !!b.host; q.dia = !!b.dia; q.seen = Date.now(); if (state === 'play' || state === 'dead') memBuild(q); });
     PARTY.slice().forEach(q => { if (!keep.has(q.uid)) { memDrop(q); PARTY.splice(PARTY.indexOf(q), 1); } }); return true; }
-  if (m.t === 's') { if (!CO.w || d.v !== CO.w.v || CO.wReady !== d.v || zoneLoading) return true; (d.a || []).forEach(pupAdd); const seen = new Set();
+  if (m.t === 's') { CO.rf = d.rf; if (!CO.w || d.v !== CO.w.v || CO.wReady !== d.v || zoneLoading) return true; (d.a || []).forEach(pupAdd); const seen = new Set();
     (d.m || []).forEach(([i, x, z, hp, a, ry]) => { const o = mons.find(q => q.nid === i); if (!o || o.dead) return; seen.add(o); o.tx = x / 10; o.tz = z / 10; o.hp = hp; o.ry = ry / 100; if (a && !(o.act > 0)) o.act = .01; });
     mons.forEach(o => { if (o.pup && !o.dead && !seen.has(o)) pupDie(o); });
     (d.b || []).forEach(([k, x, z, ry, mv, a, c, h]) => { if (k === me) return; const q = PARTY.find(q => q.uid === k), e = q && q.ent; if (!e) return; e.tx = x / 10; e.tz = z / 10; e.ry = ry / 100; e.mv = mv; if (a && !(e.act > 0)) { e.act = .01; e.combo = c; } e.hp = h / 100 * e.maxHp; e.down = h <= 0 ? 1 : 0; });
     return true; }
   if (m.t === 'hurt') { if (d.to === me && state === 'play') hurtPlayer(+d.d || 1, mons.find(o => o.nid === d.i)); return true; }
   if (m.t === 'xp') { gainXp(+m.d || 0); return true; }
+  if (m.t === 'fx') { riftFx(d); return true; }
+  if (m.t === 'rw') { P.riftMax = Math.max(P.riftMax || 0, d.t | 0); save(); banner(`균열 ${d.t}단계 공략 성공!`); return true; }
   if (m.t === 'item') { if (d.to === me && d.it && d.it.slot) { dropItem({ x: pl.mesh.position.x + rnd(-.6, .6), z: pl.mesh.position.z + rnd(-.6, .6) }, d.it); } return true; }
   if (m.t === 'chat') { const q = PARTY.find(x => x.uid === d.uid); if (q && d.text) memSay(q, String(d.text).slice(0, 160)); else if (d.text) chatPush(d.from || '?', String(d.text).slice(0, 160), 'p'); return true; }
   if (m.t === 'kick') { if (d.to === me) { coPlayEnd(); netAlert('파티', esc(d.why || '방장이 파티에서 내보냈습니다.')); } return true; }
