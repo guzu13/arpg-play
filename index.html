@@ -7684,7 +7684,11 @@ function coBox(st) {
 }
 function coSt(t) { if ($('cost')) $('cost').innerHTML = t; else coBox(t); }
 function coHello() { coSend('hello', { nick: P.nick || 'DIA', lvl: P.lvl, eq: P.eq }); }
+/* DIA 창이 둘 열리면(같은 말 두 번) 먼저 열린 창은 멈춤 — 경험치·전리품이 두 번 저장되지 않게 */
+const CO_BC = 'BroadcastChannel' in window ? new BroadcastChannel('arpg-co') : null;
+if (CO_BC) CO_BC.onmessage = e => { if (e.data === 'new' && CO.role === 'guest') { coSend('bye'); coOff(); clearInterval(CO.tmr); clearTimeout(CO.tmr); CO.role = null; NET.room = null; netBox('<p>새 창에서 같이 하는 중입니다. 이 창은 닫아도 됩니다.</p>', 1); } };
 async function coAuto() { // ?co=join: 저장된 로그인으로 들어와 첫 캐릭터로 방을 찾아 들어감
+  if (CO_BC) CO_BC.postMessage('new');
   try { await netLoad(); } catch (e) { return; }
   if (!NET.user) { modeMenu(); return msg('DIA 계정으로 한 번 로그인해 주세요'); }
   const { data, error } = await NET.sb.from('characters').select('id,nick,lvl,wt,data,updated_at').order('created_at'); if (error) return coSt('캐릭터를 못 불러왔습니다');
