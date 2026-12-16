@@ -2353,9 +2353,14 @@ function actLight() { // 액트마다 안개·빛 색
   torch.intensity = P.floor === -1 ? 0 : isField() ? .6 : 1.7; // 마을은 모닥불·집 불빛으로 충분 → 들고 다니는 빛 끔, 들판은 약하게
   const S = P.floor !== -1 && !isField() && mapSty().lt; if (S) { amb.color.setHex(S.amb); hemi.color.setHex(S.hemi); torch.color.setHex(S.torch); scene.fog.color.setHex(S.fog); scene.background.setHex(S.fog); amb.intensity = S.ai; hemi.intensity = S.hi; }
 }
+// 보스·이름난 적이 픽 쓰러지지 않게 (2026-12-16 사용자 "보스는 좀 더 세게, 1막은 쉬워도 되지만 픽 쓰러지면 재미없다"): 내 실제 초당 피해(P.dps) × 최소 초
+let dpsB = { t: 0, m: new Map() };
+function dpsNote(m, d) { const t = Math.floor(performance.now() / 1000); if (t !== dpsB.t) { if (dpsB.m.size) { const v = Math.max(...dpsB.m.values()); P.dps = P.dps ? P.dps * .9 + v * .1 : v; } dpsB = { t, m: new Map() }; } dpsB.m.set(m, (dpsB.m.get(m) || 0) + d); } // 초마다 한 놈에게 넣은 피해 중 가장 큰 값(광역으로 부풀지 않게)
+const basePow = () => { const s = P.s, cr = Math.min(1, (s.crit || 0) / 100); return (s.min + s.max) / 2 * (1 + (s.dmgPct || 0) / 100) / (s.interval || 1) * (1 + cr * ((s.critMul || 2) - 1)); }; // 상태창 '기본 공격 초당'과 같은 식
+const bigHp = (m, sec) => { const need = Math.round(Math.max(P.dps || 0, basePow() * 1.5) * sec); if (need > m.hp) m.hp = m.maxHp = need; };
 function spawnBoss() {
   const B = curMap().boss, m = spawn(B.t, stairs.x + 1.2, stairs.z + 1.2, true);
-  m.hp = m.maxHp = Math.round(m.hp * B.hp); m.dmg = m.dmg.map(v => v * (B.dm || 1.3)); m.xp *= B.hp; m.r *= B.sc * .85; m.mesh.scale.multiplyScalar(B.sc * 1.15 / 1.35); m.boss = 1; m.name = B.n; m.fin = B.fin; bossAI(m, B);
+  m.hp = m.maxHp = Math.round(m.hp * B.hp * 1.5); bigHp(m, 70 + 20 * (curMap().a || 0)); m.dmg = m.dmg.map(v => v * (B.dm || 1.3)); m.xp *= B.hp; m.r *= B.sc * .85; m.mesh.scale.multiplyScalar(B.sc * 1.15 / 1.35); m.boss = 1; m.name = B.n; m.fin = B.fin; bossAI(m, B);
   if (B.e) (m.mesh.userData.mats || []).forEach(q => { if (q.emissive) { q.userData.e = B.e; q.emissive.setHex(B.e); } });
   stairs.locked = true; if (stairs.ring) stairs.ring.visible = false; stairLight.intensity = 0;
 }
@@ -3633,7 +3638,7 @@ function lairTick() {
     for (let i = 0; i < 3; i++) { const b = spawn('bonebug', t.x + rnd(-.7, .7), t.z + rnd(-.7, .7)); b.aggro = true; } }
 }
 function spawnNamed(N, x, z) {
-  const m = spawn(N.t, x, z, true); m.named = N.k; m.name = N.n; m.hp = m.maxHp = Math.round(m.hp * 1.9); m.dmg = m.dmg.map(v => v * 1.15); m.xp *= 2; m.mesh.scale.multiplyScalar(1.15); m.r *= 1.1;
+  const m = spawn(N.t, x, z, true); m.named = N.k; m.name = N.n; m.hp = m.maxHp = Math.round(m.hp * 3.2); bigHp(m, 25); m.dmg = m.dmg.map(v => v * 1.3); m.xp *= 2; m.mesh.scale.multiplyScalar(1.15); m.r *= 1.1;
   if (N.tint) (m.mesh.userData.mats || []).forEach(q => q.color && q.color.multiply(new T.Color(N.tint)));
   return m;
 }
@@ -3688,7 +3693,7 @@ function hitMonster(m, dmg, crit, by) {
   if (m.curseT > 0 && m.curseK) dmg = Math.round(dmg * (1 + m.curseK)); if (m.leechT > 0 && pl && !by) pl.hp = Math.min(P.s.maxHp, pl.hp + dmg * .04 * curK());
   if (m.armor > 0) { const ab = Math.min(m.armor, dmg); m.armor -= ab; dmg = Math.max(1, Math.round(dmg - ab * .85)); burst(m.mesh.position, 0xffa040, 3, { spd: 3, up: 2, y: 1.4, life: .3 }); }
   if (m.chain && TEST) testHit(dmg, crit, by);
-  const hp0 = m.hp; m.hp -= dmg; m.aggro = true; flash(m, crit ? 0xfff0c0 : 0xb86050); m.punch = crit ? 1.4 : 1;
+  const hp0 = m.hp; if (by !== 'ally' && (m.elite || m.boss || m.named)) dpsNote(m, dmg); /* 한 방에 안 죽는 놈으로만 잼, 넘치는 피해도 셈 */ m.hp -= dmg; m.aggro = true; flash(m, crit ? 0xfff0c0 : 0xb86050); m.punch = crit ? 1.4 : 1;
   { const q = m.mesh.position, pp = pl.mesh.position, dx = q.x - pp.x, dz = q.z - pp.z, dl = Math.hypot(dx, dz) || 1, hy = 1 + (m.r || .5) * .6, hp = { x: q.x - dx / dl * (m.r || .5) * .6, z: q.z - dz / dl * (m.r || .5) * .6 };
     pfx('spark', { n: crit ? 10 : 4, p: hp, y: hy, spd: [3, crit ? 11 : 7], up: [0, 2.5], v: { x: dx / dl * 5, y: 0, z: dz / dl * 5 }, drag: 3, g: 6, life: [.1, .25], s: [crit ? .6 : .4, .1], c: [0xffffff, crit ? 0xffd84a : 0xffb070], a: [1, 0], line: true });
     flare(hp, crit ? 0xffd84a : 0xffc890, crit ? 2.2 : 1.1, crit ? .14 : .08, hy); if (crit) shock(hp, 0xfff0c0, 1.6, .2); } sfx(m.hp <= 0 ? 'kill' : crit ? 'crit' : 'hit'); if (crit) { hitStop = Math.max(hitStop, .07); shakeT = Math.max(shakeT, .14); } burst(m.mesh.position, crit ? 0xffd84a : 0xffb070, crit ? 7 : 3, { spd: 4, up: 3, y: 1, life: .35, sz: .7 });
