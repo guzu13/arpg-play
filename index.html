@@ -2469,7 +2469,7 @@ function trialTick(dt) { const R = P.run, el = $('trialHud'); if (!R || !R.trial
 const RIFT_T = 360;
 const riftLv = t => clampLv(Math.max(P.lvl, 1) - 1 + t);
 function riftMapPick(not) { const ta = P.lvl >= 50 ? 2 : P.lvl >= 30 ? 1 : 0, L = MAPS.filter(m => m.a === ta && !m.boss && !m.nw && (m.k || 'dun') === 'dun' && m.g !== not); return (pick(L.length ? L : MAPS.filter(m => !m.boss && (m.k || 'dun') === 'dun')) || MAPS[0]).g; } /* 던전형만 (들판은 넓어 오래 걸음) */
-function riftGo(t) { if (CO.play) { msg('균열은 방장이 엽니다.'); return; } if (P.floor !== -1 && P.run && P.run.rift) return; t = Math.max(1, Math.min(60, t | 0));
+function riftGo(t) { if (CO.play || CO.apart) { msg('균열은 방장이 엽니다.'); return; } if (P.floor !== -1 && P.run && P.run.rift) return; t = Math.max(1, Math.min(60, t | 0));
   P.run = { df: 0, g: riftMapPick(), rift: t, lv: riftLv(t), z: 1, tT: RIFT_T, kc: 0 }; P.retFloor = null; P.floor = P.run.lv; banner(`균열 ${t}단계`); enterFloor(); }
 function riftStart() { const R = P.run; R.kc = 0; R.gk = 0; R.need = R.z < 3 ? Math.max(8, Math.min(40, Math.ceil(mons.filter(m => !m.dead).length * .45))) : 0;
   mons.forEach(m => { const k = 1 + (R.rift - 1) * .08; m.hp = m.maxHp = Math.round(m.maxHp * k); });
@@ -2494,7 +2494,7 @@ function riftFx(d) { if (d.k !== 'slam') return; const g = new T.Group(), mat = 
   g.position.set(d.x, 0, d.z); addTfx(g, 1.3, (k, t) => { const u = Math.min(1, t / 1.3); fill.scale.setScalar(Math.max(.01, u)); mat.opacity = .2 + .15 * Math.sin(t * 18); },
     () => { shock({ x: d.x, z: d.z }, 0xff6030, d.r * 1.2, .45, .9); burst({ x: d.x, z: d.z }, 0x6a5040, 14, { rock: 1, spd: 8, up: 5, y: .4, life: 1 }); shakeT = Math.max(shakeT, .25); }); }
 function riftSlam(m) { const L = [pl].concat(ally && ally.down <= 0 ? [ally] : [], PARTY.map(q => q.ent).filter(e => e && !(e.down > 0))), t = pick(L), q = { x: t.mesh.position.x, z: t.mesh.position.z }, r = 2.6;
-  m.act = .01; m.hitDone = true; num(m.mesh.position, '쿵!', '#ff8060', true); const d = { k: 'slam', x: +q.x.toFixed(2), z: +q.z.toFixed(2), r }; riftFx(d); coSend('fx', d);
+  m.act = .01; m.hitDone = true; num(m.mesh.position, '쿵!', '#ff8060', true); const d = { k: 'slam', x: +q.x.toFixed(2), z: +q.z.toFixed(2), r }; riftFx(d);
   later(1.3, () => { if (m.dead || state !== 'play') return; const v = rnd(m.dmg[0], m.dmg[1]) * 2.2, near = e => Math.hypot(e.mesh.position.x - q.x, e.mesh.position.z - q.z) < r + (e.r || .4) * .5;
     if (near(pl)) hurtPlayer(v, m); if (ally && ally.down <= 0 && near(ally)) hurtAlly(v, m); PARTY.forEach(p => { const e = p.ent; if (e && !(e.down > 0) && near(e)) asPM(p, () => hurtAlly(v, m)); }); }); }
 function riftKill(m) { const R = P.run; if (!R || !R.rift || R.done) return;
@@ -4168,7 +4168,7 @@ function clearLevel() {
 }
 let zoneLoading = false;
 function enterFloor() {
-  if (CO.play && !CO.wIn) { coBack(); return; } /* 같이 하는 친구는 방장을 따라서만 이동 */
+  if (CO.play && !CO.wIn) coApart(); /* 같이 하던 친구가 길잡이·마을로 떠나면 따로 다니기(혼자 계산) */
   const list = P.floor === -1 ? ZP.town : isField() ? (indF() ? ZP.ind : ZP.field) : ZP.dungeon.concat(mapSty().props || []), mg = P.floor === -1 ? [] : (mapSty().mg || []).concat((curMap() || {}).a === 1 ? ['miner', 'overseer', 'doll', 'golem', 'chief'] : []);
   if (list.every(k => PG[k]) && mg.every(k => MG[k])) return enterFloorNow();
   zoneLoading = true; banner('불러오는 중…');
@@ -4196,6 +4196,7 @@ let arrivedT = 0;
 /* ---------- 전투 ---------- */
 function flash(e, c) { const u = e.mesh.userData; u.mats.forEach(m => m.emissive.setHex(c)); if (u.anims) { Object.values(u.anims).forEach(v => v.mat.color.setHex(0xff5a50)); e.hitT = .24; } if (u.kind === 'mixamo' || u.kind === 'mixamo-mon') e.hitT = .24; e.flashT = .12; }
 function hitMonster(m, dmg, crit, by) {
+  if (VR) return; /* 남의 화면 효과를 다시 그리는 중: 피해 없음 */
   if (m.dead) return; m.lastBy = by || 'pl';
   if (pl.avT > 0) dmg = Math.round(dmg * (1 + pl.avMul));
   if (!by) { let k = 1; if (pl.cryT > 0) k += pl.cryMul || 0; if (pl.bzT > 0) k += pl.bzMul || 0; if (pl.ohT > 0) k += pl.ohMul || 0; if (m.stunT > 0 && curWt() === 'gs') k += .06 * rank('gs', 'crush'); if (k !== 1) dmg = Math.round(dmg * k); }
@@ -4281,6 +4282,7 @@ function gainXp(v) {
   }
 }
 function hurtPlayer(dmg, src) {
+  if (VR) return;
   if (state !== 'play') return;
   if (Math.random() * 100 < (P.s.dodge || 0)) { if (TEST) TEST.dg = (TEST.dg || 0) + 1; snd('dodge'); num(pl.mesh.position, '회피', '#d8e8c0'); dustRing(pl.mesh.position, 1.2); return; }
   const raw = dmg; dmg = dmg * 60 / (60 + P.s.armor) * (1 - (P.s.dr || 0) / 100) * (pl.curseT > 0 ? 1.25 : 1);
@@ -4542,7 +4544,7 @@ const FL = [0, 1, 2].map(() => { const l = new T.PointLight(0xffe0a0, 0, 14, 2);
 function flashAt(p, color, inten = 4, dur = .35, y = 2) { const f = FL[flI++ % FL.length]; f.l.color.setHex(color); f.l.position.set(p.x, y, p.z); f.t = 0; f.d = dur; f.i = inten; }
 // 더하기 빛 재질은 색을 진하게 (고리·회오리·얼음 등 직접 만든 효과도 원소 색이 보이게)
 const vivObj = o => o.traverse(x => { const m = x.material; if (!m || m._viv || m.blending !== T.AdditiveBlending || !m.color) return; m._viv = 1; m.color.setHex(vivid(m.color.getHex())); });
-function addTfx(obj, dur, upd, end) { if (obj) { vivObj(obj); scene.add(obj); } tfx.push({ obj, t: 0, dur, upd, end }); }
+function addTfx(obj, dur, upd, end) { if (obj) { vivObj(obj); scene.add(obj); } tfx.push({ obj, t: 0, dur, upd, end, vis: VR ? 1 : 0, cov: VD || VCOV ? 1 : 0 }); }
 function endTfx(f) { if (f.obj) { scene.remove(f.obj); f.obj.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } if (f.end) f.end(); }
 function canvasTex(draw, s = 256) { const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s); return new T.CanvasTexture(c); }
 let crackSet = null, runeTex = null;
@@ -4766,7 +4768,7 @@ function dropSword(x, z, sc, fall, onHit) {
 function wdmg(mul) { const s = P.s, crit = Math.random() * 100 < s.crit; return [Math.round(rnd(s.min, s.max + 1 - 1e-6) * mul * (1 + s.fire / 100) * (crit ? s.critMul : 1)), crit]; }
 function knock(m, dx, dz, k) { const d = Math.hypot(dx, dz) || 1, p = m.mesh.position; for (let i = 0; i < 8; i++) { const nx = p.x + dx / d * k / 8, nz = p.z + dz / d * k / 8; if (!free(nx, nz, m.r * .7)) break; p.x = nx; p.z = nz; } }
 // 원·부채꼴 범위 타격. opt: arc(반각), face, stun, kb, line(길이), w(폭)
-function aoeHit(cx, cz, rad, mul, opt = {}) {
+function aoeHit(cx, cz, rad, mul, opt = {}) { if (VR) return 0;
   let n = 0;
   mons.forEach(m => {
     if (m.dead) return; const q = m.mesh.position, dx = q.x - cx, dz = q.z - cz, d = Math.hypot(dx, dz);
@@ -5092,7 +5094,7 @@ function gunBullet(x, z, a, M, o = {}) {
         else { let v, c; if (o.basic) { c = o.crit || Math.random() * 100 < P.s.crit; v = Math.round(rnd(P.s.min, P.s.max + 1 - 1e-6) * M * (c ? P.s.critMul : 1)); } else { [v, c] = wdmg(M); if (o.crit && !c) { v = Math.round(v * P.s.critMul); c = true; } } hitMonster(h, v, c); }
         sparks(q, col, 7, 6, 1.1); burst(q, 0x8a1a10, 4, { spd: 3, up: 2, y: 1.1, life: .45 }); if (!h.dead && !h.elite && !h.boss) shove(h, fx, fz, .25 * w);
         if (boomSm) { aoeHit(q.x, q.z, 1.3, .5); impact(q, 0xff9a40, 1.3); flashAt(q, 0xff9040, 2, .15, 1.1); }
-        if (o.onHit) o.onHit(h);
+        if (o.onHit) vxFree(() => o.onHit(h));
         if (!o.pierce) { done = true; m.visible = false; return true; } } }
     if (d >= len) return true; });
 }
@@ -5177,7 +5179,7 @@ function mgProj(x, y, z, a, o) {
   const hot = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xffffff, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false })); hot.scale.set(.32 * sz, .32 * sz, 1); g.add(hot);
   if (o.mesh) g.add(o.mesh);
   g.position.set(x, y, z); g.rotation.y = a; let fx = Math.sin(a), fz = Math.cos(a), cx = x, cz = z; const hit = new Set(); let d = 0, done = false;
-  const end = q => { if (done) return; done = true; g.visible = false; if (o.onEnd) o.onEnd(q); };
+  const end = q => { if (done) return; done = true; g.visible = false; if (o.onEnd) vxFree(() => o.onEnd(q)); };
   addTfx(g, len / sp + .15, (k, t, dt) => { if (done) return true; const st = sp * dt, n = Math.max(1, Math.ceil(st / .35));
     for (let i = 0; i < n; i++) { d += st / n;
       if (o.home && !o.home.dead) { const hq = o.home.mesh.position, hx = hq.x - cx, hz = hq.z - cz, hl = Math.hypot(hx, hz); if (hl > .01) { const k = Math.min(1, 9 * dt / n); fx += (hx / hl - fx) * k; fz += (hz / hl - fz) * k; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl; g.rotation.y = Math.atan2(fx, fz); } } /* 일반 탄: 움직이는 목표를 살짝 따라감 */
@@ -5187,7 +5189,7 @@ function mgProj(x, y, z, a, o) {
       if (h) { hit.add(h);
         if (o.ally) { hitMonster(h, o.ally, false, 'ally'); if (h.dead) allyKill(); }
         else if (o.M) { let v, c; if (o.basic) { c = Math.random() * 100 < P.s.crit; v = Math.round(rnd(P.s.min, P.s.max + 1 - 1e-6) * o.M * (c ? P.s.critMul : 1)); } else [v, c] = wdmg(o.M); hitMonster(h, v, c); }
-        sparks(h.mesh.position, col, 6, 5, 1.1); if (o.onHit) o.onHit(h, { x: px, z: pz });
+        sparks(h.mesh.position, col, 6, 5, 1.1); if (o.onHit) vxFree(() => o.onHit(h, { x: px, z: pz }));
         if (!o.pierce) { end({ x: px, z: pz }); return true; } } }
     if (o.trail !== false) pfx('glow', { n: 1, p: { x: g.position.x, z: g.position.z }, y: g.position.y, r: .08 * sz, spd: [.1, .4], drag: 2, life: [.2, .45], s: [.5 * sz, 0], c: [col, col], a: [.8, 0] });
     if (d >= len) { end({ x: g.position.x, z: g.position.z }); return true; } }, () => { if (!done) end({ x: g.position.x, z: g.position.z }); });
@@ -5837,7 +5839,7 @@ function updateFx(dt) {
     if (o.y < .05 && q.g > 0) { o.y = .05; q.vy *= -.3; q.vx *= .6; q.vz *= .6; }
     q.m.rotation.x += dt * 6; { const k = q.s * (q.rock ? Math.min(1, (q.life - q.t) * 4) : 1 - q.t / q.life); if (q.ax) q.m.scale.set(k * q.ax, k * q.ay, k * q.az); else q.m.scale.setScalar(k); }
   }
-  for (let i = tfx.length - 1; i >= 0; i--) { const f = tfx[i]; f.t += dt; const done = (f.upd && f.upd(Math.min(1, f.t / f.dur), f.t, dt) === true) || f.t >= f.dur; if (done) { tfx.splice(i, 1); endTfx(f); } }
+  for (let i = tfx.length - 1; i >= 0; i--) { const f = tfx[i], sv = VR, sc = VCOV; if (f.vis) VR = 1; if (f.cov) VCOV = 1; try { f.t += dt; const done = (f.upd && f.upd(Math.min(1, f.t / f.dur), f.t, dt) === true) || f.t >= f.dur; if (done) { tfx.splice(i, 1); endTfx(f); } } finally { VR = sv; VCOV = sc; } }
   pfxUpdate(dt);
   FL.forEach(f => { if (f.t < f.d) { f.t += dt; f.l.intensity = f.i * Math.max(0, 1 - f.t / f.d); } else if (f.l.intensity) f.l.intensity = 0; });
 }
@@ -6697,6 +6699,7 @@ function monTarget(m) {
   const da = dist(m, ally), dp = dist(m, pl); if (m.lastBy === 'ally' && da < dp * 1.4) return ally; return da < dp * .75 ? ally : pl;
 }
 function hurtAlly(dmg, src) {
+  if (VR) return;
   if (PM && PM.play) { if (CO.role === 'host' && ally && ally.down <= 0) coSend('hurt', { to: PM.uid, d: Math.round(dmg), i: src && src.nid }); return; }
   if (!ally || ally.down > 0 || state !== 'play') return;
   dmg = Math.max(1, Math.round(dmg * 60 / (60 + ally.armor) * (ally.guardT > 0 ? .5 : 1))); ally.hp -= dmg; ally.hitT = .24; flash(ally, 0x661010); num(ally.mesh.position, dmg, '#ffa070');
@@ -6881,15 +6884,15 @@ function updateMonsters(dt) {
 }
 function updateProj(dt) {
   for (let i = projs.length - 1; i >= 0; i--) {
-    const pr = projs[i], p = pr.mesh.position; p.x += pr.vx * dt; p.z += pr.vz * dt; pr.life -= dt; if (pr.upd) pr.upd(pr, dt);
+    const pr = projs[i], p = pr.mesh.position; p.x += pr.vx * dt; p.z += pr.vz * dt; pr.life -= dt; if (pr.upd) vxIn(pr, () => pr.upd(pr, dt));
     let hit = pr.life <= 0 || !free(p.x, p.z, .05);
     if (!hit) {
       if (pr.mine) hit = mons.some(m => !m.dead && Math.hypot(m.mesh.position.x - p.x, m.mesh.position.z - p.z) < m.r + .35);
       else if (Math.hypot(pl.mesh.position.x - p.x, pl.mesh.position.z - p.z) < .6) { hurtPlayer(pr.dmg); hit = true; }
     }
     if (hit) {
-      if (pr.mine) { boom(p); mons.forEach(m => { if (!m.dead && Math.hypot(m.mesh.position.x - p.x, m.mesh.position.z - p.z) < 2 + m.r) hitMonster(m, Math.round(pr.dmg * rnd(.9, 1.1))); }); }
-      if (pr.hitFx) pr.hitFx(p); if (pr.dispose) pr.dispose();
+      if (pr.mine && !pr.vis) { boom(p); mons.forEach(m => { if (!m.dead && Math.hypot(m.mesh.position.x - p.x, m.mesh.position.z - p.z) < 2 + m.r) hitMonster(m, Math.round(pr.dmg * rnd(.9, 1.1))); }); }
+      if (pr.hitFx) vxIn(pr, () => pr.hitFx(p)); if (pr.dispose) pr.dispose();
       scene.remove(pr.mesh); pr.mesh.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); if (o.material && o !== pr.mesh || o.material && o.isSprite) o.material.dispose(); }); projs.splice(i, 1);
     }
   }
@@ -7791,6 +7794,7 @@ function noPM(fn) { const sA = ally, sP = PM; ally = realAlly; PM = null; try { 
 const memKey = q => q.nick + '/' + EQ_SLOTS.map(k => q.eq && q.eq[k] ? q.eq[k].name + q.eq[k].r : '').join('|');
 function memDrop(q) { const e = q.ent; if (!e) return; scene.remove(e.mesh); e.el.remove(); if (e.bub) e.bub.el.remove(); q.ent = null; }
 function memBuild(q) {
+  if (q.apart || CO.apart) return memDrop(q); /* 다른 곳에 있음 */
   if (q.ent && q.key === memKey(q) && q.ent.mesh.parent) return; memDrop(q);
   if (!KN3D || state === 'title' || ARENA || !pl) return;
   asPM(q, () => { const mesh = makeAllyMesh(0); scene.add(mesh);
@@ -7817,13 +7821,14 @@ function partyPanel(show) {
       <div class="apeqs">${EQ_SLOTS.filter(k => k !== 'weapon2').map(k => { const it = G[k]; return `<div class="q${it ? it.r : ''}" ${it ? `data-pit="${k}"` : ''} title="${SLOTN[k]}${it ? ' · ' + esc(itName(it)) : ''}">${it ? iconOf(it) : `<small>${SLOTN[k]}</small>`}</div>`; }).join('')}</div><div class="pit" id="pit"></div></div>`; };
   const row = (n, l, w, st, k, q) => `<div class="pr${q && partySel === q.uid ? ' on' : ''}" ${q ? `data-sel="${q.uid}"` : ''}><b>${esc(n)}</b><small>레벨 ${l} · ${WT[w] || ''} · ${st}</small>${q ? `<button data-st="${q.uid}">상태</button>${q.uid !== 'a' ? `<button data-tr="${q.uid}">거래</button>` : ''}` : ''}${k ? `<button data-kick="${k}">내보내기</button>` : ''}${q && partySel === q.uid ? det(q) : ''}</div>`;
   d.innerHTML = `<div class="pw"><div class="aph"><b>파티 (P)</b><button class="x" id="pwx">✕</button></div>` +
-    (partyIn() ? row(P.nick || '나', P.lvl, curWt(), host ? '방장' : '나', '') + PARTY.map(q => row(q.nick, q.lvl, q.wt, q.ent ? (q.ent.down > 0 ? '쓰러짐' : '같이 하는 중') : '들어오는 중', host ? q.uid : '', q)).join('') +
-      (PARTY.length ? `<p class="pe">상태: 장비·능력 보기 · 거래: 아이템 주고받기</p>` : '') +
+    (partyIn() ? row(P.nick || '나', P.lvl, curWt(), host ? '방장' : '나', '') + PARTY.map(q => row(q.nick, q.lvl, q.wt, q.apart || CO.apart ? '다른 곳' : q.ent ? (q.ent.down > 0 ? '쓰러짐' : '같이 하는 중') : '들어오는 중', host ? q.uid : '', q)).join('') +
+      (PARTY.length ? `<p class="pe">상태: 장비·능력 보기 · 거래: 아이템 주고받기${CO.play ? '<br>길잡이·마을로 떠나면 따로 다닙니다' : ''}</p>` : '') +
       (PARTY.length ? '' : `<p class="pe">아직 아무도 없습니다. DIA 에게 "게임 같이하자" 라고 하면 들어옵니다.</p>`) +
-      `<div class="pb">${CO.play ? '' : '<button id="pwrift">균열 공략</button>'}<button id="pwout">파티 나가기</button></div>`
+      `<div class="pb">${CO.apart ? '<button id="pwjoin">방장에게 가기</button>' : ''}${CO.play || CO.apart ? '' : '<button id="pwrift">균열 공략</button>'}<button id="pwout">파티 나가기</button></div>`
     : `<p class="pe">파티가 없습니다.<br>온라인 → 시작하기 → 방 목록에서 [DIA와 같이] 또는 [방 만들기].</p>`) + `</div>`;
   d.onclick = e => { if (e.target === d) partyPanel(false); }; $('pwx').onclick = () => partyPanel(false);
   if ($('pwout')) $('pwout').onclick = () => { partyPanel(false); toTitle(); };
+  if ($('pwjoin')) $('pwjoin').onclick = () => { partyPanel(false); coRejoin(); };
   if ($('pwrift')) $('pwrift').onclick = () => { partyPanel(false); riftGo((P.riftMax || 0) + 1); };
   d.querySelectorAll('[data-sel]').forEach(b => b.onclick = e => { if (e.target.closest('.pd,button')) return; partySel = partySel === b.dataset.sel ? null : b.dataset.sel; partyPanel(true); });
   d.querySelectorAll('[data-pit]').forEach(b => b.onclick = e => { e.stopPropagation(); const q = PARTY.find(x => x.uid === partySel), it = q && q.eq && q.eq[b.dataset.pit]; if (it) $('pit').innerHTML = itemHTML(it); });
@@ -7868,9 +7873,9 @@ function coHostMsg(m) {
   if (m.t === 'hello' && d.uid && d.eq) { let q = PARTY.find(x => x.uid === d.uid);
     if (!q) { if (PARTY.length >= 3) return coSend('kick', { to: d.uid, why: '파티가 가득 찼습니다' }); q = { uid: d.uid, cfg: { on: 1, name: '', per: 'brave', col: 0, nl: 1 }, ent: null }; PARTY.push(q); q.nick = String(d.nick || '손님').slice(0, 12); q.cfg.name = q.nick;
       if (state === 'play' || state === 'talk') { banner(`${q.nick} 합류`); chatPush('알림', `${q.nick} 이(가) 파티에 들어왔습니다.`, 'sys'); } chatTab('party'); }
-    q.seen = Date.now(); q.lvl = d.lvl | 0; q.eq = d.eq; q.wt = d.wt || 'ss'; if (d.play) q.play = 1; q.dia = !!d.dia; if (state === 'play' || state === 'talk') memBuild(q);
-    coSend('ok', { to: d.uid, nick: P.nick, z: zoneName(P.floor, P.run) }); if (q.play) { if ((q.wv == null || q.wv !== CO.wv) && state !== 'title') { CO.wv = CO.wv || 1; q.wv = CO.wv; coWorld(d.uid); } coRoster(true); } }
-  else if (m.t === 'p' && d.u) { const q = PARTY.find(x => x.uid === d.u); if (q) { q.seen = Date.now(); const e = q.ent; if (e) { e.tx = d.x; e.tz = d.z; e.ry = d.r; e.mv = d.m; if (d.a && !(e.act > 0)) { e.act = .01; e.combo = d.c | 0; } e.hp = (d.h / 100) * e.maxHp; e.down = d.h <= 0 ? 5 : 0; } } }
+    q.seen = Date.now(); q.lvl = d.lvl | 0; q.eq = d.eq; q.wt = d.wt || 'ss'; if (d.play) q.play = 1; q.dia = !!d.dia; { const ap = !!d.ap; if (ap !== !!q.apart && q.nick) chatPush('알림', `${q.nick} ${ap ? '이(가) 따로 다닙니다' : '이(가) 돌아왔습니다'}`, 'sys'); if (q.apart && !ap) q.wv = null; q.apart = ap; } if (state === 'play' || state === 'talk') memBuild(q);
+    coSend('ok', { to: d.uid, nick: P.nick, z: zoneName(P.floor, P.run) }); if (q.play && q.apart) coRoster(true); else if (q.play) { if ((q.wv == null || q.wv !== CO.wv) && state !== 'title') { CO.wv = CO.wv || 1; q.wv = CO.wv; coWorld(d.uid); } coRoster(true); } }
+  else if (m.t === 'p' && d.u) { const q = PARTY.find(x => x.uid === d.u); if (q) { q.seen = Date.now(); const e = q.ent; if (e) { e.tx = d.x; e.tz = d.z; e.ry = d.r; e.mv = d.m; if (d.a && !(e.act > 0)) { e.act = .01; e.combo = d.c | 0; } e.hp = (d.h / 100) * e.maxHp; e.down = d.h <= 0 ? 5 : 0; } if (d.fx && d.v === CO.wv) vxPlay(d.u, d.fx); } }
   else if (m.t === 'h' && d.i != null) { const mo = mons.find(o => o.nid === d.i); if (mo && !mo.dead) { const q = PARTY.find(x => x.uid === d.u); const f = () => { CO.netHit = 1; try { hitMonster(mo, Math.max(1, Math.round(+d.d || 1)), !!d.c, 'ally'); } finally { CO.netHit = 0; } }; if (q && q.ent) asPM(q, f); else f(); } }
   else if (m.t === 'chat' && d.uid) { const q = PARTY.find(x => x.uid === d.uid); if (q) { q.seen = Date.now(); memSay(q, String(d.text || '').slice(0, 160)); } }
   else if (m.t === 'bye' && d.uid) memGone(d.uid, '이(가) 나갔습니다.');
@@ -7883,7 +7888,7 @@ function coBox(st) {
 }
 function coSt(t) { if (CO.play) return; if ($('cost')) $('cost').innerHTML = t; else coBox(t); }
 function coLog(x) { if (CO.play) return; CO.log.push(x); coBox($('cost') ? $('cost').innerHTML : ''); }
-function coHello() { coSend('hello', { uid: NET.user && NET.user.id, nick: P.nick || 'DIA', lvl: P.lvl, eq: P.eq, wt: curWt(), play: CO.play ? 1 : 0, dia: DIA_GAME && !CO.play ? 1 : 0 }); }
+function coHello() { coSend('hello', { uid: NET.user && NET.user.id, nick: P.nick || 'DIA', lvl: P.lvl, eq: P.eq, wt: curWt(), play: CO.play || CO.apart ? 1 : 0, ap: CO.apart ? 1 : 0, dia: DIA_GAME && !CO.play && !CO.apart ? 1 : 0 }); }
 /* DIA 창이 둘 열리면(같은 말 두 번) 먼저 열린 창은 멈춤 — 경험치·전리품이 두 번 저장되지 않게 */
 const CO_BC = 'BroadcastChannel' in window ? new BroadcastChannel('arpg-co') : null;
 if (CO_BC) CO_BC.onmessage = e => { if (e.data === 'new' && CO.role === 'guest') { coSend('bye', { uid: NET.user && NET.user.id }); coOff(); clearInterval(CO.tmr); clearTimeout(CO.tmr); CO.role = null; NET.room = null; netBox('<p>새 창에서 같이 하는 중입니다. 이 창은 닫아도 됩니다.</p>', 1); } };
@@ -7910,6 +7915,7 @@ async function coFind() {
 function coGuestMsg(m) {
   const d = m.d || {}, me = NET.user && NET.user.id; CO.seen = Date.now();
   if (CO.play && coPlayMsg(m, d, me)) return;
+  if (CO.apart) { if (['r', 'chat', 'kick', 'bye'].includes(m.t)) coPlayMsg(m, d, me); return; } /* 따로 다니는 중: 경험치·물건·맵은 받지 않음 */
   if (m.t === 'ok' || m.t === 'st') { if (m.t === 'ok' && d.to !== me) return; CO.z = d.z; coSt(`<b>${esc(d.nick || CO.host || '')}</b> 와 같이 하는 중 · ${esc(d.z || '')}`); }
   else if (m.t === 'xp') { const l0 = P.lvl; P.xp = (P.xp || 0) + (+m.d || 0); while (P.lvl < MAX_LV && P.xp >= xpNext(P.lvl)) { P.xp -= xpNext(P.lvl); P.lvl++; } if (P.lvl >= MAX_LV) P.xp = 0;
     if (P.lvl !== l0) { recalc(); coHello(); coLog(`레벨 ${P.lvl}`); } else if ($('colv')) $('colv').textContent = P.lvl; save(); }
@@ -7927,13 +7933,47 @@ function coGuestMsg(m) {
    친구가 때린 피해 → 방장(h), 방장 몬스터가 친구 몸을 때림 → 친구(hurt). 경험치·전리품은 1단계와 같은 길(xp·item).
    통로 추가: w(맵·몬스터 전체) s(위치 6번/초) r(파티 사람 목록·장비) p(친구 위치) h(친구 타격) hurt */
 let WSEED = 0;
+/* ===== 서로의 화면에 효과 보이기 (2026-12-17 사용자: 친구 화면에 스킬 효과·몬스터 탄이 안 보임 → "이게 되야될텐데")
+   효과를 그리는 기본 함수(파티클·충격파·탄 등) 호출을 그대로 기록해 위치 메시지(s·p)에 실어 보냄. 받는 쪽은 같은 함수를 피해 없이(VR) 다시 그림.
+   몬스터 탄(orbShot)은 받는 쪽에서 그 사람 몸에 맞으면 실제로 맞음. 기록 중 만들어진 효과의 매 프레임 꼬리(cov)는 다시 보내지 않음 */
+var VR = 0, VD = 0, VCOV = 0, VQ = []; const VXF = {}, VXNO = { no: 1 };
+const vxOn = () => !VR && !VCOV && CO.ch && (CO.play || (CO.role === 'host' && PARTY.some(q => q.play && !q.apart))) && (state === 'play' || state === 'dead') && !zoneLoading;
+function vxIn(e, fn) { const sv = VR, sc = VCOV; if (e.vis) VR = 1; if (e.cov) VCOV = 1; try { return fn(); } finally { VR = sv; VCOV = sc; } }
+function vxFree(fn) { const sc = VCOV, sd = VD; VCOV = 0; VD = 0; try { return fn(); } finally { VCOV = sc; VD = sd; } }
+function vxTake() { return VQ.length ? VQ.splice(0, 150) : undefined; }
+function vxEnc(a, d) { const NO = d ? undefined : { U: 1 };
+  if (a === undefined) return NO; if (a === null || typeof a === 'string' || typeof a === 'boolean') return a; if (typeof a === 'number') return Number.isInteger(a) ? a : Math.round(a * 100) / 100; if (typeof a !== 'object') return NO;
+  if (a.isVector3) return { V: [Math.round(a.x * 100) / 100, Math.round(a.y * 100) / 100, Math.round(a.z * 100) / 100] };
+  if (a.mesh && a.mesh.isObject3D) { if (a === pl) return { E: NET.user && NET.user.id }; const q = PARTY.find(q => q.ent === a); if (q) return { E: q.uid }; if (a === ally || a === realAlly) return { E: 'a' }; if (a.nid != null) return { M: a.nid }; return NO; }
+  if (a.isObject3D || a.isMaterial || a.isTexture || a.isColor || d > 3) return NO;
+  if (Array.isArray(a)) return a.map(x => { const v = vxEnc(x, d + 1); return v === undefined ? null : v; });
+  const o = {}; for (const k in a) { const v = vxEnc(a[k], d + 1); if (v !== undefined) o[k] = v; } return o; }
+function vxDec(x) { if (x === null || typeof x !== 'object') return x; if (Array.isArray(x)) return x.map(vxDec); const ks = Object.keys(x);
+  if (ks.length === 1) { if (x.U === 1) return undefined; if (x.V) return new T.Vector3(x.V[0], x.V[1], x.V[2]);
+    if ('E' in x) { if (x.E === (NET.user && NET.user.id)) return pl; const q = PARTY.find(q => q.uid === x.E); if (q && q.ent) return q.ent; if (x.E === 'a' && ally && !PARTY.length) return ally; return VXNO; }
+    if ('M' in x) return mons.find(o => o.nid === x.M && !o.dead) || VXNO; }
+  const o = {}; ks.forEach(k => { const v = vxDec(x[k]); if (v !== VXNO) o[k] = v; }); return o; }
+function vxWrap(n, f) { VXF[n] = f; return function () { if (VD || !vxOn()) return f.apply(this, arguments); const a = Array.from(arguments);
+  if (VQ.length < 150) try { VQ.push([n, a.map(x => vxEnc(x, 0))]); } catch (e) {}
+  const p0 = projs.length; VD++; try { return f.apply(this, a); } finally { VD--; for (let i = p0; i < projs.length; i++) projs[i].cov = 1; } }; }
+function vxPlay(u, L) { if (!Array.isArray(L) || !pl || zoneLoading || (state !== 'play' && state !== 'dead') || u === (NET.user && NET.user.id)) return;
+  const q = PARTY.find(q => q.uid === u), body = q && q.ent, sh = shakeT, hs = hitStop; VR++;
+  try { L.forEach(it => { if (!Array.isArray(it) || !Array.isArray(it[1])) return; const f = VXF[it[0]]; if (!f) return; const A = it[1].map(vxDec); if (A.includes(VXNO)) return; const p0 = projs.length;
+      try { if (it[0] === 'castFx') { if (!body) return; const s = pl; pl = body; try { f.apply(null, A); } finally { pl = s; } } else f.apply(null, A); } catch (e) {}
+      for (let i = p0; i < projs.length; i++) projs[i].vis = 1; }); }
+  finally { VR--; shakeT = sh; hitStop = hs; } }
+pfx = vxWrap('pfx', pfx); shock = vxWrap('shock', shock); burst = vxWrap('burst', burst); sparks = vxWrap('sparks', sparks); zap = vxWrap('zap', zap); flashAt = vxWrap('flashAt', flashAt);
+ring = vxWrap('ring', ring); flare = vxWrap('flare', flare); arcFx = vxWrap('arcFx', arcFx); slashArc = vxWrap('slashArc', slashArc); crack = vxWrap('crack', crack); muzFx = vxWrap('muzFx', muzFx);
+pillar = vxWrap('pillar', pillar); glowDecal = vxWrap('glowDecal', glowDecal); embers = vxWrap('embers', embers); impact = vxWrap('impact', impact); scorch = vxWrap('scorch', scorch);
+mgProj = vxWrap('mgProj', mgProj); gunBullet = vxWrap('gunBullet', gunBullet); gunRocket = vxWrap('gunRocket', gunRocket); orbShot = vxWrap('orbShot', orbShot); mgBurst = vxWrap('mgBurst', mgBurst);
+boltAt = vxWrap('boltAt', boltAt); gunBoom = vxWrap('gunBoom', gunBoom); riftFx = vxWrap('riftFx', riftFx); slash = vxWrap('slash', slash); castFx = vxWrap('castFx', castFx);
 function seeded(seed, fn) { const R = Math.random; let a = (seed >>> 0) || 1; Math.random = () => (a = (Math.imul(a, 1664525) + 1013904223) >>> 0) / 4294967296; try { return fn(); } finally { Math.random = R; } }
 function monSpec(m) { if (m.nid == null) m.nid = CO.nid = (CO.nid || 0) + 1; m.nsent = CO.wv; const p = m.mesh.position;
   return [m.nid, m.type, +p.x.toFixed(2), +p.z.toFixed(2), m.elite ? 1 : 0, m.boss ? 1 : 0, m.named ? 1 : 0, Math.round(m.hp), Math.round(m.maxHp), m.name, m.mk || '', +m.mesh.scale.x.toFixed(3), +m.r.toFixed(2), m.seal ? 'seal' : m.riftBoss ? 'rb' : '']; }
 function coWorld(to) { if (CO.role !== 'host') return; if (!to) CO.wv = (CO.wv || 0) + 1; CO.wv = CO.wv || 1; PARTY.forEach(q => { if (q.play && !to) q.wv = CO.wv; });
   coSend('w', { to: to || '', v: CO.wv, fl: P.floor, run: P.run, ar: ARENA ? 1 : 0, seed: WSEED, hx: pl.mesh.position.x, hz: pl.mesh.position.z, m: mons.filter(m => !m.dead && !m.clone && MON[m.type]).map(monSpec) }); coRoster(true); }
 function coBodies() { const L = [{ k: NET.user && NET.user.id, nick: P.nick || '방장', lvl: P.lvl, eq: P.eq, wt: curWt(), host: 1 }];
-  PARTY.forEach(q => L.push({ k: q.uid, nick: q.nick, lvl: q.lvl, eq: q.eq, wt: q.wt, dia: q.dia ? 1 : 0 }));
+  PARTY.forEach(q => L.push({ k: q.uid, nick: q.nick, lvl: q.lvl, eq: q.eq, wt: q.wt, dia: q.dia ? 1 : 0, ap: q.apart ? 1 : 0 }));
   if (ally && allyOn()) L.push({ k: 'a', nick: allyName(), lvl: P.lvl, eq: allyGear(), wt: ally.wt || 'ss' }); return L; }
 function coRoster(force) { const L = coBodies(), j = JSON.stringify(L); if (!force && j === CO.rj) return; CO.rj = j; coSend('r', L); }
 let coST = 0, coRT = 0;
@@ -7944,21 +7984,24 @@ function coTick(dt) { /* 방장: 위치 보내기 · 친구: 내 위치 보내�
     const a = [], M = []; mons.forEach(m => { if (m.dead || m.clone || !MON[m.type]) return; if (m.nid == null || m.nsent !== CO.wv) a.push(monSpec(m)); const p = m.mesh.position; M.push([m.nid, Math.round(p.x * 10), Math.round(p.z * 10), Math.round(m.hp), m.act > 0 ? 1 : 0, Math.round(m.mesh.rotation.y * 100)]); });
     const B = [], b = (k, e, mx, hp, c) => { const p = e.mesh.position; B.push([k, Math.round(p.x * 10), Math.round(p.z * 10), Math.round(e.mesh.rotation.y * 100), e.moving ? 1 : 0, e.act > 0 ? 1 : 0, c | 0, Math.round(hp / (mx || 1) * 100)]); };
     b(NET.user && NET.user.id, pl, P.s.maxHp, state === 'dead' ? 0 : pl.hp, pl.combo); PARTY.forEach(q => q.ent && b(q.uid, q.ent, q.ent.maxHp, q.ent.down > 0 ? 0 : q.ent.hp, q.ent.combo)); if (ally && allyOn()) b('a', ally, ally.maxHp, ally.down > 0 ? 0 : ally.hp, ally.combo);
-    const R = P.run; coSend('s', { v: CO.wv, a, m: M, b: B, rf: R && R.rift ? [R.rift, R.z, R.kc | 0, R.need | 0, Math.ceil(R.tT), R.done ? 1 : 0, R.fail ? 1 : 0, Math.ceil(R.outT || 0), R.gk ? 1 : 0, R.z === 3 && mons.some(o => o.riftBoss && !o.dead) ? mons.filter(o => o.seal && !o.dead).length : -1] : null });
+    const R = P.run; coSend('s', { u: NET.user && NET.user.id, x: vxTake(), v: CO.wv, a, m: M, b: B, rf: R && R.rift ? [R.rift, R.z, R.kc | 0, R.need | 0, Math.ceil(R.tT), R.done ? 1 : 0, R.fail ? 1 : 0, Math.ceil(R.outT || 0), R.gk ? 1 : 0, R.z === 3 && mons.some(o => o.riftBoss && !o.dead) ? mons.filter(o => o.seal && !o.dead).length : -1] : null });
   } else if (CO.play && pl && state !== 'title') { const p = pl.mesh.position;
-    coSend('p', { u: NET.user && NET.user.id, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +pl.mesh.rotation.y.toFixed(2), m: pl.moving ? 1 : 0, a: pl.act > 0 ? 1 : 0, c: pl.combo | 0, h: state === 'dead' ? 0 : Math.round(pl.hp / P.s.maxHp * 100) });
+    coSend('p', { fx: vxTake(), v: CO.w && CO.w.v, u: NET.user && NET.user.id, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +pl.mesh.rotation.y.toFixed(2), m: pl.moving ? 1 : 0, a: pl.act > 0 ? 1 : 0, c: pl.combo | 0, h: state === 'dead' ? 0 : Math.round(pl.hp / P.s.maxHp * 100) });
     if (Date.now() - CO.seen > 25000) { coPlayEnd(); msg('방장과 연결이 끊겨 혼자 하기로 돌아왔습니다.'); }
-  }
+  } else if (CO.apart && Date.now() - CO.seen > 25000) { coPlayEnd(true); msg('방장과 연결이 끊겨 파티를 나왔습니다.'); }
 }
-function coPlayStart(rid) { CO.role = 'guest'; CO.play = 1; CO.my = { fl: P.floor, run: P.run }; CO.w = null; CO.wReady = 0; CO.seen = Date.now(); PARTY.splice(0).forEach(memDrop); coChan(rid, coGuestMsg); chatTab('party');
-  clearInterval(CO.tmr); CO.tmr = setInterval(() => { if (CO.play) coHello(); }, 10000); }
-function coPlayEnd(quiet) { if (!CO.play) return; coSend('bye', { uid: NET.user && NET.user.id }); coOff(); clearInterval(CO.tmr); const my = CO.my; CO.play = 0; CO.role = null; CO.w = null; PARTY.splice(0).forEach(memDrop);
-  if (my) { P.floor = my.fl; P.run = my.run; } save(); if (!quiet && state !== 'title') { NET.room = null; P.floor = -1; enterFloor(); } }
+function coPlayStart(rid) { CO.role = 'guest'; CO.play = 1; CO.apart = 0; CO.my = { fl: P.floor, run: P.run }; CO.w = null; CO.wReady = 0; CO.seen = Date.now(); PARTY.splice(0).forEach(memDrop); coChan(rid, coGuestMsg); chatTab('party');
+  clearInterval(CO.tmr); CO.tmr = setInterval(() => { if (CO.play || CO.apart) coHello(); }, 10000); }
+function coPlayEnd(quiet) { if (!CO.play && !CO.apart) return; const was = CO.play; coSend('bye', { uid: NET.user && NET.user.id }); coOff(); clearInterval(CO.tmr); const my = CO.my; CO.play = 0; CO.apart = 0; CO.role = null; CO.w = null; CO.rf = null; PARTY.splice(0).forEach(memDrop);
+  if (was && my) { P.floor = my.fl; P.run = my.run; } save(); if (!was) NET.room = null; else if (!quiet && state !== 'title') { NET.room = null; P.floor = -1; enterFloor(); } }
+function coApart() { const my = CO.my; CO.play = 0; CO.apart = 1; CO.w = null; CO.wReady = 0; CO.rf = null; CO.my = null; PARTY.forEach(memDrop); VQ.length = 0;
+  if (P.floor === -1 && my) { P.run = my.run; P.retFloor = null; } /* 마을로 가면 내 자리 기준 */ coHello(); msg('따로 다닙니다 · 파티(P) → [방장에게 가기]'); }
+function coRejoin() { if (!CO.apart || !CO.ch) return; CO.my = { fl: P.floor, run: P.run }; CO.apart = 0; CO.play = 1; CO.w = null; CO.wReady = 0; CO.seen = Date.now(); save(); coHello(); msg('방장에게 가는 중…'); }
 function coBack() { if (CO.w) { P.floor = CO.w.fl; P.run = CO.w.run ? JSON.parse(JSON.stringify(CO.w.run)) : null; } msg('같이 하는 중에는 방장을 따라 이동합니다.'); }
 function pupAdd(sp) { const [i, t, x, z, el, bo, nm, hp, mx, name, mk, sc, r] = sp; if (!MON[t] || mons.some(o => o.nid === i)) return;
   const m = seeded(i, () => spawn(t, x, z, el, mk || undefined)); m.nid = i; m.pup = 1; if (sp[13] === 'seal') sealMake(m); if (sp[13] === 'rb') m.riftBoss = 1; m.hp = hp; m.maxHp = mx; m.name = name; m.boss = !!bo; m.named = nm || 0; m.mesh.scale.setScalar(sc); m.r = r; m.tx = x; m.tz = z; m.aggro = true;
   if (bo && typeof bigHp === 'function') try { bigHp(m, 70); } catch (e) {} }
-function pupDie(m) { if (m.cr) { m.cr.visible = false; m.mesh.children.forEach(c => { if (c.isSprite) c.visible = false; }); } m.pupKill = 1; m.dead = true; m.deadT = 0; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null; burst(m.mesh.position, 0xffc080, 10, { spd: 6, up: 4, y: 1, life: .45, sz: .9 }); sfx('kill'); }
+function pupDie(m) { if (m.cr) { m.cr.visible = false; m.mesh.children.forEach(c => { if (c.isSprite) c.visible = false; }); } m.pupKill = 1; m.dead = true; m.deadT = 0; m.hp = 0; if (pl.target === m) pl.target = null; if (hover === m) hover = null; sfx('kill'); } /* 터지는 효과는 방장 화면에서 옴 */
 function pupMon(m, dt) { const p = m.mesh.position; if (m.tx != null) { const dx = m.tx - p.x, dz = m.tz - p.z, d = Math.hypot(dx, dz);
     if (d > 5) { p.x = m.tx; p.z = m.tz; } else if (d > .04) { const st = Math.min(d, Math.max(m.spd * 1.3, d * 7) * dt); p.x += dx / d * st; p.z += dz / d * st; m.moving = true; m.vNow = m.spd; face(m, dx, dz); } else m.moving = false; }
   if (m.act > 0) { m.act += dt / .55; m.moving = false; if (m.ry != null) m.mesh.rotation.y = m.ry; if (m.act >= 1) m.act = 0; }
@@ -7975,13 +8018,14 @@ function coPlayMsg(m, d, me) { /* 직접 조작하는 친구 쪽: 처리했으�
   if (m.t === 'w') { if (d.to && d.to !== me) return true; CO.w = d; CO.wIn = 1; CO.wReady = 0; P.floor = d.fl; P.run = d.run ? JSON.parse(JSON.stringify(d.run)) : null; ARENA = d.ar ? 1 : 0; WSEED = d.seed; try { enterFloor(); } finally { CO.wIn = 0; } return true; }
   if (m.t === 'r') { const L = Array.isArray(d) ? d : [], keep = new Set();
     L.forEach(b => { if (!b || b.k === me || !b.eq) return; keep.add(b.k); let q = PARTY.find(x => x.uid === b.k); if (!q) { q = { uid: b.k, play: 1, cfg: { on: 1, name: b.nick, per: 'brave', col: 0, nl: 1 }, ent: null }; PARTY.push(q); }
-      q.nick = String(b.nick || '?').slice(0, 12); q.cfg.name = q.nick; q.lvl = b.lvl | 0; q.eq = b.eq; q.wt = b.wt || 'ss'; q.host = !!b.host; q.dia = !!b.dia; q.seen = Date.now(); if (state === 'play' || state === 'dead') memBuild(q); });
+      q.nick = String(b.nick || '?').slice(0, 12); q.cfg.name = q.nick; q.lvl = b.lvl | 0; q.eq = b.eq; q.wt = b.wt || 'ss'; q.host = !!b.host; q.dia = !!b.dia; q.apart = !!b.ap; q.seen = Date.now(); if (state === 'play' || state === 'dead') memBuild(q); });
     PARTY.slice().forEach(q => { if (!keep.has(q.uid)) { memDrop(q); PARTY.splice(PARTY.indexOf(q), 1); } }); return true; }
   if (m.t === 's') { CO.rf = d.rf; if (!CO.w || d.v !== CO.w.v || CO.wReady !== d.v || zoneLoading) return true; (d.a || []).forEach(pupAdd); const seen = new Set();
     (d.m || []).forEach(([i, x, z, hp, a, ry]) => { const o = mons.find(q => q.nid === i); if (!o || o.dead) return; seen.add(o); o.tx = x / 10; o.tz = z / 10; o.hp = hp; o.ry = ry / 100; if (a && !(o.act > 0)) o.act = .01; });
     mons.forEach(o => { if (o.pup && !o.dead && !seen.has(o)) pupDie(o); });
     (d.b || []).forEach(([k, x, z, ry, mv, a, c, h]) => { if (k === me) return; const q = PARTY.find(q => q.uid === k), e = q && q.ent; if (!e) return; e.tx = x / 10; e.tz = z / 10; e.ry = ry / 100; e.mv = mv; if (a && !(e.act > 0)) { e.act = .01; e.combo = c; } e.hp = h / 100 * e.maxHp; e.down = h <= 0 ? 1 : 0; });
-    return true; }
+    if (d.x) vxPlay(d.u, d.x); return true; }
+  if (m.t === 'p') { if (d.fx && CO.w && d.v === CO.w.v && CO.wReady === d.v) vxPlay(d.u, d.fx); return true; }
   if (m.t === 'hurt') { if (d.to === me && state === 'play') hurtPlayer(+d.d || 1, mons.find(o => o.nid === d.i)); return true; }
   if (m.t === 'xp') { gainXp(+m.d || 0); return true; }
   if (m.t === 'fx') { riftFx(d); return true; }
