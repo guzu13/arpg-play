@@ -7705,11 +7705,12 @@ async function coFind() {
     const uid = NET.user.id, c = NET.chars[selSlot]; await NET.sb.from('room_members').delete().eq('user_id', uid);
     await NET.sb.from('room_members').insert({ room_id: r.id, char_id: c.id, nick: (P.nick || 'DIA').slice(0, 12), lvl: P.lvl, wt: curWt() });
     NET.room = { id: r.id, host: false }; CO.host = r.host_nick; coChan(r.id, coGuestMsg); coSt(`${esc(r.host_nick)} 의 방에 들어가는 중…`);
-    clearInterval(CO.tmr); CO.tmr = setInterval(coHello, 20000); /* 방장이 새로 고쳐도 다시 붙게 */
+    CO.seen = Date.now(); clearInterval(CO.tmr); CO.tmr = setInterval(() => { /* 방장은 8초마다 소식 — 25초 넘게 없으면 방이 없어진 것, 다시 찾음 */
+      if (Date.now() - CO.seen > 25000) { clearInterval(CO.tmr); coOff(); NET.room = null; coFind(); } else coHello(); }, 10000);
   } catch (e) { coSt('연결 실패 — 다시 찾는 중'); clearTimeout(CO.tmr); CO.tmr = setTimeout(coFind, 8000); }
 }
 function coGuestMsg(m) {
-  const d = m.d;
+  const d = m.d; CO.seen = Date.now();
   if (m.t === 'ok' || m.t === 'st') coSt(`<b>${esc((d && d.nick) || CO.host || '')}</b> 와 같이 하는 중 · ${esc((d && d.z) || '')}`);
   else if (m.t === 'xp') { const l0 = P.lvl; P.xp = (P.xp || 0) + (+d || 0); while (P.lvl < MAX_LV && P.xp >= xpNext(P.lvl)) { P.xp -= xpNext(P.lvl); P.lvl++; } if (P.lvl >= MAX_LV) P.xp = 0;
     if (P.lvl !== l0) { recalc(); CO.log.push(`레벨 ${P.lvl}`); coHello(); coBox($('cost') ? $('cost').innerHTML : ''); } else if ($('colv')) $('colv').textContent = P.lvl; save(); }
