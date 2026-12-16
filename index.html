@@ -7233,9 +7233,9 @@ function netLoad() { // 서버 도구는 필요할 때만 받아 옴 (혼자 하
 if (Object.keys(localStorage).some(k => k.startsWith('sb-')) || /access_token|[?&]code=/.test(location.href)) netLoad().catch(() => {});
 function netErr(e) {
   const m = String((e && (e.message || e.code)) || e || '');
-  if (/Invalid login/i.test(m)) return '이메일이나 비밀번호가 맞지 않습니다';
-  if (/not confirmed/i.test(m)) return '메일함의 확인 링크를 먼저 누르세요';
-  if (/already registered|already been registered/i.test(m)) return '이미 가입된 이메일입니다';
+  if (/Invalid login/i.test(m)) return '아이디나 비밀번호가 맞지 않습니다';
+  if (/not confirmed/i.test(m)) return '서버 준비 중입니다';
+  if (/already registered|already been registered/i.test(m)) return '이미 있는 아이디입니다';
   if (/at least|weak/i.test(m)) return '비밀번호는 6자 이상';
   if (/rate limit|too many/i.test(m)) return '잠시 후 다시 해 주세요';
   if (/6개까지/.test(m)) return '캐릭터는 6개까지';
@@ -7252,7 +7252,7 @@ function netAlert(t, d) { netBox(`<b class="ct">${t}</b><p>${d}</p><div class="b
 /* 타이틀 → 로그인 / 혼자 하기 / 랭크 */
 function modeMenu() {
   const u = NET.user;
-  $('tbtn').innerHTML = `<div class="csb mm"><button class="big" id="mOn">${u ? '온라인' : '로그인'}</button><button class="big" id="mSolo">혼자 하기</button><div class="mm2"><button class="sm" id="mRank">랭크</button>${u ? '<button class="sm" id="mOut">로그아웃</button>' : ''}</div></div>${u ? `<div class="mmu">${esc(u.email || '')}</div>` : ''}`;
+  $('tbtn').innerHTML = `<div class="csb mm"><button class="big" id="mOn">${u ? '온라인' : '로그인'}</button><button class="big" id="mSolo">혼자 하기</button><div class="mm2"><button class="sm" id="mRank">랭크</button>${u ? '<button class="sm" id="mOut">로그아웃</button>' : ''}</div></div>${u ? `<div class="mmu">${esc(idOf(u))}</div>` : ''}`;
   $('mOn').onclick = e => { e.stopPropagation(); u ? netEnter() : loginForm(); };
   $('mSolo').onclick = e => { e.stopPropagation(); soloGo(); };
   $('mRank').onclick = e => { e.stopPropagation(); rankUI(); };
@@ -7262,18 +7262,20 @@ function soloGo() {
   NET.on = false; const S = slots(); if (!S.some(Boolean)) return newCharForm(0, true);
   if (!S[selSlot]) selSlot = S.findIndex(Boolean); SAVE = slotKey(selSlot); pickSlot(selSlot, S, true); csOpen();
 }
+/* 아이디만으로 가입 (2026-12-16 사용자: "이메일 필요없이 아이디만") — 안에서는 아이디@ID_DOM 주소로 씀, '@' 를 넣으면 예전 이메일 계정 */
+const ID_DOM = 'id.arpg.app', idMail = a => a.includes('@') ? a : a.toLowerCase() + '@' + ID_DOM, idOf = u => String(u.email || '').replace('@' + ID_DOM, '');
 function loginForm() {
-  netBox(`<b class="ct">로그인</b><input id="lem" type="email" placeholder="이메일" autocomplete="email" maxlength="80"><input id="lpw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" maxlength="72"><div class="er" id="ler"></div><div class="bt"><button id="lgo">로그인</button><button id="lsu">가입하기</button></div><div class="bt"><button id="lbk" class="sm2">뒤로</button></div>`);
+  netBox(`<b class="ct">로그인</b><input id="lem" type="text" placeholder="아이디 (영문·숫자)" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80"><input id="lpw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" maxlength="72"><div class="er" id="ler"></div><div class="bt"><button id="lgo">로그인</button><button id="lsu">가입하기</button></div><div class="bt"><button id="lbk" class="sm2">뒤로</button></div>`);
   const er = t => { $('ler').textContent = t; }, em = $('lem'), pw = $('lpw'); setTimeout(() => em.focus(), 50);
   let busy = false;
   const run = async up => {
     if (busy) return; const a = em.value.trim(), b = pw.value;
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)) return er('이메일을 적어 주세요'); if (b.length < 6) return er('비밀번호는 6자 이상');
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(a) && !(!up && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a))) return er('아이디는 영문·숫자 3~16자'); if (b.length < 6) return er('비밀번호는 6자 이상');
     busy = true; er(up ? '가입하는 중…' : '들어가는 중…');
     try { const sb = await netLoad();
-      const r = up ? await sb.auth.signUp({ email: a, password: b, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword({ email: a, password: b });
+      const r = up ? await sb.auth.signUp({ email: idMail(a), password: b }) : await sb.auth.signInWithPassword({ email: idMail(a), password: b });
       if (r.error) throw r.error;
-      if (!r.data.session) { busy = false; return er('메일함의 확인 링크를 누른 뒤 로그인하세요'); }
+      if (!r.data.session) { busy = false; return er('서버 준비 중입니다'); }
       NET.user = r.data.session.user; netShut(); modeMenu(); netEnter();
     } catch (e) { busy = false; er(netErr(e)); }
   };
