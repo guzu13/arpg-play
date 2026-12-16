@@ -535,6 +535,20 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 #allyp .apeqs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}#allyp .apeqs div{aspect-ratio:1;background:#120e0a;border:1px solid #3a3022;border-radius:4px;display:grid;place-items:center;overflow:hidden}#allyp .apeqs img{width:100%;height:100%;object-fit:contain}#allyp .apeqs small{font-size:10px;color:#6a5a48}#allyp .apeqs .q1{border-color:#5a78d8}#allyp .apeqs .q2{border-color:#d8c040}#allyp .apeqs .q3{border-color:#d88a30}
 #allyp .apgo{margin-top:8px;padding:8px 12px;background:#2a2014;border:1px solid #c9a84c;border-radius:6px;color:#f0dca8;font-size:14px}.hd2 .who{margin-left:auto;display:flex;gap:4px}.hd2 .who b{padding:3px 12px;border:1px solid #5a4628;border-radius:4px;font-size:13px;color:#b8a888;cursor:pointer}.hd2 .who b.on{background:#3a2a14;color:#f0dca8;border-color:#c9a84c}#allyp .apst{font-size:13px;color:#d8c8a8;margin:4px 0}#allyp .apcard{margin-top:6px}#allyp .apit{padding:10px 12px;background:#0e0b08;border:1px solid #3a3022;border-radius:6px;font-size:13px}
 #allyp .aptip{margin-top:12px;font-size:12px;color:#a89878;line-height:1.5}
+
+/* 로그인 판 (A안: 어두운 유리판, 2026-12-16) */
+.lgp{width:min(300px,80vw);box-sizing:border-box;padding:18px 18px 12px;background:#15110ccc;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #6a5636;border-radius:10px;box-shadow:0 12px 40px #000a,inset 0 1px 0 #c8a05022;display:flex;flex-direction:column;gap:9px;animation:lgUp .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lgUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lgp .lf{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;background:#0a0806d8;border:1px solid #4a3d28;border-radius:6px;transition:border-color .2s,box-shadow .2s;cursor:text}
+.lgp .lf:focus-within{border-color:#c8a050;box-shadow:0 0 0 3px #c8a05026,0 0 14px #c8a05033}
+.lgp .lf svg{width:18px;height:18px;flex:none;fill:none;stroke:#8a7650;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}.lgp .lf:focus-within svg{stroke:#e8c87a}
+.lgp .lf input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:#f0e4c8;font:16px var(--body);text-align:left;padding:0}.lgp .lf input::placeholder{color:#6a5c44}
+.lgp .er{min-height:14px;margin:-3px 0 -4px;font-size:12px;color:#e07a60;text-align:center}
+.lgp .lgo{height:46px;margin:2px 0 0;border:1px solid #e8c87a;border-radius:6px;background:linear-gradient(#d8b060,#a8803a);color:#1a1208;font:700 17px var(--disp);letter-spacing:.5em;text-indent:.5em;cursor:pointer;box-shadow:0 4px 14px #c8a05033;transition:filter .15s,transform .1s}.lgp .lgo:hover{filter:brightness(1.1)}.lgp .lgo:active{transform:scale(.98)}
+.lgp .lsub{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12.5px;color:#8a7a5c}
+.lgp .lrm{display:flex;align-items:center;gap:5px;cursor:pointer}.lgp .lrm input{display:none}.lgp .lrm i{width:13px;height:13px;border:1px solid #8a7650;border-radius:3px;display:grid;place-items:center}.lgp .lrm input:checked+i{background:#c8a050;border-color:#c8a050}.lgp .lrm input:checked+i:after{content:'';width:6px;height:3px;border:solid #1a1208;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.lgp .lsu{background:none;border:0;padding:0;margin:0;color:#c8a870;font:12.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c8a87055}.lgp .lsu:hover{color:#f0d89a}
+@media (max-height:560px){.lgp{padding:12px 14px 9px;gap:6px}.lgp .lf{height:36px}.lgp .lgo{height:38px;font-size:15px}#title:has(.lgp) .tbox p{display:none}}
 </style>
 </head>
 <body>
@@ -7493,8 +7507,9 @@ function modeMenu() {
   const u = NET.user;
   if (!u) { /* 로그인 전: 타이틀에 바로 아이디·비밀번호 칸 (2026-12-16 사용자: "로그인 버튼 말고 입력창, 가입은 그 밑에, 아이디 기억하기") */
     const rm = localStorage.getItem('abyss.lrm') !== '0', lid = rm ? localStorage.getItem('abyss.lid') || '' : '';
-    $('tbtn').innerHTML = `<div class="csb mm lg"><input id="lem" type="text" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80" value="${esc(lid)}"><input id="lpw" type="password" placeholder="비밀번호" autocomplete="current-password" maxlength="72"><label class="lrm"><input type="checkbox" id="lrm"${rm ? ' checked' : ''}> 아이디 기억하기</label><div class="er" id="ler"></div><button class="big" id="lgo">로그인</button><button class="sm" id="lsu">처음이면 가입하기</button>${SOLO ? '<button class="sm" id="mSolo">혼자 하기</button>' : ''}</div>`;
-    $('tbtn').querySelectorAll('input,label').forEach(el => { el.onclick = el.onpointerdown = e => e.stopPropagation(); });
+    const IU = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>', IL = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    $('tbtn').innerHTML = `<div class="lgp" id="lgp"><label class="lf">${IU}<input id="lem" type="text" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80" value="${esc(lid)}"></label><label class="lf">${IL}<input id="lpw" type="password" placeholder="비밀번호" autocomplete="current-password" maxlength="72"></label><div class="er" id="ler"></div><button class="lgo" id="lgo">입장</button><div class="lsub"><label class="lrm"><input type="checkbox" id="lrm"${rm ? ' checked' : ''}><i></i>아이디 기억</label><span>·</span><button class="lsu" id="lsu">처음이면 가입</button>${SOLO ? '<span>·</span><button class="lsu" id="mSolo">혼자 하기</button>' : ''}</div></div>`;
+    $('lgp').onclick = $('lgp').onpointerdown = e => e.stopPropagation();
     loginWire(); if (SOLO) $('mSolo').onclick = e => { e.stopPropagation(); soloGo(); };
     setTimeout(() => (lid ? $('lpw') : $('lem')).focus(), 50); return;
   }
