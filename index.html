@@ -5956,7 +5956,7 @@ function dpState() {
   const p = pl.mesh.position, town = P.floor === -1, near = mons.filter(m => !m.dead && dist(m, pl) < 15), q = curQ(), B = near.find(m => (m.boss || m.named) && dist(m, pl) < 12);
   const cells = P.inv.reduce((a, it) => { const [w, h] = isz(it); return a + w * h; }, 0);
   return { map: town ? '마을' : zoneName(P.floor), town, lvl: P.lvl, hp: Math.round(pl.hp / P.s.maxHp * 100), pot: P.potions, mons: near.length, near: near.length ? Math.min(...near.map(m => dist(m, pl))) : 0,
-    boss: B ? B.name : '', drops: drops.filter(d => !d.gone && !d._no && !(d.kind === 'pot' && P.potions >= 9) && Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < 10).length,
+    boss: B ? B.name : '', bmap: !town && mons.some(m => m.boss && !m.dead) ? 1 : 0, old: performance.now() - (DP.shopT || -1e9) < 180000 ? 0 : EQ_SLOTS.filter(k => k !== 'weapon2' && (!P.eq[k] || (P.eq[k].ilvl || 0) < P.lvl - 4)).length, rich: P.gold >= 2000 * Math.max(1, P.lvl) ? 1 : 0, drops: drops.filter(d => !d.gone && !d._no && !(d.kind === 'pot' && P.potions >= 9) && Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < 10).length,
     full: cells > BAG_W * BAG_H - 24, up: P.inv.some(better), sp: Math.max(0, ptsLeft(curWt())), quest: q ? `${q.n} — ${q.d}${q.need ? ` (${P.q.n}/${q.need})` : ''}` : '' };
 }
 function dpFix(a, s) { /* 할 수 없는 행동은 코드가 바꿈 */
@@ -5967,13 +5967,15 @@ function dpEv(ev, note) { fetch('/api/game/play', { method: 'POST', headers: { '
 function dpAsk() {
   if (DP.busy || performance.now() < DP.nextT || state !== 'play') return; DP.busy = true; const s = dpState();
   fetch('/api/game/play', { method: 'POST', signal: AbortSignal.timeout(50000), headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ s, last: DP.act }) })
-    .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { const a = dpFix(j.act, dpState()); DP.fail = 0; if (a !== DP.act) { DP.act = a; DP.done = false; } DP.why = j.why + (a !== j.act ? ' →' + ({ fight: '싸움', quest: '할 일', back: '물러남' }[a] || a) : ''); $('diaLine').textContent = 'DIA: ' + DP.why; })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { const a = dpFix(j.act, dpState()); DP.fail = 0; if (DP.act === 'town' && !DP.done && a !== 'potion' && a !== 'back') return; /* 마을 가기로 했으면 볼일 끝날 때까지 */ if (a !== DP.act) { DP.act = a; DP.done = false; } DP.why = j.why + (a !== j.act ? ' →' + ({ fight: '싸움', quest: '할 일', back: '물러남' }[a] || a) : ''); $('diaLine').textContent = 'DIA: ' + DP.why; })
     .catch(() => { DP.fail++; DP.act = dpFix(s.mons ? 'fight' : 'quest', s); $('diaLine').textContent = 'DIA 연결 안 됨 — 기본 행동'; })
     .finally(() => { DP.busy = false; DP.nextT = performance.now() + (DP.fail ? 6000 : 2500); });
 }
 function dpFight(boss) {
   let m = null; if (boss) m = mons.find(o => !o.dead && (o.boss || o.named) && dist(o, pl) < 15); m = m || nearMon(14);
   if (!m) return dpQuest(); /* 근처에 적이 없으면 맵 끝까지 쫓지 말고 할 일 쪽으로 */
+  if ((curWt() === 'mg' || curWt() === 'sm' || curWt() === 'gun') && (m.boss || m.named || m.elite) && dist(m, pl) < 4) { /* 원거리 무기: 큰 놈이 붙으면 물러났다 쏨 */
+    if (!pl.path || !pl.path.length) { const p = pl.mesh.position, q = m.mesh.position, dx = p.x - q.x, dz = p.z - q.z, l = Math.hypot(dx, dz) || 1; pl.target = null; pl.autoAtk = false; pathTo(pl, p.x + dx / l * 5, p.z + dz / l * 5, 1500); } return; }
   pl.npcTarget = null; pl.itemTarget = null; pl.autoAtk = true; pl.target = m;
   if (dist(m, pl) < 4.5) { const wt = curWt(), sl = slotsOf(wt); for (let i = 0; i < sl.length; i++) { const sk = sl[i] && skDef(wt, sl[i]); if (sk && skRank(wt, sk.id) && !(pl.cds[sk.id] > 0)) { useSkill(i); break; } } }
 }
@@ -5990,11 +5992,12 @@ function dpQuest() {
   if (best) pathTo(pl, best.mesh.position.x, best.mesh.position.z, 4000); else if (stairs && !stairs.locked && stairs.pos) pathTo(pl, stairs.pos.x, stairs.pos.z, 4000);
 }
 function dpTown() {
-  if (P.floor !== -1) { if (!zoneLoading && performance.now() - (DP.goT || 0) > 8000) { DP.goT = performance.now(); P.retFloor = P.floor; qGo({ town: 'herb' }); } return; }
-  if (DP.done) return; DP.done = true; let g = 0, n = 0; const full = P.inv.reduce((a, it) => { const [w, h] = isz(it); return a + w * h; }, 0) > BAG_W * BAG_H - 24;
+  if (P.floor !== -1) { if (!zoneLoading && performance.now() - (DP.townT || 0) > 8000) { DP.townT = performance.now(); P.retFloor = P.floor; qGo({ town: 'herb' }); } return; }
+  if (DP.done) return; DP.done = true; DP.shopT = performance.now(); let g = 0, n = 0; const full = P.inv.reduce((a, it) => { const [w, h] = isz(it); return a + w * h; }, 0) > BAG_W * BAG_H - 24;
   P.inv = P.inv.filter(it => { if (it.r === 0 || full && it.r === 1 && !better(it)) { g += it.val || 0; n++; return false; } return true; }); P.gold += g;
   const c = potPrice(); let k = 0; while (P.potions < 9 && P.gold >= c) { P.gold -= c; P.potions++; k++; }
-  if (n || k) { snd('coin'); msg(`DIA: ${n}개 팔고 물약 ${k}개 샀습니다`); } save(); if (panelOpen) togglePanel();
+  let b = 0; for (const it of shopInv.filter(better).sort((x, y) => iVal(y) - iVal(x))) { const pr = it.val * 4, q = it.pos; if (!better(it) || P.gold - pr < potPrice() * 9) continue; if (bagAdd(it)) { shopInv.splice(shopInv.indexOf(it), 1); P.gold -= pr; b++; } else it.pos = q; } /* 물약값은 남기고 */
+  const w = wearBest(); if (n || k || b) { snd('coin'); msg(`DIA: ${n}개 팔고 물약 ${k}개${b ? `, 장비 ${b}개` : ''} 샀습니다`); } save(); if (panelOpen) togglePanel();
 }
 function dpTick() {
   if (!DP.on || !pl || !P) return;
