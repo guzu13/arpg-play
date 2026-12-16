@@ -688,7 +688,7 @@ const mapIdx = n => MAPS.findIndex(m => m.n === n);
 function qTgt(id) {
   if (id == null) { const q = curQ(); if (!q) return null;
     if (q.npc) return { town: q.npc, main: 1 }; if (q.map) return { map: q.map, main: 1 };
-    if (q.clear) { const M = MAPS.find(m => m.boss && m.boss.id === q.clear); return M && M.a === 0 ? { map: M.n, main: 1 } : null; }
+    if (q.clear) { const M = MAPS.find(m => m.boss && m.boss.id === q.clear); if (!M) return null; if (M.a === 0) return { map: M.n, main: 1 }; /* 2막부터: 그 막에서 열린 가장 먼 맵으로 (동네를 차례로) */ const g = Math.min(MAPS.indexOf(M), Math.max(MAPS.findIndex(m => m.a === M.a), ((P.wp && P.wp[0]) || 1) - 1)); return { map: MAPS[g].n, main: 1 }; }
     if (q.zone === 'field') return { map: MAPS[0].n, main: 1 }; return null; }
   const st = sqSt(id), Q = SQ[id]; if (!st) return null; return st.s === 1 ? { map: Q.map } : st.s === 2 ? { town: Q.npc } : null;
 }
@@ -5815,7 +5815,7 @@ function updatePlayer(dt) {
       if (d <= RCH + m.r && (d < 2.2 || los(p.x, p.z, q.x, q.z, .05))) {
         pl.path = null; pl.moving = false; if (pl.act <= 0) face(pl, q.x - p.x, q.z - p.z);
         if (pl.atkT <= 0 && pl.act <= 0) { swingStart(s, m); pl.mesh.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
-      } else if (pl.repath <= 0) { pl.repath = .25; pathTo(pl, q.x, q.z, 1500); }
+      } else if (pl.repath <= 0) { pl.repath = m.boss ? .6 : .25; pathTo(pl, q.x, q.z, m.boss ? 4000 : 1500); } /* 보스 방은 벽을 돌아가야 해서 더 멀리 찾음 */
     }
   }
   if (pl.itemTarget) {
@@ -6392,7 +6392,7 @@ function dpState() {
 }
 function dpFix(a, s) { /* 할 수 없는 행동은 코드가 바꿈 */
   if (a === 'potion' && !s.pot) return s.mons ? 'back' : 'quest'; if (a === 'wear' && !s.up || a === 'skill' && !s.sp || a === 'loot' && !s.drops) return s.mons ? 'fight' : 'quest';
-  if (a === 'town' && s.town && DP.done) return 'quest'; if (a === 'boss' && !s.boss) return s.mons ? 'fight' : 'quest'; if (a === 'fight' && !s.mons && !s.town) return 'quest'; if (a === 'back' && s.hp > 50) return s.mons ? 'fight' : 'quest'; /* 생명력 넉넉한데 물러나지 않음 */ return a;
+  if (a === 'town' && s.town && DP.done) return 'quest'; if (a === 'town' && s.bmap && s.pot) return s.mons ? 'fight' : 'quest'; /* 보스 맵은 나가면 처음부터: 물약이 떨어질 때만 (가방이 차면 안 줍고 싸움) */ if (a === 'boss' && !s.boss) return s.mons ? 'fight' : 'quest'; if (a === 'fight' && !s.mons && !s.town) return 'quest'; if (a === 'back' && s.hp > 50) return s.mons ? 'fight' : 'quest'; /* 생명력 넉넉한데 물러나지 않음 */ return a;
 }
 function dpEv(ev, note) { fetch('/api/game/play', { method: 'POST', headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ ev, note, s: { map: P.floor === -1 ? '마을' : zoneName(P.floor), lvl: P.lvl } }) }).catch(() => {}); }
 function dpAsk() {
@@ -6403,11 +6403,11 @@ function dpAsk() {
     .finally(() => { DP.busy = false; DP.nextT = performance.now() + (DP.fail ? 6000 : 2500); });
 }
 function dpFight(boss) {
-  let m = null; if (boss) m = mons.find(o => !o.dead && (o.boss || o.named) && dist(o, pl) < 15); m = m || nearMon(14);
+  let m = mons.find(o => !o.dead && o.boss && dist(o, pl) < 18) || null; /* 보스가 보이면 보스부터 (뒤쪽 졸개와 오락가락하지 않게) */ if (!m && boss) m = mons.find(o => !o.dead && o.named && dist(o, pl) < 15); m = m || nearMon(14);
   if (!m) return dpQuest(); /* 근처에 적이 없으면 맵 끝까지 쫓지 말고 할 일 쪽으로 */
-  if ((curWt() === 'mg' || curWt() === 'sm' || curWt() === 'gun') && (m.boss || m.named || m.elite) && dist(m, pl) < 4) { /* 원거리 무기: 큰 놈이 붙으면 물러났다 쏨 */
+  if ((curWt() === 'mg' || curWt() === 'sm' || curWt() === 'gun') && (m.boss || m.named || m.elite) && dist(m, pl) < 4 && !(DP.bkT > 0 && performance.now() - DP.bkT > 2500)) { if (!DP.bkT) DP.bkT = performance.now(); /* 2.5초 물러나도 붙어 있으면(벽 등) 그냥 침 */ /* 원거리 무기: 큰 놈이 붙으면 물러났다 쏨 */
     if (!pl.path || !pl.path.length) { const p = pl.mesh.position, q = m.mesh.position, dx = p.x - q.x, dz = p.z - q.z, l = Math.hypot(dx, dz) || 1; pl.target = null; pl.autoAtk = false; pathTo(pl, p.x + dx / l * 5, p.z + dz / l * 5, 1500); } return; }
-  pl.npcTarget = null; pl.itemTarget = null; pl.autoAtk = true; pl.target = m;
+  if (dist(m, pl) >= 4) DP.bkT = 0; pl.npcTarget = null; pl.itemTarget = null; pl.autoAtk = true; pl.target = m;
   if (dist(m, pl) < 4.5) { const wt = curWt(), sl = slotsOf(wt); for (let i = 0; i < sl.length; i++) { const sk = sl[i] && skDef(wt, sl[i]); if (sk && skRank(wt, sk.id) && !(pl.cds[sk.id] > 0)) { useSkill(i); break; } } }
 }
 const DP_SQM = ['herb', 'smith', 'stash', 'trader', 'kid'];
@@ -6433,7 +6433,8 @@ function dpSide() { /* 곁다리 부탁: 마을에서 받고·알리고, 그 맵
 }
 const DP_QSM = () => DP_SQM.filter(mo => !DP.tn || DP.tn.includes(mo)); /* 마을에 있는 사람만 */
 function dpQuest() {
-  const p = pl.mesh.position; if (pl.path && pl.path.length || pl.itemTarget) return;
+  const p = pl.mesh.position; if (pl.target && (pl.target.dead || dist(pl.target, pl) > 14)) { pl.target = null; pl.autoAtk = false; pl.path = null; } /* 벽 너머로 달아난 옛 목표를 끝없이 쫓지 않게 */
+  if (pl.path && pl.path.length || pl.itemTarget) return;
   const qo = npcs.filter(n => DP_QN.includes(n.name)).sort((a, b) => Math.hypot(a.pos.x - p.x, a.pos.z - p.z) - Math.hypot(b.pos.x - p.x, b.pos.z - p.z))[0];
   if (qo) { talkTo(qo); if (!pl.path) pathTo(pl, qo.pos.x, qo.pos.z, 4000); return; }
   if (MQE && MQE.x != null) { pathTo(pl, MQE.x + 1, MQE.z + 1, 3000); return; }
@@ -6443,7 +6444,9 @@ function dpQuest() {
   if (P.floor === -1) return; /* 마을: 다음 목적지는 바로 가기로 (귀환은 맵 정보 없이 층만 돌아가 심연으로 빠짐) */
   const m = nearMon(14); if (m) return dpFight(false);
   let best = null, bd = 1e9; mons.forEach(o => { if (!o.dead) { const d = dist(o, pl); if (d < bd) { bd = d; best = o; } } });
-  if (best) pathTo(pl, best.mesh.position.x, best.mesh.position.z, 4000); else if (stairs && !stairs.locked && stairs.pos) pathTo(pl, stairs.pos.x, stairs.pos.z, 4000);
+  const BB = mons.find(o => o.boss && !o.dead); if (BB) { pathTo(pl, BB.mesh.position.x, BB.mesh.position.z, 4000); return; } /* 보스 맵: 졸개 다 잡지 말고 보스 쪽으로 */
+  if (stairs && !stairs.locked) { stairGo = true; pathTo(pl, stairs.x, stairs.z, 4000); } /* 길이 열렸으면 다음 맵으로: 오는 길의 적만 잡음 */
+  else if (best) pathTo(pl, best.mesh.position.x, best.mesh.position.z, 4000);
 }
 function dpTown() {
   if (P.floor !== -1) { if (!zoneLoading && performance.now() - (DP.townT || 0) > 8000) { DP.townT = performance.now(); qGo({ town: 'herb' }); } return; }
