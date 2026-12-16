@@ -518,7 +518,7 @@ body.chat #chatw{max-height:calc(100vh - 160px);display:flex;flex-direction:colu
 body.chat #chatlog{max-height:200px;overflow-y:auto;flex:0 1 auto;min-height:40px}
 body.chat #chatf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #chtab{display:none;gap:4px;width:100%}body.inparty #chtab{display:flex}#chtab button{flex:1;font-size:13px;padding:4px;background:#14100c;border:1px solid #3a3022;color:#a89878;border-radius:4px}#chtab button.on{color:#ffe0a0;border-color:#c9a84c;background:#2a2010}
-body.pt #chatqk{display:none!important}#chatlog .cl.p b{color:#7ab8ff}.pn{color:#7ab8ff}
+body.chpt #chatqk{display:none!important}#chatlog .cl.p b{color:#7ab8ff}.pn{color:#7ab8ff}
 .lbl.ally.pty{color:#bfe0ff;border-color:#3a7ac8;background:#0a1830cc}
 #partyhud{position:absolute;left:10px;top:38%;z-index:6;display:none;flex-direction:column;gap:4px;pointer-events:auto}body.inparty #partyhud{display:flex}
 #partyhud .pm{width:150px;padding:4px 7px;background:#0b0f16d8;border:1px solid #2e4a6e;border-radius:5px;color:#dcecff;font-size:12.5px;cursor:pointer}#partyhud .pm.me{border-color:#5a4a30;color:#f0e0c0}
@@ -6927,6 +6927,7 @@ function aimPoint() {
 }
 $('bAlly').onclick = () => allyPanel($('allyp').style.display !== 'grid'); $('bParty').onclick = () => partyPanel($('partyw').style.display !== 'grid'); $('quest').addEventListener('pointerdown', e => { e.stopPropagation(); if (state === 'play') qPanel($('qlist').style.display !== 'block'); }); $('bChat').onclick = () => chatOpen(!document.body.classList.contains('chat')); $('bSnd').onclick = sndToggle; $('bSnd').classList.toggle('off', SND_OFF);
 document.querySelectorAll('#chtab button').forEach(b => b.onclick = () => chatTab(b.dataset.t));
+$('chatq').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); chatOpen(false); } }); /* Esc 로 대화창 접기 */
 $('chatf').onsubmit = e => { e.preventDefault(); const q = $('chatq'); chatSend(q.value); q.value = ''; };
 document.querySelectorAll('#chatqk button:not(.cpy)').forEach(b => b.onclick = () => chatSend(b.textContent)); document.querySelector('#chatqk .cpy').onclick = e => { e.preventDefault(); chatCopy(); };
 // 어색한 대답 👎 → DIA 가 그 본보기를 끄고 기억에서 뺌
@@ -7717,7 +7718,7 @@ function partyPanel(show) {
   d.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { coSend('kick', { to: b.dataset.kick }); memGone(b.dataset.kick, '내보냈습니다'); partyPanel(true); });
 }
 let chatTo = 'ally';
-function chatTab(t) { chatTo = t; document.querySelectorAll('#chtab button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.body.classList.toggle('pt', t === 'party'); $('chatq').placeholder = t === 'party' ? '파티에게 말하기' : '동료에게 말하기'; }
+function chatTab(t) { chatTo = t; document.querySelectorAll('#chtab button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.body.classList.toggle('chpt', t === 'party'); $('chatq').placeholder = t === 'party' ? '파티에게 말하기' : '동료에게 말하기'; }
 function partyChat(text) { chatPush(P.nick || '나', text, 'me'); if (!CO.ch) return chatPush('알림', '파티가 없습니다.', 'sys'); coSend('chat', { uid: NET.user && NET.user.id, from: P.nick, text, z: zoneName(P.floor, P.run), lvl: P.lvl, hist: chatLog.slice(-7, -1).map(c => c.who + ': ' + c.text) }); }
 function memGone(uid, why) { const i = PARTY.findIndex(q => q.uid === uid); if (i < 0) return; const q = PARTY[i]; memDrop(q); PARTY.splice(i, 1); partySync(); msg(`<span class="pn">${esc(q.nick)}</span> ${why}`); }
 
