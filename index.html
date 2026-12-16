@@ -3967,7 +3967,7 @@ function trail(get, col, w, n = 14, dur = 99) {
   const tr = { m, stop() { dead = true; } };
   addTfx(m, dur, (k, t, dt) => {
     if (!dead) { const q = get(); if (q) pts.unshift(q.clone ? q.clone() : new T.Vector3(q.x, q.y, q.z)); else dead = true; }
-    else { fade -= dt * 4; pts.unshift(pts[0]); }
+    else { if (!pts.length) return true; fade -= dt * 4; pts.unshift(pts[0]); } /* 첫 프레임에 끝난 자국: 점이 없으면 바로 끝 (reading 'x' 오류) */
     if (pts.length > N) pts.length = N; if (fade <= 0 || !pts.length) return true;
     camera.getWorldDirection(vd);
     for (let i = 0; i < N; i++) { const a = pts[Math.min(i, pts.length - 1)], b = pts[Math.min(i + 1, pts.length - 1)];
@@ -5961,7 +5961,7 @@ function dpState() {
 }
 function dpFix(a, s) { /* 할 수 없는 행동은 코드가 바꿈 */
   if (a === 'potion' && !s.pot) return s.mons ? 'back' : 'quest'; if (a === 'wear' && !s.up || a === 'skill' && !s.sp || a === 'loot' && !s.drops) return s.mons ? 'fight' : 'quest';
-  if (a === 'town' && s.town && DP.done) return 'quest'; if (a === 'boss' && !s.boss) return s.mons ? 'fight' : 'quest'; if (a === 'fight' && !s.mons && !s.town) return 'quest'; return a;
+  if (a === 'town' && s.town && DP.done) return 'quest'; if (a === 'boss' && !s.boss) return s.mons ? 'fight' : 'quest'; if (a === 'fight' && !s.mons && !s.town) return 'quest'; if (a === 'back' && s.hp > 50) return s.mons ? 'fight' : 'quest'; /* 생명력 넉넉한데 물러나지 않음 */ return a;
 }
 function dpEv(ev, note) { fetch('/api/game/play', { method: 'POST', headers: { 'X-DIA': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ ev, note, s: { map: P.floor === -1 ? '마을' : zoneName(P.floor), lvl: P.lvl } }) }).catch(() => {}); }
 function dpAsk() {
@@ -5979,20 +5979,43 @@ function dpFight(boss) {
   pl.npcTarget = null; pl.itemTarget = null; pl.autoAtk = true; pl.target = m;
   if (dist(m, pl) < 4.5) { const wt = curWt(), sl = slotsOf(wt); for (let i = 0; i < sl.length; i++) { const sk = sl[i] && skDef(wt, sl[i]); if (sk && skRank(wt, sk.id) && !(pl.cds[sk.id] > 0)) { useSkill(i); break; } } }
 }
+const DP_SQM = ['herb', 'smith', 'stash', 'trader', 'kid'];
+function dpSide() { /* 곁다리 부탁: 마을에서 받고·알리고, 그 맵에서 줍고·잡기. 'ex' = 이 맵에서 대상 찾는 중 */
+  if (!P.q || P.q.i < 2) return false; P.sq = P.sq || {}; DP.skip = DP.skip || {}; DP.sqT = DP.sqT || {};
+  const town = P.floor === -1, M = !town && curMap(), p = pl.mesh.position, now = performance.now();
+  if (town) { DP.tn = npcs.map(n => n.mode);
+    for (const mo of DP_QSM()) { const id = sqOf(mo), n = id && npcs.find(o => o.mode === mo); if (!n) continue; if (panelOpen) togglePanel();
+      pl.mesh.position.set(n.pos.x + Math.sin(n.mesh.rotation.y) * 1.6, 0, n.pos.z + Math.cos(n.mesh.rotation.y) * 1.6); pl.path = null; pl.moving = false; sqTalk(id, n); return true; } }
+  const act = Object.keys(SQ).filter(id => sqSt(id) && sqSt(id).s === 1 && !DP.skip[id]), here = M ? act.filter(id => SQ[id].map === M.n) : [];
+  for (const id of here) { const Q = SQ[id], kn = Q.kill || (id === 'ring' ? '도굴꾼 두목 크레그' : ''), on = Q.pick || (id === 'shards' ? '빛나는 쇳조각' : id === 'pilgrim' ? '쓰러진 순례자' : '');
+    DP.sqT[id] = DP.sqT[id] || now; if (now - DP.sqT[id] > 300000) { DP.skip[id] = 1; dpEv('부탁 막힘', Q.n); continue; } /* 5분 넘게 못 하면 건너뜀 */
+    const o = on && npcs.filter(n => n.name === on).sort((a, b) => Math.hypot(a.pos.x - p.x, a.pos.z - p.z) - Math.hypot(b.pos.x - p.x, b.pos.z - p.z))[0];
+    if (o) { talkTo(o); if (!pl.path) pathTo(pl, o.pos.x, o.pos.z, 4000); return true; }
+    const m = kn && mons.find(x => !x.dead && x.name === kn);
+    if (m) { if (dist(m, pl) < 9) { pl.npcTarget = null; pl.autoAtk = true; pl.target = m; } else pathTo(pl, m.mesh.position.x, m.mesh.position.z, 4000); return true; } }
+  if (here.length) return 'ex';
+  const tell = Object.keys(SQ).some(id => sqSt(id) && sqSt(id).s === 2), offer = DP_QSM().some(mo => { const id = sqOf(mo); return id && !sqSt(id); });
+  if (!town && (tell || offer && now - (DP.offT || -1e9) > 120000) && !zoneLoading && now - (DP.goT || 0) > 8000) { DP.goT = now; DP.offT = now; qGo({ town: 'herb' }); return true; }
+  const far = act.filter(id => qCanGo({ map: SQ[id].map }));
+  if (far.length && !zoneLoading && now - (DP.goT || 0) > 8000) { DP.goT = now; qGo({ map: SQ[far[0]].map }); return true; }
+  return false;
+}
+const DP_QSM = () => DP_SQM.filter(mo => !DP.tn || DP.tn.includes(mo)); /* 마을에 있는 사람만 */
 function dpQuest() {
   const p = pl.mesh.position; if (pl.path && pl.path.length || pl.itemTarget) return;
   const qo = npcs.filter(n => DP_QN.includes(n.name)).sort((a, b) => Math.hypot(a.pos.x - p.x, a.pos.z - p.z) - Math.hypot(b.pos.x - p.x, b.pos.z - p.z))[0];
   if (qo) { talkTo(qo); if (!pl.path) pathTo(pl, qo.pos.x, qo.pos.z, 4000); return; }
   if (MQE && MQE.x != null) { pathTo(pl, MQE.x + 1, MQE.z + 1, 3000); return; }
+  const sd = dpSide(); if (sd === true) return;
   const T = qTgt(), here = P.floor !== -1 && curMap() && T && T.map === curMap().n;
-  if (T && !here && qCanGo(T) && !zoneLoading && performance.now() - (DP.goT || 0) > 8000) { DP.goT = performance.now(); qGo(T); return; }
-  if (P.floor === -1) { if (P.retFloor != null && P.retFloor >= 0) recall(); return; }
+  if (sd !== 'ex' && T && !here && qCanGo(T) && !zoneLoading && performance.now() - (DP.goT || 0) > 8000) { DP.goT = performance.now(); qGo(T); return; }
+  if (P.floor === -1) return; /* 마을: 다음 목적지는 바로 가기로 (귀환은 맵 정보 없이 층만 돌아가 심연으로 빠짐) */
   const m = nearMon(14); if (m) return dpFight(false);
   let best = null, bd = 1e9; mons.forEach(o => { if (!o.dead) { const d = dist(o, pl); if (d < bd) { bd = d; best = o; } } });
   if (best) pathTo(pl, best.mesh.position.x, best.mesh.position.z, 4000); else if (stairs && !stairs.locked && stairs.pos) pathTo(pl, stairs.pos.x, stairs.pos.z, 4000);
 }
 function dpTown() {
-  if (P.floor !== -1) { if (!zoneLoading && performance.now() - (DP.townT || 0) > 8000) { DP.townT = performance.now(); P.retFloor = P.floor; qGo({ town: 'herb' }); } return; }
+  if (P.floor !== -1) { if (!zoneLoading && performance.now() - (DP.townT || 0) > 8000) { DP.townT = performance.now(); qGo({ town: 'herb' }); } return; }
   if (DP.done) return; DP.done = true; DP.shopT = performance.now(); let g = 0, n = 0; const full = P.inv.reduce((a, it) => { const [w, h] = isz(it); return a + w * h; }, 0) > BAG_W * BAG_H - 24;
   P.inv = P.inv.filter(it => { if (it.r === 0 || full && it.r === 1 && !better(it)) { g += it.val || 0; n++; return false; } return true; }); P.gold += g;
   const c = potPrice(); let k = 0; while (P.potions < 9 && P.gold >= c) { P.gold -= c; P.potions++; k++; }
@@ -6002,6 +6025,7 @@ function dpTown() {
 function dpTick() {
   if (!DP.on || !pl || !P) return;
   const d = $('dlg'); if (d.style.display === 'block' && d.onclick) { d.click(); return; }
+  if (d.style.display === 'block') { const b = d.querySelector('.nm button[data-a="sq"]') || d.querySelector('.nm button[data-a="x"]'); if (b) { b.click(); return; } } /* 사람 메뉴: 부탁 있으면 듣고 없으면 닫기 */
   if (state === 'dead' || pl.hp <= 0) { if (!DP.dead) { DP.dead = 1; dpEv('죽음', `${zoneName(P.floor)} 레벨 ${P.lvl}`); } const r = $('revive'); if (r && r.offsetWidth) r.click(); return; } DP.dead = 0;
   if (state !== 'play' || zoneLoading) return; if (panelOpen && DP.act !== 'town') togglePanel();
   if (P.lvl !== DP.lv) { if (DP.lv) dpEv('레벨', String(P.lvl)); DP.lv = P.lvl; } { const q = curQ(), qn = q ? q.n : ''; if (qn !== DP.q) { if (DP.q) dpEv('퀘스트', qn); DP.q = qn; } }
