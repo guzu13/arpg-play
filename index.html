@@ -4178,6 +4178,7 @@ function kill(m) {
 const XPK = .55; // 동료와 다니면 너무 빨리 올라 막 끝 레벨이 몬스터보다 5 넘게 높았음 (1막 끝 16 → 목표 11~12)
 const xpGap = d => d <= 2 ? 1 : d === 3 ? .7 : d === 4 ? .45 : d === 5 ? .28 : .15; // 몬스터보다 레벨이 3 넘게 높으면 경험치 줄어듦
 function gainXp(v) {
+  if (CO.g && CO.role === 'host') coSend('xp', v); /* 같이 하면 DIA 도 같은 경험치 */
   if (P.lvl >= MAX_LV) { P.xp = 0; return; }
   P.xp += v;
   while (P.lvl < MAX_LV && P.xp >= xpNext(P.lvl)) {
@@ -6223,7 +6224,7 @@ const ALLY_PER = {
 const PARTY_HP = 2.2, PARTY_DM = 1.3; // 동료 화력이 주인공의 60% 쯤이라 몬스터 생명력 +60%, 피해 +10%
 const ALLY_COLS = [0xc06a4a, 0x6a8ac0, 0x9ab04a, 0x8a6ab0, 0xd8c8a0];
 let ally = null;
-const allyOn = () => !!(P && allyCfg().on && !ARENA); // 수련장은 혼자 (측정도 혼자 기준)
+const allyOn = () => !!(P && (CO.g || allyCfg().on) && !ARENA); // 수련장은 혼자 (측정도 혼자 기준)
 function allyCfg() { P.ally = P.ally || { on: 1, name: '한결', per: 'joker', col: 2 }; return P.ally; }
 
 // 회사 동료 (2026-12-15): 주인공 김 부장과 같은 회사 사람들. 겉모습은 회사 옷 그대로(장비는 능력치만), 공격·기술은 사람마다 다름
@@ -6250,9 +6251,9 @@ const CREW = {
       low: ['아야… 산재 되나요?', '저 좀 위험해요!'], plow: ['부장님! 물약! 물약 드세요!', '부장님 쓰러지시면 저 혼자 어떡해요!'], lvl: ['부장님 레벨업! 저도 언젠가!'], loot: ['부장님! 이거 주웠습니다!', '반짝이는 거다!'],
       down: ['부장님… 저 반차 쓸게요…'], revive: ['살았다! 다시 출근!'], pot: ['꿀꺽!'], heal: [], idle: ['부장님, 점심 뭐 드실래요? …아 여기 식당이 없지.', '이 게임 월급은 나오나요?', '커피 한 잔 더 타 올까요?'], clear: ['청소 끝! 퇴근해도 되나요?'], kills: ['다섯 마리! 칭찬해 주세요!'] } }
 };
-const crewOf = () => { const C = P && P.ally; return C && C.who && CREW[C.who] && (P.crew || {})[C.who] ? CREW[C.who] : null; };
+const crewOf = () => { if (CO.g) return null; const C = P && P.ally; return C && C.who && CREW[C.who] && (P.crew || {})[C.who] ? CREW[C.who] : null; };
 const allyP = () => { const W = crewOf(); return W ? Object.assign({}, ALLY_PER[W.per], W.base, { n: W.n, L: W.L }) : ALLY_PER[allyCfg().per]; };
-const allyName = () => { const W = crewOf(); return W ? W.n : allyCfg().name; };
+const allyName = () => { if (CO.g) return CO.g.nick; const W = crewOf(); return W ? W.n : allyCfg().name; };
 const allyPerKey = () => { const W = crewOf(); return W ? W.per : allyCfg().per; };
 // 회사 옷: 그림 → 3D → 기사 뼈대에 입힌 몸(assets/crew3d). 같은 뼈라 기사 동작을 그대로 씀. 겉모습은 장비와 상관없이 그대로
 const CREW3D = {}, CREWP = {};
@@ -6336,20 +6337,21 @@ function allyStats() { if (!ally) return; const C = allyP(), s = calcStats(allyG
   ally.maxHp = Math.round(s.maxHp * C.hpm); ally.hp = Math.max(1, Math.min(ally.maxHp, r * ally.maxHp)); ally.dmg = [s.min * C.dm, s.max * C.dm]; ally.armor = s.armor; ally.crit = s.crit; ally.iv = Math.max(.55, s.interval * 1.1) * (crewOf() ? { lee: 1.45, jang: 1, park: .62 }[allyCfg().who] : 1); ally.spd = P.s.move * .95; const w = allyGear().weapon, wt = crewOf() ? crewOf().wt : (w && w.wt) || 'ss'; if (ally.wt !== wt) { ally.wt = wt; ally.mesh.userData.lastAtk = null; } }
 // 동료 장비: 주인공과 같은 칸. 처음엔 기본 장비(auto), auto 는 레벨이 5 넘게 앞서면 새것으로. 좋은 건 가방에서 넘겨줌
 function allyGear() {
+  if (CO.g) return CO.g.eq; /* DIA와 같이: DIA 계정 캐릭터가 입은 장비 그대로 */
   const C = allyCfg(), lv = clampLv(P.lvl);
   if (!C.eq || C.eq.lv != null) { const o = C.eq; C.eq = {}; EQ_SLOTS.forEach(k => C.eq[k] = null);
     [['weapon', 'ss'], ['armor'], ['helm']].forEach(([k, w]) => { const it = (o && o[k]) || makeItem(lv, 0, k, 0, w); it.auto = 1; C.eq[k] = it; }); save(); }
   [['weapon', 'ss'], ['armor'], ['helm']].forEach(([k, w]) => { const it = C.eq[k]; if (it && it.auto && lv - it.ilvl >= 5) { const n = makeItem(lv, 0, k, 0, w); n.auto = 1; C.eq[k] = n; } });
   return C.eq;
 }
-const allyKey = () => { const C = allyCfg(), e = allyGear(); return (crewOf() ? 'crew:' + C.who + '/' : C.per + C.col + '/') + ['weapon', 'armor', 'helm', 'gloves', 'boots'].map(k => e[k] ? e[k].name + e[k].r : '').join('|'); };
+const allyKey = () => { const C = allyCfg(), e = allyGear(); return (CO.g ? 'co:' + CO.g.nick + '/' : '') + (crewOf() ? 'crew:' + C.who + '/' : C.per + C.col + '/') + ['weapon', 'armor', 'helm', 'gloves', 'boots'].map(k => e[k] ? e[k].name + e[k].r : '').join('|'); };
 function makeAllyMesh(col) {
   const m = T.SkeletonUtils.clone(KN3D.scene); m.scale.setScalar(KSCALE); const g = new T.Group(); blob(g, .5); g.add(m); const mats = [];
   m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; });
   const mixer = new T.AnimationMixer(m), A = {}, w = {}; for (const c of KN3D.animations) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); A[c.name] = a; w[c.name] = 0; }
   const eq = allyGear();
   try { applyLook(m, eq); } catch (e) {}
-  { const tc = new T.Color(col); m.traverse(o => { if (!o.isMesh) return; o.material = [].concat(o.material).map(q => { const c = q.clone(); if (c.color) c.color.lerp(tc, .42); return c; }); if (o.material.length === 1) o.material = o.material[0]; }); } // 한눈에 구분: 몸 전체를 성향 색으로 물들임
+  if (!CO.g) { const tc = new T.Color(col); m.traverse(o => { if (!o.isMesh) return; o.material = [].concat(o.material).map(q => { const c = q.clone(); if (c.color) c.color.lerp(tc, .42); return c; }); if (o.material.length === 1) o.material = o.material[0]; }); } // 한눈에 구분: 몸 전체를 성향 색으로 물들임
   m.traverse(o => { if (!o.isMesh) return; for (const q of [].concat(o.material)) { if (q.emissive) { q.userData.e = q.emissive.getHex(); mats.push(q); } } });
   g.userData = { kind: 'mixamo', inner: m, mixer, A, w, mats, phase: 0, lastAtk: null, setWeapon() {} };
   return g;
@@ -6660,6 +6662,7 @@ function allyWearIt(it) {
 function allyOwnLoot(m) { // 몬스터가 쓰러질 때 동료 몫 굴림 (내 몫과 따로)
   if (!allyOn() || !ally || ally.down > 0) return; const R = Math.random(), lv = dropLv(P.floor + (m.elite || m.named || m.boss ? 1 : 0));
   const it = m.boss ? makeItem(lv, 2) : m.named ? makeItem(lv, 2) : m.elite ? (R < .7 ? makeItem(lv, 1) : null) : R < .08 ? makeItem(lv) : null;
+  if (CO.g) { if (it) { coSend('item', it); msg(`<span class="rg">${esc(CO.g.nick)}</span> 몫: <span class="r${it.r}">${esc(itName(it))}</span>`); } return; } /* DIA 몫은 DIA 계정으로 보냄 */
   if (it && !allyWearIt(it)) { const g = Math.round(it.val * (1 + P.s.gf / 100)); P.gold += g; ecoGain && ecoGain(g); ally.sold = (ally.sold || 0) + g; } // 안 입는 건 알아서 팔고 골드는 내 몫으로
   if (ally.pots < 5 && Math.random() < (m.boss || m.named ? 1 : m.elite ? .5 : .1)) ally.pots++; // 물약도 제 몫으로 챙김
 }
@@ -7366,8 +7369,8 @@ function csOpen() {
     el.onclick = e => { e.stopPropagation(); csPick(k); }; $('title').appendChild(el);
     CS.m.push({ g, m, mix, el, k, sv, z: 0 }); }
   /* 캐릭터 선택 조명: 머리 위 스포트(넓게) + 앞에서 비추는 빛 (2026-12-16 사용자: "캐릭터가 왜 어둡지") */
-  const sp = new T.SpotLight(0xffe2b8, 1.4, 16, .6, .8, 1.5); sp.position.set(p.x, 7, p.z + 3); sp.target.position.set(p.x, 0, p.z); scene.add(sp, sp.target); CS.sp = sp;
-  const fl = new T.DirectionalLight(0xfff0dc, .55); fl.position.set(p.x + 1.5, 3.5, p.z + 8); fl.target.position.set(p.x, 1, p.z); scene.add(fl, fl.target); CS.fl = fl;
+  const sp = new T.SpotLight(0xffe2b8, 1.1, 16, .6, .8, 1.5); sp.position.set(p.x, 7, p.z + 3); sp.target.position.set(p.x, 0, p.z); scene.add(sp, sp.target); CS.sp = sp;
+  const fl = new T.DirectionalLight(0xfff0dc, 1); fl.position.set(p.x + 1.5, 3.5, p.z + 8); fl.target.position.set(p.x, 1, p.z); scene.add(fl, fl.target); CS.fl = fl;
   /* 카메라: 줄 전체 + 머리 위 여유가 들어오게 화면 비율로 거리 계산 ("좀 더 멀리") */
   camLock = () => { const asp = innerWidth / innerHeight, w = (n - 1) * gp + 2.4, hf = Math.tan(camera.fov * Math.PI / 360), D = Math.max(3.4 / hf, w / 2 / (hf * asp)) * 1.15; camera.position.set(p.x, 1.9 + D * .08, p.z + D); camera.lookAt(p.x, 1.05, p.z); };
   csButtons();
@@ -7473,8 +7476,8 @@ const netId = () => NET.on && SAVE.startsWith('abyss.net.') ? SAVE.slice(10) : n
 function netLoad() { // 서버 도구는 필요할 때만 받아 옴 (혼자 하기는 없어도 됨)
   if (NET.p) return NET.p;
   NET.p = new Promise((ok, no) => {
-    const go = () => { try { NET.sb = window.supabase.createClient(SB_URL, SB_KEY); NET.sb.auth.onAuthStateChange((e, s) => { NET.user = s ? s.user : null; });
-      NET.sb.auth.getSession().then(({ data }) => { NET.user = data && data.session ? data.session.user : null; ok(NET.sb); }, no); } catch (e) { no(e); } };
+    const go = () => { try { NET.sb = window.supabase.createClient(SB_URL, SB_KEY); NET.sb.auth.onAuthStateChange((e, s) => { NET.user = s ? s.user : null; NET.tok = s ? s.access_token : null; });
+      NET.sb.auth.getSession().then(({ data }) => { NET.user = data && data.session ? data.session.user : null; NET.tok = data && data.session ? data.session.access_token : null; ok(NET.sb); }, no); } catch (e) { no(e); } };
     if (window.supabase && window.supabase.createClient) return go();
     const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
     s.onload = go; s.onerror = () => no(new Error('load')); document.head.appendChild(s);
@@ -7551,6 +7554,7 @@ async function netEnter() {
     NET.chars = data.map(c => { let s = c.data; try { const l = JSON.parse(localStorage.getItem('abyss.net.' + c.id)); if (l && (l._ts || 0) > Date.parse(c.updated_at)) s = l; } catch (e) {} /* 서버에 못 올린 기기 기록이 더 새것이면 그것 */
       s = s && s.lvl && s.eq ? migrate(s) : null; return s ? { id: c.id, sv: s } : null; }).filter(Boolean);
     NET.on = true; netShut(); selSlot = 0;
+    if (!NET.room) { NET.sb.from('room_members').delete().eq('user_id', NET.user.id).then(() => {}, () => {}); NET.sb.from('rooms').delete().eq('host_id', NET.user.id).then(() => {}, () => {}); } /* 지난번 창을 그냥 닫아 남은 내 방 */
     if (!NET.chars.length) return newCharForm(0);
     SAVE = slotKey(0); pickSlot(0, slots(), true); csOpen();
   } catch (e) { NET.on = false; netAlert('연결 실패', netErr(e)); }
@@ -7602,15 +7606,15 @@ function importForm() { // 이 기기 저장 → 서버 캐릭터로 복사 (기
 /* 방: 지금은 들어가면 각자 플레이, 나중에 같은 방 파티 */
 async function roomUI() {
   if (!NET.chars[selSlot]) return;
-  netBox(`<b class="ct">방 목록</b><div class="nl" id="rl"><p>불러오는 중…</p></div><div class="er" id="rer"></div><div class="bt"><button id="rmk">방 만들기</button><button id="rbk">뒤로</button></div>`, 1);
-  $('rbk').onclick = netShut; $('rmk').onclick = roomMake;
+  netBox(`<b class="ct">방 목록</b><div class="nl" id="rl"><p>불러오는 중…</p></div><div class="er" id="rer"></div><div class="bt"><button id="rco">DIA와 같이</button><button id="rmk">방 만들기</button><button id="rbk">뒤로</button></div>`, 1);
+  $('rbk').onclick = netShut; $('rmk').onclick = roomMake; $('rco').onclick = coHost;
   roomLoad();
   try { NET.ch = NET.sb.channel('rooms-list').on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, () => roomLoad()).on('postgres_changes', { event: '*', schema: 'public', table: 'room_members' }, () => roomLoad()).subscribe(); } catch (e) {}
 }
 let roomLT = 0;
 async function roomLoad() {
   if (!$('rl')) return; const t = ++roomLT;
-  try { const since = new Date(Date.now() - 15 * 60e3).toISOString();
+  try { const since = new Date(Date.now() - 3 * 60e3).toISOString(); /* 방장이 1분마다 seen_at — 3분 넘게 소식 없으면 닫힌 방 */
     const { data, error } = await NET.sb.from('rooms').select('id,name,host_nick,zone,max_players,room_members(count)').eq('is_open', true).gt('seen_at', since).order('created_at', { ascending: false }).limit(30);
     if (error) throw error; if (t !== roomLT || !$('rl')) return;
     $('rl').innerHTML = data.length ? data.map(r => { const n = r.room_members && r.room_members[0] ? r.room_members[0].count : 0;
@@ -7639,10 +7643,78 @@ async function roomJoin(rid, host) {
   } catch (e) { if ($('rer')) $('rer').textContent = netErr(e); else netAlert('들어가지 못했습니다', netErr(e)); }
 }
 function netLeave() {
+  if (CO.role === 'host') { coSend('bye'); coOff(); CO.role = null; CO.g = null; clearInterval(CO.tmr); }
   const r = NET.room; NET.room = null; clearInterval(NET.hb); if (!r || !NET.sb || !NET.user) return;
   NET.sb.from('room_members').delete().eq('room_id', r.id).eq('user_id', NET.user.id).then(() => {}, () => {});
   if (r.host) NET.sb.from('rooms').delete().eq('id', r.id).then(() => {}, () => {});
 }
+/* ---------- DIA와 같이 하기 (2026-12-16) ----------
+   폰 = 방장: 몬스터·전투를 계산하고 DIA 캐릭터는 동료 자리에 (DIA 계정 캐릭터의 이름·장비).
+   PC 의 DIA 창(주소 ?co=join, 크롬 프로필 F:\DIA\dia\dia\data\game-profile): 'DIA와 같이' 방에 들어와 경험치·DIA 몫 전리품을 받아 자기 캐릭터에 저장.
+   통로: Supabase Realtime broadcast 'co:<방 id>' (PC 주소 노출 없음). 메시지 { t, d } — hello/ok/xp/item/st/bye */
+const CO = { ch: null, role: null, g: null, rid: null, tmr: 0, log: [] }, CO_NAME = 'DIA와 같이', CO_JOIN = /[?&]co=join\b/.test(location.search);
+function coChan(rid, on) { coOff(); CO.rid = rid; CO.ch = NET.sb.channel('co:' + rid, { config: { broadcast: { self: false } } });
+  CO.ch.on('broadcast', { event: 'm' }, ({ payload }) => { try { on(payload || {}); } catch (e) { console.warn(e); } }).subscribe(st => { if (st === 'SUBSCRIBED' && CO.role === 'guest') coHello(); }); }
+function coSend(t, d) { if (CO.ch) try { CO.ch.send({ type: 'broadcast', event: 'm', payload: { t, d } }); } catch (e) {} }
+function coOff() { if (CO.ch && NET.sb) NET.sb.removeChannel(CO.ch); CO.ch = null; }
+/* 방장(폰) */
+async function coHost() {
+  if (!NET.chars[selSlot]) return;
+  try { const { data, error } = await NET.sb.from('rooms').insert({ name: CO_NAME, host_nick: (P.nick || '순례자').slice(0, 12), zone: zoneName(P.floor, P.run), max_players: 2 }).select('id').single();
+    if (error) throw error; CO.role = 'host'; CO.g = null; coChan(data.id, coHostMsg);
+    clearInterval(CO.tmr); CO.tmr = setInterval(() => coSend('st', { z: zoneName(P.floor, P.run), nick: P.nick, lvl: P.lvl }), 8000);
+    roomJoin(data.id, true); setTimeout(() => { if (CO.role === 'host' && !CO.g) msg('DIA 를 기다리는 중 — DIA 에게 "게임 같이하자"'); }, 2500);
+  } catch (e) { if ($('rer')) $('rer').textContent = netErr(e); }
+}
+function coHostMsg(m) {
+  if (m.t === 'hello' && m.d && m.d.eq) { const first = !CO.g || CO.g.nick !== m.d.nick; CO.g = { nick: String(m.d.nick || 'DIA').slice(0, 12), lvl: m.d.lvl | 0, eq: m.d.eq };
+    coSend('ok', { nick: P.nick, z: zoneName(P.floor, P.run) });
+    if (state === 'play' || state === 'talk') { allyEnsure(); if (first && ally) { allyPlace(); banner(`${CO.g.nick} 합류`); allySay('왔어. 같이 가자.', 4); } } }
+  else if (m.t === 'bye') { const n = CO.g && CO.g.nick; CO.g = null; if (state === 'play') { allyEnsure(); if (n) msg(`<span class="rg">${esc(n)}</span> 이(가) 나갔습니다.`); } }
+}
+/* DIA 창(PC) */
+function coBox(st) {
+  const L = CO.log.slice(-8).map(x => `<div class="nr"><b>${x}</b></div>`).join('');
+  netBox(`<b class="ct">${esc(P.nick || 'DIA')} — 같이 하기</b><p id="cost">${st}</p><div class="nl" id="colog">${L || '<p>받은 것이 아직 없습니다</p>'}</div><p>레벨 <b id="colv">${P.lvl}</b></p><div class="bt"><button id="cobk">나가기</button></div>`, 1);
+  $('cobk').onclick = () => { coLeave(); modeMenu(); };
+}
+function coSt(t) { if ($('cost')) $('cost').innerHTML = t; else coBox(t); }
+function coHello() { coSend('hello', { nick: P.nick || 'DIA', lvl: P.lvl, eq: P.eq }); }
+async function coAuto() { // ?co=join: 저장된 로그인으로 들어와 첫 캐릭터로 방을 찾아 들어감
+  try { await netLoad(); } catch (e) { return; }
+  if (!NET.user) { modeMenu(); return msg('DIA 계정으로 한 번 로그인해 주세요'); }
+  const { data, error } = await NET.sb.from('characters').select('id,nick,lvl,wt,data,updated_at').order('created_at'); if (error) return coSt('캐릭터를 못 불러왔습니다');
+  NET.chars = data.map(c => ({ id: c.id, sv: c.data && c.data.lvl && c.data.eq ? migrate(c.data) : null })).filter(c => c.sv); if (!NET.chars.length) { modeMenu(); return; }
+  NET.on = true; selSlot = 0; SAVE = slotKey(0); P = NET.chars[0].sv; recalc(); CO.role = 'guest'; $('tbtn').innerHTML = ''; coFind();
+}
+async function coFind() {
+  if (CO.role !== 'guest') return; coSt('방을 찾는 중…');
+  try { const since = new Date(Date.now() - 3 * 60e3).toISOString();
+    const { data } = await NET.sb.from('rooms').select('id,host_nick,host_id').eq('name', CO_NAME).eq('is_open', true).gt('seen_at', since).order('created_at', { ascending: false }).limit(1);
+    const r = data && data[0]; if (!r) { coSt('폰에서 [DIA와 같이] 방을 기다리는 중'); clearTimeout(CO.tmr); CO.tmr = setTimeout(coFind, 5000); return; }
+    const uid = NET.user.id, c = NET.chars[selSlot]; await NET.sb.from('room_members').delete().eq('user_id', uid);
+    await NET.sb.from('room_members').insert({ room_id: r.id, char_id: c.id, nick: (P.nick || 'DIA').slice(0, 12), lvl: P.lvl, wt: curWt() });
+    NET.room = { id: r.id, host: false }; CO.host = r.host_nick; coChan(r.id, coGuestMsg); coSt(`${esc(r.host_nick)} 의 방에 들어가는 중…`);
+    clearInterval(CO.tmr); CO.tmr = setInterval(coHello, 20000); /* 방장이 새로 고쳐도 다시 붙게 */
+  } catch (e) { coSt('연결 실패 — 다시 찾는 중'); clearTimeout(CO.tmr); CO.tmr = setTimeout(coFind, 8000); }
+}
+function coGuestMsg(m) {
+  const d = m.d;
+  if (m.t === 'ok' || m.t === 'st') coSt(`<b>${esc((d && d.nick) || CO.host || '')}</b> 와 같이 하는 중 · ${esc((d && d.z) || '')}`);
+  else if (m.t === 'xp') { const l0 = P.lvl; P.xp = (P.xp || 0) + (+d || 0); while (P.lvl < MAX_LV && P.xp >= xpNext(P.lvl)) { P.xp -= xpNext(P.lvl); P.lvl++; } if (P.lvl >= MAX_LV) P.xp = 0;
+    if (P.lvl !== l0) { recalc(); CO.log.push(`레벨 ${P.lvl}`); coHello(); coBox($('cost') ? $('cost').innerHTML : ''); } else if ($('colv')) $('colv').textContent = P.lvl; save(); }
+  else if (m.t === 'item' && d && d.slot) { const it = d; let t;
+    const G = P.eq, sl = it.slot === 'ring' ? (!G.ring ? 'ring' : !G.ring2 ? 'ring2' : 'ring') : it.slot; /* 더 좋으면 바로 입음, 아니면 가방, 가방이 차면 팜 */
+    if (EQ_SLOTS.includes(sl) && it.ilvl <= P.lvl && (!G[sl] || iVal(it) > iVal(G[sl])) && !(it.slot === 'weapon' && it.wt && !WT_ON.includes(it.wt))) { if (G[sl]) bagAdd(G[sl]) || (P.gold += G[sl].val); G[sl] = it; recalc(); t = '입음'; coHello(); }
+    else if (bagAdd(it)) t = '가방'; else { P.gold += it.val; t = '팔기'; }
+    CO.log.push(`<span class="r${it.r}">${esc(itName(it))}</span> · ${t}`); save(); coBox($('cost') ? $('cost').innerHTML : ''); }
+  else if (m.t === 'bye') { coOff(); NET.room = null; coSt('방장이 나갔습니다 — 다시 기다리는 중'); clearInterval(CO.tmr); CO.tmr = setTimeout(coFind, 5000); }
+}
+function coLeave() { if (CO.role === 'guest') { coSend('bye'); coOff(); clearInterval(CO.tmr); clearTimeout(CO.tmr); if (NET.room && NET.user) NET.sb.from('room_members').delete().eq('user_id', NET.user.id).then(() => {}, () => {}); NET.room = null; CO.role = null; netShut(); } }
+/* 창·앱을 닫을 때: 같이 하는 상대에게 알리고 내 방·자리를 바로 지움 (2026-12-16 사용자: "게임 종료했는데 방이 계속 있네"). 닫힐 때도 가는 keepalive 요청 */
+function netGone() { if (CO.role) coSend('bye'); const r = NET.room; if (!r || !NET.user || !NET.tok) return; const h = { apikey: SB_KEY, Authorization: 'Bearer ' + NET.tok };
+  try { fetch(`${SB_URL}/rest/v1/room_members?room_id=eq.${r.id}&user_id=eq.${NET.user.id}`, { method: 'DELETE', headers: h, keepalive: true }); if (r.host) fetch(`${SB_URL}/rest/v1/rooms?id=eq.${r.id}`, { method: 'DELETE', headers: h, keepalive: true }); } catch (e) {} }
+addEventListener('pagehide', netGone);
 /* 랭크: 공격력 · 버티기 · 레벨, 무기별 */
 const RK = { k: 'atk', w: '*' };
 function rankUI() {
@@ -7669,7 +7741,7 @@ async function rankLoad() {
 }
 
 /* ---------- 메인 루프 ---------- */
-function boot() { const bl = document.getElementById('bootl'); if (bl) bl.remove(); makePlayer(); newChar(); recalc(); genDungeon(); buildLevel(); pl.mesh.position.set(rooms[0].cx * TS, 0, rooms[0].cy * TS); pl.walkT = 0; makeShowcase(); showTitle(); requestAnimationFrame(loop); }
+function boot() { const bl = document.getElementById('bootl'); if (bl) bl.remove(); makePlayer(); newChar(); recalc(); genDungeon(); buildLevel(); pl.mesh.position.set(rooms[0].cx * TS, 0, rooms[0].cy * TS); pl.walkT = 0; makeShowcase(); showTitle(); requestAnimationFrame(loop); if (CO_JOIN) setTimeout(coAuto, 400); }
 let last = performance.now(), miniT = 0;
 
 /* ---------- 가로 화면: 일반 핸드폰은 가로로 고정, 폴드 펼친 화면·패드는 그대로 ---------- */
