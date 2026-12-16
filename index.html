@@ -4025,7 +4025,7 @@ function spawn(type, x, z, elite, mk) {
   const d = MON[type], f = P.floor, gk = 1 + .042 * (f - 1), ez = Math.min(1, (f - 1) / 9), mul = (1 + .32 * (f - 1)) * gk * (.78 + .22 * ez) * (allyOn() ? PARTY_HP : 1); // 동료와 함께면 더 단단하게
   const mesh = mk && M3[mk] && MG[M3[mk].src] ? makeMon3D(mk) : d.make(); mesh.position.set(x, 0, z); mesh.rotation.y = rnd(0, 6.28); scene.add(mesh);
   const m = { type, d, mesh, r: d.r, hp: Math.round(d.hp * mul), dmg: d.dmg.map(v => v * (1 + .24 * (f - 1)) * (1 + .048 * (f - 1)) * (.95 + .05 * ez) * (allyOn() ? PARTY_DM : 1)), spd: d.spd, range: d.range, cd: d.cd, cdT: rnd(0, 1),
-    xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
+    xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, pty: allyOn(), aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
   { const ms = mapSty(); if (ms.hk) { m.hp = Math.round(m.hp * ms.hk); m.dmg = m.dmg.map(v => v * ms.dk); } } // 맵별 세기 (1막 중반 두 맵: 봇 최저 체력 93~94%라 올림)
   { const df = Math.min(3, (P.run && P.run.df) || 0); if (df) { m.hp = Math.round(m.hp * (1 + .2 * df)); m.dmg = m.dmg.map(v => v * (1 + .1 * df)); } }
   if (elite) {
@@ -6356,7 +6356,11 @@ function makeAllyMesh(col) {
   g.userData = { kind: 'mixamo', inner: m, mixer, A, w, mats, phase: 0, lastAtk: null, setWeapon() {} };
   return g;
 }
+/* 동료가 들어오거나 나가면 이미 나와 있는 몬스터도 바로 맞춤 (2026-12-16 사용자: "파티 참석하면 더 강해지고 나가면 다시 약해지고") — 남은 체력 비율은 그대로 */
+function partySync() { const on = allyOn(); mons.forEach(m => { if (m.chain || m.hp <= 0 || !!m.pty === on) return; const k = on ? PARTY_HP : 1 / PARTY_HP, q = on ? PARTY_DM : 1 / PARTY_DM;
+  m.hp = Math.max(1, Math.round(m.hp * k)); if (m.maxHp) m.maxHp = Math.round(m.maxHp * k); m.dmg = m.dmg.map(v => v * q); m.pty = on; }); }
 function allyEnsure() {
+  partySync();
   if (!allyOn() || !KN3D || state === 'title') { allyRemove(); return; }
   const C = allyCfg(); if (ally && ally.cfgKey === allyKey()) { ally.el.firstChild.textContent = allyName(); return; } allyRemove();
   const W = crewOf(), mesh = W ? makeCrewMesh(W) : makeAllyMesh(ALLY_COLS[C.col] || ALLY_COLS[0]); scene.add(mesh);
