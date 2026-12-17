@@ -4630,11 +4630,11 @@ function makeFlameTex() { // 4x4 칸 = 16장, 한 바퀴 돌면 처음과 이어
   g.putImageData(im, 0, 0); return new T.CanvasTexture(c);
 }
 const FLM_V = 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
-const FLM_F = 'uniform sampler2D map; uniform float fr, op; uniform vec3 col; varying vec2 vU; void main(){ float f = floor(fr); vec2 c = vec2(mod(f, 4.), 3. - floor(f / 4.)); float v = texture2D(map, (c + clamp(vU, .01, .99)) / 4.).r; vec3 h = mix(col, vec3(1., .85, .5), smoothstep(.72, 1., v)); vec3 c2 = mix(col * vec3(.9, .35, .15), h, smoothstep(.15, .7, v)); gl_FragColor = vec4(c2 * smoothstep(0., .35, v) * op, 1.); }';
+const FLM_F = 'uniform sampler2D map; uniform float fr, op; uniform vec3 col, edge, hot; varying vec2 vU; void main(){ float f = floor(fr); vec2 c = vec2(mod(f, 4.), 3. - floor(f / 4.)); float v = texture2D(map, (c + clamp(vU, .01, .99)) / 4.).r; vec3 h = mix(col, hot, smoothstep(.72, 1., v)); vec3 c2 = mix(edge, h, smoothstep(.15, .7, v)); gl_FragColor = vec4(c2 * smoothstep(0., .35, v) * op, 1.); }';
 // o: y 바닥에서 띄움, fol 따라갈 물체(getWorldPosition 되는 것), dx/dz 옆으로, rise 위로 오름, op 진하기, w 폭 비율
 function flame(p, s, dur, col, o = {}) {
   flameTex = flameTex || makeFlameTex();
-  const m = new T.Mesh(new T.PlaneGeometry(1, 1.6), new T.ShaderMaterial({ uniforms: { map: { value: flameTex }, fr: { value: Math.random() * 16 }, op: { value: 0 }, col: { value: new T.Color(vivid(col)) } }, vertexShader: FLM_V, fragmentShader: FLM_F, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  const m = new T.Mesh(new T.PlaneGeometry(1, 1.6), new T.ShaderMaterial({ uniforms: { map: { value: flameTex }, fr: { value: Math.random() * 16 }, op: { value: 0 }, col: { value: new T.Color(vivid(col)) }, edge: { value: new T.Color(vivid(col)).offsetHSL(-.04, 0, -.22) }, hot: { value: new T.Color(col === 0xff8a30 ? 0xffd880 : hotOf(col)) } }, vertexShader: FLM_V, fragmentShader: FLM_F, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
   m.scale.set(s * (o.w || 1), s, s); m.renderOrder = 4; m.frustumCulled = false; scene.add(m); const sp = 18 + Math.random() * 8, U = m.material.uniforms, wp = new T.Vector3(), op = o.op || 1;
   const place = t => { if (o.fol) { o.fol.getWorldPosition(wp); m.position.set(wp.x + (o.dx || 0), wp.y + s * .55 + (o.y || 0), wp.z + (o.dz || 0)); } else m.position.set(p.x, (o.y || 0) + s * .72 + (o.rise || 0) * t, p.z); };
   place(0); tfx.push({ obj: m, t: 0, dur, upd: (k, t, dt) => { if (o.dead && o.dead()) return true; U.fr.value = (U.fr.value + dt * sp) % 16; U.op.value = op * Math.min(1, t / .08) * (k > .6 ? (1 - k) / .4 : 1); if (dur < 50) { const f = k > .5 ? (k - .5) * 2 : 0; m.scale.set(s * (o.w || 1) * (1 - f * .45), s * (1 + f * .4), s); } place(t); m.quaternion.copy(camera.quaternion); } });
@@ -4651,14 +4651,14 @@ function lavaPair() { // 소용돌이 용암 균열: 검은 금(남음) + 빛나
   [.13, .22, .33].forEach((r, i) => { let a = Math.random() * 6.283; const e = a + 6.283; while (a < e) { const L = .5 + Math.random() * 1.1, w = 4.5 - i; let px = Math.sin(a) * S * r, py = Math.cos(a) * S * r;
     for (let b = a; b < Math.min(e, a + L); b += .08) { const rr = S * r * (1 + (Math.random() - .5) * .06), nx = Math.sin(b) * rr, ny = Math.cos(b) * rr; seg.push([px, py, nx, ny, w]); px = nx; py = ny; } a += L + .15 + Math.random() * .4; } });
   seg.forEach(([x, y, a, b, w]) => { gd.strokeStyle = 'rgba(4,3,2,.95)'; gd.lineWidth = w * 1.3; gd.beginPath(); gd.moveTo(x, y); gd.lineTo(a, b); gd.stroke(); });
-  gh.shadowColor = '#ff6a10'; gh.shadowBlur = 22; for (let k = 0; k < 2; k++) seg.forEach(([x, y, a, b, w]) => { gh.strokeStyle = k ? `rgba(255,${200 + w * 6 | 0},${120 + w * 10 | 0},1)` : 'rgba(255,110,20,.9)'; gh.lineWidth = k ? Math.max(.8, w * .35) : w * .9; gh.beginPath(); gh.moveTo(x, y); gh.lineTo(a, b); gh.stroke(); });
+  gh.shadowColor = '#ffffff'; gh.shadowBlur = 22; for (let k = 0; k < 2; k++) seg.forEach(([x, y, a, b, w]) => { gh.strokeStyle = k ? 'rgba(255,255,255,1)' : 'rgba(190,190,190,.9)'; gh.lineWidth = k ? Math.max(.8, w * .35) : w * .9; gh.beginPath(); gh.moveTo(x, y); gh.lineTo(a, b); gh.stroke(); });
   return [new T.CanvasTexture(dark), new T.CanvasTexture(hot)];
 }
 function lavaCrack(p, R, col, dur = 5) {
   lavaSet = lavaSet || [lavaPair(), lavaPair(), lavaPair()]; const [td, th] = lavaSet[Math.floor(Math.random() * 3)], rot = Math.random() * 6.283, g = new T.Group();
   const mk = (map, add) => { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map, color: add ? vivid(col) : 0xffffff, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: add ? -3 : -2, blending: add ? T.AdditiveBlending : T.NormalBlending }));
     m.rotation.x = -Math.PI / 2; m.rotation.z = rot; m.position.set(p.x, add ? .055 : .045, p.z); g.add(m); return m; };
-  const d = mk(td, 0), h = mk(th, 1), h2 = mk(th, 1); h2.material.color.setHex(0xffe0b0); h2.position.y = .06;
+  const d = mk(td, 0), h = mk(th, 1), h2 = mk(th, 1); h2.material.color.setHex(hotOf(col)); h2.position.y = .06;
   scene.add(g); tfx.push({ obj: g, t: 0, dur, upd: (k, t) => { const e = 1 - Math.pow(1 - Math.min(1, t / .28), 3), sz = R * 2.3 * (.25 + .75 * e); [d, h, h2].forEach(q => q.scale.set(sz, sz, 1));
     d.material.opacity = k < .75 ? 1 : (1 - k) / .25; const cool = Math.max(0, 1 - t / (dur * .55)); h.material.opacity = cool * (.85 + Math.sin(t * 23) * .1 + Math.sin(t * 7) * .05); h2.material.opacity = Math.max(0, 1 - t / .6) * .9; } });
 }
@@ -4670,14 +4670,16 @@ function fireBlast(c, col, R, o = {}) {
   pfx('glow', { n: Math.round(60 * q), p, r: R * .7, y: .3, spd: [1, 4], up: [1.5, 5], g: -.5, drag: .9, life: [1.2, 2.6], s: [.2, 0], sv: .8, c: [0xffe8b0, col], a: [1, 0] }); // 오래 떠오르는 불씨
   pfx('spark', { n: Math.round(40 * q), p, r: R * .3, y: .5, spd: [5, 12], up: [4, 10], g: 16, drag: .6, life: [.5, 1.1], s: [.6, .2], c: [0xffffff, col], a: [1, 0], line: true, floor: 1 });
   pfx('smoke', { add: false, n: Math.round(10 * q), p, r: R * .5, y: .8, spd: [.5, 1.5], up: [1, 2.5], drag: 1.5, life: [1.2, 2.2], s: [1.2, 3.5], c: [0x2a1a12, 0x0e0a08], a: [.55, 0], spin: 1.5 });
-  burst(p, 0x2a2420, Math.round(16 * q), { rock: 1, spd: 7, up: 9, y: .4, life: 1.4, sz: 1.7 }); burst(p, 0xff6a20, Math.round(8 * q), { rock: 1, spd: 6, up: 8, y: .4, life: 1, sz: 1.1 });
+  burst(p, 0x2a2420, Math.round(16 * q), { rock: 1, spd: 7, up: 9, y: .4, life: 1.4, sz: 1.7 }); burst(p, vivid(col), Math.round(8 * q), { rock: 1, spd: 6, up: 8, y: .4, life: 1, sz: 1.1 });
   flare(p, col, R * 1.6, .35, 1); flashAt(p, col, 7, .55, 1.5); shock(p, vivid(col), R * 1.3, .45); shock(p, 0xffffff, R * .6, .25, .6, .1);
   shakeT = Math.max(shakeT, o.shake || .5); fireSnd(Math.min(1, R / 4));
 }
 function fireSnd(k = 1) { if (!actx) return; try { hiss(.9, 'lowpass', 900, .32 * k, 120, 0, 1); hiss(.35, 'bandpass', 2400, .12 * k, 600, 0, 2); tone(70, 'sawtooth', .5, .22 * k, 30); tone(48, 'sine', .8, .3 * k, 28, .02); } catch (e) {} }
 function bossAura(m, A, dt) { // 몸에서 늘 불씨, 손·머리에 불, 화나면 불 더 크게·몸 빛 숨쉬기
-  const d = A.def; if (!d.fire || m.dead) return; const p = m.mesh.position;
+  const d = A.def; if (m.dead) return; const p = m.mesh.position;
   if (!A.H) { A.bn = []; m.mesh.traverse(o => { if (o.isBone && /(RightHand|LeftHand|Head)$/.test(o.name)) A.bn.push(o); }); const hd = A.bn.find(o => /Head$/.test(o.name)), wp = new T.Vector3(); A.H = hd ? Math.max(2, hd.getWorldPosition(wp).y - p.y + .4) : Math.max(2, Math.min(7, new T.Box3().setFromObject(m.mesh).max.y - p.y)); }
+  if (d.th && !A.thOn) { A.thOn = 1; thx(A, 'aura', m, A); }
+  if (!d.fire) return;
   A.ea = (A.ea || 0) + dt * (LOWFX ? 9 : 18) * (A.ph ? 1.8 : 1);
   while (A.ea >= 1) { A.ea--; pfx('glow', { n: 1, p, r: A.H * .22, y: rnd(.3, A.H * .95), up: [.8, 2.4], g: -.6, drag: .8, life: [.8, 1.7], s: [.17, 0], c: [0xffe0a0, d.col], a: [1, 0] }); }
   const want = A.ph ? 2 : 1; if ((A.fk || 0) < want) { A.fk = want; const dead = () => m.dead || !mons.includes(m), big = A.ph ? 1.3 : 1, k = Math.min(1.5, A.H / 4);
@@ -4685,6 +4687,129 @@ function bossAura(m, A, dt) { // 몸에서 늘 불씨, 손·머리에 불, 화�
     if (A.ph) for (let i = 0; i < 2; i++) flame(null, 1.4 * k, 1e6, d.col, { fol: m.mesh, dx: (i ? .7 : -.7), y: 0, dead, op: .4, w: 1.2 }); }
   if (A.ph) { const k = .55 + .45 * Math.sin(performance.now() / 260); (m.mesh.userData.mats || []).forEach(q => { if (q.emissive) q.emissiveIntensity = .6 + k * 1.4; }); }
 }
+/* ---------- 보스마다 다른 연출 (2026-12-17 사용자: "컨셉이 달라야지, 보여 준 건 샘플") — BOSS_AI 의 th 로 고름
+   soul 타락한 병원장: 떠도는 수술 도구·망자의 손·심장 박동·심전도 / toxic 썩은 늪의 어머니: 독 거품·독 해골·독안개
+   stone 다리 문지기: 돌 문양 받침·사슬 / void 모든 계단의 끝: 붉은 균열·거대한 눈 / shadow 끝없는 계단: 그림자 손
+   그림은 assets/vfx/b_*.png (tools/gen/comfy_vfx.py 로 만들고 검은 배경을 투명으로). 파티 손님 화면엔 안 보냄(flame 과 같음) */
+const VFXT = {}, _v1 = new T.Vector3(), _v2 = new T.Vector3();
+const vfxTex = n => VFXT[n] || (VFXT[n] = new T.TextureLoader().load('assets/vfx/b_' + n + '.png'));
+function vspr(n, w, h, o = {}) { const s = new T.Sprite(new T.SpriteMaterial({ map: vfxTex(n), color: o.col || 0xffffff, transparent: true, depthWrite: false, opacity: 0, blending: o.add ? T.AdditiveBlending : T.NormalBlending })); s.scale.set(w, h, 1); if (o.bot) s.center.set(.5, 0); s.renderOrder = 5; s.frustumCulled = false; return s; }
+function vrun(obj, dur, upd, end) { scene.add(obj); tfx.push({ obj, t: 0, dur, upd, end }); return obj; }
+// 한 번 나타났다 사라지는 그림. o: y 높이, rise 오름, sy 아래서 솟음, pop 커지며, grow 점점 커짐, in 나타나는 시간, fo 흐려지기 시작(0~1), op 진하기, upd(s,k,t) 덧붙임
+function vpop(n, p, w, h, dur, o = {}) { const s = vspr(n, w, h, o), fo = o.fo || .6;
+  return vrun(s, dur, (k, t) => { const e = Math.min(1, t / (o.in || .15)); s.material.opacity = (o.op || 1) * e * (k > fo ? (1 - k) / (1 - fo) : 1); const g = (o.pop ? .5 + .5 * e : 1) * (1 + (o.grow || 0) * k);
+    s.scale.set(w * g, h * g * (o.sy ? .15 + .85 * e : 1), 1); s.position.set(p.x + (o.dx || 0), (o.y || 0) + (o.rise || 0) * t, p.z + (o.dz || 0)); if (o.upd) o.upd(s, k, t); }, o.end); }
+// 바닥에 눕는 그림 (문양·마법진). o.tex 로 다른 그림, fol 따라갈 위치, spin 돌기, dead() 참이면 끝
+function vdecal(n, p, R, dur, o = {}) { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: o.tex || vfxTex(n), color: o.col || 0xffffff, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, blending: o.add ? T.AdditiveBlending : T.NormalBlending })), fo = o.fo || .7;
+  m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * 6.283; m.position.set(p.x, o.y || .07, p.z);
+  return vrun(m, dur, (k, t, dt) => { if (o.dead && o.dead()) return true; const e = Math.min(1, t / (o.in || .2)), s = R * 2 * (o.pop ? .6 + .4 * e : 1) * (1 + (o.grow || 0) * k); m.scale.set(s, s, 1);
+    m.material.opacity = (o.opf ? o.opf(t) : (o.op || 1)) * e * (k > fo ? (1 - k) / (1 - fo) : 1); m.rotation.z += (o.spin || 0) * dt; if (o.fol) m.position.set(o.fol.x, o.y || .07, o.fol.z); }); }
+const scrAng = (a, b) => { _v1.copy(a).project(camera); _v2.copy(b).project(camera); return Math.atan2((_v2.y - _v1.y) * innerHeight, (_v2.x - _v1.x) * innerWidth); };
+const TOOLS = { scalpel: [1.5, .37, 1], syringe: [1.5, .26, -1], saw: [1.5, .35, 1] }; // [가로, 세로, 끝이 왼쪽이면 1]
+function toolShot(pr, n) { const [w, h, L] = TOOLS[n], s = vspr(n, w, h); s.material.opacity = 1; pr.mesh.add(s); const u = pr.upd, q = new T.Vector3();
+  pr.upd = (r, dt) => { u(r, dt); q.set(r.mesh.position.x + r.vx, r.mesh.position.y, r.mesh.position.z + r.vz); s.material.rotation = scrAng(r.mesh.position, q) + (L > 0 ? Math.PI : 0); }; }
+let hbEl = null; // 심장 박동: 화면 가장자리가 붉게 뜀
+function hbeat(v) { if (!hbEl) { if (!v) return; hbEl = document.createElement('div'); hbEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 160px 40px rgba(150,0,18,.9);opacity:0'; document.body.appendChild(hbEl); } hbEl.style.opacity = v; }
+const SND = f => { if (!actx) return; try { f(); } catch (e) {} };
+const thump = () => SND(() => { tone(62, 'sine', .16, .55, 36); tone(54, 'sine', .2, .45, 30, .2); });
+const wail = (k = 1) => SND(() => { tone(420, 'sine', .9, .07 * k, 260); tone(630, 'triangle', .7, .04 * k, 380, .05); hiss(.6, 'bandpass', 1400, .05 * k, 500, 0, 2); });
+const flatline = () => SND(() => { [0, .55, 1.1].forEach(at => tone(1046, 'sine', .12, .1, 0, at)); tone(1046, 'sine', 2.4, .1, 0, 1.65); });
+const clang = (k = 1) => SND(() => { tone(180, 'square', .5, .08 * k, 120); tone(270, 'triangle', 1.2, .1 * k, 0, .01); tone(411, 'triangle', 1, .06 * k, 0, .01); hiss(.3, 'highpass', 3000, .08 * k, 0, 0, 2); });
+const voidSnd = (k = 1) => SND(() => { tone(40, 'sawtooth', 1.4, .18 * k, 25); tone(90, 'sine', 1.2, .2 * k, 30); hiss(1.2, 'lowpass', 400, .2 * k, 80, 0, 1); });
+const bubSnd = () => SND(() => tone(rnd(260, 520), 'sine', .09, .05, 900));
+function bubble(p, s, col = 0x8cff5a) { vpop('bubble', p, s, s, rnd(.8, 1.4), { y: .15, rise: rnd(.5, 1.1), op: .85, pop: 1, fo: .85, end: () => { burst({ x: p.x, z: p.z }, col, 3, { spd: 1.5, up: 1.5, y: .6, life: .35, sz: .5 }); if (Math.random() < .15) bubSnd(); } }); }
+function thx(A, ev, ...r) { const t = A && A.def && A.def.th && BTH[A.def.th]; if (!t || !t[ev]) return false; try { t[ev](...r); } catch (e) { console.warn('boss fx', ev, e); } return true; }
+const bdead = m => () => m.dead || !mons.includes(m);
+const BTH = {
+  soul: {
+    aura(m, A) { const H = A.H, k = Math.min(1.4, H / 4), g = new T.Group(), dead = bdead(m), R = .9 + H * .22;
+      const ts = ['scalpel', 'saw', 'syringe', 'scalpel', 'syringe'].map(n => { const [w, h] = TOOLS[n], s = vspr(n, w * k, h * k); g.add(s); return s; });
+      const sk = [0, 1].map(() => { const s = vspr('skull', 1.1 * k, 1.15 * k, { add: 1 }); g.add(s); return s; }); let hb = 0, pz = 9, ea = 0;
+      vrun(g, 1e6, (kk, t, dt) => { if (dead()) return true; const p = m.mesh.position, r = A.ph ? 1 : 0, n = r ? 5 : 3; g.position.set(p.x, 0, p.z); g.visible = m.mesh.visible;
+        ts.forEach((s, i) => { s.material.opacity += ((i < n ? .95 : 0) - s.material.opacity) * Math.min(1, dt * 4); const a = t * (r ? 1.5 : .8) + i / n * 6.283; s.position.set(Math.sin(a) * R, H * .72 + Math.sin(t * 1.7 + i * 2) * .25 * k, Math.cos(a) * R); s.material.rotation = Math.sin(t * 1.1 + i) * .5 + (i % 2 ? .3 : -.3); });
+        sk.forEach((s, i) => { s.material.opacity += ((r ? .7 : 0) - s.material.opacity) * Math.min(1, dt * 3); const a = -t * 1.2 + i * Math.PI; s.position.set(Math.sin(a) * R * 1.3, H * .4 + Math.sin(t * 2 + i) * .3, Math.cos(a) * R * 1.3); });
+        if ((ea += dt * (LOWFX ? 6 : 12) * (r ? 1.6 : 1)) >= 1) { ea = 0; pfx('glow', { n: 1, p, r: H * .25, y: rnd(.3, H * .8), up: [-.6, .2], g: .3, drag: 1, life: [.9, 1.8], s: [.2, 0], c: [0xd0ffe0, 0x30ff90], a: [.9, 0] });
+          if (Math.random() < .4) pfx('smoke', { n: 1, p, r: H * .2, y: rnd(.2, H * .5), up: [-.2, .2], drag: 1.5, life: [1, 1.8], s: [.6, 1.6], c: [0x2a8a50, 0x0a2014], a: [.3, 0], spin: 1 }); }
+        if (r && state === 'play') { if ((hb -= dt) <= 0) { hb = .95; pz = 0; thump(); } pz += dt; hbeat((Math.max(0, 1 - pz / .3) * .6 + Math.max(0, 1 - Math.abs(pz - .25) / .12) * .4) * .85); } else hbeat(0);
+      }, () => hbeat(0)); },
+    volley(m, A, aim, n) { const q = m.mesh.position; flare(q, A.def.col, 3, .2, 1.6); pfx('glow', { n: 20, p: q, y: A.H * .7, spd: [2, 5], up: [0, 2], g: .3, drag: 1.5, life: [.5, 1], s: [.22, 0], c: [0xffffff, A.def.col], a: [1, 0] });
+      for (let i = 0; i < n; i++) toolShot(bproj(m, aim + (i - (n - 1) / 2) * .2, 8.5, A.def.col, .9), ['scalpel', 'saw', 'syringe'][i % 3]); SND(() => hiss(.25, 'highpass', 4000, .08, 1500, 0, 2)); },
+    mark(c, w) { vdecal(null, c, 1.6, w + .3, { tex: runeTex = runeTex || makeRune(), col: 0x60ffa0, add: 1, op: .75, spin: .8, pop: 1, fo: .85 }); },
+    judg(c, m, A) { const col = A.def.col; lavaCrack(c, 1.5, col, 2.5);
+      for (let j = 0; j < 4; j++) { const a = j / 4 * 6.283 + rnd(-.4, .4), d = j ? rnd(.55, 1) : 0; vpop('hand', { x: c.x + Math.sin(a) * d, z: c.z + Math.cos(a) * d }, 1.3, 2.9, 1.1, { bot: 1, sy: 1, in: .16, fo: .55, op: .95, upd: (s, k) => { s.material.rotation = (j ? Math.sign(Math.sin(a)) * -.3 : 0) + Math.sin(k * 9) * .06; } }); }
+      pfx('glow', { n: LOWFX ? 14 : 28, p: c, r: .8, y: .3, spd: [1, 3], up: [2, 6], g: -.3, drag: 1, life: [.7, 1.4], s: [.25, 0], c: [0xe0fff0, col], a: [1, 0] }); flashAt(c, col, 4, .4, 2); shock(c, vivid(col), 2.2, .4); wail(.6);
+      if (pdist(c.x, c.z) < 1.55) { pl.slowT = Math.max(pl.slowT || 0, 1.3); num(pl.mesh.position, '붙잡힘', '#a0ffc8'); } },
+    rise(p, A) { lavaCrack(p, 1, A.def.col, 3); flame(p, 1.6, .9, A.def.col, { w: 1.2 }); vpop('skull', p, 1, 1.05, 1.3, { add: 1, y: .8, rise: 1.6, op: .9 }); },
+    summon(m, A) { const p = m.mesh.position; flame(p, 3.4, 1, A.def.col, { w: 1.5, op: .7 }); shock(p, vivid(A.def.col), 3.5, .5); flashAt(p, A.def.col, 5, .6, 2); wail(1); },
+    rage(m, A) { const p = m.mesh.position; lavaCrack(p, 4.5, A.def.col, 5); flame(p, 2.6, .9, A.def.col, { w: 1.3, op: .45 }); shock(p, vivid(A.def.col), 6, .6); flashAt(p, A.def.col, 4, .5, 2); shakeT = Math.max(shakeT, .6); wail(1.4); thump();
+      pfx('glow', { n: LOWFX ? 30 : 60, p, r: 1, y: .5, spd: [3, 7], up: [1, 4], g: -.2, drag: 1, life: [1, 2], s: [.25, 0], c: [0xe0fff0, A.def.col], a: [1, 0] });
+      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, x0 = p.x, z0 = p.z; vpop('skull', p, 1.3, 1.35, 1.4, { add: 1, op: .9, upd: (s, k) => s.position.set(x0 + Math.sin(a) * k * 7, 1.5 + k * 1.5, z0 + Math.cos(a) * k * 7) }); } },
+    down(m, A) { const p = m.mesh.position; hbeat(0); flatline(); lavaCrack(p, 3, A.def.col, 6); vpop('skull', p, 3, 3.1, 2.8, { add: 1, y: A.H * .6, rise: 1.4, grow: .4, in: .5, op: .95, fo: .5 });
+      pfx('glow', { n: LOWFX ? 40 : 90, p, r: 1.2, y: .5, spd: [.5, 2], up: [2, 6], g: -.4, drag: .8, life: [1.2, 2.6], s: [.28, 0], c: [0xe0fff0, A.def.col], a: [1, 0] }); }
+  },
+  toxic: {
+    aura(m, A) { const dead = bdead(m); let bt = 0, st = 0, sk = 1;
+      tfx.push({ obj: null, t: 0, dur: 1e6, upd: (kk, t, dt) => { if (dead()) return true; if (!m.mesh.visible) return; const p = m.mesh.position, r = A.ph ? 1 : 0, H = A.H;
+        if ((bt -= dt) <= 0) { bt = (r ? .12 : .25) * (LOWFX ? 1.8 : 1); bubble({ x: p.x + rnd(-1.5, 1.5), z: p.z + rnd(-1.5, 1.5) }, rnd(.25, .55)); }
+        if ((st -= dt) <= 0) { st = LOWFX ? .3 : .15; pfx('smoke', { add: false, n: 1, p, r: H * .3, y: rnd(.1, .6), up: [.1, .4], drag: 1, life: [1.4, 2.4], s: [.8, 2.2], c: [0x4a7a20, 0x1a2a08], a: [.35, 0], spin: 1 }); }
+        if (r && (sk -= dt) <= 0) { sk = 2.4; vpop('toxskull', p, 1.4, 1.85, 1.8, { y: H + .4, rise: .5, op: .7, in: .3, fo: .5 }); } } }); },
+    ball(b) { const s = vspr('bubble', .8, .8); s.material.opacity = .95; b.add(s); },
+    land(p) { vpop('toxskull', p, 1.3, 1.7, 1.6, { y: .3, rise: .9, op: .75, in: .25, fo: .5 }); for (let i = 0; i < 5; i++) bubble({ x: p.x + rnd(-1, 1), z: p.z + rnd(-1, 1) }, rnd(.3, .6)); bubSnd();
+      pfx('smoke', { add: false, n: 6, p, r: .8, y: .3, spd: [.5, 1.2], up: [.3, .8], drag: 1.5, life: [1, 1.8], s: [1, 2.4], c: [0x4a7a20, 0x1a2a08], a: [.45, 0], spin: 1 }); },
+    blink(p) { pfx('smoke', { add: false, n: 14, p, r: .6, y: .8, spd: [1, 3], up: [.5, 1.5], drag: 2, life: [.8, 1.5], s: [1, 2.6], c: [0x5a8a28, 0x1a2a08], a: [.6, 0], spin: 1.5 }); vpop('toxskull', p, 1, 1.3, 1, { y: 1.2, rise: .8, op: .7 }); SND(() => hiss(.5, 'lowpass', 1200, .15, 300, 0, 1)); },
+    rage(m, A) { const p = m.mesh.position; vpop('toxskull', p, 4, 5.2, 2.6, { y: A.H * .5, rise: .6, op: .85, in: .4, grow: .2 }); shock(p, 0x8cff5a, 5, .6); shakeT = Math.max(shakeT, .5);
+      pfx('smoke', { add: false, n: LOWFX ? 16 : 32, p, r: 1, y: .4, spd: [3, 7], up: [.2, .8], drag: 1.2, life: [1.4, 2.4], s: [1.4, 3.2], c: [0x5a8a28, 0x1a2a08], a: [.5, 0], spin: 1 });
+      for (let i = 0; i < 14; i++) bubble({ x: p.x + rnd(-3, 3), z: p.z + rnd(-3, 3) }, rnd(.4, .8)); SND(() => { hiss(1.2, 'lowpass', 700, .3, 200, 0, 1); for (let i = 0; i < 6; i++) tone(rnd(200, 500), 'sine', .1, .06, 900, i * .1); }); },
+    down(m, A) { const p = m.mesh.position; vpop('toxskull', p, 3, 3.9, 2.6, { y: A.H * .4, rise: 1.2, op: .8, in: .3, grow: .3, fo: .4 }); for (let i = 0; i < 24; i++) bubble({ x: p.x + rnd(-3.5, 3.5), z: p.z + rnd(-3.5, 3.5) }, rnd(.35, .9)); }
+  },
+  stone: {
+    aura(m, A) { const H = A.H, k = Math.min(1.4, H / 4), dead = bdead(m), fol = m.mesh.position, g = new T.Group();
+      vdecal('rune', fol, 1.2 + H * .28, 1e6, { fol, dead, spin: .25, opf: () => (m.mesh.visible ? .6 : 0) });
+      vdecal('rune', fol, 1.2 + H * .28, 1e6, { fol, dead, spin: .25, add: 1, y: .08, opf: t => (A.ph ? .5 + .4 * Math.sin(t * 5) : .15) });
+      const cs = [0, 1].map(() => { const s = vspr('chain', 2.2 * k, .74 * k); g.add(s); return s; }), q = new T.Vector3(), q2 = new T.Vector3(); let ea = 0;
+      vrun(g, 1e6, (kk, t, dt) => { if (dead()) return true; const p = m.mesh.position, R = .8 + H * .25; g.position.set(p.x, 0, p.z); g.visible = m.mesh.visible;
+        cs.forEach((s, i) => { s.material.opacity = .95; const a = t * (A.ph ? 1.6 : .9) + i * Math.PI, y = H * .42 + Math.sin(t * 2 + i) * .25; s.position.set(Math.sin(a) * R, y, Math.cos(a) * R);
+          q.set(p.x + Math.sin(a) * R, y, p.z + Math.cos(a) * R); q2.set(p.x + Math.sin(a + .3) * R, y, p.z + Math.cos(a + .3) * R); s.material.rotation = scrAng(q, q2); });
+        if ((ea += dt * (A.ph ? 10 : 5)) >= 1) { ea = 0; pfx('glow', { n: 1, p, r: H * .3, y: .2, up: [.5, 1.6], g: -.3, drag: 1, life: [.6, 1.2], s: [.15, 0], c: [0xffd0a0, A.def.col], a: [1, 0] }); } }); },
+    sweep(p, dir) { const x0 = p.x, z0 = p.z, q = new T.Vector3(), q2 = new T.Vector3(); clang(.8);
+      vpop('chain', p, 3.4, 1.15, .4, { y: 1, in: .04, fo: .6, upd: (s, k) => { const a = dir - 1.15 + 2.3 * Math.min(1, k * 1.6); s.position.set(x0 + Math.sin(a) * 2.6, 1, z0 + Math.cos(a) * 2.6); q.set(x0, 1, z0); q2.copy(s.position); s.material.rotation = scrAng(q, q2); } }); },
+    split(p) { vdecal('rune', p, .8, 1.2, { add: 1, op: .9, pop: 1, fo: .4 }); },
+    armor(m, A) { const p = m.mesh.position; vdecal('rune', p, 3, 1.4, { add: 1, op: 1, pop: 1, grow: .3, fo: .5 }); clang(1.2); burst(p, 0x6a5a48, 16, { rock: 1, spd: 4, up: 7, y: .3, life: 1, sz: 1.3 }); },
+    rage(m, A) { const p = m.mesh.position; vdecal('rune', p, 5, 2.4, { add: 1, op: 1, pop: 1, grow: .2, fo: .5 }); vdecal('rune', p, 5, 6, { op: .8, fo: .8 }); crack(p, 3, 5); clang(1.5); SND(() => tone(45, 'sawtooth', 1, .25, 28));
+      burst(p, 0x5a5048, LOWFX ? 18 : 36, { rock: 1, spd: 7, up: 10, y: .5, life: 1.4, sz: 1.8 }); shock(p, vivid(A.def.col), 6, .6); flashAt(p, A.def.col, 6, .6, 2); shakeT = Math.max(shakeT, .8); },
+    down(m, A) { const p = m.mesh.position; clang(1.6); vdecal('rune', p, 4, 2, { add: 1, op: 1, grow: .6, fo: .3 });
+      for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + .4, x0 = p.x, z0 = p.z; vpop('chain', p, 2.4, .8, 1.3, { op: 1, in: .02, fo: .7, upd: (s, k, t) => { s.position.set(x0 + Math.sin(a) * t * 5, Math.max(.2, 2 + t * 4 - t * t * 9), z0 + Math.cos(a) * t * 5); s.material.rotation += .15; } }); } }
+  },
+  void: {
+    aura(m, A) { const H = A.H, dead = bdead(m), eye = vspr('eye', 2.2, 2.05, { add: 1 }); let st = 0, rt = 1;
+      vrun(eye, 1e6, (kk, t, dt) => { if (dead()) return true; const p = m.mesh.position, r = A.ph ? 1 : 0, bl = (t % 3.2) < .18 ? .1 : 1; eye.position.set(p.x, H + 1.6 + Math.sin(t * 1.3) * .2, p.z);
+        eye.material.opacity += (((r && m.mesh.visible) ? .85 : 0) - eye.material.opacity) * Math.min(1, dt * 2); eye.scale.set(2.2, 2.05 * bl, 1);
+        if ((st -= dt) <= 0) { st = LOWFX ? .25 : .12; pfx('smoke', { add: false, n: 1, p, r: H * .3, y: rnd(.1, .5), up: [.2, .7], drag: 1, life: [1.2, 2], s: [.8, 2], c: [0x1a0608, 0x000000], a: [.5, 0], spin: 1 }); }
+        if ((rt -= dt) <= 0 && m.mesh.visible) { rt = r ? rnd(.5, .9) : rnd(1.2, 2); const a = rnd(0, 6.283), d = rnd(1.8, 3.5); vpop('rift', { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d }, .55, 1.25, .9, { add: 1, y: rnd(.8, 2.4), pop: 1, op: .9 }); } }); },
+    mark(c, w) { lavaCrack(c, 1.1, 0xff3020, w + .4); },
+    judg(c, m, A) { vpop('rift', c, 1.4, 4.4, .85, { bot: 1, sy: 1, add: 1, in: .1, fo: .4 }); crack(c, 1.4, 2.5); shock(c, vivid(A.def.col), 2.4, .4); flashAt(c, A.def.col, 4, .4, 2);
+      pfx('spark', { n: 16, p: c, r: .3, y: .5, spd: [4, 9], up: [3, 8], g: 14, drag: .6, life: [.4, .9], s: [.5, .15], c: [0xffffff, A.def.col], a: [1, 0], line: true, floor: 1 }); voidSnd(.5); },
+    rise(p, A) { vpop('rift', p, .9, 2.4, 1.1, { bot: 1, sy: 1, add: 1 }); pfx('smoke', { add: false, n: 8, p, r: .5, y: .5, spd: [.5, 1.5], up: [.5, 1.2], drag: 1.5, life: [1, 1.6], s: [1, 2.2], c: [0x1a0608, 0x000000], a: [.6, 0], spin: 1 }); },
+    summon(m, A) { const p = m.mesh.position; vpop('eye', p, 2.6, 2.4, 1.4, { add: 1, y: A.H + 2, op: .9, sy: 1 }); voidSnd(1); },
+    meteor(x, z, fall) { vpop('rift', { x: x + 1.5, z: z - 1 }, 1.6, 3.4, fall + .3, { add: 1, y: 6, in: .15, fo: .7, pop: 1 }); },
+    ring(c, A) { vpop('eye', c, 2.6, 2.4, 1.2, { add: 1, y: 4.5, op: .9, sy: 1 }); voidSnd(.7); },
+    rage(m, A) { const p = m.mesh.position; vpop('eye', p, 5, 4.65, 2.8, { add: 1, y: 6.5, op: .95, sy: 1, in: .5, fo: .7 }); voidSnd(1.6); shakeT = Math.max(shakeT, .7); shock(p, vivid(A.def.col), 6, .6);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; vpop('rift', { x: p.x + Math.sin(a) * 4.5, z: p.z + Math.cos(a) * 4.5 }, 1.1, 3, 1.6, { bot: 1, sy: 1, add: 1, in: .3 }); }
+      pfx('smoke', { add: false, n: LOWFX ? 16 : 34, p, r: 1, y: .5, spd: [3, 7], up: [.3, 1], drag: 1.2, life: [1.4, 2.4], s: [1.4, 3.2], c: [0x1a0608, 0x000000], a: [.65, 0], spin: 1 }); },
+    down(m, A) { const p = m.mesh.position; voidSnd(1.8); vpop('eye', p, 4, 3.7, 2.2, { add: 1, y: 6, op: .95, in: .2, fo: .3, upd: (s, k) => s.scale.y = 3.7 * Math.max(.03, 1 - k * 1.6) });
+      for (let i = 0; i < 10; i++) { const a = rnd(0, 6.283), d = rnd(1, 5); vpop('rift', { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d }, .8, 2, rnd(.8, 1.6), { add: 1, y: rnd(.5, 3), pop: 1, grow: -.6 }); } }
+  },
+  shadow: {
+    aura(m, A) { const dead = bdead(m); let st = 0;
+      tfx.push({ obj: null, t: 0, dur: 1e6, upd: (kk, t, dt) => { if (dead()) return true; if ((st -= dt) > 0 || !m.mesh.visible) return; st = LOWFX ? .25 : .12;
+        pfx('smoke', { add: false, n: 1, p: m.mesh.position, r: A.H * .3, y: rnd(.1, .6), up: [.3, .9], drag: 1, life: [1.2, 2], s: [.8, 2], c: [0x2a1040, 0x05020a], a: [.5, 0], spin: 1 }); } }); },
+    judg(c, m, A) { for (let j = 0; j < 3; j++) { const a = j / 3 * 6.283 + rnd(-.4, .4), d = j ? rnd(.5, .9) : 0; vpop('shand', { x: c.x + Math.sin(a) * d, z: c.z + Math.cos(a) * d }, 1.3, 1.8, 1, { bot: 1, sy: 1, in: .14, fo: .55, op: .95 }); }
+      crack(c, 1.3, 2.5); shock(c, vivid(A.def.col), 2.2, .4); flashAt(c, A.def.col, 3, .4, 2); SND(() => hiss(.5, 'lowpass', 600, .2, 150, 0, 1)); },
+    rise(p) { vpop('shand', p, 1.1, 1.5, 1, { bot: 1, sy: 1 }); },
+    rage(m, A) { const p = m.mesh.position; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; vpop('shand', { x: p.x + Math.sin(a) * 3.5, z: p.z + Math.cos(a) * 3.5 }, 1.6, 2.2, 1.8, { bot: 1, sy: 1, in: .3 }); } shakeT = Math.max(shakeT, .5); voidSnd(1); },
+    down(m, A) { const p = m.mesh.position; for (let i = 0; i < 6; i++) { const a = rnd(0, 6.283), d = rnd(.8, 3); vpop('shand', { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d }, 1.3, 1.8, 1.6, { bot: 1, sy: 1, in: .2, fo: .4, upd: (s, k) => s.scale.y *= 1 - k * .8 }); } }
+  }
+};
 function makeRune() {
   return canvasTex((g, s) => {
     g.translate(s / 2, s / 2); g.strokeStyle = '#ffd77a'; g.fillStyle = '#ffd77a'; g.shadowColor = '#ffb040'; g.shadowBlur = 12; g.lineCap = 'round';
@@ -6117,19 +6242,19 @@ function updatePlayer(dt) {
 const BOSS_EP = { b1: '아픈 자들을 가둔 자', b2: '용광로의 주인', b3: '썩은 늪의 어머니', b4: '마지막 다리를 지키는 자', b5: '모든 계단의 끝', e: '끝없이 되살아나는 자' };
 // 한 칸 = [기술, 값...] · ['?', 칸, 칸] = 둘 중 하나
 const BOSS_AI = {
-  b1: { col: 0xb070ff, ph: [.5],
+  b1: { col: 0x5affa0, ph: [.5], th: 'soul', /* 타락한 병원장 (2026-12-17): 망자를 다루는 의사 — 수술 도구·망자의 손·심장 박동 */
     seq: [[['retreat'], ['volley', 5], ['?', ['judg', 3], ['bolt', 3]], ['tired', 2.2], ['melee', 2]],
           [['summon', 4, 'ghoul'], ['volley', 5], ['volley', 7], ['judg', 5], ['tired', 1.6], ['melee', 2]]] },
   b2: { col: 0xff8a30, ph: [.5], fire: 1, /* 강철 공장장 (2026-12-16): 쇳물 붓기, 피 절반 아래로 증기 폭발 */
     seq: [[['melee', 2], ['charge', 1], ['molten', 3], ['slam', 3.2], ['tired', 2.4]],
           [['steam'], ['charge', 3], ['molten', 4], ['melee', 2], ['?', ['slam', 4], ['steam']], ['tired', 1.8]]] },
-  b3: { col: 0x8cff5a, ph: [.5],
+  b3: { col: 0x8cff5a, ph: [.5], th: 'toxic',
     seq: [[['pool', 3], ['blink'], ['bolt', 3], ['tired', 2.2], ['melee', 1]],
           [['clones', 2], ['bolt', 4], ['pool', 4], ['blink'], ['?', ['bolt', 3], ['pool', 3]], ['tired', 1.6]]] },
-  b4: { col: 0xff7030, ph: [.5],
+  b4: { col: 0xff7030, ph: [.5], th: 'stone',
     seq: [[['sweep'], ['sweep'], ['split'], ['tired', 2.4], ['melee', 1]],
           [['armor'], ['split'], ['?', ['split'], ['sweep']], ['sweep'], ['tired', 1.8]]] },
-  b5: { col: 0xff3020, ph: [.66, .33],
+  b5: { col: 0xff3020, ph: [.66, .33], th: 'void',
     seq: [[['sweep'], ['judg', 3], ['charge', 1], ['tired', 2], ['melee', 2]],
           [['ring'], ['summon', 4, 'ghoul'], ['meteor', 4], ['melee', 2], ['?', ['sweep'], ['split']], ['tired', 1.6]],
           [['meteor', 8], ['drain'], ['ring'], ['?', ['sweep'], ['charge', 2]], ['tired', 1]]] }
@@ -6140,7 +6265,7 @@ function bossAI(m, B) {
   if (!def) { // 끝없는 계단: 단계마다 다른 기술 3개
     let s = (P.run.t || 0) * 7919 + 13; const rr = () => (s = (s * 9301 + 49297) % 233280) / 233280, pool = BOSS_POOL.slice(), pk = [];
     for (let i = 0; i < 3; i++) pk.push(pool.splice(Math.floor(rr() * pool.length), 1)[0]);
-    def = { col: 0xc060ff, ph: [.5], seq: [[['melee', 2], pk[0], pk[1], ['tired', 2]], [pk[2], pk[0], ['melee', 1], pk[1], pk[2], ['tired', 1.4]]] };
+    def = { col: 0xc060ff, ph: [.5], th: 'shadow', seq: [[['melee', 2], pk[0], pk[1], ['tired', 2]], [pk[2], pk[0], ['melee', 1], pk[1], pk[2], ['tired', 1.4]]] };
   }
   m.ai = { def, seq: def.seq[0], i: 0, ph: 0, task: null, met: false, tk: [1, .85, .72, .62][Math.min(3, (P.run && P.run.df) || 0)] };
   m.ep = BOSS_EP[B.id] || '';
@@ -6159,7 +6284,7 @@ function scorch(x, z, r, dur, col = 0x200806, shape) {
   return m;
 }
 function bproj(m, a, spd, col, k, sz = .24, life = 2.2) {
-  const p = m.mesh.position; orbShot({ x: p.x + Math.sin(a) * .8, z: p.z + Math.cos(a) * .8 }, Math.sin(a) * spd, Math.cos(a) * spd, col, bdmg(m, k), { size: sz / .24, life, smoke: 0x120a14 });
+  const p = m.mesh.position; return orbShot({ x: p.x + Math.sin(a) * .8, z: p.z + Math.cos(a) * .8 }, Math.sin(a) * spd, Math.cos(a) * spd, col, bdmg(m, k), { size: sz / .24, life, smoke: 0x120a14 });
 }
 function hotTint(m, hex) { (m.mesh.userData.mats || []).forEach(q => { if (q.emissive) { q.userData.e = hex; q.emissive.setHex(hex); } }); }
 // 기술 하나 = 시간이 흐르며 진행하는 일. 끝나면 true
@@ -6192,7 +6317,7 @@ const BT = {
     const w = .75 * a.tk; let fired = 0, aim = 0;
     return { upd(m, t) { m.moving = false; faceP(m);
       if (t < w) { m.pose = WIND(m); if (Math.random() < .5) burst({ x: m.mesh.position.x, z: m.mesh.position.z }, a.def.col, 1, { spd: 1, up: 1, y: 1.6, g: -1, life: .4 }); if (Math.random() < .25) flare(m.mesh.position, a.def.col, 1.2 + t * 2, .12, 1.6); return false; }
-      if (!fired) { fired = 1; m.pose = null; m.act = .5; aim = angP(m); flare(m.mesh.position, vivid(a.def.col), 3, .2, 1.6); for (let i = 0; i < n; i++) bproj(m, aim + (i - (n - 1) / 2) * .2, 8.5, a.def.col, .9); }
+      if (!fired) { fired = 1; m.pose = null; m.act = .5; aim = angP(m); if (!thx(a, 'volley', m, a, aim, n)) { flare(m.mesh.position, vivid(a.def.col), 3, .2, 1.6); for (let i = 0; i < n; i++) bproj(m, aim + (i - (n - 1) / 2) * .2, 8.5, a.def.col, .9); } }
       return t > w + .5; } };
   },
   bolt(m, a, n) {
@@ -6203,11 +6328,11 @@ const BT = {
   },
   judg(m, a, n) {
     const w = 1.15 * a.tk, pts = []; const pp = pl.mesh.position;
-    for (let i = 0; i < n; i++) { const x = pp.x + (i ? rnd(-3, 3) : 0), z = pp.z + (i ? rnd(-3, 3) : 0); if (free(x, z, .2)) { pts.push({ x, z }); scorch(x, z, 1.5, w, 0x1a0c04); } }
+    for (let i = 0; i < n; i++) { const x = pp.x + (i ? rnd(-3, 3) : 0), z = pp.z + (i ? rnd(-3, 3) : 0); if (free(x, z, .2)) { pts.push({ x, z }); scorch(x, z, 1.5, w, 0x1a0c04); thx(a, 'mark', { x, z }, w); } }
     let hit = false;
     return { upd(m, t) { m.moving = false; faceP(m); m.pose = t < w ? WIND(m) : null;
       if (!hit && t >= w) { hit = true; m.act = .5;
-        pts.forEach(c => { const col = new T.Mesh(new T.CylinderGeometry(1.3, 1.5, 9, 20, 1, true), new T.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+        pts.forEach(c => { if (thx(a, 'judg', c, m, a)) { if (pdist(c.x, c.z) < 1.55) hurtPlayer(bdmg(m, 1.4), m); return; } const col = new T.Mesh(new T.CylinderGeometry(1.3, 1.5, 9, 20, 1, true), new T.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
           col.position.set(c.x, 4.5, c.z); addTfx(col, .5, k => { col.material.opacity = .8 * (1 - k); col.scale.set(1 - k * .5, 1, 1 - k * .5); });
           burst(c, 0xffe2a0, 12, { spd: 4, up: 6, y: .3, life: .6 }); crack(c, 1.4, 2.5); flashAt(c, 0xffd890, 4, .4, 2); shock(c, 0xffe2a0, 2.4, .4); glowDecal(c, 0xffd070, 1.6, 1.4, .7); sparks(c, 0xfff0c0, 10, 7, .4);
           if (pdist(c.x, c.z) < 1.55) hurtPlayer(bdmg(m, 1.4), m); });
@@ -6219,8 +6344,8 @@ const BT = {
     return { upd(m, t) { m.moving = false; faceP(m); m.pose = WIND(m);
       if (!did && t > .9 * a.tk) { did = true; const live = mons.filter(o => o.minion && !o.dead).length;
         for (let i = 0; i < Math.min(n, 6 - live); i++) { const an = i / n * 6.283 + rnd(-.3, .3), x = m.mesh.position.x + Math.sin(an) * 2.6, z = m.mesh.position.z + Math.cos(an) * 2.6;
-          if (!free(x, z, .4)) continue; const o = spawn(type, x, z); o.minion = 1; o.aggro = true; o.xp = Math.round(o.xp * .3); burst({ x, z }, 0x6a3090, 14, { spd: 3, up: 5, y: .2, life: .8 }); riseFx({ x, z }); }
-        flashAt(m.mesh.position, 0x8040c0, 5, .6, 2); pillar(m.mesh.position, 0x9a50ff, 1.4, 4, .5); shock(m.mesh.position, 0x9a50ff, 3.5, .5); }
+          if (!free(x, z, .4)) continue; const o = spawn(type, x, z); o.minion = 1; o.aggro = true; o.xp = Math.round(o.xp * .3); if (!thx(a, 'rise', { x, z }, a)) { burst({ x, z }, 0x6a3090, 14, { spd: 3, up: 5, y: .2, life: .8 }); riseFx({ x, z }); } }
+        if (!thx(a, 'summon', m, a)) { flashAt(m.mesh.position, 0x8040c0, 5, .6, 2); pillar(m.mesh.position, 0x9a50ff, 1.4, 4, .5); shock(m.mesh.position, 0x9a50ff, 3.5, .5); } }
       return t > 1.4 * a.tk; } };
   },
   charge(m, a, n) {
@@ -6281,16 +6406,16 @@ const BT = {
       if (!did) { did = true; m.pose = null; m.act = .5; const pp = pl.mesh.position, s = m.mesh.position;
         for (let i = 0; i < n; i++) { const x = pp.x + (i ? rnd(-3, 3) : 0), z = pp.z + (i ? rnd(-3, 3) : 0); if (!free(x, z, .3)) continue;
           const b = new T.Mesh(new T.SphereGeometry(.28, 8, 6), new T.MeshBasicMaterial({ color: 0x8cff5a })); const x0 = s.x, z0 = s.z, fl = .9 + i * .08;
-          addTfx(b, fl, k => { b.position.set(x0 + (x - x0) * k, 1.4 + Math.sin(k * Math.PI) * 3, z0 + (z - z0) * k); }, () => poolAt(m, x, z)); } }
+          addTfx(b, fl, k => { b.position.set(x0 + (x - x0) * k, 1.4 + Math.sin(k * Math.PI) * 3, z0 + (z - z0) * k); }, () => { poolAt(m, x, z); thx(a, 'land', { x, z }); }); thx(a, 'ball', b); } }
       return t > w + .5; } };
   },
   blink(m, a) {
     let did = false;
     return { upd(m, t) { m.moving = false;
-      if (!did && t > .3 * a.tk) { did = true; const p = m.mesh.position, pp = pl.mesh.position; burst(p, 0x4a6a30, 18, { spd: 3, up: 3, y: 1, life: .8 });
+      if (!did && t > .3 * a.tk) { did = true; const p = m.mesh.position, pp = pl.mesh.position; burst(p, 0x4a6a30, 18, { spd: 3, up: 3, y: 1, life: .8 }); thx(a, 'blink', { x: p.x, z: p.z });
         for (let k = 0; k < 30; k++) { const an = rnd(0, 6.283), d = rnd(5, 8.5), x = pp.x + Math.sin(an) * d, z = pp.z + Math.cos(an) * d; if (free(x, z, m.r) && los(x, z, pp.x, pp.z, .1)) { p.x = x; p.z = z; break; } }
         m.mesh.visible = false; m.path = null; }
-      if (did && t > .65 * a.tk && !m.mesh.visible) { m.mesh.visible = true; burst(m.mesh.position, 0x4a6a30, 18, { spd: 3, up: 3, y: 1, life: .8 }); faceP(m); }
+      if (did && t > .65 * a.tk && !m.mesh.visible) { m.mesh.visible = true; burst(m.mesh.position, 0x4a6a30, 18, { spd: 3, up: 3, y: 1, life: .8 }); thx(a, 'blink', m.mesh.position); faceP(m); }
       return t > .9 * a.tk; }, end() { m.mesh.visible = true; } };
   },
   clones(m, a, n) {
@@ -6299,7 +6424,7 @@ const BT = {
       if (!did && t > .8 * a.tk) { did = true; mons.filter(o => o.clone && !o.dead).forEach(o => { o.dead = true; o.gone = true; });
         for (let i = 0; i < n; i++) { const an = rnd(0, 6.283), x = m.mesh.position.x + Math.sin(an) * 3.5, z = m.mesh.position.z + Math.cos(an) * 3.5; if (!free(x, z, m.r)) continue;
           const o = spawn(m.type, x, z); o.clone = 1; o.boss0 = m; o.hp = o.maxHp = 1; o.name = m.name; o.xp = 0; o.aggro = true; o.dmg = m.dmg.map(v => v * .5); o.r = m.r; o.mesh.scale.copy(m.mesh.scale);
-          (m.mesh.userData.mats || []).length && hotTint(o, m.mesh.userData.mats[0].userData.e); burst({ x, z }, 0x4a6a30, 16, { spd: 3, up: 3, y: 1, life: .8 }); } }
+          (m.mesh.userData.mats || []).length && hotTint(o, m.mesh.userData.mats[0].userData.e); burst({ x, z }, 0x4a6a30, 16, { spd: 3, up: 3, y: 1, life: .8 }); thx(a, 'blink', { x, z }); } }
       return t > 1.2 * a.tk; } };
   },
   sweep(m, a) {
@@ -6308,7 +6433,7 @@ const BT = {
       if (t < w) { faceP(m); m.pose = WIND(m); if (t < .02) { dir = angP(m); const fan = scorch(m.mesh.position.x, m.mesh.position.z, 1, w, 0x1c0a04, new T.CircleGeometry(4.6, 24, dir - Math.PI / 2 - 1.15, 2.3)); } return false; }
       if (!did) { did = true; m.pose = null; m.act = .55; dir = m.mesh.rotation.y; const p = m.mesh.position;
         const arc = new T.Mesh(new T.RingGeometry(1.2, 4.4, 28, 1, dir - Math.PI / 2 - 1.15, 2.3), new T.MeshBasicMaterial({ color: a.def.col, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
-        arc.rotation.x = -Math.PI / 2; arc.position.set(p.x, 1, p.z); addTfx(arc, .35, k => { arc.material.opacity = .85 * (1 - k); }); slashArc(p, dir, 4.8, 1.15, a.def.col, { w: .9, dur: .3, y: 1 });
+        arc.rotation.x = -Math.PI / 2; arc.position.set(p.x, 1, p.z); addTfx(arc, .35, k => { arc.material.opacity = .85 * (1 - k); }); slashArc(p, dir, 4.8, 1.15, a.def.col, { w: .9, dur: .3, y: 1 }); thx(a, 'sweep', p, dir);
         shakeT = Math.max(shakeT, .3); burst(p, a.def.col, 14, { spd: 7, up: 2, y: 1, life: .4 });
         const pd = pdist(p.x, p.z); let df = angP(m) - dir; while (df > Math.PI) df -= 6.283; while (df < -Math.PI) df += 6.283;
         if (pd < 4.8 && Math.abs(df) < 1.2) { hurtPlayer(bdmg(m, 1.7), m); shove(pl, Math.sin(dir), Math.cos(dir), 1.2); } }
@@ -6322,13 +6447,13 @@ const BT = {
       const p = m.mesh.position;
       while (!stop && t - w >= i * .06) { i++; const d = .8 + i * .9, x = p.x + Math.sin(dir) * d, z = p.z + Math.cos(dir) * d;
         if (i > 16 || !free(x, z, .1)) { stop = true; break; }
-        crack({ x, z }, .9, 2.5); if (i % 2) { shock({ x, z }, vivid(a.def.col), 1.5, .35); glowDecal({ x, z }, a.def.col, 1, 1, .5); } burst({ x, z }, 0x5a5048, 5, { rock: 1, spd: 3, up: 7, y: .2, life: 1, sz: 1.5 }); burst({ x, z }, a.def.col, 3, { spd: 3, up: 4, y: .2, life: .5 });
+        crack({ x, z }, .9, 2.5); if (i % 2) { thx(a, 'split', { x, z }); shock({ x, z }, vivid(a.def.col), 1.5, .35); glowDecal({ x, z }, a.def.col, 1, 1, .5); } burst({ x, z }, 0x5a5048, 5, { rock: 1, spd: 3, up: 7, y: .2, life: 1, sz: 1.5 }); burst({ x, z }, a.def.col, 3, { spd: 3, up: 4, y: .2, life: .5 });
         if (!hit && pdist(x, z) < 1.25) { hit = true; hurtPlayer(bdmg(m, 1.3), m); } }
       return stop && t > w + .4; } };
   },
   armor(m, a) {
     return Object.assign(BT.roar(m, a, 1), { end() {
-      if (m.armorFx) bossArmorEnd(m, false);
+      if (m.armorFx) bossArmorEnd(m, false); thx(a, 'armor', m, a);
       m.armor = m.maxHp * .08; const k = 1 / (m.mesh.scale.x || 1), sh = new T.Mesh(new T.SphereGeometry(m.r * 1.5 * k, 20, 14), new T.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .09, blending: T.AdditiveBlending, depthWrite: false }));
       sh.position.y = 1.2 * k; m.mesh.add(sh); m.armorFx = sh; m.armorT = 10; } });
   },
@@ -6337,7 +6462,7 @@ const BT = {
     return { upd(m, t) { m.moving = false; faceP(m); if (t < w) { m.pose = WIND(m); return false; }
       if (!did) { did = true; m.pose = null; m.act = .55; const c = { x: m.mesh.position.x, z: m.mesh.position.z }, grp = new T.Group(), gw = .75, mat = new T.MeshBasicMaterial({ color: a.def.col, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
         for (let j = 0; j < 2; j++) { const st = gaps[j] + gw / 2, en = gaps[(j + 1) % 2] + (j ? 6.283 : 0) - gw / 2, seg = new T.Mesh(new T.RingGeometry(.88, 1, 64, 1, st - Math.PI / 2, en - st), mat); seg.rotation.x = -Math.PI / 2; grp.add(seg); }
-        grp.position.set(c.x, .4, c.z); let hit = false; shakeT = Math.max(shakeT, .35); flashAt(c, a.def.col, 5, .5, 1.5);
+        grp.position.set(c.x, .4, c.z); thx(a, 'ring', c, a); let hit = false; shakeT = Math.max(shakeT, .35); flashAt(c, a.def.col, 5, .5, 1.5);
         addTfx(grp, 2.4, k => { const R = .5 + k * 14; grp.scale.set(R, R, R); mat.opacity = .9 * Math.min(1, (1 - k) * 3);
           if (!hit) { const pd = pdist(c.x, c.z); if (Math.abs(pd - R) < .55) { let an = Math.atan2(pl.mesh.position.x - c.x, pl.mesh.position.z - c.z); const inGap = gaps.some(g => { let d = an - g; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; return Math.abs(d) < gw / 2 - .05; });
             if (!inGap && !m.dead) { hit = true; hurtPlayer(bdmg(m, 1.5), m); } } } }); }
@@ -6347,7 +6472,7 @@ const BT = {
     let k = 0; const gap = .3, fall = 1.15 * a.tk;
     return { upd(m, t) { m.moving = false; faceP(m); m.pose = t < .5 ? WIND(m) : null;
       while (k < n && t >= .3 + k * gap) { k++; const pp = pl.mesh.position, x = pp.x + (k === 1 ? 0 : rnd(-2.6, 2.6)), z = pp.z + (k === 1 ? 0 : rnd(-2.6, 2.6)); if (!free(x, z, .2)) continue;
-        scorch(x, z, 1.6, fall, 0x140804); const r = new T.Mesh(new T.IcosahedronGeometry(.55, 0), new T.MeshBasicMaterial({ color: 0xff7a30 }));
+        scorch(x, z, 1.6, fall, 0x140804); thx(a, 'meteor', x, z, fall); const r = new T.Mesh(new T.IcosahedronGeometry(.55, 0), new T.MeshBasicMaterial({ color: 0xff7a30 }));
         addTfx(r, fall, q => { r.position.set(x + (1 - q) * 3, .4 + (1 - q) * 14, z - (1 - q) * 2); r.rotation.x += .2; }, () => { const c = { x, z }; boom(c); crack(c, 1.3, 3); burst(c, 0xff8a30, 14, { spd: 5, up: 6, y: .3, life: .7 }); burst(c, 0x4a3a2a, 8, { rock: 1, spd: 4, up: 7, y: .2, life: 1.1, sz: 1.5 });
           flashAt(c, 0xff7a30, 4, .35, 1.5); impact(c, 0xff7a30, 1.8); glowDecal(c, 0xff6a20, 1.5, 2, .7); shakeT = Math.max(shakeT, .2); if (!m.dead && pdist(x, z) < 1.65) hurtPlayer(bdmg(m, 1.5), m); }); }
       return k >= n && t > .3 + n * gap + fall; } };
@@ -6397,7 +6522,7 @@ function bossStep(m, dt) {
   if (A.ph < ph.length && m.hp / m.maxHp <= ph[A.ph]) { // 분노: 안내 없이 몸으로
     A.ph++; A.seq = A.def.seq[Math.min(A.ph, A.def.seq.length - 1)]; A.i = 0; m.spd *= 1.18; m.cd *= .85;
     if (A.task && A.task.end) A.task.end(); m.act = 0; m.pose = null; m.tired = 0;
-    hotTint(m, A.ph >= 2 ? 0x8a1000 : 0x5a0c00); if (A.def.fire) fireBlast(m.mesh.position, A.def.col, 4.5, { shake: .7 }); A.task = BT.roar(m, A, 1.7, true);
+    hotTint(m, A.ph >= 2 ? 0x8a1000 : 0x5a0c00); if (A.def.fire) fireBlast(m.mesh.position, A.def.col, 4.5, { shake: .7 }); thx(A, 'rage', m, A); A.task = BT.roar(m, A, 1.7, true);
   }
   if (!A.task) { let st = A.seq[A.i++ % A.seq.length]; if (st[0] === '?') st = st[1 + Math.floor(Math.random() * (st.length - 1))]; A.task = BT[st[0]](m, A, ...st.slice(1)); A.task.t = 0; }
   const k = A.task; k.t = (k.t || 0) + dt;
@@ -6413,7 +6538,7 @@ function bossArmorEnd(m, broke) {
 function bossDown(m) {
   slowT = .9; mons.forEach(o => { if (o.clone && !o.dead) { o.dead = true; o.gone = true; burst(o.mesh.position, 0x4a6a30, 14, { spd: 3, up: 3, y: 1, life: .7 }); } });
   if (m.armorFx) bossArmorEnd(m, false); m.pose = null; m.tired = 0;
-  if (m.ai && m.ai.def.fire) fireBlast(m.mesh.position, m.ai.def.col, 6, { shake: .9, dur: 7 });
+  if (m.ai && m.ai.def.fire) fireBlast(m.mesh.position, m.ai.def.col, 6, { shake: .9, dur: 7 }); if (m.ai) thx(m.ai, 'down', m, m.ai);
   flashAt(m.mesh.position, 0xfff0c0, 10, 1.2, 2.5); burst(m.mesh.position, 0xffe0a0, 40, { spd: 9, up: 7, y: 1.5, life: 1.2 }); ring(m.mesh.position, 0xffe0a0, 7); shakeT = Math.max(shakeT, .6);
 }
 /* ---------- AI 동료: 따라다니며 함께 싸움 · 성향(페르소나) · 혼잣말 · 간단한 대화 ---------- */
@@ -7052,9 +7177,12 @@ function updateHud() {
     $('bSkill').classList.toggle('ptn', ptsLeft(wt) > 0);
     if (performance.now() - upT > 400) { upT = performance.now(); $('bBag').classList.toggle('ptn', P.inv.some(better)); } }
   const t = hover && !hover.dead ? hover : pl.target;
-  { const b = mons.find(o => o.boss && o.ai && o.ai.met && !o.dead); $('bossbar').style.display = b ? 'block' : 'none';
+  // 보스급(보스·네임드·균열 보스)은 한 번 싸움이 붙으면 죽을 때까지 위에 체력 표시 — 찍지 않아도 (2026-12-17 사용자)
+  let b = mons.find(o => o.boss && o.ai && o.ai.met && !o.dead);
+  if (!b) { mons.forEach(o => { if (!o.bbOn && !o.dead && !o.clone && (o.boss || o.named || o.riftBoss) && (o.aggro || o.hp < o.maxHp) && dist(o, pl) < 14) o.bbOn = 1; }); b = mons.find(o => o.bbOn && !o.dead && !o.gone); }
+  { $('bossbar').style.display = b ? 'block' : 'none';
     if (b) { $('bbn').textContent = b.name; const w = Math.max(0, b.hp / b.maxHp * 100); $('bbi').style.width = w + '%'; b.bbd = Math.max(w, (b.bbd || 100) - (performance.now() - (b.bbT || 0) > 500 ? .6 : 0)); if (w < (b.bbw || 100)) b.bbT = performance.now(); b.bbw = w; $('bbd').style.width = b.bbd + '%'; } }
-  if (t && !t.dead && !t.boss) { $('tgt').style.display = 'block'; $('tgtn').textContent = t.name; $('tgtn').style.color = t.elite ? '#f2d04b' : '#e9e2cf'; $('tgtb').style.width = (t.hp / t.maxHp * 100) + '%'; }
+  if (t && !t.dead && !t.boss && t !== b) { $('tgt').style.display = 'block'; $('tgtn').textContent = t.name; $('tgtn').style.color = t.elite ? '#f2d04b' : '#e9e2cf'; $('tgtb').style.width = (t.hp / t.maxHp * 100) + '%'; }
   else $('tgt').style.display = 'none';
 }
 const mini = $('mini').getContext('2d');
