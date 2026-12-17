@@ -3507,11 +3507,11 @@ function capeTick(root, e, dt) {
 }
 function buildArmor(root, it) {
   if (famOf(it) === 'cl') return buildRobe(root, it); if (it.base === '사냥꾼 외투' || it.base === '총잡이 가죽 코트') coatTails(root, it);
-  const r = it.r, b = LOOK[it.base] || it.base, tm = TRIM(r);
+  const r = it.r, b = LOOK[it.base] || it.base, tm = TRIM(r), E = it.era === 1, eT = E && r < 4 ? (b === '가죽 갑옷' ? 0x8a6a50 : 0xffb860) : undefined;
   const pk = b === '가죽 갑옷' ? 'p_leather' : b === '사슬 갑옷' ? 'p_steel' : b === '판금 흉갑' ? (r === 3 ? 'p_spike' : 'p_steel') : null, useM = pk && GM[pk + '_L'];
   for (const [bone, sx] of [['LeftArm', 1], ['RightArm', -1]]) {
     const S = sock(root, bone); if (!S) continue; const x = sx * .33, y = 2.37, z = -.08;
-    if (useM) { const f = GXF[pk]; gmesh(root, S, pk, r, { geo: pk + '_L', p: [sx * f.p[0], f.p[1], f.p[2]], mir: sx < 0, s: f.s * (b === '판금 흉갑' ? 1.12 : 1), tint: r >= 4 ? 0xfff6e0 : undefined, shell: r === 3 ? 0xff7a20 : r >= 4 ? 0xfff0b0 : 0, sk: 1.06 });
+    if (useM) { const f = GXF[pk]; gmesh(root, S, pk, r, { geo: pk + '_L', p: [sx * f.p[0], f.p[1], f.p[2]], mir: sx < 0, s: f.s * (b === '판금 흉갑' ? 1.12 : 1), tint: r >= 4 ? 0xfff6e0 : eT, shell: r === 3 ? 0xff7a20 : r >= 4 ? 0xfff0b0 : 0, sk: 1.06 });
       if (r >= 4 && GM.p_wing) { const w = GXF.p_wing; gmesh(root, S, 'p_wing', r, { p: [sx * w.p[0], w.p[1], w.p[2]], r: [0, sx * w.r[1], 0], mir: sx < 0, tint: 0xfff8ec, shell: 0xfff0b0 }); }
       continue; }
     if (b === '가죽 갑옷') S.add(pc(gSph(.13, 1, .5), M_LEA(), [x, y, z], [0, 0, -sx * .35], [1.1, .7, 1]));
@@ -3525,7 +3525,8 @@ function buildArmor(root, it) {
     if (r >= 4) { S.add(pc(gExt('wing', WING, .03), M_WG(), [x, y + .1, z - .06], [0, sx > 0 ? 0 : Math.PI, -sx * .2], [.8, .8, 1])); S.add(pc(gSph(.035), M_GLOW(root, RGEM[4], 1.2), [x + sx * .04, y + .02, z + .17])); }
   }
   const C = sock(root, 'Spine2'); if (!C) return;
-  if (r >= 2) { // 망토: 희귀 짙은 빨강, 전설 주황 테, 세트 흰 망토
+  if (E) eraArmor(root, C, it, b);
+  if (r >= 2 && !E) { // 망토 (2막 갑옷은 망토 대신 등짐·멜빵): 희귀 짙은 빨강, 전설 주황 테, 세트 흰 망토
     const col = r >= 4 ? 0xe8e4d6 : r === 3 ? 0x8a2410 : 0x5a1414;
     const cape = makeCape(col, r, r >= 3 ? 1.38 : 1.18); C.add(cape); gx(root).cape = cape; gx(root).capeG = cape;
     if (r >= 3) C.add(pc(gCyl(.04, .04, .03, 12), r >= 4 ? M_GLOW(root, 0x9affb8, 1) : M_GOLD(), [0, 2.3, .14], [Math.PI / 2, 0, 0]));
@@ -3534,13 +3535,28 @@ function buildArmor(root, it) {
   if (r >= 3) C.add(pc(gSph(.03), M_GLOW(root, RGEM[r], 1.3), [0, 2.11, .2]));
 }
 
+function eraArmor(root, C, it, b) { // 2막(산업) 몸통: 판금·사슬 = 등의 증기통·굴뚝 + 가슴 압력계 / 가죽 = 멜빵 + 가죽 앞치마 (2026-12-17)
+  const r = it.r, brass = gm('bronze', () => stdM(0x7a5c34, .65, .4)), cop = gm('copper', () => stdM(0xb8643a, .8, .3)), tm = TRIM(r) || brass;
+  if (b === '가죽 갑옷') {
+    for (const sx of [-1, 1]) { C.add(pc(gBox(.045, .5, .02), M_LEA2(), [sx * .1, 2.14, .17], [-.08, 0, sx * .1])); C.add(pc(gBox(.04, .04, .025), tm, [sx * .1, 2.0, .185])); }
+    const H = sock(root, 'Hips'); if (H) { H.add(pc(geo('apronG', () => new T.CylinderGeometry(.27, .33, .46, 12, 1, true, -.7, 1.4)), gm('apron', () => stdM(0x2a1c12, 0, .9, { side: T.DoubleSide })), [0, 1.36, 0])); H.add(pc(gBox(.1, .07, .025), tm, [0, 1.5, .26])); }
+    return;
+  }
+  for (const sx of [-1, 1]) { C.add(pc(gCyl(.075, .075, .42, 12), cop, [sx * .085, 2.2, -.26])); C.add(pc(gTor(.077, .012), brass, [sx * .085, 2.32, -.26], [Math.PI / 2, 0, 0])); C.add(pc(gTor(.077, .012), brass, [sx * .085, 2.08, -.26], [Math.PI / 2, 0, 0])); }
+  C.add(pc(gCyl(.025, .03, .26, 8), M_DARK(), [.12, 2.5, -.3])); C.add(pc(gCyl(.04, .03, .04, 8), M_DARK(), [.12, 2.64, -.3]));
+  C.add(pc(gBox(.2, .05, .04), brass, [0, 2.2, -.2]));
+  C.add(pc(gCyl(.06, .06, .025, 16), brass, [.07, 2.17, .18], [Math.PI / 2, 0, 0])); C.add(pc(gCyl(.048, .048, .028, 16), gm('gface', () => stdM(0xe8e0c8, 0, .6)), [.07, 2.17, .185], [Math.PI / 2, 0, 0]));
+  C.add(pc(gBox(.006, .04, .006), r >= 2 ? M_GLOW(root, r >= 3 ? RGEM[r] : 0xff5a30, 1.2) : M_DARK(), [.08, 2.18, .2], [0, 0, -.7]));
+  const g = gx(root); g.steam = C;
+}
 function buildGloves(root, it) {
   if (famOf(it) === 'cl') return buildClothGloves(root, it);
   const r = it.r, b = LOOK[it.base] || it.base, tm = TRIM(r);
   for (const [bone, sx] of [['LeftForeArm', 1], ['RightForeArm', -1]]) {
     const S = sock(root, bone); if (!S) continue; const x = sx * .93, y = 2.31, z = -.08, rz = [0, 0, Math.PI / 2];
     { const vk = b === '가죽 장갑' ? 'v_leather' : r === 3 ? 'v_dark' : 'v_steel', f = GXF[vk];
-      if (gmesh(root, S, vk, r, { p: [sx * f.p[0], f.p[1], f.p[2]], r: [0, 0, -sx * Math.PI / 2], mir: sx < 0, tint: r >= 4 ? 0xfff6e0 : undefined, shell: r === 3 ? (it.lp === 'holy3' ? 0xfff0a0 : 0xff7a20) : r >= 4 ? 0xfff0b0 : 0, sk: 1.05 })) {
+      if (it.era === 1) { S.add(pc(gCyl(.085, .1, .1, 12), b === '가죽 장갑' ? M_LEA2() : gm('weldg', () => stdM(0x6a4a2e, 0, .9)), [x - sx * .1, y, z], rz)); S.add(pc(gTor(.088, .012), gm('bronze', () => stdM(0x7a5c34, .65, .4)), [x - sx * .05, y, z], [0, Math.PI / 2, 0])); }
+      if (gmesh(root, S, vk, r, { p: [sx * f.p[0], f.p[1], f.p[2]], r: [0, 0, -sx * Math.PI / 2], mir: sx < 0, tint: r >= 4 ? 0xfff6e0 : it.era === 1 ? (b === '가죽 장갑' ? 0x9a7a5a : 0xd8b080) : undefined, shell: r === 3 ? (it.lp === 'holy3' ? 0xfff0a0 : 0xff7a20) : r >= 4 ? 0xfff0b0 : 0, sk: 1.05 })) {
         if (r >= 4) S.add(pc(gExt('wing', WING, .02), M_WG(), [x - sx * .02, y + .06, z - .04], [0, sx > 0 ? -Math.PI / 2 : Math.PI / 2, 0], [.45, .45, 1]));
         if (r >= 3) S.add(pc(gSph(.025), M_GLOW(root, RGEM[r], 1.2), [x, y, z + .09])); continue; } }
     if (b === '가죽 장갑') S.add(pc(gCyl(.07, .075, .14), M_LEA(), [x, y, z], rz));
@@ -3558,7 +3574,8 @@ function buildBoots(root, it) {
   for (const [bone, sx] of [['LeftLeg', 1], ['RightLeg', -1]]) {
     const S = sock(root, bone); if (!S) continue; const x = sx * .16, z = 0;
     { const lk = b === '가죽 장화' ? 'l_leather' : r === 3 ? 'l_dark' : 'l_steel', f = GXF[lk];
-      if (gmesh(root, S, lk, r, { p: [sx * f.p[0], f.p[1], f.p[2]], mir: sx < 0, tint: r >= 4 ? 0xfff6e0 : undefined, shell: r === 3 ? (it.lp === 'firestep' ? 0xff5a10 : 0xff7a20) : r >= 4 ? 0xfff0b0 : 0, sk: 1.04 })) {
+      if (it.era === 1) { const pu = gm('puttee', () => stdM(0x6a6248, 0, .95)); for (let k = 0; k < 4; k++) S.add(pc(gTor(.088 - k * .003, .016), pu, [x, .62 + k * .055, z + .01], [Math.PI / 2, 0, 0])); S.add(pc(gSph(.07), M_DARK(), [x, .1, z + .1], 0, [1, .6, 1])); }
+      if (gmesh(root, S, lk, r, { p: [sx * f.p[0], f.p[1], f.p[2]], mir: sx < 0, tint: r >= 4 ? 0xfff6e0 : it.era === 1 ? (lk === 'l_leather' ? 0x8a6a4a : 0xc8a070) : undefined, shell: r === 3 ? (it.lp === 'firestep' ? 0xff5a10 : 0xff7a20) : r >= 4 ? 0xfff0b0 : 0, sk: 1.04 })) {
         if (r >= 4 || it.lp === 'walksanct') S.add(pc(gExt('wing', WING, .02), M_WG(), [x + sx * .1, .35, z - .02], [0, sx > 0 ? -Math.PI / 2 : Math.PI / 2, 0], [.55, .55, 1]));
         if (it.lp === 'firestep') S.add(pc(gCyl(.11, .13, .06), M_GLOW(root, 0xff6a10, 1.3), [x, .24, z + .02])); continue; } }
     if (b === '가죽 장화') S.add(pc(gCyl(.095, .085, .13), M_LEA2(), [x, .5, z]));
@@ -3584,7 +3601,7 @@ function buildBelt(root, it) {
 // 천 계열 모양: 로브(허리 아래 자락·어깨 망토·넓은 소매) · 두건/고깔 · 비단 장갑 · 장식 띠 · 마법 장화 / 가죽 삼각모·외투 자락
 const CLOTHC = { '수련생 로브': 0x5a5a72, '마법사 로브': 0x34449a, '현자의 로브': 0x5e3484, '대마법사 로브': 0x24285a, '마법 두건': 0x34449a, '별 고깔 모자': 0x262a66,
   '비단 장갑': 0x44448a, '룬 새긴 장갑': 0x3a2a5a, '장식 띠': 0x8a3434, '부적 띠': 0x5a3a7a, '마법 장화': 0x34345e, '바람결 신': 0x2e5e62 };
-const M_CL = it => gm('cl' + it.base + it.r, () => { const c = new T.Color(CLOTHC[it.base] || 0x44446a); if (it.r >= 4) c.lerp(new T.Color(0xe8f0d0), .45); else if (it.r === 3) c.lerp(new T.Color(0x7a2a10), .3); return stdM(c.getHex(), 0, .85, { side: T.DoubleSide }); });
+const M_CL = it => gm('cl' + it.base + it.r + (it.era === 1 ? 'e' : ''), () => { const c = new T.Color(CLOTHC[it.base] || 0x44446a); if (it.era === 1) c.copy(new T.Color(0x1a1612).lerp(c, .12)); if (it.r >= 4) c.lerp(new T.Color(0xe8f0d0), .45); else if (it.r === 3) c.lerp(new T.Color(0x7a2a10), .3); return stdM(c.getHex(), 0, .85, { side: T.DoubleSide }); });
 function buildRobe(root, it) {
   const r = it.r, cm = M_CL(it), tm = TRIM(r), H = sock(root, 'Hips'); if (!H) return;
   H.add(pc(geo('robeSk', () => new T.CylinderGeometry(.24, .4, 1.12, 22, 3, true)), cm, [0, 1.06, -.02]));
@@ -3592,7 +3609,9 @@ function buildRobe(root, it) {
   H.add(pc(gTor(.225, .03), tm || M_LEA2(), [0, 1.6, 0], [Math.PI / 2, 0, 0], [1, .85, 1]));
   const S = sock(root, 'Spine2'); if (S) { S.add(pc(geo('robeCape', () => new T.CylinderGeometry(.2, .36, .34, 18, 1, true)), cm, [0, 2.27, -.03]));
     if (tm) S.add(pc(gTor(.2, .016), tm, [0, 2.44, -.03], [Math.PI / 2, 0, 0]));
-    if (r >= 1) S.add(pc(gSph(.035), M_GLOW(root, r >= 3 ? RGEM[r] : r === 2 ? 0xffd870 : 0x6a8aff, 1.2), [0, 2.2, .21])); }
+    if (r >= 1) S.add(pc(gSph(.035), M_GLOW(root, r >= 3 ? RGEM[r] : r === 2 ? 0xffd870 : 0x6a8aff, 1.2), [0, 2.2, .21]));
+    if (it.era === 1) { const br = gm('bronze', () => stdM(0x7a5c34, .65, .4)); S.add(pc(gTor(.055, .012), br, [-.1, 2.18, .31])); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; S.add(pc(gBox(.018, .018, .012), br, [-.1 + Math.cos(a) * .068, 2.18 + Math.sin(a) * .068, .31], [0, 0, a])); }
+      for (const sx of [-1, 1]) S.add(pc(gBox(.02, .14, .012), br, [sx * .08, 2.06, .33])); } }
   for (const [bone, sx] of [['LeftArm', 1], ['RightArm', -1]]) { const A = sock(root, bone); if (A) A.add(pc(geo('robeSl', () => new T.CylinderGeometry(.1, .16, .46, 12, 1, true)), cm, [sx * .6, 2.35, -.08], [0, 0, sx * Math.PI / 2])); }
 }
 function coatTails(root, it) { const H = sock(root, 'Hips'); if (!H) return; const lm = it.base === '총잡이 가죽 코트' ? M_LEA2() : M_LEA();
