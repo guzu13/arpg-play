@@ -4217,7 +4217,7 @@ function spawnNamed(N, x, z) {
 function spawnMonsters() {
   const M = curMap(), df = (P.run && P.run.df) || 0, SY = mapSty(), IF = isField() && indF(), types = SY.mons || (IF && IF.mons) || (M ? ACTS[M.a].mons.filter(t => t !== 'brute' || P.floor >= 2) : ['ghoul', 'ghoul', 'bat', 'caster']);
   for (let i = 1; i < rooms.length; i++) {
-    const r = rooms[i], n = ri(2, 3 + Math.floor(P.floor / 2));
+    const r = rooms[i], n = ri(2, M && M.a >= 1 ? 5 : 3 + Math.floor(P.floor / 2)); // 2막부터 방당 최대 5 (층 번호가 커서 방마다 11마리까지 나오던 것 — 2026-12-17 봇: 던전 4분)
     for (let k = 0; k < n; k++) { const t = pick(types), x = (r.x + rnd(.6, r.w - 1.6)) * TS, z = (r.y + rnd(.6, r.h - 1.6)) * TS; if (MON[t].swarm) for (let j = 0; j < 3; j++) spawn(t, x + rnd(-.8, .8), z + rnd(-.8, .8)); else spawn(t, x, z); }
   }
   const L = rooms[rooms.length - 1], ex = (L.cx + 2) * TS * .5 + L.cx * TS * .5, ez = L.cy * TS + 2;
