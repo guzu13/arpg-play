@@ -714,7 +714,9 @@ const QUESTS = [
 const curQ = () => P && P.q && QUESTS[P.q.i];
 const qStage = i => i <= 2 ? i : i <= 7 ? 2 : Math.max(3, i - 6); // 맵별 메인 퀘스트(2~6) 넣기 전 단계 번호 (마을 사람 말)
 function mqRw(k) { const p = pl.mesh.position; dropGold(p, ri(30, 60) * k * Math.max(1, P.floor)); for (let i = 0; i < k; i++) dropPotion(p); if (k > 1) dropItem(p, makeItem(dropLv(P.floor + 1), 2)); return k > 1 ? '골드 · 물약 · 희귀 장비' : '골드 · 물약'; }
-function campMove() { P.camp = 1; save(); document.body.classList.add('cine'); msg('<span class="rg">증기 기차를 타고 다음 마을로…</span>');
+// 2막이 열린 뒤에도 1막 맵에서 돌아오면 순례자의 쉼터, 2막 이후 맵이면 매연의 기차역 (2026-12-17 사용자: "1막 컨텐츠가 안 보이네") — P.town 0 쉼터 · 1 기차역
+const atSt = () => !!(P && P.camp && P.town !== 0);
+function campMove() { P.camp = 1; P.town = 1; save(); document.body.classList.add('cine'); msg('<span class="rg">증기 기차를 타고 다음 마을로…</span>');
   setTimeout(() => { document.body.classList.remove('cine'); enterFloor(); setTimeout(() => { if (state === 'play') { actCard('매연의 기차역', '제2막 · ' + ACTS[1].n, 3600); townCheer(9); } }, 1800); }, 1400); }
 function questHud() {
   const q = curQ(), el = $('quest'); if (!el) return;
@@ -930,7 +932,7 @@ const SQ = {
 const sqTag = q => q.hard ? ' <span style="color:#ff9a3a;font-size:.8em">전설 보상</span>' : ' <span style="color:#e8d06a;font-size:.8em">희귀 보상</span>';
 function sqGear(q) { const r = q.hard ? 3 : 2, it = makeItem(dropLv(Math.max(P.lvl, 2)) + (q.hard ? 2 : 0), 2, q.slot || null, r, q.slot === 'weapon' ? curWt() : undefined);
   if (!bagAdd(it)) { dropItem(pl.mesh.position, it); msg('가방이 가득 차 발밑에 떨어뜨렸습니다.'); } return (q.hard ? '전설 ' : '희귀 ') + (SLOTN[it.slot] || '장비'); }
-const sqOf = mode => { if (!P || !P.q || P.q.i < 2 || P.camp) return null; /* 1막 부탁은 쉼터 사람들 것 */ P.sq = P.sq || {}; for (const id in SQ) { const q = SQ[id], st = P.sq[id]; if (q.npc !== mode || (st && st.s === 3)) continue; if (!st || st.s === 2) return id; return null; } return null; }; // 한 사람 부탁은 하나씩 차례로
+const sqOf = mode => { if (!P || !P.q || P.q.i < 2 || atSt()) return null; /* 1막 부탁은 쉼터 사람들 것 */ P.sq = P.sq || {}; for (const id in SQ) { const q = SQ[id], st = P.sq[id]; if (q.npc !== mode || (st && st.s === 3)) continue; if (!st || st.s === 2) return id; return null; } return null; }; // 한 사람 부탁은 하나씩 차례로
 const sqSt = id => P.sq && P.sq[id];
 function sqGo(id) { const st = sqSt(id); if (st && st.s === 1) { st.s = 2; banner(`${SQ[id].n} — 돌아가 알리자`); sfx('set'); save(); questHud(); } }
 function sqTalk(id, n) {
@@ -1316,7 +1318,7 @@ const NPC_TALK2 = {
   trader: [[[], [], ['<b>모리스</b> 공장 물건은 싸고 많지. 그런데 오래 쓰면 손이 차가워져. 이상하지?'], ['<b>모리스</b> 용광로가 식었으니 쇠값이 오르겠군. 장사꾼은 늘 다음 장을 봐야지.'], []],
     ['<b>모리스</b> 이 모자? 열 번 팔고 열 번 다시 샀지. 정이 들었어.', '<b>모리스</b> 기차를 타면 마을이 바뀌어. 사람도 물건도. 장사꾼한텐 천국이지.']]
 };
-const npcTalk = m => (P && P.camp && NPC_TALK2[m]) || NPC_TALK[m], npcHi = m => (P && P.camp && NPC_HI2[m]) || NPC_HI[m];
+const npcTalk = m => (atSt() && NPC_TALK2[m]) || NPC_TALK[m], npcHi = m => (atSt() && NPC_HI2[m]) || NPC_HI[m];
 function npcLine(n) {
   const T0 = npcTalk(n.mode), st = Math.min(7, qStage(P.q ? P.q.i : 0)), pool = [...(T0[0][st] || []), ...T0[1]];
   if (n.tst !== st) { n.tst = st; n.ti = 0; } return pool[(n.ti++) % pool.length];
@@ -1434,7 +1436,7 @@ const ERAB = { // base → [산업, 현대, 미래]
 };
 const eraBase = (n, e) => (e && ERAB[n] && ERAB[n][e - 1]) || n; // 시대에 맞는 보이는 바탕 이름
 const baseN = it => eraBase(it.base, it.era);
-const eraNow = () => { if (!P) return 0; const M = P.floor !== -1 && curMap(); return Math.max(0, Math.min(3, M ? M.a : P.camp ? 1 : 0)); };
+const eraNow = () => { if (!P) return 0; const M = P.floor !== -1 && curMap(); return Math.max(0, Math.min(3, M ? M.a : atSt() ? 1 : 0)); };
 // 부위 → 옵션 계열(투구·장갑·허리띠·장화는 갑옷처럼, 목걸이·반지2는 반지처럼)
 const CAT = { helm: 'armor', gloves: 'armor', belt: 'armor', boots: 'armor', amulet: 'ring', ring2: 'ring' }, cat = s => CAT[s] || s;
 const ARMOR_SLOTS = ['armor', 'helm', 'gloves', 'belt', 'boots'];
@@ -2452,7 +2454,7 @@ const curKind = () => P.floor === -1 ? 'town' : (curMap() || {}).k || 'dun';
 const isField = () => curKind() === 'field';
 const bossMap = () => !!(P.run && P.floor !== -1 && curMap() && curMap().boss);
 const endOfAct = R => R.df === 3 ? R.i === ENDLESS.length - 1 : MAPS[R.g].i === ACTS[MAPS[R.g].a].maps.length - 1;
-const zoneName = (f, R = P && P.run) => f === -1 ? (P && P.camp ? '매연의 기차역' : '순례자의 쉼터') : R && R.rift ? `균열 ${R.rift}단계 · ${R.z}구역` : R && curMap(R) ? (R.trial ? `시련의 문 · ${R.trial}단계` : R.df === 3 ? `${curMap(R).n} · ${R.t}단계` : curMap(R).n + (R.df ? ` · ${DIFF[R.df]}` : '')) : `심연 ${f}층`;
+const zoneName = (f, R = P && P.run) => f === -1 ? (atSt() ? '매연의 기차역' : '순례자의 쉼터') : R && R.rift ? `균열 ${R.rift}단계 · ${R.z}구역` : R && curMap(R) ? (R.trial ? `시련의 문 · ${R.trial}단계` : R.df === 3 ? `${curMap(R).n} · ${R.t}단계` : curMap(R).n + (R.df ? ` · ${DIFF[R.df]}` : '')) : `심연 ${f}층`;
 function openMap(df, g) { P.wp = P.wp || [1, 0, 0]; P.wp[df] = Math.min(MAPS.length, Math.max(P.wp[df] || 0, g + 1)); }
 function startMap(df, g, t) { P.run = df === 3 ? { df, t, i: 0 } : { df, g }; if (df < 3) openMap(df, g); P.retFloor = null; P.floor = runLv(P.run); enterFloor(); }
 const trialLv = t => clampLv(Math.max(P.lvl, 1) + (t - 1) * 2);
@@ -2537,7 +2539,7 @@ function actLight() { // 액트마다 안개·빛 색
   const M = P.floor !== -1 && curMap(), L = M && ACTS[M.a].lt;
   amb.color.setHex(L ? L.amb : 0x56544f); hemi.color.setHex(L ? L.hemi : 0xa09a90); torch.color.setHex(L ? L.torch : 0xffa860);
   if (L && !isField()) { scene.fog.color.setHex(L.fog); scene.background.setHex(L.fog); }
-  if (P.floor === -1 && P.camp) { amb.color.setHex(0x7a746c); hemi.color.setHex(0xb8b0a4); }
+  if (P.floor === -1 && atSt()) { amb.color.setHex(0x7a746c); hemi.color.setHex(0xb8b0a4); }
   torch.intensity = P.floor === -1 ? 0 : isField() ? .6 : 1.7; // 마을은 모닥불·집 불빛으로 충분 → 들고 다니는 빛 끔, 들판은 약하게
   const S = P.floor !== -1 && !isField() && mapSty().lt; if (S) { amb.color.setHex(S.amb); hemi.color.setHex(S.hemi); torch.color.setHex(S.torch); scene.fog.color.setHex(S.fog); scene.background.setHex(S.fog); amb.intensity = S.ai; hemi.intensity = S.hi; }
   const IF = P.floor !== -1 && isField() && indF(); if (IF) { scene.fog.color.setHex(IF.fog); scene.background.setHex(IF.fog); fogN = scene.fog.near = 26; fogF = scene.fog.far = 56; amb.color.setHex(0x8a8070); hemi.color.setHex(0xb8a890); torch.color.setHex(0xffb060); }
@@ -3036,11 +3038,11 @@ function buildStation() {
   restockShop();
 }
 function buildTown() {
-  if (P.camp) return buildStation();
+  if (atSt()) return buildStation();
   resetLevelGroup(); propSprites = []; npcs.forEach(n => n.el.remove()); npcs = [];
   const [cx, cy] = TOWN.C, R = TOWN.R, W = GW * TS, S = W + 70, C = new T.Vector3(cx * TS, 0, cy * TS);
-  const gm = new T.Mesh(new T.PlaneGeometry(S, S), envMat('ground', [S / 7, S / 7], { color: P.camp ? 0xc8a274 : 0x8e959c })); gm.rotation.x = -Math.PI / 2; gm.position.set(W / 2, 0, W / 2); gm.receiveShadow = true; gm.renderOrder = -2; levelGroup.add(gm);
-  const pz = new T.Mesh(new T.CircleGeometry(7.5 * TS, 40), envMat('plaza', [9, 9], { color: P.camp ? 0xb89a70 : 0x9a948c, polygonOffset: true, polygonOffsetFactor: -2 })); pz.rotation.x = -Math.PI / 2; pz.position.set(C.x, .01, C.z); pz.receiveShadow = true; levelGroup.add(pz);
+  const gm = new T.Mesh(new T.PlaneGeometry(S, S), envMat('ground', [S / 7, S / 7], { color: atSt() ? 0xc8a274 : 0x8e959c })); gm.rotation.x = -Math.PI / 2; gm.position.set(W / 2, 0, W / 2); gm.receiveShadow = true; gm.renderOrder = -2; levelGroup.add(gm);
+  const pz = new T.Mesh(new T.CircleGeometry(7.5 * TS, 40), envMat('plaza', [9, 9], { color: atSt() ? 0xb89a70 : 0x9a948c, polygonOffset: true, polygonOffsetFactor: -2 })); pz.rotation.x = -Math.PI / 2; pz.position.set(C.x, .01, C.z); pz.receiveShadow = true; levelGroup.add(pz);
   // 나무 울타리(문 자리 비움)
   const logs = [], gateA = Math.PI / 4;
   for (let a = 0; a < Math.PI * 2; a += .062) { const da = Math.abs(((a - gateA + Math.PI) % (Math.PI * 2)) - Math.PI); if (da < .2) continue; logs.push(a); }
@@ -3053,7 +3055,7 @@ function buildTown() {
   // 집 5채: 화면 위쪽 반원에 (앞을 가리지 않게)
   const HS = [[-1.75, 7, 6], [-.88, 6, 5], [0, 7, 5], [.88, 6, 5], [1.75, 6, 5]], BACK = Math.PI / 4 + Math.PI;
   const homes = HS.map(([a, w, d]) => { const r = R - 4.2, an = a + BACK, x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r; return { x, y, a: an, h: house(x, y, w, d, -an - Math.PI / 2) }; });
-  if (P.camp) [[-1.31, 0xa04a2a], [-.44, 0xc8b490], [.44, 0x5a6a8a], [1.31, 0xa07a3a]].forEach(([a, c]) => { const an = a + BACK, r = R - 2.6, x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r; // 대상단 천막
+  if (atSt()) [[-1.31, 0xa04a2a], [-.44, 0xc8b490], [.44, 0x5a6a8a], [1.31, 0xa07a3a]].forEach(([a, c]) => { const an = a + BACK, r = R - 2.6, x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r; // 대상단 천막
     const t = new T.Mesh(new T.ConeGeometry(2.4, 3.2, 6), new T.MeshStandardMaterial({ color: c, roughness: .95, flatShading: true })); t.position.set(x * TS, 1.6, y * TS); t.rotation.y = an; t.castShadow = t.receiveShadow = true; levelGroup.add(t);
     const pole = new T.Mesh(new T.CylinderGeometry(.06, .06, 1.2, 5), envMat('wood', [1, 1], { color: 0x5a4a3a })); pole.position.set(x * TS, 3.6, y * TS); levelGroup.add(pole); block(Math.round(x), Math.round(y), 2, 2, 0); });
   // 광장 가운데 모닥불
@@ -4198,6 +4200,7 @@ function clearLevel() {
 }
 let zoneLoading = false;
 function enterFloor() {
+  if (P.camp && P.floor !== -1 && !ARENA) { const M = curMap(); if (M) P.town = M.a >= 1 ? 1 : 0; }
   if (CO.play && !CO.wIn) coApart(); /* 같이 하던 친구가 길잡이·마을로 떠나면 따로 다니기(혼자 계산) */
   const list = P.floor === -1 ? ZP.town : isField() ? (indF() ? ZP.ind : ZP.field) : ZP.dungeon.concat(mapSty().props || []), mg = P.floor === -1 ? [] : (mapSty().mg || []).concat((curMap() || {}).a === 1 ? ['miner', 'overseer', 'doll', 'golem', 'chief'] : []);
   if (list.every(k => PG[k]) && mg.every(k => MG[k])) return enterFloorNow();
@@ -7300,7 +7303,7 @@ function goPrev() { const R = P.run; if (!R) return; msg('되돌아갑니다…'
   if (R.df === 3 ? R.i <= 0 : R.g <= 0 || MAPS[R.g].i === 0) { P.run = null; P.floor = -1; enterFloor(); return; }
   if (R.df === 3) R.i--; else R.g--; const M = curMap(R), got = M.boss && (R.df === 3 ? 0 : (P.kb || {})[R.df + ',' + M.boss.id]);
   R.bk = got ? 1 : 0; R.done = 0; R.back = !M.boss || got ? 1 : 0; P.floor = runLv(R); enterFloor(); }
-const WPN = () => (P.floor === -1 ? P.camp : (curMap() || {}).a === 1) ? '역 시계탑' : '순례자의 비석';
+const WPN = () => (P.floor === -1 ? atSt() : (curMap() || {}).a === 1) ? '역 시계탑' : '순례자의 비석';
 function clockPost() { // 2막 웨이포인트: 쇠기둥 위 둥근 시계 (파란 빛 = 비석과 같은 뜻)
   const g = new T.Group(), ir = stdM(0x2a2826, .7, .5), br = stdM(0xb08a40, .8, .35);
   const p = new T.Mesh(new T.CylinderGeometry(.09, .14, 2.6, 8), ir); p.position.y = 1.3; p.castShadow = true; g.add(p);
@@ -7322,7 +7325,7 @@ function mapGates() { const R = P.run; if (!R || R.trial || R.rift || P.floor ==
     mapObj('순례자의 비석', w.x, w.z, g, () => openNpc({ mode: 'wp' })); } }
   const u = spot(2.6); if (u) { const g = new T.Group(); for (let k = 0; k < 3; k++) { const b = new T.Mesh(new T.BoxGeometry(1.5, .24, .5), stdM(0x5a5248, 0, 1)); b.position.set(0, .12 + k * .24, -k * .42 + .4); b.castShadow = true; g.add(b); }
     const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xa8d8ff, transparent: true, opacity: .4, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(2); gl.position.y = .7; g.add(gl);
-    const nm = R.hid != null ? '▲ 지상으로' : (R.df === 3 ? R.i > 0 : R.g > 0 && MAPS[R.g].i > 0) ? `▲ ${R.df === 3 ? '이전 구역' : MAPS[R.g - 1].n}` : P.camp ? '▲ 기차역으로' : '▲ 쉼터로'; mapObj(nm, u.x, u.z, g, () => goPrev()); } }
+    const nm = R.hid != null ? '▲ 지상으로' : (R.df === 3 ? R.i > 0 : R.g > 0 && MAPS[R.g].i > 0) ? `▲ ${R.df === 3 ? '이전 구역' : MAPS[R.g - 1].n}` : atSt() ? '▲ 기차역으로' : '▲ 쉼터로'; mapObj(nm, u.x, u.z, g, () => goPrev()); } }
 function townPortal() { if (P.floor !== -1 || ARENA || P.retFloor == null || !P.run) return; const s = rooms[0], c = { x: s.cx * TS, z: s.cy * TS }; let q = null;
   for (let r = 3; r < 7 && !q; r += .5) for (let a = 0; a < 6.28; a += .4) { const x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; if (free(x, z, 1) && !npcs.some(n => Math.hypot(n.pos.x - x, n.pos.z - z) < 2.5)) { q = { x, z }; break; } }
   if (!q) return; const g = new T.Group(), rg = new T.Mesh(new T.TorusGeometry(.85, .1, 8, 32), new T.MeshBasicMaterial({ color: 0x8ac8ff, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false }));
@@ -7496,7 +7499,7 @@ function renderWp() {
     return `<div class="dg"><b>액트 ${a + 1} · ${A.n}${got === bs.length ? ' ✓' : ''}</b><small>${A.maps.filter(m => !m.nw).length}곳 · 끝에 ${bs.map(m => m.boss.n).join(', ')}</small><div class="dt">${A.maps.filter(m => !m.nw).map(m => wpVis(wpDf, m) && m.g < (P.wp[wpDf] || 0) ? `<button class="big" data-map="${wpDf},${m.g}">${m.boss ? '☠ ' : ''}${m.n}<i>레벨 ${mapLv(wpDf, m.g)}</i></button>` : `<button class="big nv" disabled>${m.boss ? '☠ ' : ''}${m.g < (P.wp[wpDf] || 0) ? m.n : '???'}<i>${m.g < (P.wp[wpDf] || 0) ? '아직 안 가 봄' : '잠김'}</i></button>`).join('')}</div></div>`;
   }).join('');
   $('panel').innerHTML = `<h2><span class="gt">${WPN()}</span><button class="x" id="pclose">✕</button></h2>${tabs}
-  ${P.floor !== -1 ? '<div style="margin:4px 0 8px"><button class="big" id="wpTown" style="width:100%">⌂ ' + (P.camp ? '기차역으로' : '쉼터로') + ' (돌아가는 문이 남습니다)</button></div>' : ''}<p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${riftRow()}${trialRow()}${rows}</div>`;
+  ${P.floor !== -1 ? '<div style="margin:4px 0 8px"><button class="big" id="wpTown" style="width:100%">⌂ ' + (atSt() ? '기차역으로' : '쉼터로') + ' (돌아가는 문이 남습니다)</button></div>' : P.camp ? '<div style="margin:4px 0 8px"><button class="big" id="wpSwap" style="width:100%">⇄ ' + (atSt() ? '순례자의 쉼터로' : '매연의 기차역으로') + '</button></div>' : ''}<p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${riftRow()}${trialRow()}${rows}</div>`;
 }
 
 /* ---------- 가방 패널 ---------- */
@@ -7623,6 +7626,7 @@ $('panel').addEventListener('click', e => {
   if (b.dataset.wdf != null) { wpDf = +b.dataset.wdf; return renderPanel(); }
   if (b.id === 'rankB') return rankUI();
   if (b.id === 'toTitle') { save(); panelOpen = false; $('panel').style.display = 'none'; toTitle(); return; }
+  if (b.id === 'wpSwap') { panelOpen = false; $('panel').style.display = 'none'; P.town = atSt() ? 0 : 1; save(); enterFloor(); return; }
   if (b.id === 'wpTown') { panelOpen = false; $('panel').style.display = 'none'; goTownKeep(); return; }
   if (b.dataset.rift != null) { panelOpen = false; $('panel').style.display = 'none'; riftGo(+b.dataset.rift); return; }
   if (b.dataset.trial != null) { panelOpen = false; $('panel').style.display = 'none'; if (!trialGo(+b.dataset.trial)) { panelOpen = true; $('panel').style.display = ''; renderPanel(); } return; }
