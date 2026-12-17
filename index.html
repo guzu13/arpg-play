@@ -2600,10 +2600,13 @@ const INDF = {
   '증기 기관 단지': { gt: 'crypt', gc: 0x5e5a56, rt: 'plaza', rc: 0x6e6a66, edge: ['fact', 'chim', 'tank'], fill: ['boiler', 'boiler', 'pipe', 'pipe', 'chim', 'tank', 'lamp'], fog: 0x2a2420, mons: ['golem', 'doll', 'overseer', 'miner'], named: { t: 'golem', k: 'steam', n: '압력 과부하 골렘', tint: 0xffa080 } }
 };
 const indF = () => { const M = curMap(); return M && M.a === 1 && INDF[M.n]; };
-Object.assign(FOBJ, { house: { r: 2.2 }, fact: { r: 2.4 }, chim: { r: .9 }, tank: { r: 1.4 }, coal: { r: 1.3 }, crate: { r: .9 }, pipe: { r: 1 }, cart: { r: .8 }, spool: { r: .8 }, boiler: { r: 1.8 }, crane: { r: 1.2 }, lamp: { r: .3 }, wall2: { r: 1.4 } });
+Object.assign(FOBJ, { lm: { r: 3 }, house: { r: 2.2 }, fact: { r: 2.4 }, chim: { r: .9 }, tank: { r: 1.4 }, coal: { r: 1.3 }, crate: { r: .9 }, pipe: { r: 1 }, cart: { r: .8 }, spool: { r: .8 }, boiler: { r: 1.8 }, crane: { r: 1.2 }, lamp: { r: .3 }, wall2: { r: 1.4 } });
 let indSmoke = [], indLamps = 0;
 /* 2막 소품 → 그림→3D 모델 [모델 이름(여럿이면 하나 고름), 가장 긴 변, 높이(가릴 때)] — assets/npc3d/a2_*.json */
-const A2M = { house: [['a2_house_a', 'a2_house_b', 'a2_house_c'], 7, 5], coal: ['a2_coalheap', 4.6, 1.8], cart: ['a2_minecart', 2.6, 1.6], tank: ['a2_watertower', 8, 6], fact: ['a2_factory', 11, 7] };
+const A2M = { house: [['a2_house_a', 'a2_house_b', 'a2_house_c'], 7, 5], coal: ['a2_coalheap', 4.6, 1.8], cart: ['a2_minecart', 2.6, 1.6], tank: ['a2_watertower', 8, 6], fact: ['a2_factory', 11, 7],
+  boiler: ['a2_boiler', 5.5, 3.4], spool: ['a2_spools', 2.8, 1.4], pipe: ['a2_piperack', 7, 3], lamp: ['a2_gaslamp', 4.4, 4], chim: ['a2_chimney', 12, 4], crane: ['a2_steamcrane', 7.5, 6] };
+/* 동네 이정표 (길 중간 옆 빈터에 하나) [모델, 가장 긴 변, 높이] */
+const A2LM = { '매연 거리': ['a2_gasholder', 15, 10], '운하 부두': ['a2_steamcrane', 14, 11], '방직 공장 지대': ['a2_mill', 19, 9], '증기 기관 단지': ['a2_bigboiler', 14, 8] };
 const inCanal = (x, y) => Math.abs(x - y) < 2.4;
 function indProp(p) { // 소품 하나 = 이 소품만의 재료(가릴 때 흐리게 하려고)
   const s = p.s, g = new T.Group(), mats = [], R = rnd(0, 4) | 0, mk = m => (mats.push(m), m);
@@ -2615,9 +2618,12 @@ function indProp(p) { // 소품 하나 = 이 소품만의 재료(가릴 때 흐�
   const at = (x, y, z) => { const c = Math.cos(g.rotation.y), sn = Math.sin(g.rotation.y); return { x: p.x * TS + x * c + z * sn, y, z: p.y * TS - x * sn + z * c }; };
   let h = 3, hw = 1.5;
   g.rotation.y = R * Math.PI / 2 + rnd(-.08, .08);
-  const A2 = A2M[p.k]; if (A2) { /* 2026-12-17 사용자: "시계탑·기차 정도 퀄리티로" — 그림 → TRELLIS 3D (tools/gen/comfy_trellis.py) */
+  const A2 = p.k === 'lm' ? A2LM[curMap().n] : A2M[p.k]; if (A2) { /* 2026-12-17 사용자: "시계탑·기차 정도 퀄리티로" — 그림 → TRELLIS 3D (tools/gen/comfy_trellis.py) */
     const [ks, sz, hh] = A2, k = Array.isArray(ks) ? pick(ks) : ks; g.rotation.y = Math.PI / 4 + rnd(-.35, .35) + (Math.random() < .25 ? Math.PI / 2 * pick([-1, 1]) : 0);
+    if (p.k === 'lm') g.rotation.y = Math.PI / 4;
     stProp(k, sz * (p.s || 1), g, 0, 0, Math.random() < .5, mats); h = hh * (p.s || 1); hw = sz * .45 * (p.s || 1);
+    if (p.k === 'lamp') { const sp = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: 0xffb860, transparent: true, opacity: .5, blending: T.AdditiveBlending, depthWrite: false })); sp.scale.setScalar(2.2); sp.position.y = 3.9; g.add(sp);
+      if (indLamps++ < 3) { const L = new T.PointLight(0xffb060, 1.2, 12, 2); L.position.y = 3.7; g.add(L); } }
     if (p.k === 'house' && Math.random() < .5) smoke(p.x * TS, h + .6, p.y * TS);
   } else if (p.k === 'house') { const w = rnd(5, 6.5) * s, d = rnd(4, 4.8) * s, H = rnd(3.4, 4.8);
     mesh(new T.BoxGeometry(w, H, d), brick(w, H, pick([0x8a5040, 0x7a4a3c, 0x6a5a50, 0x7a6658])), 0, H / 2, 0); gable(w, d, H, mk(envMat('roof', [.4, .4], { color: 0x4a4a52 })));
@@ -2743,10 +2749,13 @@ function genField() {
   for (let i = 0; i < GW; i += 2.6) { put(pick(['tree', 'tree', 'rocks']), i + rnd(-.5, .5), rnd(0, 1.5), rnd(.9, 1.2)); put(pick(['tree', 'tree', 'rocks']), i + rnd(-.5, .5), GH - 1 - rnd(0, 1.5), rnd(.9, 1.2)); }
   for (let i = 2.6; i < GH - 2; i += 2.6) { put(pick(['tree', 'tree', 'rocks']), rnd(0, 1.5), i + rnd(-.5, .5), rnd(.9, 1.2)); put(pick(['tree', 'tree', 'rocks']), GW - 1 - rnd(0, 1.5), i + rnd(-.5, .5), rnd(.9, 1.2)); }
   for (let i = 0; i < GW; i += 3.4) { put('tree', i + rnd(-.8, .8), rnd(2.5, 4), rnd(.8, 1.1)); put('tree', rnd(2.5, 4), i + rnd(-.8, .8), rnd(.8, 1.1)); put('tree', i + rnd(-.8, .8), GH - 1 - rnd(2.5, 4), rnd(.8, 1.1)); put('tree', GW - 1 - rnd(2.5, 4), i + rnd(-.8, .8), rnd(.8, 1.1)); } }
+  if (I && A2LM[curMap().n]) for (let t = 0; t < 600; t++) { const p = fieldRoad[Math.floor(fieldRoad.length * rnd(.3, .65))], a = rnd(0, 6.28), r = rnd(7, 12), x = Math.round(p.x / TS + Math.cos(a) * r), y = Math.round(p.z / TS + Math.sin(a) * r);
+    if (x < 6 || y < 6 || x > GW - 7 || y > GH - 7 || roadD(x, y) < 3 + A2LM[curMap().n][1] * .42 / TS || rooms.some(q => Math.hypot(q.cx - x, q.cy - y) < 6) || I.canal && Math.abs(x - y) < 6 || fieldProps.some(q => Math.hypot(q.x - x, q.y - y) < 5)) continue;
+    put('lm', x, y, 1); const R = A2LM[curMap().n][1] * .42 / TS; for (let dy = -Math.ceil(R); dy <= R; dy++) for (let dx = -Math.ceil(R); dx <= R; dx++) if (Math.hypot(dx, dy) <= R && grid[y + dy] && grid[y + dy][x + dx] !== undefined) grid[y + dy][x + dx] = 0; break; }
   for (let t = 0, n = 0; t < 1400 && n < (I ? 44 : 80); t++) {
     const x = ri(5, GW - 6), y = ri(5, GH - 6);
     if (roadD(x, y) < 3.2 || rooms.some(r => Math.hypot(r.cx - x, r.cy - y) < 4.5) || Math.hypot(x - G[0], y - G[1]) < 6) continue;
-    if (fieldProps.some(p => Math.hypot(p.x - x, p.y - y) < (I ? 4.2 : 2.8)) || I && I.canal && inCanal(x, y)) continue;
+    if (fieldProps.some(p => Math.hypot(p.x - x, p.y - y) < (p.k === 'lm' ? 8 : I ? 4.2 : 2.8)) || I && I.canal && inCanal(x, y)) continue;
     put(I ? pick(I.fill) : pick(['tree', 'tree', 'tree', 'rocks', 'rocks', 'wall', 'log', 'stump']), x, y, rnd(.85, 1.15)); n++;
   }
   stairs = { x: G[0] * TS, z: G[1] * TS };
