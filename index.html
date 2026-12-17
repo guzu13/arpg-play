@@ -3389,7 +3389,7 @@ function sock(root, bone) {
 }
 
 /* ---------- 3D 장비 모델(장비 그림을 3D 로 바꾼 것). 아직 안 받았으면 도형 조각으로 대신함 ---------- */
-const GM = {}, GM_LIST = ['h_hood', 'h_kettle', 'h_great', 'h_horn', 'h_crown', 'h_wing', 'p_leather', 'p_steel', 'p_spike', 'p_wing', 'w_arming', 'w_long', 'w_exec', 'w_clay', 'w_crusade', 'w_great', 's_heater', 's_tower', 's_paladin', 'v_leather', 'v_steel', 'v_dark', 'l_leather', 'l_steel', 'l_dark', 't_leather', 't_steel', 'e_arming', 'e_long', 'e_crusade', 'e_great', 'e_exec', 'e_clay', 'es_heater', 'es_tower', 'es_paladin']; // e_ = 2막(산업) 모양 (2026-12-17)
+const GM = {}, GM_LIST = ['h_hood', 'h_kettle', 'h_great', 'h_horn', 'h_crown', 'h_wing', 'p_leather', 'p_steel', 'p_spike', 'p_wing', 'w_arming', 'w_long', 'w_exec', 'w_clay', 'w_crusade', 'w_great', 's_heater', 's_tower', 's_paladin', 'v_leather', 'v_steel', 'v_dark', 'l_leather', 'l_steel', 'l_dark', 't_leather', 't_steel', 'e_arming', 'e_long', 'e_crusade', 'e_great', 'e_exec', 'e_clay', 'es_heater', 'es_tower', 'es_paladin', 'eh_weld', 'eh_diving', 'eh_flatcap', 'eh_fedora', 'eh_tophat', 'eh_goggle']; // e_ = 2막(산업) 모양 (2026-12-17)
 // 모델별 자리(기준 자세 미터): p 위치, s 크기, r 회전. 어깨는 왼쪽 것을 오른쪽에 거울로
 const GXF = {
   h_hood: { p: [0, 2.5, -.06], s: .62 }, h_kettle: { p: [0, 2.66, -.02], s: .56 }, h_great: { p: [0, 2.6, -.02], s: .48 }, h_horn: { p: [0, 2.66, -.02], s: .62 },
@@ -3398,6 +3398,7 @@ const GXF = {
   w_arming: { s: 1.15 }, w_long: { s: 1.35 }, w_crusade: { s: 1.4 }, w_great: { s: 1.85 }, w_exec: { s: 1.7 }, w_clay: { s: 2.0 },
   s_heater: { s: .62, sz: .35 }, s_tower: { s: .74, sz: .6 }, s_paladin: { s: .7, sz: .9 },
   e_arming: { s: 1.2 }, e_long: { s: 1.35 }, e_crusade: { s: 1.4 }, e_great: { s: 1.85 }, e_exec: { s: 1.75 }, e_clay: { s: 1.95 }, es_heater: { s: .6 }, es_tower: { s: .74 }, es_paladin: { s: .7 },
+  eh_weld: { p: [0, 2.6, .02], s: .5 }, eh_diving: { p: [0, 2.6, -.02], s: .64 }, eh_flatcap: { p: [0, 2.74, -.02], s: .5 }, eh_fedora: { p: [0, 2.76, -.02], s: .62 }, eh_tophat: { p: [0, 2.86, -.02], s: .56 }, eh_goggle: { p: [0, 2.86, -.02], s: .58 },
   // 팔뚝 보호대(세로 모델 → 팔 방향으로 눕힘), 정강이 보호대, 허리띠 앞 장식
   v_leather: { p: [.92, 2.31, -.08], s: .26 }, v_steel: { p: [.92, 2.31, -.08], s: .3 }, v_dark: { p: [.92, 2.31, -.08], s: .32 },
   l_leather: { p: [.16, .5, .01], s: .42 }, l_steel: { p: [.16, .52, .01], s: .5 }, l_dark: { p: [.16, .54, .02], s: .56 },
@@ -3427,7 +3428,7 @@ function loadGearMeshes(cb) {
   GM_LIST.forEach(k => fetch(`assets/gear3d/${k}.json?v=${GEAR_V}`).then(r => r.ok ? r.json() : null).then(d => { if (!d) return; const g = gmGeo(d); GM[k] = g; if (k[0] === 'p' && k !== 'p_wing') GM[k + '_L'] = gmCut(g, .14); if (k[0] === 'w' || k.startsWith('e_')) { g.userData.guard = gmGuard(g); gmGrip(g, k === 'w_great' || k === 'e_great' ? .3 : .24); g.userData.grip = g.userData.guard - g.boundingBox.min.y; } }).catch(() => {}).finally(fin));
 }
 const RTINTM = [0xffffff, 0xf0f4ff, 0xffffff, 0xffffff, 0xffffff];
-function gmMat(key, r, tint) { const soft = /^(h_hood|p_leather|v_leather|l_leather|t_leather)$/.test(key); return gm(`gm${key}${r}${tint || ''}`, () => new T.MeshStandardMaterial({ vertexColors: true, color: new T.Color(soft ? 0xa0a0a0 : r >= 3 ? 0xb8b8b8 : 0x8a8a8a).multiply(new T.Color(tint || RTINTM[r] || 0xffffff)), metalness: soft ? 0 : .25, roughness: soft ? .8 : .45, side: T.DoubleSide, emissive: r >= 3 ? (r === 3 ? 0x1a0c00 : 0x141208) : 0x000000 })); }
+function gmMat(key, r, tint) { const soft = /^(h_hood|p_leather|v_leather|l_leather|t_leather|eh_flatcap|eh_fedora|eh_tophat)$/.test(key); return gm(`gm${key}${r}${tint || ''}`, () => new T.MeshStandardMaterial({ vertexColors: true, color: new T.Color(soft ? 0xa0a0a0 : r >= 3 ? 0xb8b8b8 : 0x8a8a8a).multiply(new T.Color(tint || RTINTM[r] || 0xffffff)), metalness: soft ? 0 : .25, roughness: soft ? .8 : .45, side: T.DoubleSide, emissive: r >= 3 ? (r === 3 ? 0x1a0c00 : 0x141208) : 0x000000 })); }
 // 빛 껍질: 같은 모양을 조금 크게, 더하기 빛으로(전설·세트)
 function gmShell(root, g, c, k = 1.05) { const m = new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .15, blending: T.AdditiveBlending, depthWrite: false, side: T.BackSide }); m.userData.k = .35; gx(root).glow.push(m); const o = new T.Mesh(g, m); o.scale.setScalar(k); return o; }
 function gmesh(root, parent, key, r, o = {}) {
@@ -3437,7 +3438,9 @@ function gmesh(root, parent, key, r, o = {}) {
   if (x.shell) G.add(gmShell(root, g, x.shell, x.sk || 1.05)); parent.add(G); return G;
 }
 
+const ERA_HELM = { '철모': 'eh_weld', '기사 투구': 'eh_diving', '가죽 두건': 'eh_flatcap', '삼각모': 'eh_fedora', '마법 두건': 'eh_tophat', '별 고깔 모자': 'eh_goggle' }; // 2막(산업) 투구·모자
 function buildHelm(root, it) {
+  if (it.era === 1 && GM[ERA_HELM[it.base]]) { const S = sock(root, 'Head'); if (S && gmesh(root, S, ERA_HELM[it.base], it.r, { shell: it.r === 3 ? 0xff8a20 : it.r >= 4 ? 0xfff0b0 : 0, sk: 1.04 })) return; }
   if (famOf(it) === 'cl' || it.base === '삼각모') return buildSoftHat(root, it);
   const S = sock(root, 'Head'); if (!S) return; const r = it.r, b = it.base, y = 2.6;
   { const hk = b === '가죽 두건' ? 'h_hood' : b === '철모' ? 'h_kettle' : r >= 4 ? 'h_wing' : r === 3 ? (it.lp === 'trismite' ? 'h_crown' : 'h_horn') : 'h_great';
@@ -5534,10 +5537,19 @@ function buildStaff(root, it) {
   const wood = gm('swood', () => stdM(0x4a3020, 0, .8)), trim = r >= 4 ? M_WG() : r >= 2 ? M_GOLD() : M_DARK();
   const gc = it.lp === 'emberheart' ? 0xff6a20 : it.lp === 'frostcore' ? 0x8ad8ff : it.lp === 'stormeye' ? 0xcfffe8 : r >= 4 ? 0xc8ffd8 : r === 2 ? 0xffd870 : r === 1 ? 0x6a8cff : 0x9ab8ff;
   const W = new T.Group(); S.add(W); X.mgS = W; W.userData.gearSock = 1;
+  if (it.era === 1) { // 2막(산업): 구리 코일·테슬라 지팡이 — 놋쇠 자루, 감긴 구리 고리, 위에 번개 공 (2026-12-17)
+    const brass = gm('bronze', () => stdM(0x7a5c34, .65, .4)), cop = gm('copper', () => stdM(0xb8643a, .8, .3)), iron = M_DARK();
+    W.add(pc(gCyl(.026, .03, 1.7, 10), brass, [0, 0, 0])); W.add(pc(gCyl(.034, .034, .22, 10), gm('gwood', () => stdM(0x5a3a22, 0, .75)), [0, -.1, 0]));
+    for (let i = 0; i < 7; i++) W.add(pc(gTor(.045 + (i % 2) * .006, .012), cop, [0, .62 + i * .045, 0], [Math.PI / 2, 0, 0]));
+    W.add(pc(gCyl(.05, .03, .06, 10), iron, [0, .58, 0])); W.add(pc(gTor(.11, .014), trim, [0, 1.02, 0], [Math.PI / 2, 0, 0])); W.add(pc(gTor(.11, .012), trim, [0, 1.02, 0]));
+    for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; W.add(pc(gBox(.016, .16, .016), cop, [Math.sin(a) * .06, .94, Math.cos(a) * .06], [Math.cos(a) * .4, 0, -Math.sin(a) * .4])); }
+    W.add(pc(geo('mgball', () => new T.SphereGeometry(.075, 14, 10)), M_GLOW(root, gc, r >= 2 ? 1.2 : .9), [0, 1.02, 0]));
+    W.add(pc(gCyl(.036, .036, .05, 8), trim, [0, -.82, 0]));
+  } else {
   W.add(pc(gCyl(.024, .032, 1.7, 8), wood, [0, 0, 0]));
   W.add(pc(gCyl(.04, .04, .06, 8), trim, [0, .55, 0])); W.add(pc(gCyl(.036, .036, .05, 8), trim, [0, -.82, 0]));
   for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; W.add(pc(gBox(.025, .3, .025), trim, [Math.sin(a) * .075, .97, Math.cos(a) * .075], [Math.cos(a) * .32, 0, -Math.sin(a) * .32])); }
-  W.add(pc(geo('mgcr', () => new T.OctahedronGeometry(.1)), M_GLOW(root, gc, r >= 2 ? 1 : .7), [0, 1.02, 0], null, [r >= 3 ? 1.3 : 1, r >= 3 ? 1.9 : 1.5, r >= 3 ? 1.3 : 1]));
+  W.add(pc(geo('mgcr', () => new T.OctahedronGeometry(.1)), M_GLOW(root, gc, r >= 2 ? 1 : .7), [0, 1.02, 0], null, [r >= 3 ? 1.3 : 1, r >= 3 ? 1.9 : 1.5, r >= 3 ? 1.3 : 1])); }
   const tip = new T.Object3D(); tip.position.set(0, 1.02, 0); W.add(tip); X.mgTip = tip;
   const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: gc, transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.set(.45, .45, 1); tip.add(gl);
 }
