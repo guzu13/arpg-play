@@ -2901,10 +2901,19 @@ function smokeStacks(src, col) {
 // 2막 마을: 매연의 기차역 (2026-12-16 사용자: 막마다 시대 — 2막은 산업혁명, 마을 사람도 새로)
 /* 역 마을 큰 볼거리 3D 모델(그림 → 3D 색칠까지 TRELLIS.2, tools/gen/comfy_trellis.py → assets/npc3d/st_*.json): 바닥에 붙여 가장 긴 변 = sc */
 const STG = {};
+function cutBase(sc) { // 그림→3D 모델에 딸려 나온 바닥판(땅 높이의 납작한 면) 잘라내기 (2026-12-17)
+  let lo = 1e9, hi = -1e9; sc.updateMatrixWorld(true); const V = new T.Vector3();
+  sc.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); lo = Math.min(lo, V.y); hi = Math.max(hi, V.y); } });
+  const th = lo + (hi - lo) * .03;
+  sc.traverse(o => { if (!o.isMesh || !o.geometry.index) return; const g = o.geometry, p = g.attributes.position, ix = g.index.array, ys = new Float32Array(p.count), keep = [];
+    for (let i = 0; i < p.count; i++) ys[i] = V.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).y;
+    for (let i = 0; i < ix.length; i += 3) if (Math.max(ys[ix[i]], ys[ix[i + 1]], ys[ix[i + 2]]) > th) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+    g.setIndex(keep); });
+}
 function stProp(k, sc, g, x = 0, ry = 0, mir = false, mats = null) { // mats: 주면 재료를 복제해 넣음(가릴 때 이 물체만 흐리게)
   const w = new T.Group(); w.position.x = x; w.rotation.y = ry; w.scale.set(mir ? -sc : sc, sc, sc); g.add(w); // mir: 좌우 거울 (그림 있는 면은 카메라 쪽 그대로, 앞뒤만 바꿈)
   (STG[k] = STG[k] || new Promise(res => new T.GLTFLoader().load(`assets/npc3d/${k}.json`, res, undefined, () => res(null)))).then(gl => {
-    if (!gl) return; const m = gl.scene.clone(true); let lo = 1e9;
+    if (!gl) return; if (/^a2_/.test(k) && !gl.cut) { gl.cut = 1; cutBase(gl.scene); } const m = gl.scene.clone(true); let lo = 1e9;
     m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.geometry.computeBoundingBox(); lo = Math.min(lo, o.geometry.boundingBox.min.y); if (o.material.map) o.material.map.encoding = T.LinearEncoding; o.material.roughness = .8; o.material.metalness = 0; if (mats) { o.material = o.material.clone(); mats.push(o.material); } });
     m.position.y = -lo; w.add(m); });
   return w;
