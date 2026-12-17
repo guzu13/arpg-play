@@ -2304,6 +2304,12 @@ function indDecor(kind) { return () => {
   const SET = { mine: ['support', 'support', 'cart', 'coal', 'crate'], fact: ['gear', 'pipe', 'boiler', 'crate', 'gear'], sewer: ['puddle', 'puddle', 'grate', 'barrel', 'crate'], furn: ['molten', 'molten', 'ingot', 'crucible', 'pipe'] }[kind];
   decoRooms(r => { const tiles = inner(r).filter(([x, y]) => (x - r.x) % 2 === 1 && (y - r.y) % 2 === 1); tiles.sort(() => Math.random() - .5);
     tiles.slice(0, Math.min(9, Math.floor(tiles.length * .5))).forEach(([x, y]) => { const g = new T.Group(), solid = ITEM[pick(SET)](g); add(g, x, y, solid); }); });
+
+  if (kind === 'furn') { /* 2026-12-17 사용자: "용광로탑도 만들어줘" — 보스 방 안쪽 모서리 바로 바깥에 그림→3D 용광로탑, 벽 너머로 솟음 */
+    const L = rooms[rooms.length - 1], fx = L.x - .5, fy = L.y - .5, g = new T.Group(), M = [];
+    stProp('a2_furnace', 15, g, 0, 0, false, M); g.position.set(fx * TS, 0, fy * TS); g.rotation.y = Math.PI / 4; levelGroup.add(g); g.userData = { mats: M, h: 14, hw: 5 }; propSprites.push(g);
+    for (let y = L.y; y < L.y + 3; y++) for (let x = L.x; x < L.x + 3; x++) if (Math.hypot(x - fx, y - fy) < 2.6 && grid[y] && grid[y][x]) grid[y][x] = 0;
+    const lt = new T.PointLight(0xff6a20, 2.2, 22, 1.6); lt.position.set((fx + 1.5) * TS, 2, (fy + 1.5) * TS); levelGroup.add(lt); }
 }; }
 function graveDecor() {
   candleL = 0; const st = dmat('tomb', () => envMat('ruin', [.5, .5], { color: 0x8c8a86 })), dark = dmat('hole', () => new T.MeshBasicMaterial({ color: 0x050404 })), dirt = dmat('dirt', () => envMat('grave', [.6, .6], { color: 0x9a9088 }));
