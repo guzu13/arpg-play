@@ -813,20 +813,29 @@ function cdxOpen() {
 const recLv = g => mapLv(0, g) + 1;
 // 맵 안 목표 화살표: 다음 할 일(없으면 열린 계단)을 가리킴
 let qArr = null, lblT = 0;
-const QOBJ = new Set(['파헤쳐진 무덤', '숨은 아이', '찢긴 장부', '묶인 사람', '빛나는 쇳조각', '쓰러진 순례자']); // + SQ 의 pick 이름은 자동
+const QOBJ = () => { const S = new Set(['빛나는 쇳조각', '쓰러진 순례자', '파헤쳐진 무덤', '숨은 아이', '찢긴 장부', '묶인 사람']); QUESTS.forEach(q => q.obj && S.add(q.obj)); Object.values(SQ).forEach(q => q.pick && S.add(q.pick)); return S; }; let qobjS = null; // 퀘스트 목록에서 이름을 모음(빠뜨림 없게)
 function qArrow() {
   if (!qArr) { qArr = new T.Mesh(new T.ConeGeometry(.22, .7, 3), new T.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: .85, depthTest: false })); qArr.rotation.order = 'YXZ'; qArr.renderOrder = 9; qArr.scale.setScalar(2.3); scene.add(qArr); }
   qArr.visible = false; if (!P || state !== 'play' || !pl) return guideTo(null); const p = pl.mesh.position; let best = null, bd = 1e9;
   if (P.floor === -1) { // 마을: 지금 퀘스트가 부르는 사람에게 길 안내
-    const want = [qTgt(null), ...Object.keys(SQ).map(id => qTgt(id))].filter(T => T && T.town).map(T => T.town);
-    npcs.forEach(n => { if (want.some(w => w === 'board' ? n.name === '현상수배' : n.mode === w)) { const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); if (d < bd) { bd = d; best = { x: n.pos.x, z: n.pos.z }; } } });
-    if (!best && stairs && qTgt(null) && qTgt(null).map) { bd = Math.hypot(stairs.x - p.x, stairs.z - p.z); best = { x: stairs.x, z: stairs.z }; } // 던전 퀘스트면 내려가는 길로
+    const main = qTgt(null), sides = Object.keys(SQ).map(id => qTgt(id)).filter(T => T && qCanGo(T)), near = L => npcs.forEach(n => { if (L.some(T => T && T.town && (T.town === 'board' ? n.name === '현상수배' : n.mode === T.town))) { const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); if (d < bd) { bd = d; best = { x: n.pos.x, z: n.pos.z }; } } });
+    near([main]); if (!best) near([...sides, P.bty && P.bty.day === btyDay() && P.bty.L.some(b => !b.got && b.n >= b.need) ? { town: 'board' } : null]);
+    if (!best) { const w = stairs || npcs.map(n => n.mode === 'wp' ? n.pos : null).find(Boolean) || townGate; if (w) { bd = Math.hypot(w.x - p.x, w.z - p.z); best = { x: w.x, z: w.z }; } } // 할 일이 밖에 있으면 나가는 길로
     return guideTo(best && bd >= 3.5 ? best : null); }
-  const see = (x, z) => { const d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; best = { x, z }; } };
-  npcs.forEach(n => { if (n.mode === 'obj' && (QOBJ.has(n.name) || Object.values(SQ).some(Q => Q.pick === n.name))) see(n.pos.x, n.pos.z); });
-  const on1 = id => sqSt(id) && sqSt(id).s === 1; mons.forEach(m => { if (!m.dead && (m.qkey || (m.name === '도굴꾼 두목 크레그' && on1('ring')) || Object.keys(SQ).some(id => SQ[id].kill === m.name && on1(id)))) see(m.mesh.position.x, m.mesh.position.z); });
-  if (MQE) see(MQE.x, MQE.z); if (P.run && P.run.hid != null) { mons.forEach(m => { if (m.named && !m.dead) see(m.mesh.position.x, m.mesh.position.z); }); if (!best) npcs.forEach(n => { if (n.name === '숨은 보물 상자') see(n.pos.x, n.pos.z); }); }
-  if (!best && stairs && !stairs.locked && !bossMap()) see(stairs.x, stairs.z);
+  /* 2026-12-31 사용자: "퀘스트 따라가는 가이드선이 있는 것도 없는 것도 있음 다 있게" — 물건 → 잡을 적 → 우두머리 → 나가는 길 순서로 늘 하나는 가리킴 */
+  const see = (x, z) => { const d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; best = { x, z }; } }, live = f => mons.forEach(m => { if (!m.dead && f(m)) see(m.mesh.position.x, m.mesh.position.z); });
+  const M = curMap(), q = curQ(), T0 = qTgt(null), names = qobjS || (qobjS = QOBJ()), on1 = id => sqSt(id) && sqSt(id).s === 1, hid = P.run && P.run.hid != null, gi = M && !hid && !P.run.df ? MAPS.indexOf(M) : -1, tg = T0 && T0.map ? mapIdx(T0.map) : -1;
+  npcs.forEach(n => { if (n.mode === 'obj' && names.has(n.name)) see(n.pos.x, n.pos.z); });
+  live(m => m.qkey || m.name === '도굴꾼 두목 크레그' && on1('ring') || Object.keys(SQ).some(id => SQ[id].kill === m.name && on1(id)));
+  if (MQE) { const A = MQE.list && MQE.list.some(m => !m.dead); if (A) live(m => MQE.list.includes(m)); else see(MQE.x, MQE.z); }
+  if (hid) { live(m => m.named); if (!best) npcs.forEach(n => { if (n.name === '숨은 보물 상자') see(n.pos.x, n.pos.z); }); }
+  if (!best && bossMap()) live(m => m.boss);
+  if (!best && q && q.kill && (q.zone !== 'field' || isField())) live(m => !m.chain);
+  if (!best && gi >= 0 && P.bty && P.bty.day === btyDay()) P.bty.L.forEach(b => { if (!b.got && b.n < b.need && b.map === M.n) live(m => b.k === 'kill' ? m.type === b.mon : m.name === b.mon); });
+  const back = () => { npcs.forEach(n => { if (n.name && n.name[0] === '▲') see(n.pos.x, n.pos.z); }); if (!best && townGate && isField()) see(townGate.x, townGate.z); };
+  if (!best && (T0 && T0.town || gi >= 0 && tg >= 0 && tg < gi)) back(); // 할 일이 마을·앞쪽 맵이면 돌아가는 길로
+  if (!best && stairs && !stairs.locked) see(stairs.x, stairs.z);
+  if (!best) live(m => !m.chain); if (!best) back(); if (!best && stairs) see(stairs.x, stairs.z);
   guideTo(best && bd >= 3.5 ? best : null);
 }
 /* ---------- 길잡이: 목표까지 실제 길(벽·문 따라)을 바닥 빛길로 ---------- */
@@ -2929,7 +2938,7 @@ function genTown() {
   grid = []; const [cx, cy] = TOWN.C, R = TOWN.R;
   for (let y = 0; y < GH; y++) { const r = new Uint8Array(GW); for (let x = 0; x < GW; x++) if (Math.hypot(x - cx, y - cy) < R) r[x] = 1; grid.push(r); }
   const gx = Math.round(cx + (R - .5) * .707), gy = Math.round(cy + (R - .5) * .707); // 문(화면 아래쪽)
-  for (let d = 0; d < 4; d++) for (let o = -1; o <= 1; o++) { const x = gx + Math.round(d * .707) + o, y = gy + Math.round(d * .707) - o; if (grid[y]) grid[y][x] = 1; }
+  for (let d = 0; d < 4; d++) for (let o = -1; o <= 1; o++) { const x = gx + Math.round(d * .707) + o, y = gy + Math.round(d * .707) - o; if (grid[y]) grid[y][x] = grid[y][x + 1] = 1; } // 옆 칸까지 열어 대각선으로만 이어지던 문 앞 길을 붙임(안내선·길 찾기)
   const room = (x, y) => ({ x: x - 1, y: y - 1, w: 3, h: 3, cx: x, cy: y });
   rooms = [room(Math.round(cx + (R - 4) * .707), Math.round(cy + (R - 4) * .707))];
   stairs = { x: (gx + 1.5) * TS, z: (gy + 1.5) * TS };
@@ -3790,7 +3799,7 @@ const _ga = new T.Vector3(), _gb = new T.Vector3(), _gc = new T.Vector3(), _gy =
 function gsAim(root, W) {
   const B = gx(root).bones; if (!B || !B.RightHandPinky1 || !B.LeftHandPinky1 || !W.parent) return;
   root.updateMatrixWorld(true);
-  B.RightHand.getWorldPosition(_ga); B.RightHandMiddle1.getWorldPosition(_gc); const fx = _gc.x - _ga.x, fy = _gc.y - _ga.y, fz = _gc.z - _ga.z; _ga.add(_gc).multiplyScalar(.5);
+  B.RightHand.getWorldPosition(_ga); B.RightHandMiddle1.getWorldPosition(_gc); const fx = _gc.x - _ga.x, fy = _gc.y - _ga.y, fz = _gc.z - _ga.z; _ga.add(_gc).multiplyScalar(.5); if (handAx(gx(root), 'Right')) fistAt(gx(root), 'Right', _hx[0].setFromMatrixScale(root.matrixWorld).x || 1, _ga);
   B.LeftHand.getWorldPosition(_gb); B.LeftHandMiddle1.getWorldPosition(_gc); _gb.add(_gc).multiplyScalar(.5);
   // 칼자루 = 주먹을 꿰뚫는 선(새끼손가락 → 검지), 두 손 평균. 날은 검지 쪽으로 나감
   B.RightHandIndex1.getWorldPosition(_gy); B.RightHandPinky1.getWorldPosition(_gc); _gy.sub(_gc); B.LeftHandIndex1.getWorldPosition(_gx); B.LeftHandPinky1.getWorldPosition(_gc); _gy.add(_gx.sub(_gc));
@@ -3835,9 +3844,9 @@ function gunAim(root, X) {
   const put = (W, x, y, z, pos, sc) => { _gm.makeBasis(x, y, z).scale(_gs.set(sc, sc, sc)).setPosition(pos); _gm.premultiply(W.parent.matrixWorld.clone().invert()); _gm.decompose(W.position, W.quaternion, W.scale); };
   const P = X.gunP; if (P && P.parent) {
     B.RightForeArm.getWorldPosition(_gb); B.RightHand.getWorldPosition(_ga); (B.RightHandMiddle1 || B.RightHand).getWorldPosition(_gc);
-    _gz.subVectors(_gc, _gb); if (_gz.lengthSq() < 1e-8) return; _gz.normalize(); _gy.copy(_gu).addScaledVector(_gz, -_gu.dot(_gz)); if (_gy.lengthSq() < 1e-6) _gy.set(1, 0, 0); _gy.normalize(); _gx.crossVectors(_gy, _gz);
+    _gz.subVectors(_gc, _gb); if (_gz.lengthSq() < 1e-8) return; _gz.normalize(); _gy.copy(_gu).addScaledVector(_gz, -_gu.dot(_gz)); if (_gy.lengthSq() < 1e-6) _gy.set(1, 0, 0); _gy.normalize(); _gx.crossVectors(_gy, _gz); if (handAx(X, 'Right') && X.hk > .01) { handDir(X, 'Right', _h[11], _h[12]); _gz.lerp(_h[11], X.hk).normalize(); _gy.lerp(_h[12], X.hk).addScaledVector(_gz, -_gy.dot(_gz)).normalize(); _gx.crossVectors(_gy, _gz); }
     const rk = X.recT ? Math.max(0, 1 - (performance.now() - X.recT) / 140) : 0; if (rk) { _gz.addScaledVector(_gy, rk * .7).normalize(); _gx.crossVectors(_gy, _gz).normalize(); _gy.crossVectors(_gz, _gx); } // 반동: 총구가 튐
-    _gs.setFromMatrixScale(P.parent.matrixWorld); put(P, _gx, _gy, _gz, _ga.lerp(_gc, .45).addScaledVector(_gz, -rk * .05), (_gs.x || 1) * 1.15); P.visible = X.canUp !== 2;
+    _gs.setFromMatrixScale(P.parent.matrixWorld); if (handAx(X, 'Right')) fistAt(X, 'Right', _hx[0].setFromMatrixScale(root.matrixWorld).x || 1, _ga); else _ga.lerp(_gc, .45); put(P, _gx, _gy, _gz, _ga.addScaledVector(_gz, -rk * .05), (_gs.x || 1) * 1.15); P.visible = X.canUp !== 2;
   }
   const C = X.gunC; if (C && C.parent) {
     const u = .0145; _gf.set(0, 0, 1).transformDirection(root.matrixWorld); _gf.y = 0; _gf.normalize(); _gr.crossVectors(_gu, _gf).normalize(); // _gr: 왼쪽
@@ -3971,20 +3980,64 @@ function s3Dress(root, eq) {
   const L = root.parent && root.parent.userData.mats; if (L) { for (let i = L.length - 1; i >= 0; i--) if (gone.includes(L[i])) L.splice(i, 1); L.push(...mats); }
   return true; }
 // 쥐는 손: 동작이 끝난 뒤 손가락을 손잡이에 맞게 오므리고 엄지로 덮음
-const GRIPA = [68, 82, 62].map(v => v * Math.PI / 180), _q1 = new T.Quaternion(), _q2 = new T.Quaternion(), _q3 = new T.Quaternion(), _t1 = new T.Vector3(), _t2 = new T.Vector3(), _t3 = new T.Vector3();
+const _q1 = new T.Quaternion(), _q2 = new T.Quaternion(), _q3 = new T.Quaternion(), _t1 = new T.Vector3(), _t2 = new T.Vector3(), _t3 = new T.Vector3();
 function gripMake(src, B) { if (!src) return null; const inv = {}; src.skeleton.bones.forEach((b, i) => inv[b.name] = src.skeleton.boneInverses[i]);
   const rest = n => { const b = B[n], p = b && b.parent; return p && inv[p.name] && inv[n] ? new T.Quaternion().setFromRotationMatrix(new T.Matrix4().copy(inv[p.name]).multiply(new T.Matrix4().copy(inv[n]).invert())) : null; }, H = {};
   for (const sd of ['Right', 'Left']) { const P = 'mixamorig' + sd + 'Hand', f = [1, 2, 3].map(i => ({ b: B[P + 'Middle' + i], q: rest(P + 'Middle' + i), ax: null })); if (f.some(o => !o.b || !o.q)) return null; H[sd] = { f, t: B[P + 'Thumb1'], tq: rest(P + 'Thumb1'), t3: B[P + 'Thumb3'] }; }
   return H; }
-function gripPose(root, wt) { const H = gx(root).grip; if (!H) return;
-  for (const sd of ['Right', 'Left']) { if (sd === 'Left' && wt !== 'ss' && wt !== 'gs') continue; const h = H[sd];
-    h.f.forEach((f, i) => { _q1.copy(f.q).invert().multiply(f.b.quaternion); if (_q1.w < 0) _q1.set(-_q1.x, -_q1.y, -_q1.z, -_q1.w); const s = Math.hypot(_q1.x, _q1.y, _q1.z); if (s > .12 && !f.ax) f.ax = new T.Vector3(_q1.x / s, _q1.y / s, _q1.z / s); if (f.ax) f.b.quaternion.copy(f.q).multiply(_q2.setFromAxisAngle(f.ax, GRIPA[i])); });
-    if (!h.t || !h.t3 || !h.tq) continue; h.t.quaternion.copy(h.tq); h.t.parent.updateWorldMatrix(true, true); h.t.getWorldPosition(_t1); h.t3.getWorldPosition(_t2).sub(_t1).normalize(); h.f[2].b.getWorldPosition(_t3).sub(_t1).normalize();
+const HV = () => new T.Vector3(), _h = Array.from({ length: 16 }, HV), _hq = Array.from({ length: 8 }, () => new T.Quaternion()), _hm = new T.Matrix4();
+// 손 축: F 손가락 쪽 · K 새끼→검지(주먹을 꿰뚫는 선) · 손바닥 쪽은 오른손 K×F, 왼손 F×K
+function handAx(X, sd) { const H = X.hax || (X.hax = {}); if (H[sd] !== undefined) return H[sd]; const B = X.bones, h = B && B[sd + 'Hand'], m = B && B[sd + 'HandMiddle1'], i = B && B[sd + 'HandIndex1'], p = B && B[sd + 'HandPinky1']; if (!h || !m || !i || !p || i.parent !== h || p.parent !== h) return H[sd] = null;
+  const F = m.position.clone().normalize(), K = i.position.clone().sub(p.position); K.addScaledVector(F, -K.dot(F)).normalize(); const Z = HV().crossVectors(F, K);
+  return H[sd] = { F, K, iq: new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(F, K, Z)).invert() }; }
+const wq = (b, o) => { b.updateWorldMatrix(true, false); return b.getWorldQuaternion(o); }, setWq = (b, q) => { wq(b.parent, _hq[7]); b.quaternion.copy(_hq[7].invert()).multiply(q); };
+function handDir(X, sd, F, K) { const A = handAx(X, sd); wq(X.bones[sd + 'Hand'], _hq[6]); F.copy(A.F).applyQuaternion(_hq[6]); K.copy(A.K).applyQuaternion(_hq[6]); }
+function fistAt(X, sd, sc, out) { const B = X.bones, F = _h[14], K = _h[15]; handDir(X, sd, F, K); B[sd + 'Hand'].getWorldPosition(out); out.lerp(B[sd + 'HandMiddle1'].getWorldPosition(_h[13]), .84); return out.addScaledVector(sd === 'Left' ? F.cross(K) : K.cross(F), .034 * sc); } // 주먹 안 빈 곳(자루가 지나는 자리)
+// 손을 F·K 방향으로 돌림. 비틀림 절반은 팔뚝이 나눠 가짐
+function handTurn(X, sd, F, K, w) { const A = handAx(X, sd), B = X.bones, h = B[sd + 'Hand'], f = B[sd + 'ForeArm']; _h[0].copy(K).normalize(); _h[1].copy(F).addScaledVector(_h[0], -F.dot(_h[0])); if (_h[1].lengthSq() < 1e-6) return; _h[1].normalize(); _h[2].crossVectors(_h[1], _h[0]);
+  const c = wq(h, _hq[0]), q = _hq[1].setFromRotationMatrix(_hm.makeBasis(_h[1], _h[0], _h[2])).multiply(A.iq); if (w < 1) { _hq[2].copy(c).slerp(q, w); q.copy(_hq[2]); }
+  const d = _hq[2].copy(q).multiply(_hq[3].copy(c).invert()); f.getWorldPosition(_h[3]); h.getWorldPosition(_h[4]); _h[4].sub(_h[3]).normalize(); let a = 2 * Math.atan2(d.x * _h[4].x + d.y * _h[4].y + d.z * _h[4].z, d.w); if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI;
+  wq(f, _hq[4]); setWq(f, _hq[3].setFromAxisAngle(_h[4], a * .55).multiply(_hq[4])); setWq(h, q); }
+// 어깨–팔꿈치–손목 두 마디를 목표에 맞춤
+function armTo(X, sd, T0, pole, w, N3 = ['Arm', 'ForeArm', 'Hand']) { const B = X.bones, a = B[sd + N3[0]], f = B[sd + N3[1]], h = B[sd + N3[2]]; a.updateWorldMatrix(true, true); const S = a.getWorldPosition(_h[0]), E = f.getWorldPosition(_h[1]), H = h.getWorldPosition(_h[2]), l1 = S.distanceTo(E), l2 = E.distanceTo(H);
+  const t = _h[3].copy(H).lerp(T0, w), D = _h[4].copy(t).sub(S), d = T.MathUtils.clamp(D.length(), Math.abs(l1 - l2) * 1.05, (l1 + l2) * .985); D.normalize(); t.copy(S).addScaledVector(D, d);
+  const P = _h[5].copy(E).sub(S); P.addScaledVector(D, -P.dot(D)).normalize().lerp(pole, w); P.addScaledVector(D, -P.dot(D)).normalize(); const u = (l1 * l1 - l2 * l2 + d * d) / (2 * d), v = Math.sqrt(Math.max(0, l1 * l1 - u * u)), N = _h[6].copy(S).addScaledVector(D, u).addScaledVector(P, v);
+  wq(a, _hq[0]); setWq(a, _hq[1].setFromUnitVectors(_h[7].copy(E).sub(S).normalize(), _h[8].copy(N).sub(S).normalize()).multiply(_hq[0])); a.updateWorldMatrix(false, true);
+  f.getWorldPosition(E); h.getWorldPosition(H); wq(f, _hq[0]); setWq(f, _hq[1].setFromUnitVectors(_h[7].copy(H).sub(E).normalize(), _h[8].copy(t).sub(E).normalize()).multiply(_hq[0])); f.updateWorldMatrix(false, true); }
+// 무기별 팔 자세: p 어깨에서 손까지(x 왼쪽 + · y 위 · z 앞), pole 팔꿈치 쪽, F 손가락 쪽, K 자루 위쪽
+const HOLD = { // p: 가슴 가운데(x·z)·어깨 높이(y)에서 손까지
+  mg: { Right: { p: [-.4, -.2, .3], e: [-.6, -1, -.4], F: [.45, 0, .9], K: [-.03, 1, .04] }, Left: { p: [.3, -.5, .06], e: [.3, -.1, -1], F: [-.05, -1, .22], K: [-.25, .2, 1] } },
+  sm: { Right: { p: [-.4, -.2, .3], e: [-.6, -1, -.4], F: [.45, 0, .9], K: [-.03, 1, .04] }, Left: { p: [.15, -.3, .34], e: [.6, -1, -.2], F: [-.5, .12, .86], N: 1 } },
+  gun: { Right: { p: [-.05, -.17, .46], e: [-.6, -1, 0], F: [.03, -.02, 1], K: [0, 1, .02] } } };
+const _hx = Array.from({ length: 8 }, HV);
+// 지팡이: 다리를 크게 벌린 자세를 곧게 세움(발을 엉덩이 아래로 모으고 몸을 올림)
+function standTall(root, X, sc, w) { const B = X.bones, hp = B.Hips; if (!hp || !B.LeftFoot || !B.RightFoot) return; const v = X.hpv || (X.hpv = { o: HV(), m: HV().set(9e9, 0, 0) }); if (hp.position.equals(v.m)) hp.position.copy(v.o); v.o.copy(hp.position); if (w < .01) { v.m.set(9e9, 0, 0); return; }
+  hp.updateWorldMatrix(true, true); const T = {}; let up = 9; for (const [sd, x, z] of [['Left', .045, .1], ['Right', -.045, -.07]]) { const U = B[sd + 'UpLeg'].getWorldPosition(HV()), N = B[sd + 'Leg'].getWorldPosition(HV()), A = B[sd + 'Foot'].getWorldPosition(HV()), l = (U.distanceTo(N) + N.distanceTo(A)) * .975, o = HV().set(x, 0, z).applyQuaternion(root.getWorldQuaternion(_hq[5])).multiplyScalar(sc);
+    const t = HV().set(U.x + o.x, A.y, U.z + o.z); T[sd] = { t, q: wq(B[sd + 'Foot'], new T0Q()) }; up = Math.min(up, A.y + Math.sqrt(l * l - o.x * o.x - o.z * o.z) - U.y); }
+  const P = hp.getWorldPosition(HV()); P.y += up * w; hp.position.copy(hp.parent.worldToLocal(P)); v.m.copy(hp.position); hp.updateWorldMatrix(false, true); const f = HV().set(0, 0, 1).transformDirection(root.matrixWorld);
+  for (const sd in T) { armTo(X, sd, T[sd].t, f, w, ['UpLeg', 'Leg', 'Foot']); setWq(B[sd + 'Foot'], T[sd].q); } }
+const T0Q = T.Quaternion;
+function holdPose(root, wt, k) { const X = gx(root), B = X.bones; if (!B || !B.RightHand || !handAx(X, 'Right') || !handAx(X, 'Left')) return; const M = X.hsv || (X.hsv = {}), L = [];
+  for (const sd of ['Right', 'Left']) for (const n of ['Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot']) { const b = B[sd + n]; if (!b) continue; const v = M[sd + n] || (M[sd + n] = { o: new T.Quaternion(), m: new T.Quaternion(9, 9, 9, 9) }); if (b.quaternion.equals(v.m)) b.quaternion.copy(v.o); v.o.copy(b.quaternion); L.push([b, v]); } // 동작이 안 바뀐 뼈는 지난번 손댄 것을 되돌리고 다시
+  root.updateWorldMatrix(true, true); const sc = _hx[0].setFromMatrixScale(root.matrixWorld).x || 1, wd = (a, o) => o.set(a[0], a[1], a[2]).transformDirection(root.matrixWorld); X.hk = k;
+  if (wt === 'mg' || wt === 'sm') { standTall(root, X, sc, X.hs == null ? 1 : X.hs); root.updateWorldMatrix(true, true); }
+  const C = HOLD[wt]; if (C) for (const sd in C) { const c = C[sd], w = c.N ? Math.max(k, .55) : k; if (w < .01) continue; const P = B[sd + 'Arm'].getWorldPosition(_hx[1]); { const y = P.y; B.Spine2.getWorldPosition(P); P.y = y; const l = Math.hypot(...c.p); P.addScaledVector(wd(c.p, _hx[2]), l * sc); } armTo(X, sd, P, wd(c.e, _hx[3]), w);
+    const F = wd(c.F, _hx[4]); if (c.N) _hx[5].crossVectors(_gu, F).normalize(); else wd(c.K, _hx[5]); handTurn(X, sd, F, _hx[5], w); }
+  if (wt === 'gun' && k > .01) { const F = _hx[4], K = _hx[5], P = fistAt(X, 'Right', sc, _hx[1]); handDir(X, 'Right', F, K); _hx[6].copy(K).cross(F); /* 오른손을 왼손이 감쌈 */ P.addScaledVector(_hx[6], .05 * sc).addScaledVector(K, -.03 * sc).addScaledVector(F, -.07 * sc); wd([.7, -1, 0], _hx[3]); const f2 = _hx[7].copy(F).addScaledVector(_hx[6], -.35).normalize(), k2 = _hx[2].copy(K).addScaledVector(F, .2).normalize(); armTo(X, 'Left', P, _hx[3], k); handTurn(X, 'Left', f2, k2, k); }
+  if (wt === 'mg' || wt === 'sm') { const F = _hx[4], K = _hx[5]; handDir(X, 'Right', F, K); if (K.y < 0) K.negate(); K.addScaledVector(_gu, .8 * (1 - k)).normalize(); if (k < .99) { handDir(X, 'Right', F, _hx[6]); if (_hx[6].dot(K) < 0) K.negate(); handTurn(X, 'Right', F, K, 1); } }
+  if (wt === 'gs') { const F = _hx[4], K = _hx[5], F2 = _hx[6], K2 = _hx[7]; handDir(X, 'Right', F, K); handDir(X, 'Left', F2, K2); const ax = _hx[2].copy(K).add(K2); if (ax.lengthSq() > .5) { ax.normalize(); handTurn(X, 'Right', F, ax, 1); B.RightHand.updateWorldMatrix(true, true); const P = fistAt(X, 'Right', sc, _hx[1]).addScaledVector(ax, -.13 * sc), G = fistAt(X, 'Left', sc, _hx[3]), g = G.distanceTo(P) / sc, w = T.MathUtils.clamp((.5 - g) / .2, 0, 1);
+      if (w > 0) { handTurn(X, 'Left', F2, ax, w); B.LeftHand.updateWorldMatrix(true, true); fistAt(X, 'Left', sc, G); P.sub(G).add(B.LeftHand.getWorldPosition(_hx[4])); B.LeftForeArm.getWorldPosition(_hx[5]); B.LeftArm.getWorldPosition(_hx[6]); _hx[5].sub(_hx[6]).normalize(); wq(B.LeftHand, _hq[5]); armTo(X, 'Left', P, _hx[5], w); setWq(B.LeftHand, _hq[5]); } } }
+  for (const [b, v] of L) v.m.copy(b.quaternion); root.updateWorldMatrix(false, true); }
+const CURL = { grip: [68, 82, 62], gun: [60, 78, 58], cup: [48, 58, 40], open: [14, 20, 14], rest: [24, 30, 20] };
+function gripPose(root, wt, k = 1) { const X = gx(root), H = X.grip; if (!H) return; if (wt) holdPose(root, wt, k);
+  for (const sd of ['Right', 'Left']) { const h = H[sd], A = X.hax && X.hax[sd]; if (!A) continue; const L = sd === 'Left', cu = CURL[!wt ? 'rest' : L ? (wt === 'gun' ? (k > .5 ? 'cup' : 'rest') : wt === 'sm' ? 'open' : wt === 'mg' ? 'rest' : 'grip') : wt === 'gun' ? 'gun' : 'grip'];
+    const ax = _t1.copy(A.K).multiplyScalar(L ? -1 : 1); h.f.forEach((f, i) => { f.b.quaternion.setFromAxisAngle(ax, cu[i] * Math.PI / 180).multiply(f.q); ax.applyQuaternion(_q1.copy(f.q).invert()); });
+    if (!h.t || !h.t3 || !h.tq) continue; h.t.quaternion.copy(h.tq); if (cu[0] < 40) continue; h.t.parent.updateWorldMatrix(true, true); h.t.getWorldPosition(_t1); h.t3.getWorldPosition(_t2).sub(_t1).normalize(); h.f[2].b.getWorldPosition(_t3).sub(_t1).normalize();
     _q1.setFromUnitVectors(_t2, _t3); h.t.parent.getWorldQuaternion(_q2); h.t.quaternion.premultiply(_q3.copy(_q2).invert().multiply(_q1).multiply(_q2)); } }
 /* 새 무기 모델: 높이 1 로 맞춘 모델(위 = 날 끝). len 길이 · guard 아래에서 날밑까지 비율 */
 const W3D = { ss: ['0sword', '1sword'], sh: ['0shield', '1shield'], gs: ['0great', '1great'], mg: ['0staff', '1staff'], sm: ['skull', 'skull'], gun: ['0pistol', '1pistol'], cannon: ['cannon', 'cannon'] };
 const W3R = { ss: ['r_sword', 'mace', 'axe'], sh: ['r_shield'], gs: ['r_great'], mg: ['r_staff'], sm: ['r_skull'], gun: ['r_pistol'] }; // 희귀는 여러 모양 중 하나
-const W3K = { ss: { len: 1.55, guard: .25 }, gs: { len: 2.0, guard: .24 }, sh: { len: .82 }, mg: { len: 2.0, y: .12 }, sm: { len: 1.95, y: .12 }, gun: { len: .46, y: .02, z: .1 }, cannon: { len: 1.5, y: 0, z: .22 } };
+const W3K = { ss: { len: 1.55, guard: .25 }, gs: { len: 2.0, guard: .24 }, sh: { len: .82 }, mg: { len: 1.9, y: .12 }, sm: { len: 1.85, y: .12 }, gun: { len: .46, y: .02, z: .1 }, cannon: { len: 1.5, y: 0, z: .22 } };
 const W3S = { '1sword': { guard: .255 }, '1great': { guard: .35 } }; // 모델마다 다른 값(길이·날밑 높이)
 const w3Pick = (kind, it) => { const e = it.era >= 1 ? 1 : 0, L = it.r === 3 ? (kind === 'sh' ? 'l_shield' : it.lp) : it.r >= 4 && kind === 'sh' ? 's_shield' : it.r === 2 && W3R[kind] ? W3R[kind].filter(k => S3HAVE.has(k))[itH(it) % Math.max(1, W3R[kind].filter(k => S3HAVE.has(k)).length)] : '', b = W3D[kind][e]; return L && S3HAVE.has(L) ? L : S3HAVE.has(b) ? b : S3HAVE.has(W3D[kind][0]) ? W3D[kind][0] : ''; };
 function w3Get(root, kind, it) { const k = w3Pick(kind, it); if (!k) return null; if (!W3[k]) { const X = gx(root), eq = X.want; w3Load(k).then(() => { if (X.want && X.want === eq) applyLook(root, eq); }); return null; } if (W3[k].bad) return null; const sz = Object.assign({}, W3K[kind], W3S[k]);
@@ -4017,21 +4070,21 @@ function mountDoll() {
     dollS = new T.Scene(); dollS.add(new T.HemisphereLight(0xfff0dd, 0x302820, 1.1));
     const d = new T.DirectionalLight(0xffe8c8, 1.4); d.position.set(2, 4, 3); dollS.add(d); const b = new T.DirectionalLight(0x9fc4ff, .7); b.position.set(-3, 2, -2); dollS.add(b);
     dollM = knClone(); dollM.scale.setScalar(KSCALE); dollS.add(dollM); dollM.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
-    dollMix = new T.AnimationMixer(dollM); dollMix.A = {}; for (const n of ['idle', 'gs_idle', 'gun_idle', 'mg_idle']) { const c = KN3D.animations.find(c => c.name === n); if (c) { const a = dollMix.clipAction(c); a.play(); a.setEffectiveWeight(0); dollMix.A[n] = a; } }
+    dollMix = new T.AnimationMixer(dollM); dollMix.A = {}; for (const n of ['idle', 'gs_idle', 'gun_idle', 'title']) { const c = KN3D.animations.find(c => c.name === n); if (c) { const a = dollMix.clipAction(c); a.play(); a.setEffectiveWeight(0); dollMix.A[n] = a; } }
     dollM.position.set(0, 0, 0); dollM.updateMatrixWorld(true); let h = 2.5; dollM.traverse(o => { if (o.name === 'mixamorigHeadTop_End') h = o.getWorldPosition(new T.Vector3()).y; }); // 뼈로 키 재기(가죽 경계상자는 부정확)
-    dollC = new T.PerspectiveCamera(28, 1, .1, 60); dollC.position.set(0, h * .55, h * 2.55); dollC.lookAt(0, h * .5, 0);
+    dollC = new T.PerspectiveCamera(28, 1, .1, 60); dollC.userData.h = h; dollC.position.set(0, h * .55, h * 2.55); dollC.lookAt(0, h * .5, 0);
     const cv = dollR.domElement; cv.style.touchAction = 'none'; let lx = null;
     cv.addEventListener('pointerdown', e => { lx = e.clientX; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', e => { if (lx == null) return; dollRot += (e.clientX - lx) * .015; lx = e.clientX; dollDrag = 2; });
     cv.addEventListener('pointerup', () => { lx = null; });
   }
-  applyLook(dollM, EQ()); { const wt = EQ().weapon && EQ().weapon.wt, n = (wt === 'gs' || wt === 'gun' || wt === 'mg' || wt === 'sm') && dollMix.A[(wt === 'sm' ? 'mg' : wt) + '_idle'] ? (wt === 'sm' ? 'mg' : wt) + '_idle' : 'idle'; for (const k in dollMix.A) dollMix.A[k].setEffectiveWeight(k === n ? 1 : 0); } host.appendChild(dollR.domElement);
+  applyLook(dollM, EQ()); { const wt = EQ().weapon && EQ().weapon.wt, c = wt === 'gs' ? 'gs_idle' : wt === 'gun' ? 'gun_idle' : wt === 'mg' || wt === 'sm' ? 'title' : 'idle', n = dollMix.A[c] ? c : 'idle'; for (const k in dollMix.A) dollMix.A[k].setEffectiveWeight(k === n ? 1 : 0); } host.appendChild(dollR.domElement);
 }
 function dollTick(dt) {
   if (!dollR || !panelOpen || !dollR.domElement.isConnected) return;
   const host = dollR.domElement.parentNode, w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-  const sz = dollR.getSize(new T.Vector2()); if (sz.x !== w || sz.y !== h) { dollR.setSize(w, h); dollC.aspect = w / h; dollC.fov = Math.min(44, 28 * Math.max(1, .72 / dollC.aspect)); dollC.updateProjectionMatrix(); }
-  if ((dollDrag -= dt) <= 0) dollRot += dt * .35; dollM.rotation.y = dollRot; dollMix.update(dt); gripPose(dollM, EQ().weapon && EQ().weapon.wt); wAim(dollM); dollR.render(dollS, dollC);
+  const sz = dollR.getSize(new T.Vector2()); if (sz.x !== w || sz.y !== h) { dollR.setSize(w, h); dollC.aspect = w / h; const H = dollC.userData.h, d = Math.max(H * 2.45, H * .36 / (Math.tan(14 * Math.PI / 180) * dollC.aspect)); dollC.position.set(0, H * .62, d); dollC.lookAt(0, H * .52, 0); dollC.updateProjectionMatrix(); }
+  if ((dollDrag -= dt) <= 0) dollRot += dt * .35; dollM.rotation.y = dollRot; dollMix.update(dt); gripPose(dollM, EQ().weapon && EQ().weapon.wt); gx(dollM).hs = 1; wAim(dollM); dollR.render(dollS, dollC);
 }
 let KN3D = null; const KREST = {};
 const KSCALE = 1.6;
@@ -4124,7 +4177,7 @@ function animMixamo(e, dt) {
   if (key) { tw[key] = 1; A[key].time = t; }
   else {
     const v = e.moving ? (e.vNow || 0) : 0, run = T.MathUtils.clamp((v - 1.6 * KSCALE) / (1.4 * KSCALE), 0, 1), mv = T.MathUtils.clamp(v / .6, 0, 1);
-    const still = state === 'title' && A.title ? 'title' : G ? 'gs_idle' : U ? 'gun_idle' : MG ? 'mg_idle' : 'idle', pf = G ? 'gs_' : U ? 'gun_' : MG ? 'mg_' : '';
+    const still = state === 'title' && A.title ? 'title' : G ? 'gs_idle' : U ? 'gun_idle' : MG ? (A.title ? 'title' : 'mg_idle') /* 다리를 크게 벌린 자세 대신 곧게 선 자세, 팔은 holdPose 가 잡음 */ : 'idle', pf = G ? 'gs_' : U ? 'gun_' : MG ? 'mg_' : '';
     tw[still] = 1 - mv; tw[pf + 'walk'] = mv * (1 - run); tw[pf + 'run'] = mv * run;
     u.phase = (u.phase + Math.max(v / T.MathUtils.lerp((G ? 1.41 : U || MG ? 2.0 : 1.54) * KSCALE, (G ? 2.45 : U || MG ? 2.33 : 2.71) * KSCALE, run), .1) * dt) % 1; // 발걸음 주기 = 실제 이동 거리
   }
@@ -4135,7 +4188,7 @@ function animMixamo(e, dt) {
   gx(u.inner).canUp = key === 'gun_cannon' ? 2 : key === 'gun_hc' && t >= 1.3 && t <= 2.05 ? 1 : 0; // 1 어깨에 멤 · 2 두 손으로 앞에 듦
   u.mixer.update(dt);
   u.inner.rotation.y = spin; u.inner.position.y = lift; if (!spin) feelBody(e, u, ewt, dt); else u.inner.rotation.x = u.inner.rotation.z = 0;
-  gripPose(u.inner, ewt); wAim(u.inner); if (e === pl) trailTick(e, u, ewt, dt); capeTick(u.inner, e, dt);
+  { const W = u.w, p = G ? 'gs_' : U ? 'gun_' : MG ? 'mg_' : ''; let a = 0; for (const n in W) a += W[n]; const id = (W[p + 'idle'] || 0) + (MG ? W.title || 0 : 0); gx(u.inner).hs = a && e.hp > 0 ? id / a : 0; gripPose(u.inner, ewt, a && e.hp > 0 ? Math.min(1, (id + (W[p + 'walk'] || 0) * .9 + (W[p + 'run'] || 0) * .6) / a) : 0); } wAim(u.inner); if (e === pl) trailTick(e, u, ewt, dt); capeTick(u.inner, e, dt);
 }
 
 /* ---------- 실시간 3D 몬스터 (Mixamo) ---------- */
@@ -5923,7 +5976,7 @@ function buildStaff(root, it) {
   const wood = gm('swood', () => stdM(0x4a3020, 0, .8)), trim = r >= 4 ? M_WG() : r >= 2 ? M_GOLD() : M_DARK();
   const gc = it.lp === 'emberheart' ? 0xff6a20 : it.lp === 'frostcore' ? 0x8ad8ff : it.lp === 'stormeye' ? 0xcfffe8 : r >= 4 ? 0xc8ffd8 : r === 2 ? 0xffd870 : r === 1 ? 0x6a8cff : 0x9ab8ff;
   const W = new T.Group(); S.add(W); X.mgS = W; W.userData.gearSock = 1;
-  const q3 = w3Get(root, 'mg', it); if (q3) { q3.m.position.set(0, q3.s.y, 0); W.add(q3.m); } else
+  const q3 = w3Get(root, 'mg', it); if (q3) { q3.m.position.set(0, q3.s.y, 0); W.add(q3.m); W.userData.half = q3.s.len / 2; W.userData.oy = q3.s.y; } else
   if (it.era === 1) { // 2막(산업): 구리 코일·테슬라 지팡이 — 놋쇠 자루, 감긴 구리 고리, 위에 번개 공 (2026-12-17)
     const brass = gm('bronze', () => stdM(0x7a5c34, .65, .4)), cop = gm('copper', () => stdM(0xb8643a, .8, .3)), iron = M_DARK();
     W.add(pc(gCyl(.026, .03, 1.7, 10), brass, [0, 0, 0])); W.add(pc(gCyl(.034, .034, .22, 10), gm('gwood', () => stdM(0x5a3a22, 0, .75)), [0, -.1, 0]));
@@ -5945,14 +5998,12 @@ function mgAim(root, X) { // 매 프레임: 지팡이 축 = 위 + 팔뚝 방향 
   const B = X.bones, W = X.mgS; if (!B || !B.RightHand || !B.RightForeArm || !W || !W.parent) return; root.updateMatrixWorld(true);
   B.RightForeArm.getWorldPosition(_gb); B.RightHand.getWorldPosition(_ga2); _gz2.subVectors(_ga2, _gb); if (_gz2.lengthSq() < 1e-10) return; _gz2.normalize();
   _gf.set(0, 0, 1).transformDirection(root.matrixWorld); _gf.y = 0; if (_gf.lengthSq() < 1e-6) _gf.set(0, 0, 1); _gf.normalize();
-  /* 2026-12-16 사용자: "지팡이 집은 모습 디테일" — 손목이 아니라 손바닥 가운데를 쥐는 자리로, 자루는 주먹을 꿰뚫는 선(새끼 → 검지)에 위쪽을 섞어 세움 */
-  if (B.RightHandMiddle1 && B.RightHandIndex1 && B.RightHandPinky1) { B.RightHandMiddle1.getWorldPosition(_gc); _ga2.lerp(_gc, .55);
-    B.RightHandIndex1.getWorldPosition(_gx); B.RightHandPinky1.getWorldPosition(_gc); _gx.sub(_gc); if (_gx.dot(_gu) < 0) _gx.negate(); _gx.normalize();
-    _gy.copy(_gx).multiplyScalar(.55).add(_gu).addScaledVector(_gf, .08).normalize(); }
+  const rs = _hx[0].setFromMatrixScale(root.matrixWorld).x || 1; let up = .17; // 2026-12-31 사용자: "아직도 무기 쥔 모습이 어색함" — 자루가 주먹 안을 지나고, 가만히 있을 땐 땅을 짚음
+  if (handAx(X, 'Right')) { handDir(X, 'Right', _gx, _gy); fistAt(X, 'Right', rs, _ga2); if (_gy.y < 0) _gy.negate(); root.getWorldPosition(_gc); const q3 = W.userData.half || 0; if (q3) up = T.MathUtils.lerp(up, q3 - (_ga2.y - _gc.y) / rs / Math.max(.3, _gy.y) - (W.userData.oy || 0), (X.hs || 0)); }
   else _gy.copy(_gu).addScaledVector(_gz2, .6).addScaledVector(_gf, .12).normalize();
   _gx.crossVectors(_gy, _gf); if (_gx.lengthSq() < 1e-6) _gx.set(1, 0, 0); _gx.normalize(); _gz.crossVectors(_gx, _gy);
   _gs.setFromMatrixScale(W.parent.matrixWorld); const sc = _gs.x || 1;
-  _gm.makeBasis(_gx, _gy, _gz).scale(_gs.set(sc, sc, sc)).setPosition(_ga2.addScaledVector(_gy, .17 * sc)); _gm.premultiply(W.parent.matrixWorld.clone().invert()); _gm.decompose(W.position, W.quaternion, W.scale);
+  _gm.makeBasis(_gx, _gy, _gz).scale(_gs.set(sc, sc, sc)).setPosition(_ga2.addScaledVector(_gy, up * sc)); _gm.premultiply(W.parent.matrixWorld.clone().invert()); _gm.decompose(W.position, W.quaternion, W.scale);
 }
 /* ---------- 소환사 지팡이·주문서 (wt 'sm', 검·방패처럼 한 묶음) — 소환물이 따라다니며 싸움, 저주로 약하게, 계약으로 소환물을 쓰고 바꿈 ---------- */
 // 소환물 몸: 기사 뼈대(같은 동작)를 그대로 쓰고 살은 숨긴 뒤, 뼈마다 뼈 조각을 붙임 — 해골 병사·골렘·궁수·리치
@@ -6166,7 +6217,7 @@ function buildSummon(root, it) {
   const bone = gm('sbone', () => stdM(0xd8d0b8, 0, .7)), wood = gm('swood2', () => stdM(0x2a2220, 0, .8)), trim = r >= 4 ? M_WG() : r >= 2 ? M_GOLD() : M_DARK();
   const gc = it.lp === 'lichtome' ? 0x7affd0 : it.lp === 'plaguetome' ? 0x9aff4a : it.lp === 'bloodoath' ? 0xff4a4a : r >= 2 ? 0x6aff9a : 0x4ac87a;
   const W = new T.Group(); S.add(W); X.mgS = W; W.userData.gearSock = 1;
-  const q3 = w3Get(root, 'sm', it); if (q3) { q3.m.position.set(0, q3.s.y, 0); W.add(q3.m); } else
+  const q3 = w3Get(root, 'sm', it); if (q3) { q3.m.position.set(0, q3.s.y, 0); W.add(q3.m); W.add(pc(gCyl(.013, .011, q3.s.len * .72, 8), wood, [0, q3.s.y - q3.s.len * .13, 0])); /* 모델 자루가 끊긴 곳을 잇는 심 */ W.userData.half = q3.s.len / 2; W.userData.oy = q3.s.y; } else
   if (it.era === 1) { // 2막(산업): 쇠 해골 등불 지팡이 — 쇠 자루, 톱니, 철창 등불 안의 영혼불 (2026-12-17)
     const iron = M_DARK(), brass = gm('bronze', () => stdM(0x7a5c34, .65, .4));
     W.add(pc(gCyl(.022, .028, 1.65, 8), iron, [0, 0, 0])); W.add(pc(gCyl(.034, .034, .2, 8), wood, [0, -.1, 0]));
@@ -6183,11 +6234,30 @@ function buildSummon(root, it) {
   const tip = new T.Object3D(); tip.position.set(0, 1.0, .05); W.add(tip); X.mgTip = tip;
   const gl = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: gc, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false })); gl.scale.set(.5, .5, 1); tip.add(gl);
   const L = sock(root, 'LeftHand'); if (L) { const B = new T.Group(); L.add(B); B.userData.gearSock = 1;
-    const cov = gm('tome' + (r >= 3 ? 'l' : ''), () => stdM(r >= 3 ? 0x4a1020 : 0x3a2418, .1, .7));
-    B.add(pc(gBox(.26, .04, .34), cov, [0, 0, 0])); B.add(pc(gBox(.24, .05, .32), gm('pages', () => stdM(0xd8ccb0, 0, .9)), [.01, 0, 0])); B.add(pc(gBox(.26, .015, .34), cov, [0, .03, 0]));
-    B.add(pc(gBox(.1, .005, .1), M_GLOW(root, gc, 1), [0, .04, 0], [0, .785, 0])); B.add(pc(gBox(.03, .05, .34), trim, [-.13, 0, 0])); X.tome = B; }
+    const cov = gm('tome' + (r >= 3 ? 'l' : ''), () => stdM(r >= 3 ? 0x4a1020 : 0x3a2418, .1, .7)), pg = gm('tomepg', () => new T.MeshStandardMaterial({ map: tomeTex(), color: 0x807868, roughness: 1, envMapIntensity: .3, side: T.DoubleSide })); cov.side = T.DoubleSide;
+    B.add(new T.Mesh(tomeGeo(0), pg), new T.Mesh(tomeGeo(1), cov)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.add(pc(gBox(.035, .012, .035), trim, [sx * .185, .034, sz * .122], [0, .785, 0]));
+    { const g = new T.Sprite(new T.SpriteMaterial({ map: vtex('glow'), color: gc, transparent: true, opacity: .32, blending: T.AdditiveBlending, depthWrite: false })); g.scale.set(.34, .34, 1); g.position.y = .1; B.add(g); }
+    B.traverse(o => { if (o.isMesh) o.castShadow = true; }); X.tome = B; }
 }
-function tomeAim(root, X) { // 왼손 위에 펼친 책: 팔뚝 방향으로 눕힘
+// 펼친 책: 가운데가 접히고 양쪽 종이가 부풀어 오른 모양 (k 0 종이 묶음 · 1 가죽 겉장)
+function tomeGeo(k) { return geo('tomeg' + k, () => { const N = 24, P = [], U = [], I = [], hw = k ? .2 : .185, hd = k ? .14 : .128, top = u => { const a = Math.abs(u); return k ? .012 + a * .02 : .02 + .055 * Math.pow(Math.sin(Math.min(1, a * 1.15 + .04) * Math.PI * .5), .6) * (1 - a * .45); }, bot = u => k ? Math.abs(u) * .02 : .014 + Math.abs(u) * .02;
+  const strip = (f, g, uv) => { const b = P.length / 3; for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1; for (const e of [f(u), g(u)]) P.push(...e); U.push(...uv(i / N, 0), ...uv(i / N, 1)); if (i < N) I.push(b + i * 2, b + i * 2 + 1, b + i * 2 + 2, b + i * 2 + 1, b + i * 2 + 3, b + i * 2 + 2); } };
+  strip(u => [u * hw, top(u), -hd], u => [u * hw, top(u), hd], (a, b) => [a, 1 - b * .9]); strip(u => [u * hw, bot(u), hd], u => [u * hw, bot(u), -hd], a => [a, .05]); for (const s of [-1, 1]) strip(u => [s * u * hw, bot(u), s * hd], u => [s * u * hw, top(u), s * hd], (a, b) => [a, b * .08]);
+  for (const s of [-1, 1]) { const b = P.length / 3; P.push(s * hw, bot(1), -s * hd, s * hw, bot(1), s * hd, s * hw, top(1), -s * hd, s * hw, top(1), s * hd); U.push(0, 0, 1, 0, 0, .08, 1, .08); I.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; }); }
+let tomeTx = null; function tomeTex() { if (tomeTx) return tomeTx; const c = document.createElement('canvas'); c.width = 512; c.height = 384; const x = c.getContext('2d'), R = (a, b) => a + Math.random() * (b - a); x.fillStyle = '#cbb88f'; x.fillRect(0, 0, 512, 384);
+  for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(${R(70, 120) | 0},${R(50, 80) | 0},30,${R(.02, .09)})`; x.beginPath(); x.arc(R(0, 512), R(0, 384), R(2, 26), 0, 7); x.fill(); }
+  for (let i = 0; i < 30; i += 3) { x.fillStyle = 'rgba(60,40,20,.35)'; x.fillRect(0, 352 + i, 512, 1); } x.strokeStyle = '#33201a'; x.lineWidth = 2;
+  for (const X0 of [34, 284]) for (let l = 0; l < 13; l++) { if (X0 === 284 && l < 7) continue; let q = X0; const y = 44 + l * 22; while (q < X0 + 186) { const w = R(4, 11); x.beginPath(); x.moveTo(q, y + R(-6, 6)); x.quadraticCurveTo(q + w * .5, y + R(-10, 10), q + w, y + R(-5, 5)); x.stroke(); q += w + (Math.random() < .2 ? 9 : 2); } }
+  x.strokeStyle = '#7a1c18'; x.lineWidth = 3; x.beginPath(); x.arc(378, 104, 56, 0, 7); x.stroke(); x.lineWidth = 1.5; x.beginPath(); x.arc(378, 104, 46, 0, 7); x.stroke(); x.beginPath(); for (let i = 0; i <= 5; i++) { const a = i * 2 * 2 * Math.PI / 5 - Math.PI / 2; x[i ? 'lineTo' : 'moveTo'](378 + Math.cos(a) * 46, 104 + Math.sin(a) * 46); } x.stroke();
+  const gr = x.createLinearGradient(206, 0, 306, 0); gr.addColorStop(0, 'rgba(30,18,8,0)'); gr.addColorStop(.5, 'rgba(30,18,8,.75)'); gr.addColorStop(1, 'rgba(30,18,8,0)'); x.fillStyle = gr; x.fillRect(206, 0, 100, 384); tomeTx = new T.CanvasTexture(c); tomeTx.encoding = T.sRGBEncoding; tomeTx.anisotropy = 4; return tomeTx; }
+function tomeAim(root, X) {
+  if (handAx(X, 'Left')) { // 손바닥 위에 얹음: 등이 손바닥에 닿고 글이 나를 향함
+    const W = X.tome, rs = _hx[0].setFromMatrixScale(root.matrixWorld).x || 1; if (!W || !W.parent) return; root.updateMatrixWorld(true); const F = _hx[4], K = _hx[5]; handDir(X, 'Left', F, K); _gy.crossVectors(F, K).normalize(); _gy.addScaledVector(_gu, .8).normalize();
+    _gf.set(0, 0, 1).transformDirection(root.matrixWorld); _gy.addScaledVector(_gf, -.28).normalize(); _gz.copy(_gf).negate().addScaledVector(_gy, _gf.dot(_gy)).normalize(); _gx.crossVectors(_gy, _gz); X.bones.LeftHand.getWorldPosition(_ga2); _ga2.lerp(X.bones.LeftHandMiddle1.getWorldPosition(_gc), .95).addScaledVector(_gy, .03 * rs);
+    const s0 = _gs.setFromMatrixScale(W.parent.matrixWorld).x || 1, q = s0 * 1.12; _gm.makeBasis(_gx, _gy, _gz).scale(_gs.set(q, q, q)).setPosition(_ga2); _gm.premultiply(W.parent.matrixWorld.clone().invert()); _gm.decompose(W.position, W.quaternion, W.scale); return; }
+  tomeAim0(root, X); }
+function tomeAim0(root, X) { // 왼손 위에 펼친 책: 팔뚝 방향으로 눕힘
   const B = X.bones, W = X.tome; if (!B || !B.LeftHand || !B.LeftForeArm || !W || !W.parent) return; root.updateMatrixWorld(true);
   B.LeftForeArm.getWorldPosition(_gb); B.LeftHand.getWorldPosition(_ga2); _gz2.subVectors(_ga2, _gb); if (_gz2.lengthSq() < 1e-10) return; _gz2.normalize();
   _gx.crossVectors(_gu, _gz2); if (_gx.lengthSq() < 1e-6) _gx.set(1, 0, 0); _gx.normalize(); _gy.crossVectors(_gz2, _gx);
@@ -7734,6 +7804,12 @@ function pickMon(g) {
   if (g) { let best = null, bd = 1.1; mons.forEach(m => { if (m.dead || m.chain && !TEST) return; const d = Math.hypot(m.mesh.position.x - g.x, m.mesh.position.z - g.z) - m.r; if (d < bd) { bd = d; best = m; } }); return best; }
   return null;
 }
+// 사람 몸 어디를 눌러도 말 걸기: 발~머리 선을 화면에 옮겨 가까우면 고름 (2026-12-31 사용자: "이름 말고 캐릭터를 눌러도 메뉴가 뜨게")
+function pickNpc(e) { let best = null, bd = 1; const A = new T.Vector3(), B = new T.Vector3(), W = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  const px = v => { v.project(camera); v.x = (v.x + 1) / 2 * innerWidth; v.y = (1 - v.y) / 2 * innerHeight; return v; };
+  for (const n of npcs) { const h = n.mode === 'obj' && n.mesh ? 1.2 : 2.9, s = new T.Vector3(n.pos.x, h / 2, n.pos.z), r = Math.max(16, px(s.clone().addScaledVector(W, .7)).distanceTo(px(s.clone()))); px(A.set(n.pos.x, 0, n.pos.z)); px(B.set(n.pos.x, h, n.pos.z)); if (A.z > 1 || B.z > 1) continue;
+    const dx = B.x - A.x, dy = B.y - A.y, t = Math.min(1, Math.max(0, ((e.clientX - A.x) * dx + (e.clientY - A.y) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(e.clientX - A.x - dx * t, e.clientY - A.y - dy * t) / r; if (d < bd) { bd = d; best = n; } }
+  return best; }
 const cv = renderer.domElement;
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
@@ -7741,7 +7817,7 @@ cv.addEventListener('pointerdown', e => {
   if (state !== 'play') return; setRay(e); const g = groundPt(); if (!g) return;
   if (e.button === 2) { useSkill(0, g.x, g.z); return; }
   stairGo = P.floor !== -1 && (!!stairs && !stairs.locked && Math.hypot(stairs.x - g.x, stairs.z - g.z) < 1.6 || isField() && !!townGate && Math.hypot(townGate.x - g.x, townGate.z - g.z) < 1.8); // 계단을 직접 누르면 도착하자마자 이동
-  const nn = !(ARENA && TEST) && npcs.find(n => Math.hypot(n.pos.x - g.x, n.pos.z - g.z) < 1.4); if (nn) { talkTo(nn); return; } // 측정 중엔 창 안 띄움
+  const nn = !(ARENA && TEST) && (npcs.find(n => Math.hypot(n.pos.x - g.x, n.pos.z - g.z) < 1.4) || (pickMon(null) ? null : pickNpc(e))); if (nn) { talkTo(nn); return; } // 측정 중엔 창 안 띄움
   const m = pickMon(g);
   if (m) { pl.target = m; pl.itemTarget = null; pl.repath = 0; ring(m.mesh.position, 0xff5544, .25); return; }
   const it = drops.find(d => Math.hypot(d.pos.x - g.x, d.pos.z - g.z) < .7);
@@ -8254,7 +8330,7 @@ function csOpen() {
   for (let k = 0; k < n; k++) { const sv = S[k], x = p.x + (k - (n - 1) / 2) * gp;
     const g = new T.Group(); g.position.set(x, 0, p.z); let m = null, mix = null;
     if (sv) { m = knClone(); m.scale.setScalar(KSCALE); g.add(m); blob(g, .5); m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); try { applyLook(m, sv.eq); } catch (e) {}
-      mix = new T.AnimationMixer(m); const swt = sv.eq && sv.eq.weapon && sv.eq.weapon.wt, cl = KN3D.animations.find(c => c.name === (swt === 'gs' || swt === 'gun' || swt === 'mg' ? swt + '_idle' : swt === 'sm' ? 'mg_idle' : 'idle')) || KN3D.animations[0]; mix.clipAction(cl).play(); mix.update(k * .7); mix.root = m; }
+      mix = new T.AnimationMixer(m); const swt = sv.eq && sv.eq.weapon && sv.eq.weapon.wt, cl = KN3D.animations.find(c => c.name === (swt === 'gs' || swt === 'gun' ? swt + '_idle' : swt === 'mg' || swt === 'sm' ? 'title' : 'idle')) || KN3D.animations[0]; mix.clipAction(cl).play(); mix.update(k * .7); mix.root = m; }
     else { const r = new T.Mesh(new T.RingGeometry(.45, .55, 32), new T.MeshBasicMaterial({ color: 0x8a7458, transparent: true, opacity: .45, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.y = .03; g.add(r); } // 빈 자리: 바닥 고리만
     scene.add(g); const el = document.createElement('div'); el.className = 'csp' + (sv ? '' : ' nw');
     el.innerHTML = sv ? `<b>${esc(sv.nick || '순례자')}</b><span>${sv.lvl}레벨 · ${WT[(sv.eq.weapon && sv.eq.weapon.wt) || 'ss'] || ''}</span><small>${esc(zoneName(sv.floor, sv.run))}</small>` : '<b>＋</b><span>새 캐릭터</span>';
@@ -8306,7 +8382,7 @@ function csTick(dt) {
   if (!CS) return; CS.py = Math.max(...CS.m.map(o => toScreen({ x: o.g.position.x, z: pl.mesh.position.z + .8 }, 0)[1])); // 이름표는 한 줄로
   { const b = $('tbtn').getBoundingClientRect(), h = (CS.m[0] && CS.m[0].el.offsetHeight) || 76; if (b.height) CS.py = Math.min(CS.py, b.top - h - 14 - 8); }
   if (CS.m.length > 1) { const xs = CS.m.map(o => toScreen(o.g.position, 0)[0]), gap = Math.min(...xs.slice(1).map((x, i) => Math.abs(x - xs[i]))), w = Math.max(70, Math.min(160, gap - 10)) + 'px'; CS.m.forEach(o => { if (o.el.style.width !== w) o.el.style.width = w; }); } // 이름표끼리 안 겹치게 // 낮은 화면(핸드폰 가로)에서 아래 버튼과 안 겹치게
-  CS.m.forEach(o => { if (o.mix) { o.mix.update(dt); wAim(o.mix.root); } const on = o.k === selSlot && o.sv, tz = on ? .8 : 0, sc = on ? 1.06 : .94; o.z += (tz - o.z) * Math.min(1, dt * 6);
+  CS.m.forEach(o => { if (o.mix) { o.mix.update(dt); const cw = o.sv && o.sv.eq && o.sv.eq.weapon; gripPose(o.mix.root, cw && cw.wt); gx(o.mix.root).hs = 1; wAim(o.mix.root); } const on = o.k === selSlot && o.sv, tz = on ? .8 : 0, sc = on ? 1.06 : .94; o.z += (tz - o.z) * Math.min(1, dt * 6);
     o.g.position.z = pl.mesh.position.z + o.z; o.g.scale.setScalar(o.g.scale.x + (sc - o.g.scale.x) * Math.min(1, dt * 6));
     const [x] = toScreen(o.g.position, 0); o.el.style.left = x + 'px'; o.el.style.top = CS.py + 'px';
     if (on) { CS.sp.position.set(o.g.position.x, 7, o.g.position.z + .6); CS.sp.target.position.set(o.g.position.x, 0, o.g.position.z); } });
