@@ -627,7 +627,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 <div id="title" class="scr"><div id="tworker"></div><svg id="tcrack" viewBox="0 0 100 1000" preserveAspectRatio="none"><polyline points="62,0 48,90 60,170 41,260 57,330 44,420 63,500 47,590 58,660 40,760 55,840 45,920 52,1000"/><path class="b" d="M48,90 L30,120 L22,170 M60,170 L78,200 M41,260 L24,300 M57,330 L76,360 L84,400 M44,420 L27,450 M63,500 L82,540 M47,590 L30,620 L21,660 M58,660 L74,700 M40,760 L25,800 M55,840 L72,880"/></svg><div class="tbox">
   <div class="thd"><h1 class="gt"><small>눈떠보니</small>게임속</h1><div id="cshd" class="gt">캐릭터 선택</div>
   <div class="orn"><svg viewBox="0 0 24 24"><path d="M12 2v20M5 8h14M9 4l3-2 3 2M7 6l-2 2 2 2M17 6l2 2-2 2"/></svg></div>
-  <p>월요일 아침 7시 40분, 출근길.<br>눈을 떠 보니, 옛날에 밤새 하던 그 게임 속이었다.</p></div>
+  <p>월요일 저녁 7시 40분, 퇴근길.<br>눈을 떠 보니, 옛날에 밤새 하던 그 게임 속이었다.</p></div>
   <div id="tbtn"></div>
 </div></div>
 <div id="intro"><div id="iimg"></div><div style="position:relative"><div class="il" id="il1"></div><div class="il" id="il2"></div><div class="il big" id="il3"></div></div><div class="flash" id="iflash"></div><button id="iskip">건너뛰기</button></div>
@@ -690,8 +690,8 @@ function newChar() {
 const QUESTS = [
   { n: '여기가 어디지?', d: '창고지기 모르덴에게 말 걸기', npc: 'stash', sp: 1, talk: [
     '<b>모르덴</b> 어이, 정신이 드나? 하늘에서 사람이 떨어지는 건 요즘 드문 일도 아니지.',
-    '<b>나</b> …여기가 어디죠? 방금 출근길이었는데. 차가… 아니, 이거 옛날에 하던 그 게임이랑 똑같잖아.',
-    '<b>모르덴</b> 출근? 차? 알아들을 수 없는 말이군. 여긴 순례자의 쉼터일세. 떨어진 자들은 모두 같은 말을 하더군. 돌아가야 한다고.',
+    '<b>나</b> …여기가 어디죠? 방금 퇴근길이었는데. 차가… 아니, 이거 옛날에 하던 그 게임이랑 똑같잖아.',
+    '<b>모르덴</b> 퇴근? 차? 알아들을 수 없는 말이군. 여긴 순례자의 쉼터일세. 떨어진 자들은 모두 같은 말을 하더군. 돌아가야 한다고.',
     '<b>모르덴</b> 이 세계는 심연의 군주가 다스리고, 네 수하가 땅을 하나씩 맡고 있지. 군주를 쓰러뜨리면 돌아가는 길이 열린다는 소문이야. 우선 황야에서 몸부터 풀어 보게.',
     '<b>모르덴</b> 광장의 비석에 손을 대면 갈 수 있는 곳이 보일 걸세. 앞으로 나아갈수록 길이 하나씩 열리지.'] },
   { n: '첫 싸움', d: '비석에서 잿빛 황야로 나가 괴물 쓰러뜨리기', kill: 10, zone: 'field', sp: 1 },
@@ -703,12 +703,12 @@ const QUESTS = [
     safe: ['<b>아이</b> …살았다. 고마워요, 아저씨.', '<b>아이</b> 구호소 지하에 장부가 있대요. 누구를 데려갈지 거기 다 적혀 있대요.', '<b>아이</b> 난 쉼터로 갈게요. 이렌 언니한테요.'],
     done: '하얀 옷, 구호소, 장부. 다음은 구호소 지하다.' },
   { n: '구호소의 장부', d: '구호소 지하에서 찢긴 장부 조각 줍기', map: '구호소 지하', pages: 1, need: 3, sp: 1,
-    page: [['<b>장부 · 첫 장</b> 입소: 떨어진 자 셋. 모두 "출근길이었다"고 말함. 상태 양호.'],
+    page: [['<b>장부 · 첫 장</b> 입소: 떨어진 자 셋. 모두 "퇴근길이었다"고 말함. 상태 양호.'],
       ['<b>장부 · 둘째 장</b> 병원장 지시: 떨어진 자는 지하 2층으로 옮길 것. 군주께 보낼 때까지 묶어 둘 것.'],
       ['<b>장부 · 마지막 장</b> 다음 입소 예정 —', '<b>나</b> …마지막 줄에 내 이름이 적혀 있다.', '<b>나</b> 잉크가 바랬다. 내가 떨어지기 한참 전에 쓴 글씨다.']],
     done: '날 기다리고 있었다고? 지하 2층으로 가자.' },
   { n: '묶인 사람들', d: '구호소 지하 2층에 묶인 사람 풀어 주기', map: '구호소 지하 2층', bound: 1, need: 3, rw: () => mqRw(2),
-    lines: ['"고맙소… 나도 출근길이었소. 버스 안에서."', '"병원장이 열쇠를 납골당 놈한테 맡겼소. 병동 문 열쇠요."', '"가시오. 우린 쉼터로 가겠소. 당신 이름은 잊지 않겠소."'],
+    lines: ['"고맙소… 나도 퇴근길이었소. 버스 안에서."', '"병원장이 열쇠를 납골당 놈한테 맡겼소. 병동 문 열쇠요."', '"가시오. 우린 쉼터로 가겠소. 당신 이름은 잊지 않겠소."'],
     done: '병동 열쇠는 납골당에 있다.' },
   { n: '병동의 열쇠', d: '납골당의 열쇠지기를 쓰러뜨려 병동 열쇠 얻기', map: '납골당', keyer: 1, need: 1, rw: () => mqRw(2),
     done: '묵직한 열쇠다. 닫힌 병동 문에 맞을 것이다.' },
@@ -737,17 +737,17 @@ const QUESTS = [
     done: '용광로 출입증은 공장 지하의 감독 반장이 갖고 있다.' },
   { n: '용광로 출입증', d: '공장 지하의 감독 반장을 쓰러뜨려 출입증 얻기', map: '공장 지하', keyer: 1, kt: 'overseer', kn: '감독 반장', kb: '용광로 출입증을 얻었다', need: 1, rw: () => mqRw(2),
     done: '출입증을 얻었다. 용광로 문이 열린다.' },
-  { n: '강철 공장장', d: '매연의 공업도시, 강철 용광로의 강철 공장장 쓰러뜨리기', clear: 'b2', sp: 1, done: '…회의 자료, 아직 다 못 만들었는데. 현실의 기억이 조금 돌아왔다.' },
+  { n: '강철 공장장', d: '매연의 공업도시, 강철 용광로의 강철 공장장 쓰러뜨리기', clear: 'b2', sp: 1, done: '…내일 회의 자료, 아직 다 못 만들었는데. 현실의 기억이 조금 돌아왔다.' },
   /* 3막 (2026-12-31) — props = 눌러서 살펴보는 물건 [모델, 크기, 이름표], see = 그때 나오는 말 */
   { n: '다음 역', d: '기차역의 화물 관리인 오즈월드와 이야기하기', npc: 'stash', camp: 1, sp: 0, after: () => campMove(2), talk: [
     '<b>오즈월드</b> 다음 열차가 들어왔소. 그런데 이상하군. 행선지가 적혀 있질 않아.',
-    '<b>오즈월드</b> 차표에 시각만 찍혀 있소. 월요일 아침, 7시 40분.',
+    '<b>오즈월드</b> 차표에 시각만 찍혀 있소. 월요일 저녁, 7시 40분.',
     '<b>나</b> …7시 40분이요?',
     '<b>나</b> 제가 사고 난 시각입니다.'] },
-  { n: '7시 40분', d: '출근길 사거리에서 울리는 휴대폰 찾기', map: '출근길 사거리', need: 3, amb: 3, obj: '울리는 휴대폰', rw: () => mqRw(1),
+  { n: '7시 40분', d: '퇴근길 사거리에서 울리는 휴대폰 찾기', map: '퇴근길 사거리', need: 3, amb: 3, obj: '울리는 휴대폰', rw: () => mqRw(1),
     props: [['phone', 1, '울리는 휴대폰'], ['phone', 1, '깨진 휴대폰'], ['phone', 1, '내 휴대폰']],
-    see: [['<b>휴대폰</b> "팀장님, 저 오늘도 막차 놓쳤어요." 보낸 시각, 7시 40분.', '<b>나</b> 주인은 어디 갔지. 여긴… 아는 길인데.'],
-      ['<b>휴대폰</b> "고객사에서 또 전화 왔습니다. 받으셔야 합니다." 7시 40분.', '<b>나</b> 이 사거리, 매일 아침 신호 기다리던 곳이다.'],
+    see: [['<b>휴대폰</b> "팀장님, 저 오늘도 퇴근 못 해요." 보낸 시각, 7시 40분.', '<b>나</b> 주인은 어디 갔지. 여긴… 아는 길인데.'],
+      ['<b>휴대폰</b> "고객사에서 또 전화 왔습니다. 받으셔야 합니다." 7시 40분.', '<b>나</b> 이 사거리, 집에 갈 때마다 신호 기다리던 곳이다.'],
       ['<b>휴대폰</b> "부장님 어디세요?" "부장님?" "부장님 회의 시작했습니다."', '<b>나</b> 내 휴대폰이다.', '<b>나</b> 그럼 저기 찌그러진 차도… 내 차다.']],
     done: '집에 가 보자. 여기서 걸어서 십 분이면 간다.' },
   { n: '아무도 없는 동네', d: '우리 동네에서 아는 곳 셋 살펴보기', map: '우리 동네', need: 3, amb: 4, obj: '단골 자판기', rw: () => mqRw(2),
@@ -758,9 +758,9 @@ const QUESTS = [
     done: '행복빌라 302호. 비밀번호는 아직 기억난다.' },
   { n: '우리 집', d: '우리 집 살펴보기', map: '우리 집', need: 3, amb: 4, obj: '구겨진 이불', rw: () => mqRw(2),
     props: [['a3_bed', 3.3, '구겨진 이불'], ['a3_fridge', 3.2, '우리 집 냉장고'], ['a3_desk', 2.8, '켜진 컴퓨터']],
-    see: [['<b>나</b> 이불이 그날 아침 그대로다. 알람도 아직 울린다. 7시 40분.', '<b>나</b> 끈다. 다시 울린다. 끈다. 다시 울린다.'],
+    see: [['<b>나</b> 이불이 아침에 나온 그대로다. 알람이 울린다. 저녁 7시 40분인데.', '<b>나</b> 끈다. 다시 울린다. 끈다. 다시 울린다.'],
       ['<b>나</b> 캔맥주 하나, 먹다 남은 찌개 일 인분. 틀림없는 우리 집이다.', '<b>나</b> 그런데 우리 집 거실이 이렇게 넓었나.'],
-      ['<b>나</b> 컴퓨터가 켜져 있다. 옛날에 밤새 하던 그 게임이다.', '<b>나</b> 화면 속에 내 캐릭터가 서 있다. 어두운 방 한가운데.', '<b>나</b> …여기다. 지금 내가 서 있는 이 방이다.', '<b>???</b> 늦었네. 출근해야지.']],
+      ['<b>나</b> 컴퓨터가 켜져 있다. 옛날에 밤새 하던 그 게임이다.', '<b>나</b> 화면 속에 내 캐릭터가 서 있다. 어두운 방 한가운데.', '<b>나</b> …여기다. 지금 내가 서 있는 이 방이다.', '<b>???</b> 벌써 퇴근하게? 앉아.']],
     done: '의자가 돌아간다. 누가 앉아 있다.', after: () => a3Me() },
   { n: '컴퓨터 앞의 나', d: '우리 집 안쪽의 컴퓨터 앞의 나 쓰러뜨리기', map: '우리 집', kname: '컴퓨터 앞의 나', need: 1, sp: 1, rw: () => mqRw(2),
     kdlg: ['<b>컴퓨터 앞의 나</b> 잘하네. 역시 나야.', '<b>컴퓨터 앞의 나</b> 그런데 너, 자리 비운 동안 누가 대신 앉아 있었을 것 같아?', '<b>나</b> 뭐라고?', '<b>컴퓨터 앞의 나</b> 회사에서 보자. 결재 밀렸어.'],
@@ -778,7 +778,7 @@ const QUESTS = [
     props: [['pal', 1, '반품된 상자'], ['due', 1, '납기 현황판'], ['a3_desk', 2.8, '접수 창구']],
     see: [['<b>나</b> 전부 반품 딱지다. 사유, "느낌이 안 좋음".', '<b>나</b> 밤새 만든 사람들은 이걸 알까.'],
       ['<b>현황판</b> 납기 — 어제. 다음 납기 — 그저께.', '<b>나</b> 날짜가 거꾸로 간다. 그러니 늘 늦을 수밖에.'],
-      ['<b>나</b> 켜진 모니터에 결재 문서가 떠 있다. 최종 결재자, 김 부장.', '<b>나</b> …이 단가, 내가 넘긴 거다. 그날 아침에.']],
+      ['<b>나</b> 켜진 모니터에 결재 문서가 떠 있다. 최종 결재자, 김 부장.', '<b>나</b> …이 단가, 내가 넘긴 거다. 그날 오후에.']],
     done: '내가 넘긴 결재가 여기까지 왔다. 회사로 가서 되돌리자.' },
   { n: '반려', d: '회사 앞 빌딩숲의 반려 본부장 쓰러뜨리기', map: '회사 앞 빌딩숲', kname: '반려 본부장', need: 1, sp: 1, rw: () => mqRw(2),
     kdlg: ['<b>반려 본부장</b> 반려. 반려. 사유는… 사유는 없어.', '<b>나</b> 그럼 제가 결재하겠습니다.', '<b>반려 본부장</b> …그래. 이제 네 도장으로 해.'],
@@ -1070,7 +1070,7 @@ function mqTick() { const E = MQE; if (!E || E.list.some(m => !m.dead)) return;
 // 우연한 사건
 let EVT = null;
 function mapExtras(force) {
-  a3CarT = 9; { const M = curMap(), c = M && M.n === '출근길 사거리' && isField() && fieldProps.find(p => p.k === 'lm'); if (c && !force) setTimeout(() => { if (curMap() === M && P.floor !== -1) { let q = { x: c.x * TS, z: c.y * TS }; for (let r = 1; r < 9; r += .5) { let ok = 0; for (let a = .8; a < 7; a += .4) { const x = c.x * TS + Math.sin(a) * r, z = c.y * TS + Math.cos(a) * r; if (free(x, z, .5) && (!REACH || REACH[tileOf(z) * GW + tileOf(x)])) { q = { x, z }; ok = 1; break; } } if (ok) break; } mapObj('사고 난 내 차', q.x, q.z, null, () => dialog(['<b>나</b> 앞유리가 깨지고 문은 열려 있다. 운전석은 비었다.', '<b>나</b> 시계는 7시 40분. 할부가 스물두 달 남았는데.'])); } }, 60); }
+  a3CarT = 9; { const M = curMap(), c = M && M.n === '퇴근길 사거리' && isField() && fieldProps.find(p => p.k === 'lm'); if (c && !force) setTimeout(() => { if (curMap() === M && P.floor !== -1) { let q = { x: c.x * TS, z: c.y * TS }; for (let r = 1; r < 9; r += .5) { let ok = 0; for (let a = .8; a < 7; a += .4) { const x = c.x * TS + Math.sin(a) * r, z = c.y * TS + Math.cos(a) * r; if (free(x, z, .5) && (!REACH || REACH[tileOf(z) * GW + tileOf(x)])) { q = { x, z }; ok = 1; break; } } if (ok) break; } mapObj('사고 난 내 차', q.x, q.z, null, () => dialog(['<b>나</b> 앞유리가 깨지고 문은 열려 있다. 운전석은 비었다.', '<b>나</b> 시계는 7시 40분. 할부가 스물두 달 남았는데.'])); } }, 60); }
   if (P.run && P.run.rift) { EVT = null; MQE = null; return; }
   EVT = null; MQE = null; const M = curMap(); if (force) { npcs.forEach(n => n.el.remove()); npcs = []; } const HK = M ? HIDDEN.findIndex(h => h.from === M.n && h.a) : -1; if (!M || bossMap() || (M.a !== 0 || isField()) && HK < 0 && P.run.hid == null) { if (M && !bossMap() && M.a >= 1 && M.a <= 2 && !P.run.df && P.run.hid == null) mqExtras(M); return; }
   if (!P.run.df && (M.a === 0 && !isField() || M.a === 1)) mqExtras(M);
@@ -1147,7 +1147,7 @@ function actCard(big, small, ms = 3200) {
 function npcSay(n, text, dur = 4) { const el = document.createElement('div'); el.className = 'say npcs'; el.textContent = text; $('labels').appendChild(el); const o = { el, t: dur, n }; npcSays.push(o); }
 let npcSays = [];
 const MAP_LINE = {
-  '출근길 사거리': '어…? 여기는 내가 살던 곳인데. 매일 신호 기다리던 그 사거리다.', '우리 동네': '단골 치킨집, 세탁소, 놀이터. 전부 그대로다. 사람만 없다.', '우리 집': '비밀번호가 맞는다. …문이 열렸다.', '멈춘 지하철': '형광등이 깜빡인다. 막차가 문을 연 채 서 있다.',
+  '퇴근길 사거리': '어…? 여기는 내가 살던 곳인데. 매일 신호 기다리던 그 사거리다.', '우리 동네': '단골 치킨집, 세탁소, 놀이터. 전부 그대로다. 사람만 없다.', '우리 집': '비밀번호가 맞는다. …문이 열렸다.', '멈춘 지하철': '형광등이 깜빡인다. 막차가 문을 연 채 서 있다.',
   '회식 골목': '고기 굽는 냄새. 불판 앞에 아무도 없는데.', '고객사 공단': '납품하러 오던 길이다. 올 때마다 위가 아팠지.', '회사 앞 빌딩숲': '저 빌딩이다. 내 자리 창문에 불이 켜져 있다.', '우리 회사': '출근 카드를 찍었다. 이미 출근한 걸로 나온다.',
   '잿빛 황야': '재가 눈처럼 내리네… 출근길 미세먼지보다 심하다.',
   '버려진 묘지': '무덤 몇 개가 파헤쳐져 있다. 안 좋은 예감이 드는데.',
@@ -1220,10 +1220,10 @@ const CREW_IN = {
   '쓰러짐/b2': { brave: '굴뚝까지 조용해졌다! 속이 시원하네!', guard: '연기가 멎었습니다. 이제 다들 숨 쉴 수 있겠네요.', joker: '공장 멈췄다! 오늘은 전원 조기 퇴근!', hunter: '식었군.',
     lee: '이 공장은 오늘부로 문 닫네.', jang: '일지에 적어 둘게. "오늘 투입, 없음."', park: '부장님, 공기가 맛있어요! 아주 조금요!' },
   // 3막
-  '다음 역/말': { at: 2, brave: '행선지가 없어? 그럼 어디든 쳐들어가면 되겠네!', guard: '시각만 적힌 차표라니, 느낌이 좋지 않습니다.', joker: '월요일 아침 표를 돈 주고 사는 사람도 있어?', hunter: '시각이 곧 목적지다.',
-    lee: '월요일 아침이라. 주간 회의가 있는 날이군.', jang: '월요일 표라니. 환불 안 되나.', park: '부장님, 얼굴이 하얘지셨어요.' },
+  '다음 역/말': { at: 2, brave: '행선지가 없어? 그럼 어디든 쳐들어가면 되겠네!', guard: '시각만 적힌 차표라니, 느낌이 좋지 않습니다.', joker: '월요일 저녁 표를 돈 주고 사는 사람도 있어?', hunter: '시각이 곧 목적지다.',
+    lee: '월요일 저녁이라. 주간 회의가 길어진 날이었지.', jang: '월요일 표라니. 환불 안 되나.', park: '부장님, 얼굴이 하얘지셨어요.' },
   '7시 40분/2': { at: 2, brave: '네 거면 챙겨! 전화 오면 내가 받아 주마!', guard: '다들 걱정하며 기다리셨을 겁니다.', joker: '부재중이 몇 통이야? 나라면 못 본 척한다.', hunter: '…저 차. 앞이 부서졌다.',
-    lee: '그날 연락이 끊긴 게… 이것 때문이었나.', jang: '그날 너 대신 회의 들어간 게 나야. 한참 기다렸다.', park: '그 문자 제가 보낸 거예요. 부장님이 안 오셔서…' },
+    lee: '그날 연락이 끊긴 게… 이것 때문이었나.', jang: '다음 날 너 대신 회의 들어간 게 나야. 한참 기다렸다.', park: '그 문자 제가 보낸 거예요. 부장님이 안 오셔서…' },
   '아무도 없는 동네/0': { at: 1, brave: '이거 한 대 치면 하나 나오지 않냐?', guard: '마실 것은 제가 챙겨 왔습니다.', joker: '사람도 없는데 매진이야? 장사 잘하네.', hunter: '동전 넣지 마. 소리가 크다.',
     lee: '늘 들고 다니던 그 커피군.', jang: '나도 하나 뽑으려 했는데. 야근엔 이거지.', park: '커피는 제가 타 드린다니까요!' },
   '우리 집/1': { at: 1, brave: '찌개 일 인분? 싸우기 전에 딱 좋네!', guard: '드시면 안 됩니다. 며칠이나 지났는지 모릅니다.', joker: '하나뿐이야? 손님 올 때는 두 개 사 놔야지.', hunter: '안 상했다. 그게 더 수상하군.',
@@ -1559,10 +1559,10 @@ function say(text, dur = 3.5) { if (ally && ally.bub && ally.bub.el.parentNode) 
 // 새 인트로: 실사 영상 20초 + 글은 게임에서. 안 열리거나 멈추면 false → 예전 그림 인트로
 function introVid() { return new Promise(res => {
   const I = $('intro'), v = document.createElement('video'), t = document.createElement('div'); let on = false, done = false, st = -1, last = 0, lt = performance.now();
-  v.src = 'assets/video/intro.mp4?v=1'; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.muted = SND_OFF; v.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000'; t.id = 'ittl'; t.innerHTML = '<small>눈떠보니</small>게임속';
+  v.src = 'assets/video/intro.mp4?v=2'; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.muted = SND_OFF; v.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000'; t.id = 'ittl'; t.innerHTML = '<small>눈떠보니</small>게임속';
   const ids = ['il1', 'il2', 'il3'], off = () => ids.forEach(k => $(k).classList.remove('on')), put = (k, x) => { off(); if (x) { $(k).textContent = x; $(k).classList.add('on'); } };
   const end = ok => { if (done) return; done = true; clearInterval(iv); if (!ok) { v.remove(); t.remove(); off(); return res(false); } off(); I.style.transition = 'opacity 1.2s'; I.style.opacity = 0; const v0 = v.volume; let k = 0; const fd = setInterval(() => { k += .1; v.volume = Math.max(0, v0 * (1 - k)); if (k >= 1) clearInterval(fd); }, 100); setTimeout(() => { v.pause(); v.remove(); t.remove(); I.style.display = 'none'; I.style.opacity = 1; I.style.transition = ''; res(true); }, 1200); };
-  const S = [[.9, () => put('il1', '월요일 아침 7시 40분. 출근길.')], [4.3, () => put()], [5.7, () => put('il2', '"오늘 회의 자료… 아직 다 못 만들었는데."')], [8.2, () => put()], [17.2, () => t.classList.add('on')]];
+  const S = [[.5, () => put('il1', '오늘도 결재, 또 결재.')], [3.1, () => put()], [4.5, () => put('il1', '월요일 저녁 7시 40분. 퇴근길.')], [7.9, () => put()], [9.3, () => put('il2', '"내일 회의 자료… 아직 다 못 만들었는데."')], [11.8, () => put()], [20.8, () => t.classList.add('on')]];
   ids.forEach(k => { $(k).textContent = ''; }); $('iimg').style.opacity = 0; I.style.display = 'grid'; I.insertBefore(v, I.children[1]); I.appendChild(t); $('iskip').onclick = () => end(true); v.onended = () => setTimeout(() => end(true), 700); v.onerror = () => end(false);
   const iv = setInterval(() => { const n = performance.now(); if (v.currentTime > last) { last = v.currentTime; lt = n; on = true; } else if (!document.hidden && !v.ended && n - lt > (on ? 6000 : 5000)) return end(on); else if (document.hidden) lt = n; while (st + 1 < S.length && v.currentTime >= S[st + 1][0]) S[++st][1](); }, 100);
   v.play().catch(() => { v.muted = true; v.play().catch(() => end(false)); }); }); }
@@ -1579,8 +1579,8 @@ async function intro(re) {
   $('iskip').onclick = () => { skip = true; };
   await w(400);
   if (!skip) img('walk', 1.08, 7);
-  await line('il1', '월요일 아침 7시 40분. 출근길.', 1800);
-  await line('il2', '"오늘 회의 자료… 아직 다 못 만들었는데."', 1900);
+  await line('il1', '월요일 저녁 7시 40분. 퇴근길.', 1800);
+  await line('il2', '"내일 회의 자료… 아직 다 못 만들었는데."', 1900);
   if (!skip) { sfx('ping'); await w(1000); }
   if (!skip) { off(); img('lights', 1.35, 1.3); sfx('screech'); await w(250); $('il3').textContent = '끼이이익—'; $('il3').classList.add('on'); await w(1050); }
   if (!skip) { sfx('crash'); I.classList.add('shake'); $('il3').textContent = '쾅!'; $('iflash').style.transition = 'opacity .08s'; $('iflash').style.opacity = 1; await w(450); I.classList.remove('shake'); M.style.transition = 'none'; M.style.opacity = 0; off(); await w(700); $('iflash').style.transition = 'opacity 1.8s'; $('iflash').style.opacity = 0; await w(900); }
@@ -2781,9 +2781,9 @@ const ACTS = [
     /* 2026-12-16 사용자: "2막은 오픈필드 — 동네동네 웨이포인트, 가끔 던전". k:'field' = 들판 동네(역 시계탑), nw = 지나가는 던전(웨이포인트 없음) */
     { n: '석탄 마을', k: 'field' }, { n: '버려진 갱도', nw: 1 }, { n: '매연 거리', k: 'field' }, { n: '운하 부두', k: 'field' }, { n: '방직 공장 지대', k: 'field' }, { n: '공장 지하', nw: 1 }, { n: '증기 기관 단지', k: 'field' },
     { n: '강철 용광로', boss: { id: 'b2', t: 'brute', mk: 'chief', n: '강철 공장장', hp: 18, dm: 2, sc: 1.6, e: 0x3a2800 } }] },
-  { n: '월요일 아침 7시 40분', th: [0x6a7078, 0x50565e], mons: ['sala', 'paper', 'phone', 'sala', 'courier'], lt: { fog: 0x080a0e, amb: 0x66707c, hemi: 0x98a8b8, torch: 0xe0ecff }, maps: [
+  { n: '월요일 저녁 7시 40분', th: [0x6a7078, 0x50565e], mons: ['sala', 'paper', 'phone', 'sala', 'courier'], lt: { fog: 0x080a0e, amb: 0x66707c, hemi: 0x98a8b8, torch: 0xe0ecff }, maps: [
     /* 2026-12-31 사용자: "3막은 현재 — 어?? 여기는 내가 살던 곳인데?" 2막처럼 들판 동네 + 가끔 던전 */
-    { n: '출근길 사거리', k: 'field' }, { n: '우리 동네', k: 'field' }, { n: '우리 집', nw: 1 }, { n: '멈춘 지하철', nw: 1 }, { n: '회식 골목', k: 'field' }, { n: '고객사 공단', k: 'field' }, { n: '회사 앞 빌딩숲', k: 'field' },
+    { n: '퇴근길 사거리', k: 'field' }, { n: '우리 동네', k: 'field' }, { n: '우리 집', nw: 1 }, { n: '멈춘 지하철', nw: 1 }, { n: '회식 골목', k: 'field' }, { n: '고객사 공단', k: 'field' }, { n: '회사 앞 빌딩숲', k: 'field' },
     { n: '우리 회사', boss: { id: 'b3', t: 'caster', n: '퇴근 못 한 김 부장', hp: 110, dm: 3, sc: 1.45, e: 0x3a0808 } }] },
   { n: '심연', th: [0x5a2a22, 0x3a1a16], mons: ['brute', 'ghoul', 'caster', 'bat', 'brute'], lt: { fog: 0x160404, amb: 0x6a3a30, hemi: 0xa05040, torch: 0xff5030 }, maps: [
     { n: '심연의 문' }, { n: '불타는 계단' }, { n: '피의 회랑' },
@@ -4110,7 +4110,7 @@ function buildGun(root, it) {
   C.add(pc(gBox(.03, .05, .1), iron, [0, .12, .2])); // 가늠쇠
   if (glow) { C.add(pc(gCyl(.06, .06, .02, 16), glow, [0, 0, .89], [Math.PI / 2, 0, 0])); [.12, .42].forEach(z => C.add(pc(gCyl(.104, .104, .02, 16), glow, [0, 0, z], [Math.PI / 2, 0, 0]))); }
   }
-  C.userData.muz = new T.Object3D(); C.userData.muz.position.set(0, 0, .92); C.add(C.userData.muz);
+  C.userData.muz = new T.Object3D(); C.userData.muz.position.set(0, 0, cq ? cq.s.z + cq.s.len * .48 : .92); C.add(C.userData.muz);
 }
 const _gf = new T.Vector3(), _gr = new T.Vector3(), _gu = new T.Vector3(0, 1, 0);
 // 매 프레임: 권총은 팔뚝 → 손가락 방향으로 총열, 포는 등(비스듬히) 또는 쏠 때 오른 어깨 위(앞으로)
@@ -4313,8 +4313,8 @@ function gripPose(root, wt, k = 1) { const X = gx(root), H = X.grip; if (!H) ret
 const W3D = { ss: ['0sword', '1sword', '2sword'], sh: ['0shield', '1shield', '2shield'], gs: ['0great', '1great', '2great'], mg: ['0staff', '1staff', '2staff'], sm: ['skull', 'skull', '2skull'], gun: ['0pistol', '1pistol', '2pistol'], cannon: ['cannon', 'cannon', '2cannon'] }, W3N = { ss: 'sword', sh: 'shield', gs: 'great', mg: 'staff', sm: 'skull', gun: 'pistol', cannon: 'cannon' };
 const W3R = { ss: ['r_sword', 'mace', 'axe'], sh: ['r_shield'], gs: ['r_great'], mg: ['r_staff'], sm: ['r_skull'], gun: ['r_pistol'] }; // 희귀는 여러 모양 중 하나
 const W3K = { ss: { len: 1.55, guard: .25 }, gs: { len: 2.0, guard: .24 }, sh: { len: .82 }, mg: { len: 1.9, y: .12 }, sm: { len: 1.85, y: .12 }, gun: { len: .46, y: .02, z: .1 }, cannon: { len: 1.5, y: 0, z: .22 } };
-const W3S = { '1sword': { guard: .255 }, '1great': { guard: .35 }, '2sword': { guard: .16, len: 1.35 }, '2r_sword': { guard: .27 }, '2great': { guard: .36, thin: .58 }, '2r_great': { guard: .36, thin: .68 }, '2pistol': { len: .36 }, '2r_pistol': { len: .38 }, '2cannon': { len: 1.05 } }; // 모델마다 다른 값(길이·날밑 높이)
-const w3Pick = (kind, it) => { const e = Math.min(2, it.era | 0), E = e && (it.r === 2 ? e + 'r_' + W3N[kind] : it.r === 3 && kind === 'sh' ? e + 'l_shield' : ''); if (E && S3HAVE.has(E)) return E; const L = it.r === 3 ? (kind === 'sh' ? 'l_shield' : it.lp) : it.r >= 4 && kind === 'sh' ? 's_shield' : it.r === 2 && W3R[kind] ? W3R[kind].filter(k => S3HAVE.has(k))[itH(it) % Math.max(1, W3R[kind].filter(k => S3HAVE.has(k)).length)] : '', b = W3D[kind].slice(0, e + 1).reverse().find(k => S3HAVE.has(k)); return L && S3HAVE.has(L) ? L : S3HAVE.has(b) ? b : S3HAVE.has(W3D[kind][0]) ? W3D[kind][0] : ''; };
+const W3S = { '1sword': { guard: .255 }, '1great': { guard: .35 }, '2sword': { guard: .16, len: 1.35 }, '2r_sword': { guard: .27 }, '2great': { guard: .36, thin: .58 }, '2r_great': { guard: .36, thin: .68 }, '2pistol': { len: .36 }, '2r_pistol': { len: .38 }, '2cannon': { len: 1.05 }, '2ca': { len: 1.05 }, 'stormcan': { len: 1.1 }, 'dragoncan': { len: 1.1 }, '0ca': { len: 0.85 }, '0cb': { len: 0.95 }, '0cc': { len: 1.05 }, '1cb': { len: 0.95 }, '1cc': { len: 1.1 }, '2cb': { len: 0.95 }, '2cc': { len: 1.15 }, '3cb': { len: 1.0 }, '3cc': { len: 1.4 } }; // 모델마다 다른 값(길이·날밑 높이)
+const w3Pick = (kind, it) => { if (kind === 'cannon') { const c = cannonKey(it); if (c) return c; } const e = Math.min(2, it.era | 0), E = e && (it.r === 2 ? e + 'r_' + W3N[kind] : it.r === 3 && kind === 'sh' ? e + 'l_shield' : ''); if (E && S3HAVE.has(E)) return E; const L = it.r === 3 ? (kind === 'sh' ? 'l_shield' : it.lp) : it.r >= 4 && kind === 'sh' ? 's_shield' : it.r === 2 && W3R[kind] ? W3R[kind].filter(k => S3HAVE.has(k))[itH(it) % Math.max(1, W3R[kind].filter(k => S3HAVE.has(k)).length)] : '', b = W3D[kind].slice(0, e + 1).reverse().find(k => S3HAVE.has(k)); return L && S3HAVE.has(L) ? L : S3HAVE.has(b) ? b : S3HAVE.has(W3D[kind][0]) ? W3D[kind][0] : ''; };
 function w3Get(root, kind, it) { const k = w3Pick(kind, it); if (!k) return null; if (!W3[k]) { const X = gx(root), eq = X.want; w3Load(k).then(() => { if (X.want && X.want === eq) applyLook(root, eq); }); return null; } if (W3[k].bad) return null; const sz = Object.assign({}, W3K[kind], W3S[k]);
   if (sz.thin && !W3[k].g.userData.thin) { const g = W3[k].g, q = g.attributes.position, B = Array.from({ length: 12 }, () => [0, 0, 0]), n = 12; g.userData.thin = 1;
     for (let i = 0; i < q.count; i++) { const y = q.getY(i); if (y < .14) { const b = B[Math.max(0, Math.min(n - 1, Math.floor((y + .5) / .64 * n)))]; b[0] += q.getX(i); b[1] += q.getZ(i); b[2]++; } }
@@ -4742,14 +4742,14 @@ const A3SK = {
     for (let k = 0; k < 3; k++) later(k * .8 + .01, () => { if (m.dead || state !== 'play') return; const c = { x: pl.mesh.position.x, y: 0, z: pl.mesh.position.z }; scorch(c.x, c.z, 1.9, .75, 0x7a2008);
       later(.75, () => { if (m.dead || state !== 'play') return; snd('quake', .7); num(c, '쿵!', '#e8c870', true); dustRing(c, 1.8, 8); crack(c, 1.9, 2.5); shakeT = Math.max(shakeT, .3); if (Math.hypot(pl.mesh.position.x - c.x, pl.mesh.position.z - c.z) < 1.9) hurtPlayer(rnd(m.dmg[0], m.dmg[1]) * 1.4, m); }); }); },
   // 컴퓨터 앞의 나: 내 뒤로 옮겨 와 부채꼴로 쏨, 내 기술을 흉내
-  copy(m) { m.skT = 4.6; const p = m.mesh.position, pp = pl.mesh.position; m.cpN = (m.cpN || 0) + 1; num(p, pick(['나도 할 줄 알아', '그건 내 기술이야', '7시 40분이야', '출근해야지']), '#ff8a8a', true);
+  copy(m) { m.skT = 4.6; const p = m.mesh.position, pp = pl.mesh.position; m.cpN = (m.cpN || 0) + 1; num(p, pick(['나도 할 줄 알아', '그건 내 기술이야', '7시 40분이야', '퇴근은 무슨']), '#ff8a8a', true);
     if (m.cpN % 2) { const f = pl.mesh.rotation.y + Math.PI, x = pp.x + Math.sin(f) * 1.8, z = pp.z + Math.cos(f) * 1.8; if (free(x, z, m.r)) { flare(p, 0xff3a3a, 3, .3); burst(p, 0x3a0a0a, 14, { spd: 3, up: 2, y: 1, life: .6 }); p.x = x; p.z = z; m.path = null; flare(p, 0xff3a3a, 3, .3); m.cdT = .45; } return; }
     const a = Math.atan2(pp.x - p.x, pp.z - p.z); face(m, pp.x - p.x, pp.z - p.z); for (let i = -2; i <= 2; i++) { const b = a + i * .28; orbShot({ x: p.x + Math.sin(b) * .6, z: p.z + Math.cos(b) * .6 }, Math.sin(b) * 7.5, Math.cos(b) * 7.5, 0xff4a4a, rnd(m.dmg[0], m.dmg[1]) * .8, { y: 1.3, smoke: 0x1a0606 }); } }
 };
 // 들판 동네
 const A3L = { amb: 0x7c8894, hemi: 0xb4c4d4, torch: 0xdfe8ff };
 Object.assign(INDF, {
-  '출근길 사거리': { a3: 1, cross: 1, gt: 'fl_pave', gc: 0x9a9c9e, edge: ['apt', 'shopk', 'villa', 'shopk'], fill: ['pcar', 'pcar', 'shopk', 'led', 'signal', 'trash', 'vend', 'cone', 'stop', 'bus'], fog: 0x3a4550, lt: A3L, mons: ['sala', 'sala', 'paper', 'phone'], named: { t: 'courier', k: 'ride', n: '신호를 안 지키는 배달 유령' } },
+  '퇴근길 사거리': { a3: 1, cross: 1, gt: 'fl_pave', gc: 0x9a9c9e, edge: ['apt', 'shopk', 'villa', 'shopk'], fill: ['pcar', 'pcar', 'shopk', 'led', 'signal', 'trash', 'vend', 'cone', 'stop', 'bus'], fog: 0x3a4550, lt: A3L, mons: ['sala', 'sala', 'paper', 'phone'], named: { t: 'courier', k: 'ride', n: '신호를 안 지키는 배달 유령' } },
   '우리 동네': { a3: 1, gt: 'fl_pave', gc: 0xa09890, edge: ['villa', 'villa', 'shopk', 'apt'], fill: ['pcar', 'shopk', 'led', 'trash', 'trash', 'vend', 'scoot', 'villa', 'play'], fog: 0x404650, lt: A3L, mons: ['sala', 'paper', 'phone', 'sala'], named: { t: 'neigh', k: 'stomp', n: '층간소음 이웃', tint: 0xffe0d0 } },
   '회식 골목': { a3: 1, gt: 'fl_asph', gc: 0x8a8078, edge: ['shopk', 'shopk', 'shopk'], fill: ['shopk', 'vend', 'trash', 'trash', 'scoot', 'led', 'cone'], fog: 0x2a1c2c, lt: { amb: 0x7a6478, hemi: 0xb088a8, torch: 0xffb0c0 }, mons: ['sala', 'sala', 'courier', 'phone'], named: { t: 'neigh', k: 'stomp', n: '회식 부장', tint: 0xffb0a0 } },
   '고객사 공단': { a3: 1, gt: 'fl_asph', gc: 0x90959a, edge: ['shopk', 'apt', 'shopk'], fill: ['pcar', 'bus', 'cone', 'cone', 'trash', 'led', 'vend'], fog: 0x3c4448, lt: A3L, mons: ['courier', 'phone', 'paper', 'sala'], named: { t: 'courier', k: 'ride', n: '갑질 구매팀장', tint: 0xffd0a0 } },
@@ -4758,7 +4758,7 @@ Object.assign(INDF, {
 Object.assign(FOBJ, { apt: { r: 2.6 }, villa: { r: 2.3 }, shopk: { r: 2.2 }, pcar: { r: 1.3 }, bus: { r: 2 }, scoot: { r: .8 }, vend: { r: .7 }, signal: { r: .4 }, led: { r: .3 }, stop: { r: 1.2 }, trash: { r: .9 }, cone: { r: .9 }, play: { r: 1.8 } });
 Object.assign(A2M, { apt: ['a3_apt', 19, 9], villa: ['a3_villa', 9.5, 7], shopk: [['a3_shop_a', 'a3_shop_b', 'a3_hardware', 'a3_shop_b'], 8.5, 6], pcar: ['a3_car', 4.7, 1.7], bus: ['a3_bus', 10, 3.4], scoot: ['a3_scooter', 2.3, 1.6], vend: ['a3_vend', 2.7, 2.7],
   signal: ['a3_signal', 6.4, 5], led: ['a3_lamp', 6.6, 6], stop: ['a3_stop', 4.6, 2.8], trash: ['a3_trash', 2.4, 1.4], cone: ['a3_cone', 2.2, 1], play: ['a3_play', 6.5, 3.6] });
-Object.assign(A2LM, { '출근길 사거리': ['a3_carw', 5, 1.8], '우리 동네': ['a3_play', 9, 5], '회사 앞 빌딩숲': ['a3_apt', 30, 12] });
+Object.assign(A2LM, { '퇴근길 사거리': ['a3_carw', 5, 1.8], '우리 동네': ['a3_play', 9, 5], '회사 앞 빌딩숲': ['a3_apt', 30, 12] });
 const a3On = () => { const M = curMap(); return !!(M && P.floor !== -1 && M.a === 2); };
 let fieldX = []; // 사거리의 가로지르는 길
 function a3Cross(I, C) { fieldX = []; if (!(I && I.cross)) return; const n = Math.floor(C.length * .5), p = C[n], q = C[n + 2], o = C[n - 2], l = Math.hypot(q.x - o.x, q.z - o.z) || 1, nx = -(q.z - o.z) / l, nz = (q.x - o.x) / l; for (let k = -64; k <= 64; k++) fieldX.push(new T.Vector3(p.x + nx * k, 0, p.z + nz * k)); }
@@ -4814,8 +4814,8 @@ Object.assign(MSTY, {
   '우리 회사': { mons: ['sala', 'phone', 'paper', 'courier'], floor: 'pave', wall: 'paper', wc: 0x9aa0a8, fc: 0x7a8088, wet: .1, decor: a3Decor('office'), torch: .03, lt: { amb: 0x5a6070, hemi: 0x8890a8, torch: 0xe8f0ff, fog: 0x07080c, ai: .5, hi: .34 } }
 });
 // 휴대폰 알림 (맵마다 하나)
-const A3PING = { '출근길 사거리': ['최 대리', '부장님 어디세요?'], '우리 동네': ['일정 알림', '오늘 회의 9시입니다'], '우리 집': ['알람', '7시 40분. 다시 울림'], '멈춘 지하철': ['교통 알림', '이번 열차는 7시 40분에 멈춘 열차입니다'], '회식 골목': ['팀 단톡방', '오늘 전원 참석입니다. 전원.'], '고객사 공단': ['구매팀', '내일까지요. 아니, 어제까지요.'], '회사 앞 빌딩숲': ['부재중 전화', '회사 대표번호 47통'], '우리 회사': ['출입 기록', '김 부장님은 이미 출근하셨습니다'] };
-function a3Ping(n) { const A = A3PING[n]; if (!A) return; let el = $('a3ping'); if (!el) { el = document.createElement('div'); el.id = 'a3ping'; document.body.appendChild(el); } el.innerHTML = `<i>▮</i><div><b>${A[0]}</b><small>오전 7:40</small><p>${A[1]}</p></div>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+const A3PING = { '퇴근길 사거리': ['최 대리', '부장님 어디세요?'], '우리 동네': ['일정 알림', '내일 회의 9시입니다'], '우리 집': ['알람', '7시 40분. 다시 울림'], '멈춘 지하철': ['교통 알림', '이번 열차는 7시 40분에 멈춘 열차입니다'], '회식 골목': ['팀 단톡방', '오늘 전원 참석입니다. 전원.'], '고객사 공단': ['구매팀', '내일까지요. 아니, 어제까지요.'], '회사 앞 빌딩숲': ['부재중 전화', '회사 대표번호 47통'], '우리 회사': ['출입 기록', '김 부장님은 이미 출근하셨습니다'] };
+function a3Ping(n) { const A = A3PING[n]; if (!A) return; let el = $('a3ping'); if (!el) { el = document.createElement('div'); el.id = 'a3ping'; document.body.appendChild(el); } el.innerHTML = `<i>▮</i><div><b>${A[0]}</b><small>오후 7:40</small><p>${A[1]}</p></div>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   SND(() => { for (const t of [0, .28]) { tone(1175, 'sine', .1, .12, 1175, t); tone(1568, 'sine', .14, .1, 1568, t + .1); } }); if (navigator.vibrate) try { navigator.vibrate([60, 80, 60]); } catch (e) {} setTimeout(() => el.classList.remove('on'), 5200); }
 // 마을: 불 켜진 편의점
 function buildCvs() {
@@ -4858,7 +4858,7 @@ function buildCvs() {
     seg.forEach((a, i) => { Q.setFromAxisAngle(Y, -a - Math.PI / 2); const V = y => new T.Vector3(C.x + Math.cos(a) * r, y, C.z + Math.sin(a) * r); a1.setMatrixAt(i, M4.compose(V(1.05), Q, O)); a2.setMatrixAt(i, M4.compose(V(.55), Q, O)); a3.setMatrixAt(i, M4.compose(V(.55), Q, O)); }); a1.castShadow = a3.castShadow = true; levelGroup.add(a1, a2, a3); }
   at('a3_apt', 26, -14, 20, 12, 5); at('a3_apt', 30, 2, 24, 12, 5); at('a3_apt', 26, 18, 18, 12, 5); at('a3_villa', 11, -19, 6, 7, 4.5); at('a3_shop_a', 10, 18.5, 3, 7, 4.5); at('a3_shop_a', 9.5, -18, -3, 7, 4.5);
   a3Paper(24);
-  { const gp = { x: stairs.x - 1.2 * TS, z: stairs.z - 1.2 * TS }, st = stdM(0x7a8086, .7, .4), g = new T.Group(); for (const s of [-1, 1]) { const o = new T.Mesh(new T.BoxGeometry(.2, 5.2, .2), st); o.position.set(s * 3, 2.6, 0); o.castShadow = true; g.add(o); } const b = new T.Mesh(new T.BoxGeometry(6.2, .18, .18), st); b.position.y = 5; g.add(b); const s = a3Sign('↓ 출근길', 3.4, 1.1, '#0a6a42', '#ffffff', '사거리 방면'); s.position.set(0, 4.35, .12); g.add(s); g.position.set(gp.x, 0, gp.z); g.rotation.y = F; g.userData = { mats: [st], h: 5, hw: 3 }; levelGroup.add(g); propSprites.push(g); }
+  { const gp = { x: stairs.x - 1.2 * TS, z: stairs.z - 1.2 * TS }, st = stdM(0x7a8086, .7, .4), g = new T.Group(); for (const s of [-1, 1]) { const o = new T.Mesh(new T.BoxGeometry(.2, 5.2, .2), st); o.position.set(s * 3, 2.6, 0); o.castShadow = true; g.add(o); } const b = new T.Mesh(new T.BoxGeometry(6.2, .18, .18), st); b.position.y = 5; g.add(b); const s = a3Sign('↓ 퇴근길', 3.4, 1.1, '#0a6a42', '#ffffff', '사거리 방면'); s.position.set(0, 4.35, .12); g.add(s); g.position.set(gp.x, 0, gp.z); g.rotation.y = F; g.userData = { mats: [st], h: 5, hw: 3 }; levelGroup.add(g); propSprites.push(g); }
   const ring = new T.Mesh(new T.TorusGeometry(1.35, .07, 6, 24), new T.MeshBasicMaterial({ color: 0x8affc0 })); ring.rotation.x = -Math.PI / 2; ring.position.set(stairs.x, .08, stairs.z); levelGroup.add(ring); stairs.ring = ring; stairLight.position.set(stairs.x, 1.5, stairs.z);
   walls = []; wallMesh = null; explored = new Uint8Array(GW * GH); restockShop();
 }
@@ -6625,7 +6625,9 @@ function ohAura() {
 // p 권총: one 한 발 · auto 두 발씩 · mag 묵직하게 팔이 튐 / l 긴 총: shot 산탄(어깨+펌프) · gren 유탄(허리춤) · hip 대포(허리춤, 크게 밀림) · snipe 정조준 한 발
 function gunKind(it) { const e = it.era | 0, i = it.base === '장인의 권총·청동포' ? 1 : it.base === '용 문양 권총·대포' ? 2 : 0;
   if (it.lp === 'deadeye') return { p: 'mag', l: 'snipe' }; if (it.lp === 'stormbarrel') return { p: 'auto', l: 'hip' }; if (it.lp === 'dragonmaw') return { p: 'mag', l: 'hip' };
-  return [{ p: 'one', l: 'shot' }, { p: 'auto', l: 'gren' }, { p: 'mag', l: e === 3 ? 'snipe' : 'hip' }][i]; }
+  return [{ p: 'one', l: e === 2 ? 'shot' : 'gren' }, { p: 'auto', l: 'gren' }, { p: 'mag', l: e === 3 ? 'snipe' : 'hip' }][i]; }
+// 대포 모양: 총 종류(a 휴대포·b 청동포·c 대포)와 시대마다 따로. 없으면 아래 시대 것, 그것도 없으면 예전 모양
+function cannonKey(it) { if (it.r === 3) { const c = { stormbarrel: 'stormcan', dragonmaw: 'dragoncan' }[it.lp]; return c && S3HAVE.has(c) ? c : ''; } const e = Math.min(3, it.era | 0), t = 'abc'[it.base === '장인의 권총·청동포' ? 1 : it.base === '용 문양 권총·대포' ? 2 : 0]; if (t === 'a' && e > 1) return e === 2 && S3HAVE.has('2ca') ? '2ca' : ''; if (t === 'b' && e === 2 && !S3HAVE.has('2cb')) return ''; for (let k = e; k >= 0; k--) if (S3HAVE.has(k + 'c' + t)) return k + 'c' + t; return ''; }
 const GKICK = { one: [.45, .2], auto: [.3, .1], mag: [1, .34], shot: [.9, .32], gren: [.6, .3], hip: [1.1, .5], snipe: [.8, .42] }; // 튀는 세기, 돌아오는 시간(초)
 const gunX = e => gx(e.mesh.userData.inner || e.mesh);
 function recoil(e, kd) { const X = gunX(e), g = X.gk || { p: 'one', l: 'shot' }, k = kd || (X.canUp === 2 ? (X.hip ? (g.l === 'hip' ? 'hip' : 'gren') : g.l === 'snipe' ? 'snipe' : 'shot') : g.p), n = performance.now(); if (X.canUp !== 2) X.recT = n; X.kk = { t: n, a: GKICK[k][0], d: GKICK[k][1], pump: k === 'shot' }; }
@@ -7984,7 +7986,7 @@ const ALLY_PER = {
   guard: { n: '신중한 수호자', d: '내 곁을 지키고 위험하면 치유해 줌. 존댓말, 차분함', eng: 5, fol: 2.6, ret: .4, dm: .8, hpm: 1.25, sk: 9, heal: 1, chat: 55, col: 0x6a8ac0,
     L: { enter: ['주변을 살피며 가겠습니다.', '조심하세요. 이곳 공기가 좋지 않습니다.', '곁에 있겠습니다.'], elite: ['강한 기운입니다. 무리하지 마세요.', '저 적은 위험합니다. 함께 상대하죠.'], boss: ['큰 적입니다. 제가 뒤를 받치겠습니다.', '숨 고르시고… 갑니다.'],
       low: ['조금 다쳤습니다. 괜찮습니다.', '잠시 물러서겠습니다.'], plow: ['생명력이 낮습니다! 물러서세요!', '위험합니다, 제가 막겠습니다!'], lvl: ['더 강해지셨네요. 든든합니다.'], loot: ['좋은 물건 같습니다. 챙기세요.'], down: ['죄송합니다… 잠시만…'], revive: ['돌아왔습니다. 다치신 데는 없으세요?'], pot: ['물약을 마셨습니다.'], heal: ['치유합니다. 버티세요!', '빛이여, 이분을 지켜 주소서.'],
-      idle: ['피곤하진 않으세요?', '출근길에 여기 오셨다고요? …힘드셨겠습니다.', '늘 뒤에 있겠습니다.'], clear: ['정리되었습니다. 앞으로 가시죠.'], kills: [] } },
+      idle: ['피곤하진 않으세요?', '퇴근길에 여기 오셨다고요? …힘드셨겠습니다.', '늘 뒤에 있겠습니다.'], clear: ['정리되었습니다. 앞으로 가시죠.'], kills: [] } },
   joker: { n: '수다쟁이 익살꾼', d: '말이 많고 농담을 좋아함. 싸움은 보통. 반말, 장난스러움', eng: 7, fol: 3.4, ret: .3, dm: 1, hpm: 1, sk: 8, chat: 22, col: 0x9ab04a,
     L: { enter: ['와, 여기 인테리어 누가 했냐? 완전 내 취향 아닌데.', '야근보다는 낫지 않냐? …아닌가?', '오늘의 할 일: 안 죽기. 끝.'], elite: ['저기 금테 두른 애 보여? 승진했나 봐.', '덩치 큰 손님 오셨습니다~'], boss: ['사장님 등장! 결재 받으러 가자!', '이거 끝나면 퇴근이지? 그치?'],
       low: ['아야야, 산재 처리 되나 이거?', '나 지금 살짝 위험한데요~'], plow: ['야야야 피! 피 없어! 물약!', '형님 쓰러지면 나 혼자 어떡해!'], lvl: ['레벨업! 연봉도 오르나?'], loot: ['오오 반짝반짝! 팔면 얼마냐?'], down: ['나… 잠깐 누워 있을게… 깨우지 마…'], revive: ['짜잔~ 부활! 보고 싶었지?'], pot: ['캬, 이 맛이야. 쓰긴 쓰다.'], heal: [],
@@ -8019,7 +8021,7 @@ const CREW = {
   park: { n: '서민우', rel: '직장 후배', per: 'joker', wt: 'ss', map: '버려진 묘지', role: '텀블러로 빠르게 두 번 · 돌진 보고(달려가 찌르기) · 커피 배달(내 공격 +15%) · 좋은 템 주워 옴', hint: '1막 버려진 묘지 어딘가',
     look: { suit: 0x3a5a8a, pants: 0x2a3a5a, shirt: 0xf0f0f0, hair: 0x3a2818, skin: 0xe0b090, shoe: 0xe8e8e8, card: 1, prop: 'cup' },
     base: { hpm: 1, dm: .9, eng: 9, fol: 4, ret: .25, sk: 6, chat: 25 }, ad: .35, reach: 1.6, spdk: 1.3, s1cd: 6,
-    meet: ['<b>???</b> 으아아! 오지 마! …어? 부장님? 김 부장님 맞으시죠?!', '<b>나</b> 민우? 너도 여기 떨어진 거야?', '<b>서민우</b> 출근하다 눈 떠 보니 여기였어요! 부장님 계시니까 이제 살았다!', '<b>서민우</b> 짐도 들고 떨어진 것도 다 주울게요. 데려가 주세요!'],
+    meet: ['<b>???</b> 으아아! 오지 마! …어? 부장님? 김 부장님 맞으시죠?!', '<b>나</b> 민우? 너도 여기 떨어진 거야?', '<b>서민우</b> 퇴근하다 눈 떠 보니 여기였어요! 부장님 계시니까 이제 살았다!', '<b>서민우</b> 짐도 들고 떨어진 것도 다 주울게요. 데려가 주세요!'],
     L: { enter: ['부장님! 오늘도 화이팅입니다!', '여기 완전 무섭네요… 근데 부장님 계시니까!', '출근 완료!'], elite: ['부장님! 저기 큰 거 왔어요!', '저 사람… 아니 저거 팀장급이에요!'], boss: ['사, 사장님급이다…!', '부장님 저 뒤에 있을게요!'],
       low: ['아야… 산재 되나요?', '저 좀 위험해요!'], plow: ['부장님! 물약! 물약 드세요!', '부장님 쓰러지시면 저 혼자 어떡해요!'], lvl: ['부장님 레벨업! 저도 언젠가!'], loot: ['부장님! 이거 주웠습니다!', '반짝이는 거다!'],
       down: ['부장님… 저 반차 쓸게요…'], revive: ['살았다! 다시 출근!'], pot: ['꿀꺽!'], heal: [], idle: ['부장님, 점심 뭐 드실래요? …아 여기 식당이 없지.', '이 게임 월급은 나오나요?', '커피 한 잔 더 타 올까요?'], clear: ['청소 끝! 퇴근해도 되나요?'], kills: ['다섯 마리! 칭찬해 주세요!'] } }
