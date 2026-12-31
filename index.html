@@ -4089,7 +4089,7 @@ function buildGun(root, it) {
   const r = it.r, X = gx(root), Sp = sock(root, 'RightHand'), Sc = sock(root, 'Spine2'); if (!Sp || !Sc) return;
   const brass = gm('bronze', () => stdM(0x7a5c34, .65, .4)), trim = r >= 4 ? M_WG() : r >= 2 ? M_GOLD() : M_DARK(), iron = r === 2 ? gm('steel2', () => stdM(0xd8dde6, .7, .22)) : M_DARK(), wood = gm('gwood', () => stdM(0x5a3a22, 0, .75));
   const glow = r === 3 ? M_GLOW(root, it.lp === 'deadeye' ? 0x7ad8ff : it.lp === 'dragonmaw' ? 0xff5a20 : 0xffb040, .9) : r >= 4 ? M_GLOW(root, 0xc8ffd8, .7) : null;
-  const P = new T.Group(); Sp.add(P); X.gunP = P; P.userData.gearSock = 1;
+  X.gk = gunKind(it); const P = new T.Group(); Sp.add(P); X.gunP = P; P.userData.gearSock = 1;
   const gq = w3Get(root, 'gun', it), cq = w3Get(root, 'cannon', it);
   if (gq) { gq.m.position.set(0, gq.s.y, gq.s.z); P.add(gq.m); } else {
   P.add(pc(gCyl(.022, .026, .3, 12), iron, [0, .035, .13], [Math.PI / 2, 0, 0])); // 총열
@@ -4126,8 +4126,8 @@ function gunAim(root, X) {
   const C = X.gunC; if (C && C.parent) {
     const u = .0145; _gf.set(0, 0, 1).transformDirection(root.matrixWorld); _gf.y = 0; _gf.normalize(); _gr.crossVectors(_gu, _gf).normalize(); // _gr: 왼쪽
     _gs.setFromMatrixScale(C.parent.matrixWorld); const sc = (_gs.x || 1) * .9;
-    if (X.canUp === 2 && B.LeftHand) { B.RightHand.getWorldPosition(_ga); B.LeftHand.getWorldPosition(_gb); _ga.lerp(_gb, .5).addScaledVector(_gu, 2 * u);
-      _gx.copy(_gr).negate(); _gy.copy(_gu); _gz.copy(_gf); put(C, _gx, _gy, _gz, _ga.addScaledVector(_gf, -8 * u), sc); }
+    if (X.canUp === 2 && B.LeftHand) { if (X.gOrg) _ga.copy(X.gOrg); else { B.RightHand.getWorldPosition(_ga); B.LeftHand.getWorldPosition(_gb); _ga.lerp(_gb, .5); } _ga.addScaledVector(_gu, 2 * u);
+      _gz.copy(_gf).addScaledVector(_gu, X.gPit || 0).normalize(); _gx.copy(_gr).negate(); _gy.crossVectors(_gz, _gx).normalize(); if (_gy.y < 0) _gy.negate(); _gx.crossVectors(_gy, _gz); put(C, _gx, _gy, _gz, _ga.addScaledVector(_gf, -8 * u), sc); }
     else if (X.canUp) { (B.RightShoulder || B.Spine2).getWorldPosition(_ga); _ga.addScaledVector(_gu, 14 * u).addScaledVector(_gr, 2 * u).addScaledVector(_gf, -4 * u);
       _gx.copy(_gr).negate(); _gy.copy(_gu); _gz.copy(_gf); put(C, _gx, _gy, _gz, _ga, sc); }
     else { B.Spine2.getWorldPosition(_ga); _ga.addScaledVector(_gf, -24 * u).addScaledVector(_gu, -6 * u);
@@ -4283,7 +4283,7 @@ function armTo(X, sd, T0, pole, w, N3 = ['Arm', 'ForeArm', 'Hand']) { const B = 
 const HOLD = { // p: 가슴 가운데(x·z)·어깨 높이(y)에서 손까지
   mg: { Right: { p: [-.4, -.2, .3], e: [-.6, -1, -.4], F: [.45, 0, .9], K: [-.03, 1, .04] }, Left: { p: [.3, -.5, .06], e: [.3, -.1, -1], F: [-.05, -1, .22], K: [-.25, .2, 1] } },
   sm: { Right: { p: [-.4, -.2, .3], e: [-.6, -1, -.4], F: [.45, 0, .9], K: [-.03, 1, .04] }, Left: { p: [.15, -.3, .34], e: [.6, -1, -.2], F: [-.5, .12, .86], N: 1 } },
-  gun: { Right: { p: [-.05, -.17, .46], e: [-.6, -1, 0], F: [.03, -.02, 1], K: [0, 1, .02] } } };
+  gun: { Right: { p: [-.2, -.3, .42], e: [-.6, -1, -.3], F: [.04, -.1, 1], K: [0, 1, .1] }, Left: { p: [.32, -.5, .05], e: [.4, -.1, -1], F: [-.05, -1, .22], K: [-.25, .2, 1] } } };
 const _hx = Array.from({ length: 8 }, HV);
 // 지팡이: 다리를 크게 벌린 자세를 곧게 세움(발을 엉덩이 아래로 모으고 몸을 올림)
 function standTall(root, X, sc, w) { const B = X.bones, hp = B.Hips; if (!hp || !B.LeftFoot || !B.RightFoot) return; const v = X.hpv || (X.hpv = { o: HV(), m: HV().set(9e9, 0, 0) }); if (hp.position.equals(v.m)) hp.position.copy(v.o); v.o.copy(hp.position); if (w < .01) { v.m.set(9e9, 0, 0); return; }
@@ -4298,14 +4298,14 @@ function holdPose(root, wt, k) { const X = gx(root), B = X.bones; if (!B || !B.R
   if (wt === 'mg' || wt === 'sm') { standTall(root, X, sc, X.hs == null ? 1 : X.hs); root.updateWorldMatrix(true, true); }
   const C = HOLD[wt]; if (C) for (const sd in C) { const c = C[sd], w = c.N ? Math.max(k, .55) : k; if (w < .01) continue; const P = B[sd + 'Arm'].getWorldPosition(_hx[1]); { const y = P.y; B.Spine2.getWorldPosition(P); P.y = y; const l = Math.hypot(...c.p); P.addScaledVector(wd(c.p, _hx[2]), l * sc); } armTo(X, sd, P, wd(c.e, _hx[3]), w);
     const F = wd(c.F, _hx[4]); if (c.N) _hx[5].crossVectors(_gu, F).normalize(); else wd(c.K, _hx[5]); handTurn(X, sd, F, _hx[5], w); }
-  if (wt === 'gun' && k > .01) { const F = _hx[4], K = _hx[5], P = fistAt(X, 'Right', sc, _hx[1]); handDir(X, 'Right', F, K); _hx[6].copy(K).cross(F); /* 오른손을 왼손이 감쌈 */ P.addScaledVector(_hx[6], .05 * sc).addScaledVector(K, -.03 * sc).addScaledVector(F, -.07 * sc); wd([.7, -1, 0], _hx[3]); const f2 = _hx[7].copy(F).addScaledVector(_hx[6], -.35).normalize(), k2 = _hx[2].copy(K).addScaledVector(F, .2).normalize(); armTo(X, 'Left', P, _hx[3], k); handTurn(X, 'Left', f2, k2, k); }
+  if (wt === 'gun') gunHold(root, X, sc, k);
   if (wt === 'mg' || wt === 'sm') { const F = _hx[4], K = _hx[5]; handDir(X, 'Right', F, K); if (K.y < 0) K.negate(); K.addScaledVector(_gu, .8 * (1 - k)).normalize(); if (k < .99) { handDir(X, 'Right', F, _hx[6]); if (_hx[6].dot(K) < 0) K.negate(); handTurn(X, 'Right', F, K, 1); } }
   if (wt === 'gs') { const F = _hx[4], K = _hx[5], F2 = _hx[6], K2 = _hx[7]; handDir(X, 'Right', F, K); handDir(X, 'Left', F2, K2); const ax = _hx[2].copy(K).add(K2); if (ax.lengthSq() > .5) { ax.normalize(); handTurn(X, 'Right', F, ax, 1); B.RightHand.updateWorldMatrix(true, true); const P = fistAt(X, 'Right', sc, _hx[1]).addScaledVector(ax, -.13 * sc), G = fistAt(X, 'Left', sc, _hx[3]), g = G.distanceTo(P) / sc, w = T.MathUtils.clamp((.5 - g) / .2, 0, 1);
       if (w > 0) { handTurn(X, 'Left', F2, ax, w); B.LeftHand.updateWorldMatrix(true, true); fistAt(X, 'Left', sc, G); P.sub(G).add(B.LeftHand.getWorldPosition(_hx[4])); B.LeftForeArm.getWorldPosition(_hx[5]); B.LeftArm.getWorldPosition(_hx[6]); _hx[5].sub(_hx[6]).normalize(); wq(B.LeftHand, _hq[5]); armTo(X, 'Left', P, _hx[5], w); setWq(B.LeftHand, _hq[5]); } } }
   for (const [b, v] of L) v.m.copy(b.quaternion); root.updateWorldMatrix(false, true); }
 const CURL = { grip: [68, 82, 62], gun: [60, 78, 58], cup: [48, 58, 40], open: [14, 20, 14], rest: [24, 30, 20] };
 function gripPose(root, wt, k = 1) { const X = gx(root), H = X.grip; if (!H) return; if (wt) holdPose(root, wt, k);
-  for (const sd of ['Right', 'Left']) { const h = H[sd], A = X.hax && X.hax[sd]; if (!A) continue; const L = sd === 'Left', cu = CURL[!wt ? 'rest' : L ? (wt === 'gun' ? (k > .5 ? 'cup' : 'rest') : wt === 'sm' ? 'open' : wt === 'mg' ? 'rest' : 'grip') : wt === 'gun' ? 'gun' : 'grip'];
+  for (const sd of ['Right', 'Left']) { const h = H[sd], A = X.hax && X.hax[sd]; if (!A) continue; const L = sd === 'Left', cu = CURL[!wt ? 'rest' : L ? (wt === 'gun' ? (X.canUp === 2 ? 'cup' : 'rest') : wt === 'sm' ? 'open' : wt === 'mg' ? 'rest' : 'grip') : wt === 'gun' ? 'gun' : 'grip'];
     const ax = _t1.copy(A.K).multiplyScalar(L ? -1 : 1); h.f.forEach((f, i) => { f.b.quaternion.setFromAxisAngle(ax, cu[i] * Math.PI / 180).multiply(f.q); ax.applyQuaternion(_q1.copy(f.q).invert()); });
     if (!h.t || !h.t3 || !h.tq) continue; h.t.quaternion.copy(h.tq); if (cu[0] < 40) continue; h.t.parent.updateWorldMatrix(true, true); h.t.getWorldPosition(_t1); h.t3.getWorldPosition(_t2).sub(_t1).normalize(); h.f[2].b.getWorldPosition(_t3).sub(_t1).normalize();
     _q1.setFromUnitVectors(_t2, _t3); h.t.parent.getWorldQuaternion(_q2); h.t.quaternion.premultiply(_q3.copy(_q2).invert().multiply(_q1).multiply(_q2)); } }
@@ -4409,8 +4409,8 @@ Object.assign(KCLIP, { // 총과 포 동작 구간 (권총 두 발은 GUN_SEG)
   gun_shot: { s: .3, h: .45, e: .9 }, gun_cannon: { s: .05, h: .3, e: .9 }, gun_hc: { s: .2, h: 1.0, e: 1.8 }, gun_jump: { s: .35, h: .9, e: 1.5 }, gun_kneel: { s: .5, h: 1.2, e: 2.0 }, gun_s2k: { s: 0, h: .6, e: .83 } });
 const GUN_SEG = [{ s: .55, h: .7, e: 1.1 }, { s: .8, h: .9, e: 1.15 }, { s: 1.3, h: 1.6, e: 2.05 }]; // gun_hc: 한 손 겨눔 두 번 → 어깨에 멘 포
 Object.assign(KCLIP, { mg_a1: { s: .6, h: 1.05, e: 1.7 }, mg_a2: { s: .9, h: 1.55, e: 2.05 }, mg_hit: { s: 0, h: .1, e: .6 }, mg_jump: { s: .3, h: 1.0, e: 1.6 } }); // 지팡이
-const GUN_PIS = new Set(['rapid', 'pierce', 'deadshot', 'g_buck', 'g_ricochet']);
-const GUNMAP = { rapid: 'gun_hc', pierce: 'gun_hc', deadshot: 'gun_hc', snipe: 'gun_kneel', g_deadeye: 'gun_kneel', grenade: 'gun_cannon', cluster: 'gun_cannon', napalm: 'gun_cannon', g_frag: 'gun_cannon', g_dragon: 'gun_cannon', artillery: 'gun_hc', overheat: 'gun_hc', g_barrage: 'gun_hc', g_flash: 'gun_cannon', roll: 'gun_jump', mine: 'gun_s2k', turret: 'gun_s2k', g_buck: 'gun_hc', g_ricochet: 'gun_hc' };
+const GUN_PIS = new Set(['rapid', 'deadshot', 'g_ricochet']);
+const GUNMAP = { rapid: 'gun_hc', pierce: 'gun_cannon', deadshot: 'gun_hc', snipe: 'gun_kneel', g_deadeye: 'gun_kneel', grenade: 'gun_cannon', cluster: 'gun_cannon', napalm: 'gun_cannon', g_frag: 'gun_cannon', g_dragon: 'gun_cannon', artillery: 'gun_cannon', overheat: 'gun_cannon', g_barrage: 'gun_cannon', g_flash: 'gun_cannon', roll: 'gun_jump', mine: 'gun_s2k', turret: 'gun_s2k', g_buck: 'gun_cannon', g_ricochet: 'gun_hc' };
 const gunKey = id => GUNMAP[id] || 'gun_hc';
 const GSMAP = { smash: 'gs_smash', leap: 'gs_leap', judge: 'gs_leap', g_wings: 'gs_leap', rift: 'gs_slam', cataclysm: 'gs_slam', g_titan: 'gs_slam', cleave: 'gs_c2', wave: 'gs_wave', g_hurl: 'gs_wave', warcry: 'gs_power', berserk: 'gs_power', g_roar: 'gs_power',
   g_rend: 'gs_c1', g_shock: 'gs_smash', g_reaper: 'gs_c3', guard: 'gs_guard', g_aegis: 'gs_guard', bash: 'gs_kick', charge: 'gs_kick' };
@@ -4448,7 +4448,7 @@ function animMixamo(e, dt) {
     }
     else if (e.castT > 0) { key = G ? 'gs_cast' : 'cast'; t = kTime(KCLIP[key], 1 - e.castT / .35, .4); }
     else if (e.act > 0 && MG) { const c = e.combo || 0; key = u.lastAtk = c === 2 ? 'mg_a2' : 'mg_a1'; t = kTime(MG_SEG[c], feelQ(ewt, Math.min(1, e.act), MG_HQ[c]), MG_HQ[c]); u.lastSeg = c; }
-    else if (e.act > 0 && U) { const c = e.combo || 0; key = u.lastAtk = 'gun_hc'; t = kTime(GUN_SEG[c], Math.min(1, e.act), GUN_HQ[c]); u.lastSeg = c; }
+    else if (e.act > 0 && U) { const c = e.combo || 0; key = u.lastAtk = c === 2 ? 'gun_cannon' : 'gun_hc'; t = kTime(c === 2 ? KCLIP.gun_cannon : GUN_SEG[c], Math.min(1, e.act), GUN_HQ[c]); u.lastSeg = c; }
     else if (e.act > 0) { const c = e.combo || 0; key = u.lastAtk = (G ? ['gs_c1', 'gs_c2', 'gs_c3'] : ['c1', 'c2', 'c3'])[c]; { const hq = G ? GS_HQ[c] : c === 2 ? .58 : .5; t = kTime(KCLIP[key], feelQ(ewt, Math.min(1, e.act), hq), hq); } }
     else if (e.atkT > 0 && u.lastAtk && A[u.lastAtk] && (MG ? u.lastAtk.startsWith('mg_') : U ? u.lastAtk.startsWith('gun_') : G ? u.lastAtk.startsWith('gs_') : !u.lastAtk.includes('_')) && !e.moving && !(e.hitT > 0)) { key = u.lastAtk; t = key === 'gun_hc' && u.lastSeg != null ? GUN_SEG[u.lastSeg].e : MG && u.lastSeg != null ? MG_SEG[u.lastSeg].e : KCLIP[key].e; } // 다음 휘두름까지 마지막 자세
     else if (e.hitT > 0) { key = G ? 'gs_hit' : MG ? 'mg_hit' : 'hit'; t = kTime(KCLIP[key], 1 - e.hitT / .24, .2); }
@@ -4466,7 +4466,7 @@ function animMixamo(e, dt) {
   let sum = 0;
   for (const k in A) { const r = tw[k] > u.w[k] ? 22 : 12; u.w[k] += (tw[k] - u.w[k]) * (1 - Math.exp(-dt * r)); if (u.w[k] < .002) u.w[k] = 0; sum += u.w[k]; }
   for (const k in A) { const a = A[k]; a.setEffectiveWeight(sum ? u.w[k] / sum : 0); a.timeScale = (k === 'idle' || k === 'title' || k === 'gs_idle' || k === 'gun_idle' || k === 'mg_idle') ? 1 : 0; }
-  gx(u.inner).canUp = key === 'gun_cannon' ? 2 : key === 'gun_hc' && t >= 1.3 && t <= 2.05 ? 1 : 0; // 1 어깨에 멤 · 2 두 손으로 앞에 듦
+  { const X = gx(u.inner), sh = e.sk && (e.sk.id === 'pierce' || e.sk.id === 'g_buck'); X.canUp = key === 'gun_cannon' || key === 'gun_kneel' ? 2 : 0; X.gkn = key === 'gun_kneel'; { const on = key === 'gun_hc' && (e.sk ? GUN_PIS.has(e.sk.id) : (e.combo || 0) < 2) && (e.act > .06 || e.sk || e.atkT > 0) ? 1 : 0; X.aimP = (X.aimP || 0) + (on - (X.aimP || 0)) * (1 - Math.exp(-dt * (on ? 32 : 12))); } X.hip = key === 'gun_cannon' && !sh && (!!e.sk || !!X.gk && (X.gk.l === 'hip' || X.gk.l === 'gren')); } // 1 어깨에 멤 · 2 두 손으로 앞에 듦
   u.mixer.update(dt);
   u.inner.rotation.y = spin; u.inner.position.y = lift; if (!spin) feelBody(e, u, ewt, dt); else u.inner.rotation.x = u.inner.rotation.z = 0;
   { const W = u.w, p = G ? 'gs_' : U ? 'gun_' : MG ? 'mg_' : ''; let a = 0; for (const n in W) a += W[n]; const id = (W[p + 'idle'] || 0) + (MG ? W.title || 0 : 0); gx(u.inner).hs = a && e.hp > 0 ? id / a : 0; gripPose(u.inner, ewt, a && e.hp > 0 ? Math.min(1, (id + (W[p + 'walk'] || 0) * .9 + (W[p + 'run'] || 0) * .6) / a) : 0); } wAim(u.inner); if (e === pl) trailTick(e, u, ewt, dt); capeTick(u.inner, e, dt);
@@ -4491,7 +4491,7 @@ const M3 = {
   bonebug: { src: 'parasite', scale: 1.0, tint: 0xe0d4b8, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: .85, h: 1.35, e: 1.95 } }
 };
 // 2026-12-31 새 몸: 그림에서 만든 몬스터·보스 몸(assets/mon3d/m_*, b*)에 원래 동작을 옮겨 입힘. 목록은 proto/look/build.py 가 적음
-const MNB = new Set(/*MH*/'b1 b2 b3 b4 b5 be m_bat m_bonebug m_brute m_caster m_clone m_courier m_crawler m_doll m_flagel m_ghoul m_golem m_greeter m_guardbot m_loader m_miner m_monk m_neigh m_overseer m_paper m_phone m_rat m_sala m_spider'.split(' ')), MBH = { zombie: 2.07, crawler: 2.07, parasite: 2.1, caster: 2.32, brute: 2.38 };
+const MNB = new Set(/*MH*/'b1 b2 b3 b4 b4n b5 b5n be m_bat m_bonebug m_brute m_caster m_clone m_courier m_crawler m_doll m_flagel m_ghoul m_golem m_greeter m_guardbot m_loader m_miner m_monk m_neigh m_overseer m_paper m_phone m_rat m_sala m_spider'.split(' ')), MBH = { zombie: 2.07, crawler: 2.07, parasite: 2.1, caster: 2.32, brute: 2.38 };
 const nbOf = t => t === 'me' ? (MNB.has('b3') ? 'b3' : null) : MNB.has('m_' + t) ? 'm_' + t : MNB.has(t) ? t : null;
 Object.assign(M3, { b1: { ...M3.caster }, b2: { ...M3.brute }, b3: { ...M3.caster }, b4: { ...M3.brute }, b5: { ...M3.brute }, be: { ...M3.caster } });
 // 몸체 늦게 불러오기: 그 맵에서만 쓰는 것
@@ -6258,7 +6258,7 @@ const SK2 = {
       const ok = free(ex, ez, pl.r * .8); if (ok) { a.x = ex; a.z = ez; } pl.mesh.rotation.y = fa; pl.path = null; const c = { x: b.x, z: b.z }; aoeHit(c.x, c.z, 1.5, M, { kb: .2 }); hitStop = Math.max(hitStop, .05); shakeT = Math.max(shakeT, .2); zap({ x: x0, z: z0 }, { x: a.x, z: a.z }, 0xff5030, 1, .25); slashArc(c, fa + (n % 2 ? .8 : -.8), 2.6, 1.6, n === N ? 0xffe0a0 : 0xff6a40, { w: .5, dur: .24, y: 1.1, dir: n % 2 ? 1 : -1 }); burst(c, HC(), 8, { spd: 6, up: 4, y: 1, life: .5 }); snd('swing'); if (o.dead) pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * .03); } } }); },
   gs_warcry(k, { r, me }) { Object.assign(k, { dur: .75, hitAt: .55, hit: () => { pl.cryT = 8; pl.cryMul = .2 + .04 * r; const q = me(); mons.forEach(o => { if (o.dead) return; const b = o.mesh.position; if (Math.hypot(b.x - q.x, b.z - q.z) > 6.5) return; if (o.boss || o.named) o.stunT = Math.max(o.stunT || 0, .4); else { o.fleeT = 1.8; o.act = 0; num(b, '겁먹음', '#ffb0a0'); } });
       [0, .12, .24].forEach((d, i) => later(d, () => shock(me(), i ? 0xffc0a0 : 0xff5030, 6.5, .5))); flashAt(q, 0xff5030, 7, .5, 2); embers(q, 0xff5030, 30, 2.5); shakeT = .5; snd('crash'); num(q, '함성', '#ff8a6a'); } }); },
-  gun_pierce(k, { r, sy, face, me }) { Object.assign(k, { dur: .55, hitAt: .4, hit: () => { const M = (.42 + .05 * r) * sy * (hasLp('deadeye') ? 1.5 : 1), mz = muzW(pl, 'p'), q = me(); muzFx(mz, face, 0xffc070, 2); snd('cannon', .7); snd('shot'); recoil(pl); for (let i = 0; i < 8; i++) gunBullet(mz.x, mz.z, face + (i - 3.5) * .11 + rnd(-.03, .03), M, { y: mz.y, len: 5.5, spd: 46, col: 0xffc070, w: .8 });
+  gun_pierce(k, { r, sy, face, me }) { Object.assign(k, { dur: .55, hitAt: .4, hit: () => { const M = (.42 + .05 * r) * sy * (hasLp('deadeye') ? 1.5 : 1), mz = muzW(pl, 'c'), q = me(); muzFx(mz, face, 0xffc070, 2); snd('cannon', .7); snd('shot'); recoil(pl); for (let i = 0; i < 8; i++) gunBullet(mz.x, mz.z, face + (i - 3.5) * .11 + rnd(-.03, .03), M, { y: mz.y, len: 5.5, spd: 46, col: 0xffc070, w: .8 });
       later(.05, () => mons.forEach(o => { if (o.dead || o.boss) return; const b = o.mesh.position, dx = b.x - q.x, dz = b.z - q.z, d = Math.hypot(dx, dz); if (d < 3.5 && (dx * Math.sin(face) + dz * Math.cos(face)) / (d || 1) > .75) { knock(o, dx, dz, 1.8); o.stunT = Math.max(o.stunT || 0, .3); } })); shove(pl, -Math.sin(face), -Math.cos(face), 2); dustRing(q, 1.4, 12, 0x8a7a68); shakeT = Math.max(shakeT, .3); hitStop = Math.max(hitStop, .05); } }); },
   gun_napalm(k, { r, sy, p, face, dx, dz }) { const cm = 1 + .08 * rank('gun', 'cannonm'), cr = 1 + .05 * rank('gun', 'cannonm'), c = gDest(p, face, Math.min(8, Math.max(1.8, Math.hypot(dx, dz)))); Object.assign(k, { dur: .45, hitAt: .4, hit: () => { const g = new T.Group(), b = new T.Mesh(geo('pkeg', () => new T.CylinderGeometry(.36, .36, .85, 14)), new T.MeshStandardMaterial({ color: 0x6a2418, roughness: .7 })); g.add(b); [-.26, .26].forEach(y => { const h = new T.Mesh(geo('pkegr', () => new T.TorusGeometry(.37, .035, 6, 20).rotateX(Math.PI / 2)), new T.MeshStandardMaterial({ color: 0x3a3632, metalness: .8, roughness: .4 })); h.position.y = y; g.add(h); }); const x0 = p.x, z0 = p.z; let boomed = 0, ex = 0;
       const go = () => { if (boomed) return; boomed = 1; g.visible = false; const R = 3.1 * cr, M = (3.4 + .36 * r) * sy * cm; aoeHit(c.x, c.z, R, M, { stun: .6, kb: 2.2 }); boom(c); impact(c, 0xff8a30, R); fireField(c, 1.6 * cr, 2, (.25 + .03 * r) * sy * cm); flashAt(c, 0xffa040, 8, .4, 1.6); shock(c, 0xffc070, R * 1.4, .45); shakeT = Math.max(shakeT, .5); hitStop = Math.max(hitStop, .08); };
@@ -6547,7 +6547,6 @@ function gsSkill(k, sk, r, sy, p, face, dx, dz) {
 function muzW(e, w) { const X = gx(e.mesh.userData.inner || e.mesh), o = w === 'c' ? X.gunC : X.gunP, q = e.mesh.position;
   if (o && o.userData.muz && o.parent) { const v = o.userData.muz.getWorldPosition(new T.Vector3()); return { x: v.x, y: v.y, z: v.z }; }
   const a = e.mesh.rotation.y; return { x: q.x + Math.sin(a) * .6, y: w === 'c' ? 1.7 : 1.25, z: q.z + Math.cos(a) * .6 }; }
-function recoil(e) { const X = gx(e.mesh.userData.inner || e.mesh); X.recT = performance.now(); }
 function muzFx(m, a, col, big = 1) { // 총구 불꽃·연기
   const f = { x: m.x + Math.sin(a) * .15 * big, z: m.z + Math.cos(a) * .15 * big };
   flare(f, col, 1.4 * big, .09, m.y); flashAt(f, col, 2.5 * big, .1, m.y);
@@ -6622,17 +6621,40 @@ function ohAura() {
   halo.rotation.x = Math.PI / 2; halo.position.y = .06; const col = new T.Mesh(new T.CylinderGeometry(.55, .8, 2.3, 10, 1, true), new T.MeshBasicMaterial({ color: 0xff7a10, transparent: true, opacity: .1, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
   col.position.y = 1.15; g.add(halo, col); pl.ohFx = g; pl.mesh.add(g);
 }
-// 기본 공격: 권총 탕·탕 → 어깨 포 쾅
+// ---------- 총 자세 (2026-12-31 사용자: "권총은 한 손, 라이플은 두 손… 바주카포처럼 메고 쏘냐", "아이템에 따라 쏘는 액션도 바뀌어야지") ----------
+// p 권총: one 한 발 · auto 두 발씩 · mag 묵직하게 팔이 튐 / l 긴 총: shot 산탄(어깨+펌프) · gren 유탄(허리춤) · hip 대포(허리춤, 크게 밀림) · snipe 정조준 한 발
+function gunKind(it) { const e = it.era | 0, i = it.base === '장인의 권총·청동포' ? 1 : it.base === '용 문양 권총·대포' ? 2 : 0;
+  if (it.lp === 'deadeye') return { p: 'mag', l: 'snipe' }; if (it.lp === 'stormbarrel') return { p: 'auto', l: 'hip' }; if (it.lp === 'dragonmaw') return { p: 'mag', l: 'hip' };
+  return [{ p: 'one', l: 'shot' }, { p: 'auto', l: 'gren' }, { p: 'mag', l: e === 3 ? 'snipe' : 'hip' }][i]; }
+const GKICK = { one: [.45, .2], auto: [.3, .1], mag: [1, .34], shot: [.9, .32], gren: [.6, .3], hip: [1.1, .5], snipe: [.8, .42] }; // 튀는 세기, 돌아오는 시간(초)
+const gunX = e => gx(e.mesh.userData.inner || e.mesh);
+function recoil(e, kd) { const X = gunX(e), g = X.gk || { p: 'one', l: 'shot' }, k = kd || (X.canUp === 2 ? (X.hip ? (g.l === 'hip' ? 'hip' : 'gren') : g.l === 'snipe' ? 'snipe' : 'shot') : g.p), n = performance.now(); if (X.canUp !== 2) X.recT = n; X.kk = { t: n, a: GKICK[k][0], d: GKICK[k][1], pump: k === 'shot' }; }
+function kickNow(X) { const K = X.kk; if (!K) return 0; const s = (performance.now() - K.t) / 1000; if (s > K.d + .04) return 0; return s < .035 ? K.a * s / .035 : K.a * Math.pow(1 - (s - .035) / K.d, 2); }
+const pumpNow = X => { const K = X.kk; if (!K || !K.pump) return 0; const s = (performance.now() - K.t) / 1000 - .3; return s < 0 || s > .32 ? 0 : Math.sin(s / .32 * Math.PI); }; // 쏘고 나서 철컥
+const _gh = Array.from({ length: 8 }, () => new T.Vector3());
+function gunHold(root, X, sc, k) { const B = X.bones, kk = kickNow(X), f = _gh[0].set(0, 0, 1).transformDirection(root.matrixWorld), up = _gu, l = _gh[1].crossVectors(up, f).normalize(), G = _gh[2], H = _gh[3], F = _gh[4], K = _gh[5], E = _gh[6]; X.gOrg = null; X.gPit = 0;
+  if (X.canUp === 2) { const pump = pumpNow(X), hip = X.hip, own = hip || X.gkn; if (!B.LeftHand) return;
+    if (own) { B.RightArm.getWorldPosition(G); G.addScaledVector(l, (hip ? .06 : .08) * sc).addScaledVector(up, (hip ? -.46 : -.05) * sc).addScaledVector(f, (hip ? .12 : .27) * sc); H.copy(G).addScaledVector(f, .36 * sc).addScaledVector(up, .03 * sc).addScaledVector(l, .03 * sc); }
+    else { B.RightHand.getWorldPosition(G); B.LeftHand.getWorldPosition(H); }
+    G.addScaledVector(f, -(hip ? .13 : .07) * kk * sc); H.addScaledVector(f, -(hip ? .13 : .07) * kk * sc).addScaledVector(up, (hip ? .07 : .05) * kk * sc);
+    X.gOrg = (X.gOv || (X.gOv = new T.Vector3())).copy(G).lerp(H, .5); X.gPit = kk * (hip ? .2 : .13);
+    if (own || kk || pump) { armTo(X, 'Right', G, E.copy(up).negate().addScaledVector(l, -.5).normalize(), 1); if (own) handTurn(X, 'Right', F.copy(f).addScaledVector(up, -.25).normalize(), K.copy(up).addScaledVector(f, .25).normalize(), 1);
+      H.addScaledVector(f, -.15 * pump * sc); armTo(X, 'Left', H, E.copy(up).negate().addScaledVector(l, .45).normalize(), 1); if (own) handTurn(X, 'Left', F.copy(l).negate().addScaledVector(up, .45).normalize(), K.copy(f), 1); }
+    return; }
+  const w = X.aimP || 0; if (w > .01) { B.RightArm.getWorldPosition(G); G.addScaledVector(f, .56 * sc).addScaledVector(l, .1 * sc).addScaledVector(up, .01 * sc); armTo(X, 'Right', G, E.copy(up).negate().addScaledVector(l, -.6).normalize(), w); handTurn(X, 'Right', F.copy(f), K.copy(up), w); B.RightHand.updateWorldMatrix(true, true); } // 한 팔을 곧게 뻗어 겨눔
+  if (kk) { B.RightHand.getWorldPosition(G); G.addScaledVector(up, .3 * kk * sc).addScaledVector(f, -.12 * kk * sc); handDir(X, 'Right', F, K); armTo(X, 'Right', G, E.copy(up).negate().addScaledVector(l, -.6).normalize(), 1); F.addScaledVector(up, .75 * kk).normalize(); K.addScaledVector(f, -.6 * kk).normalize(); handTurn(X, 'Right', F, K, 1); } }
+// 기본 공격: 권총 두 번 → 긴 총 한 번. 총 종류마다 다르게
 function gunFire(c, m, s) {
-  const p = pl.mesh.position, mp = m.mesh.position, fa = Math.atan2(mp.x - p.x, mp.z - p.z); pl.mesh.rotation.y = fa; selfHeat();
-  if (c < 2) { const mz = muzW(pl, 'p'), a2 = Math.atan2(mp.x - mz.x, mp.z - mz.z); muzFx(mz, a2, 0xffd070, .8); snd('shot'); recoil(pl);
-    let M = 1 + .06 * rank('gun', 'gunm'); if (pl.rollB > 0) { pl.rollB--; M *= 1 + (30 + 5 * rank('gun', 'roll')) / 100; }
-    pl.shotN = (pl.shotN || 0) + 1; const pr = hasLp('deadeye') && pl.shotN % 5 === 0;
-    gunBullet(mz.x, mz.z, a2, M, { basic: 1, y: mz.y, pierce: pr, col: pr ? 0x9fe0ff : 0xffd890, w: pr ? 1.5 : 1 }); shakeT = Math.max(shakeT, .05); }
-  else { const mz = muzW(pl, 'c'), a2 = Math.atan2(mp.x - mz.x, mp.z - mz.z), cm = 1 + .08 * rank('gun', 'cannonm'), cr = 1 + .05 * rank('gun', 'cannonm'), dd = Math.hypot(mp.x - mz.x, mp.z - mz.z) + .5;
-    muzFx(mz, a2, 0xff9040, 1.8); snd('cannon'); shove(pl, -Math.sin(fa), -Math.cos(fa), .35); shakeT = Math.max(shakeT, .22);
-    pfx('smoke', { add: false, n: 6, p: { x: mz.x - Math.sin(fa) * 1.2, z: mz.z - Math.cos(fa) * 1.2 }, y: mz.y, r: .2, v: { x: -Math.sin(fa) * 3, y: .3, z: -Math.cos(fa) * 3 }, spd: [.2, .8], drag: 2, life: [.6, 1.2], s: [.5, 1.6], c: [0xc8c0b8, 0x6a6460], a: [.5, 0], spin: 1 }); // 뒤로 뿜는 후폭풍
-    (hasLp('stormbarrel') ? [-.22, 0, .22] : [0]).forEach(o => gunRocket(mz.x, mz.z, a2 + o, Math.min(10, dd), 1.9 * cm, 2.2 * cr, { stun: .3, kb: 1.4, y: mz.y, big: 1.3 })); }
+  const p = pl.mesh.position, mp = m.mesh.position, fa = Math.atan2(mp.x - p.x, mp.z - p.z), X = gunX(pl), g = X.gk || { p: 'one', l: 'shot' }; pl.mesh.rotation.y = fa; selfHeat();
+  if (c < 2) { let M = 1 + .06 * rank('gun', 'gunm'); if (pl.rollB > 0) { pl.rollB--; M *= 1 + (30 + 5 * rank('gun', 'roll')) / 100; } pl.shotN = (pl.shotN || 0) + 1; const pr = hasLp('deadeye') && pl.shotN % 5 === 0, two = g.p === 'auto', mag = g.p === 'mag';
+    const go = q => { const mz = muzW(pl, 'p'), a2 = Math.hypot(mp.x - mz.x, mp.z - mz.z) < .8 ? fa : Math.atan2(mp.x - mz.x, mp.z - mz.z); muzFx(mz, a2, 0xffd070, mag ? 1.25 : two ? .65 : .8); snd('shot', mag ? 1 : .8); if (mag) snd('cannon', .18); recoil(pl); gunBullet(mz.x, mz.z, a2 + (two ? (q ? .03 : -.03) : 0), two ? M * .5 : M, { basic: 1, y: mz.y, pierce: pr, col: pr ? 0x9fe0ff : 0xffd890, w: pr ? 1.5 : mag ? 1.35 : two ? .8 : 1 }); shakeT = Math.max(shakeT, mag ? .1 : .05); };
+    go(0); if (two) later(.1, () => { if (pl.hp > 0) go(1); }); }
+  else { const mz = muzW(pl, 'c'), a2 = Math.hypot(mp.x - mz.x, mp.z - mz.z) < .9 ? fa : Math.atan2(mp.x - mz.x, mp.z - mz.z), cm = 1 + .08 * rank('gun', 'cannonm'), cr = 1 + .05 * rank('gun', 'cannonm'), dd = Math.hypot(mp.x - mz.x, mp.z - mz.z) + .5, back = d => shove(pl, -Math.sin(fa), -Math.cos(fa), d); recoil(pl);
+    if (g.l === 'shot') { muzFx(mz, a2, 0xffb060, 1.7); snd('cannon', .55); snd('shot'); back(.25); shakeT = Math.max(shakeT, .2); for (let i = 0; i < 7; i++) gunBullet(mz.x, mz.z, a2 + (i - 3) * .075 + rnd(-.02, .02), .5 * cm, { y: mz.y, len: 8.5, spd: 46, col: 0xffc070, w: .8 }); later(.34, () => { snd('block', .14); const q = pl.mesh.position, sa = fa - Math.PI / 2; pfx('spark', { add: false, n: 1, p: { x: q.x, z: q.z }, y: 1.6, v: { x: Math.sin(sa) * 2.4, y: 2.6, z: Math.cos(sa) * 2.4 }, spd: [0, .6], g: 13, life: [.45, .6], s: [.2, .2], c: [0xd84a30, 0x8a3020], a: [1, 1], line: true }); }); return; }
+    if (g.l === 'snipe') { const r3 = hasLp('deadeye') ? 0xfff0c0 : 0x80f0ff; muzFx(mz, a2, r3, 1.6); snd('cannon', .5); snd('shot'); back(.2); shakeT = Math.max(shakeT, .2); hitStop = Math.max(hitStop, .03); gunBullet(mz.x, mz.z, a2, 2.3 * cm, { y: mz.y, pierce: true, len: 14, spd: 75, col: r3, w: 2.2 }); return; }
+    const big = g.l === 'hip'; muzFx(mz, a2, 0xff9040, big ? 1.9 : 1.2); snd('cannon', big ? 1 : .6); back(big ? .5 : .2); shakeT = Math.max(shakeT, big ? .26 : .14);
+    pfx('smoke', { add: false, n: big ? 7 : 3, p: { x: mz.x, z: mz.z }, y: mz.y, r: .15, v: { x: Math.sin(fa) * 2, y: .5, z: Math.cos(fa) * 2 }, spd: [.2, .8], drag: 2, life: [.5, 1.1], s: [.4, 1.4], c: [0xc8c0b8, 0x6a6460], a: [.5, 0], spin: 1 });
+    (hasLp('stormbarrel') ? [-.22, 0, .22] : [0]).forEach(o => { if (big) gunRocket(mz.x, mz.z, a2 + o, Math.min(10, dd), 1.9 * cm, 2.2 * cr, { stun: .3, kb: 1.4, y: mz.y, big: 1.3 }); else gunShell(mz.x, mz.z, mz.x + Math.sin(a2 + o) * Math.min(9, dd), mz.z + Math.cos(a2 + o) * Math.min(9, dd), 1.9 * cm, 2.2 * cr, { stun: .3, kb: 1.2, y: mz.y }); }); }
 }
 /* ---------- 마법 지팡이 (2026-12-16 사용자: 원소 불·물·바람) — 기본 공격 마력탄 두 발 → 터지는 구슬, 기술은 mgSkill ---------- */
 const MG_SEG = [{ s: .45, h: 1.0, e: 1.4 }, { s: .5, h: 1.05, e: 1.5 }, { s: .9, h: 1.55, e: 2.05 }]; // mg_a1 찌르기 두 번 → mg_a2 두 손 내지르기
@@ -7073,8 +7095,8 @@ function tomeAim0(root, X) { // 왼손 위에 펼친 책: 팔뚝 방향으로 �
 function gunSkill(k, sk, r, sy, p, face, dx, dz) {
   const id = sk.id, me = () => ({ x: pl.mesh.position.x, z: pl.mesh.position.z }), ahead = (d, q = me()) => ({ x: q.x + Math.sin(face) * d, z: q.z + Math.cos(face) * d });
   const cm = 1 + .08 * rank('gun', 'cannonm'), cr = 1 + .05 * rank('gun', 'cannonm'), tgt = mx => { const d = Math.min(mx, Math.max(1.5, Math.hypot(dx, dz))); return gDest(p, face, d); };
-  const pistol = (M, o = {}) => { const mz = muzW(pl, 'p'); muzFx(mz, face, o.col || 0xffd070, o.big || .8); snd('shot'); selfHeat(); recoil(pl); gunBullet(mz.x, mz.z, face + (o.spread || 0), M, Object.assign({ y: mz.y }, o)); };
-  const cannon = (fn) => { const mz = muzW(pl, 'c'); muzFx(mz, face, 0xff9040, 1.6); snd('cannon'); selfHeat(); shove(pl, -Math.sin(face), -Math.cos(face), .25); shakeT = Math.max(shakeT, .2); fn(mz); };
+  const pistol = (M, o = {}) => { const mz = muzW(pl, gunX(pl).canUp === 2 ? 'c' : 'p'); muzFx(mz, face, o.col || 0xffd070, o.big || .8); snd('shot'); selfHeat(); recoil(pl); gunBullet(mz.x, mz.z, face + (o.spread || 0), M, Object.assign({ y: mz.y }, o)); };
+  const cannon = (fn) => { const mz = muzW(pl, 'c'); muzFx(mz, face, 0xff9040, 1.6); snd('cannon'); recoil(pl); selfHeat(); shove(pl, -Math.sin(face), -Math.cos(face), .25); shakeT = Math.max(shakeT, .2); fn(mz); };
   const de = hasLp('deadeye') ? 1.5 : 1;
   if (id === 'rapid') { let n = 0; Object.assign(k, { dur: .85, tick: () => { while (n < 5 && k.t >= .08 + n * .14) { n++; pistol((.45 + .05 * r) * sy * (1 + .06 * rank('gun', 'gunm')), { spread: rnd(-.06, .06) }); shakeT = Math.max(shakeT, .06); } } }); }
   if (id === 'pierce') Object.assign(k, { dur: .55, hitAt: .5, hit: () => { pistol((2 + .25 * r) * sy * de, { pierce: true, len: 14, col: 0x9fe0ff, w: 1.8, big: 1.2, spd: 50 }); shakeT = Math.max(shakeT, .2); } });
@@ -7101,11 +7123,11 @@ function gunSkill(k, sk, r, sy, p, face, dx, dz) {
     flashAt(q, 0xff8a20, 8, .6, 2); shock(q, 0xff9a30, 5, .45); embers(q, 0xff7a20, 40, 2.4); burst(q, 0xff8a30, 24, { spd: 5, up: 5, y: 1, life: .8 }); shakeT = .4; num(q, '과열', '#ffa04a'); } });
 }
 function gunGear(k, id, M, p, face, dx, dz, far, me) {
-  const pistol = (MM, o = {}) => { const mz = muzW(pl, 'p'); muzFx(mz, face + (o.spread || 0), o.col || 0xffd070, o.big || .8); snd('shot'); recoil(pl); gunBullet(mz.x, mz.z, face + (o.spread || 0), MM, Object.assign({ y: mz.y }, o)); };
-  const cannon = fn => { const mz = muzW(pl, 'c'); muzFx(mz, face, 0xff9040, 1.6); snd('cannon'); shakeT = Math.max(shakeT, .2); fn(mz); };
+  const pistol = (MM, o = {}) => { const mz = muzW(pl, gunX(pl).canUp === 2 ? 'c' : 'p'); muzFx(mz, face + (o.spread || 0), o.col || 0xffd070, o.big || .8); snd('shot'); recoil(pl); gunBullet(mz.x, mz.z, face + (o.spread || 0), MM, Object.assign({ y: mz.y }, o)); };
+  const cannon = fn => { const mz = muzW(pl, 'c'); muzFx(mz, face, 0xff9040, 1.6); snd('cannon'); recoil(pl); shakeT = Math.max(shakeT, .2); fn(mz); };
   if (id === 'g_buck') Object.assign(k, { dur: .5, hitAt: .5, hit: () => { const nB = gN(7), h = (nB - 1) / 2; for (let i = 0; i < nB; i++) pistol(M, { spread: (i - h) * .09 + rnd(-.03, .03), len: 6, big: i === Math.floor(h) ? 1.6 : .3 }); shove(pl, -Math.sin(face), -Math.cos(face), .3); shakeT = .25; } });
   if (id === 'g_ricochet') Object.assign(k, { dur: .5, hitAt: .5, hit: () => { let left = gN(5); const go = (x, z, a, y) => gunBullet(x, z, a, M, { y, col: 0x9fffd0, len: 9, onHit: h => { if (--left <= 0) return; const q = h.mesh.position; let b = null, bd = 7; mons.forEach(o => { if (o.dead || o === h) return; const d = Math.hypot(o.mesh.position.x - q.x, o.mesh.position.z - q.z); if (d < bd) { bd = d; b = o; } }); if (b) later(.03, () => go(q.x, q.z, Math.atan2(b.mesh.position.x - q.x, b.mesh.position.z - q.z), 1.1)); } });
-    const mz = muzW(pl, 'p'); muzFx(mz, face, 0x9fffd0, 1); snd('shot'); go(mz.x, mz.z, face, mz.y); } });
+    const mz = muzW(pl, gunX(pl).canUp === 2 ? 'c' : 'p'); muzFx(mz, face, 0x9fffd0, 1); snd('shot'); go(mz.x, mz.z, face, mz.y); } });
   if (id === 'g_frag') { const c = far(9); Object.assign(k, { dur: .6, hitAt: .5, hit: () => cannon(mz => gunShell(mz.x, mz.z, c.x, c.z, M, 2.4, { y: mz.y, after: c0 => { for (let i = 0, nP = gN(8); i < nP; i++) gunBullet(c0.x, c0.z, i * 2 * Math.PI / nP, M * .4, { y: .6, len: 4.5, col: 0xffb060, spd: 25 }); } })) }); }
   if (id === 'g_flash') { const c = far(9); Object.assign(k, { dur: .6, hitAt: .5, hit: () => cannon(mz => gunShell(mz.x, mz.z, c.x, c.z, 0, .1, { y: mz.y, big: .4, after: c0 => { mons.forEach(o => { if (!o.dead && Math.hypot(o.mesh.position.x - c0.x, o.mesh.position.z - c0.z) < 4.5 + o.r) o.stunT = Math.max(o.stunT || 0, o.boss ? .5 : 1.8); }); flare(c0, 0xffffff, 9, .4, 1.5); flashAt(c0, 0xffffff, 12, .5, 2); shock(c0, 0xffffff, 5, .4); } })) }); }
   if (id === 'g_barrage') { const c = far(10); Object.assign(k, { dur: .9, hitAt: .55, hit: () => { flare(me(), 0xff3020, 2, .5, 3); for (let i = 0, nS = gN(16); i < nS; i++) { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * gR(4.2), x = c.x + Math.sin(a) * d, z = c.z + Math.cos(a) * d; if (free(x, z, .1)) skyShell({ x, z }, .3 + i * .17, M, 2.1, .8); } } }); }
@@ -8379,7 +8401,7 @@ function updateAlly(dt) {
       if (a.combo === 2) { mgProj(tp.x, tp.y, tp.z, fa, { col: sm ? 0xb060ff : 0xb08aff, sz: 1.6, spd: 16, len: Math.min(9, Math.hypot(q.x - tp.x, q.z - tp.z) + .4), drop: -.1, onEnd: c => { if (!a.mesh.parent) return; mgBurst(c, 0, 1.8, sm ? 0xb060ff : 0xb08aff, { ally: Math.round(v * 1.4) }); if (sm) curseAt(c, 1.8, 3, .1); } }); snd('cannon', .15); }
       else { mgProj(tp.x, tp.y, tp.z, fa, { col: sm ? 0x8aff9a : 0x8ab4ff, sz: 1, spd: 25, len: 9, ally: v, drop: -.08 }); snd('shot', .12); } } }
     if (a.wt === 'gun' && a.act >= .4 && !a.hitDone) { a.hitDone = true; if (tg) { const v = Math.max(1, Math.round(rnd(a.dmg[0], a.dmg[1]) * (C.hunt && (tg.elite || tg.named || tg.boss) ? 1.25 : 1))), q = tg.mesh.position;
-      if (a.combo === 2) { const mz = muzW(a, 'c'), fa = Math.atan2(q.x - mz.x, q.z - mz.z); muzFx(mz, fa, 0xff9040, 1.4); snd('cannon', .5); gunRocket(mz.x, mz.z, fa, Math.hypot(q.x - mz.x, q.z - mz.z) + .5, 0, 2, { ally: Math.round(v * 1.5), y: mz.y, big: 1 }); }
+      if (a.combo === 2) { const mz = muzW(a, 'c'), fa = Math.atan2(q.x - mz.x, q.z - mz.z); muzFx(mz, fa, 0xff9040, 1.4); snd('cannon', .5); recoil(a); const gl = (gunX(a).gk || {}).l; if (gl === 'shot') for (let i = 0; i < 5; i++) gunBullet(mz.x, mz.z, fa + (i - 2) * .08, 0, { ally: Math.max(1, Math.round(v * .36)), y: mz.y, len: 8.5 }); else if (gl === 'snipe') gunBullet(mz.x, mz.z, fa, 0, { ally: Math.round(v * 1.6), y: mz.y, w: 2, pierce: true }); else gunRocket(mz.x, mz.z, fa, Math.hypot(q.x - mz.x, q.z - mz.z) + .5, 0, 2, { ally: Math.round(v * 1.5), y: mz.y, big: 1 }); }
       else { const mz = muzW(a, 'p'), fa = Math.atan2(q.x - mz.x, q.z - mz.z); muzFx(mz, fa, 0xffd070, .7); snd('shot', .5); recoil(a); gunBullet(mz.x, mz.z, fa, 0, { ally: v, y: mz.y }); } } }
     if (a.act >= .5 && !a.hitDone) { a.hitDone = true; if (tg && dist(a, tg) < 2.4 + tg.r) { const crit = Math.random() * 100 < (ally.crit || 5) * .8, v = Math.round(rnd(a.dmg[0], a.dmg[1]) * (crit ? 1.6 : 1) * (C.hunt && (tg.elite || tg.named || tg.boss) ? 1.25 : 1)); hitMonster(tg, Math.max(1, v), false, 'ally'); if (tg.dead) allyKill();
         if (a.wt === 'gs') { const fa = Math.atan2(tg.mesh.position.x - p.x, tg.mesh.position.z - p.z); mons.forEach(o => { if (o.dead || o === tg) return; const q = o.mesh.position, dx = q.x - p.x, dz = q.z - p.z; if (Math.hypot(dx, dz) > 2.7 + o.r || Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz) - fa), Math.cos(Math.atan2(dx, dz) - fa))) > 1.2) return; hitMonster(o, Math.max(1, Math.round(v * .85)), false, 'ally'); if (o.dead) allyKill(); });
