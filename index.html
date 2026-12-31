@@ -90,6 +90,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .sk.cd{color:#6c5f4a}
 .sk .ic{width:100%;height:100%;pointer-events:none;display:block}
 #bPot{color:#e0473a}
+#lowhp{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1;transition:opacity .09s linear;background:radial-gradient(ellipse at center,transparent 46%,#c0100a48 76%,#e0140cb8 100%);box-shadow:inset 0 0 60px #ff2010b0}
 #bSkill.ptn,#bBag.ptn{animation:pt 1.1s infinite alternate}@keyframes pt{from{box-shadow:var(--frame),0 0 14px #f3c04acc,inset 0 0 12px #000;color:var(--gold2)}}
 #bSkill.ptn::after,#bBag.ptn::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#ffcf4a;box-shadow:0 0 6px #ffcf4a}
 #xpwrap{display:flex;align-items:center;gap:10px}
@@ -2816,20 +2817,20 @@ const mapSty = () => { const M = P && P.floor !== -1 && curMap(); return (M && M
 const ACTS = [
   { n: '잿빛 황야', th: [0x5b5249, 0x4a4038], mons: ['ghoul', 'ghoul', 'bat', 'caster', 'brute'], lt: null, maps: [
     { n: '잿빛 황야', k: 'field' }, { n: '까마귀 언덕', k: 'field' }, { n: '버려진 묘지' }, { n: '지하 묘실' }, { n: '무너진 마을' }, { n: '구호소 지하' }, { n: '구호소 지하 2층' }, { n: '구호소 지하 3층' }, { n: '납골당' }, { n: '병동 앞 정원' },
-    { n: '닫힌 병동', boss: { id: 'b1', t: 'caster', n: '타락한 병원장', hp: 30, dm: 3, sc: 1.5, e: 0x2a0c3a } }] },
+    { n: '닫힌 병동', boss: { id: 'b1', t: 'caster', n: '타락한 병원장', hp: 20, dm: 3, sc: 1.5, e: 0x2a0c3a } }] },
   { n: '매연의 공업도시', th: [0x5e5650, 0x48423c], mons: ['miner', 'rat', 'doll', 'overseer', 'golem'], lt: { fog: 0x0e0c0a, amb: 0x6e6862, hemi: 0xb0a898, torch: 0xffb060 }, maps: [
     /* 2026-12-16 사용자: "2막은 오픈필드 — 동네동네 웨이포인트, 가끔 던전". k:'field' = 들판 동네(역 시계탑), nw = 지나가는 던전(웨이포인트 없음) */
     { n: '석탄 마을', k: 'field' }, { n: '버려진 갱도', nw: 1 }, { n: '매연 거리', k: 'field' }, { n: '운하 부두', k: 'field' }, { n: '방직 공장 지대', k: 'field' }, { n: '공장 지하', nw: 1 }, { n: '증기 기관 단지', k: 'field' },
-    { n: '강철 용광로', boss: { id: 'b2', t: 'brute', mk: 'chief', n: '강철 공장장', hp: 18, dm: 2, sc: 1.6, e: 0x3a2800 } }] },
+    { n: '강철 용광로', boss: { id: 'b2', t: 'brute', mk: 'chief', n: '강철 공장장', hp: 13, dm: 2, sc: 1.6, e: 0x3a2800 } }] },
   { n: '월요일 저녁 7시 40분', th: [0x6a7078, 0x50565e], mons: ['sala', 'paper', 'phone', 'sala', 'courier'], lt: { fog: 0x080a0e, amb: 0x66707c, hemi: 0x98a8b8, torch: 0xe0ecff }, maps: [
     /* 2026-12-31 사용자: "3막은 현재 — 어?? 여기는 내가 살던 곳인데?" 2막처럼 들판 동네 + 가끔 던전 */
     { n: '퇴근길 사거리', k: 'field' }, { n: '우리 동네', k: 'field' }, { n: '우리 집', nw: 1 }, { n: '멈춘 지하철', nw: 1 }, { n: '회식 골목', k: 'field' }, { n: '고객사 공단', k: 'field' }, { n: '회사 앞 빌딩숲', k: 'field' },
-    { n: '우리 회사', boss: { id: 'b3', t: 'caster', n: '퇴근 못 한 김 부장', hp: 110, dm: 3, sc: 1.45, e: 0x3a0808 } }] },
+    { n: '우리 회사', boss: { id: 'b3', t: 'caster', n: '퇴근 못 한 김 부장', hp: 62, dm: 3, sc: 1.45, e: 0x3a0808 } }] },
   { n: '없던 층', th: [0x4a5470, 0x343c54], mons: ['clone', 'guardbot', 'drone', 'spider', 'greeter'], lt: { fog: 0x060a18, amb: 0x5468a0, hemi: 0x88a8d8, torch: 0xb8fff0 }, maps: [
     /* 2026-12-31 사용자 승인: 무인 로비 → 물류창고 → 서버 숲 → 복제 사무실 → 공중 도로 → 기억 보관소 → 관제탑 → 심장부 */
     { n: '무인 로비' }, { n: '드론 물류창고', nw: 1 }, { n: '서버 숲', k: 'field' }, { n: '복제 사무실', nw: 1 }, { n: '공중 도로', k: 'field' }, { n: '기억 보관소' },
-    { n: '관제탑', boss: { id: 'b4', t: 'brute', n: '관제 소장', hp: 45, dm: 3.5, sc: 1.6, e: 0x0a2030 } },
-    { n: '심장부', boss: { id: 'b5', t: 'brute', n: '근태 관리 AI', hp: 110, sc: 2.1, dm: 3.6, e: 0x0a2a3a, fin: 1 } }] }
+    { n: '관제탑', boss: { id: 'b4', t: 'brute', n: '관제 소장', hp: 21, dm: 3.5, sc: 1.6, e: 0x0a2030 } },
+    { n: '심장부', boss: { id: 'b5', t: 'brute', n: '근태 관리 AI', hp: 36, sc: 2.1, dm: 3.6, e: 0x0a2a3a, fin: 1 } }] }
 ];
 const DIFF = ['노멀', '야근', '철야', '끝없는 계단'];
 const LVR = [[[1, 11], [11, 17], [16, 23], [23, 30]], [[30, 35], [35, 40], [40, 45], [45, 50]], [[50, 54], [54, 58], [58, 62], [62, 65]]];
@@ -4361,7 +4362,7 @@ const W3D = { ss: ['0sword', '1sword', '2sword', '3sword'], sh: ['0shield', '1sh
 const W3R = { ss: ['r_sword', 'mace', 'axe'], sh: ['r_shield'], gs: ['r_great'], mg: ['r_staff'], sm: ['r_skull'], gun: ['r_pistol'] }; // 희귀는 여러 모양 중 하나
 const W3K = { ss: { len: 1.55, guard: .25 }, gs: { len: 2.0, guard: .24 }, sh: { len: .82 }, mg: { len: 1.9, y: .12 }, sm: { len: 1.85, y: .12 }, gun: { len: .46, y: .02, z: .1 }, cannon: { len: 1.5, y: 0, z: .22 } };
 const W3S = { '1sword': { guard: .255 }, '1great': { guard: .35 }, '2sword': { guard: .16, len: 1.35 }, '2r_sword': { guard: .27 }, '2great': { guard: .36, thin: .58 }, '2r_great': { guard: .36, thin: .68 }, '2pistol': { len: .36 }, '2r_pistol': { len: .38 }, '2cannon': { len: 1.05 }, '2ca': { len: 1.05, z: 0.22 }, 'stormcan': { len: 1.1, z: 0.34 }, 'dragoncan': { len: 1.3, z: 0.46 }, '0ca': { len: 0.85, z: 0.34 }, '0cb': { len: 0.95, z: 0.34 }, '0cc': { len: 1.3, z: 0.46 }, '1cb': { len: 1.12, z: 0.34 }, '1cc': { len: 1.1, z: 0.34 }, '2cb': { len: 0.95, z: 0.34 }, '2cc': { len: 1.15, z: 0.34 }, '3cb': { len: 1.0, z: 0.34 }, '3cc': { len: 1.4, z: 0.22 } }; // 모델마다 다른 값(길이·날밑 높이)
-const w3Pick = (kind, it) => { if (kind === 'cannon') { const c = cannonKey(it); if (c) return c; } const e = Math.min(3, it.era | 0), E0 = k => k && (it.r === 2 ? k + 'r_' + W3N[kind] : it.r === 3 && kind === 'sh' ? k + 'l_shield' : ''), E = e === 3 && !S3HAVE.has(E0(3)) ? E0(2) : E0(e); if (E && S3HAVE.has(E)) return E; const L = it.r === 3 ? (kind === 'sh' ? 'l_shield' : it.lp) : it.r >= 4 && kind === 'sh' ? 's_shield' : it.r === 2 && W3R[kind] ? W3R[kind].filter(k => S3HAVE.has(k))[itH(it) % Math.max(1, W3R[kind].filter(k => S3HAVE.has(k)).length)] : '', b = W3D[kind].slice(0, e + 1).reverse().find(k => S3HAVE.has(k)); return L && S3HAVE.has(L) ? L : S3HAVE.has(b) ? b : S3HAVE.has(W3D[kind][0]) ? W3D[kind][0] : ''; };
+const w3Pick = (kind, it) => { if (kind === 'cannon') { const c = cannonKey(it); if (c) return c; } const e = Math.min(3, it.era | 0), E0 = k => k && (it.r === 2 ? k + 'r_' + W3N[kind] : it.r === 3 && kind === 'sh' ? k + 'l_shield' : ''), E = e === 3 && !S3HAVE.has(E0(3)) ? E0(2) : E0(e); if (E && S3HAVE.has(E)) return E; const L = it.r === 3 ? (kind === 'sh' ? 'l_shield' : it.lp) : it.r >= 4 && kind === 'sh' ? 's_shield' : it.r === 2 && W3R[kind] ? W3R[kind].filter(k => S3HAVE.has(k))[itH(it) % Math.max(1, W3R[kind].filter(k => S3HAVE.has(k)).length)] : '', b = W3D[kind].slice(0, e + 1).reverse().find(k => S3HAVE.has(k)); return L && S3HAVE.has(L) ? L : S3HAVE.has(b) ? (S3HAVE.has(b + 'b') && itH(it) % 2 ? b + 'b' : b) : S3HAVE.has(W3D[kind][0]) ? W3D[kind][0] : ''; };
 function w3Get(root, kind, it) { const k = w3Pick(kind, it); if (!k) return null; if (!W3[k]) { const X = gx(root), eq = X.want; w3Load(k).then(() => { if (X.want && X.want === eq) applyLook(root, eq); }); return null; } if (W3[k].bad) return null; const sz = Object.assign({}, W3K[kind], W3S[k]);
   if (sz.thin && !W3[k].g.userData.thin) { const g = W3[k].g, q = g.attributes.position, B = Array.from({ length: 12 }, () => [0, 0, 0]), n = 12; g.userData.thin = 1;
     for (let i = 0; i < q.count; i++) { const y = q.getY(i); if (y < .14) { const b = B[Math.max(0, Math.min(n - 1, Math.floor((y + .5) / .64 * n)))]; b[0] += q.getX(i); b[1] += q.getZ(i); b[2]++; } }
@@ -5084,7 +5085,7 @@ function a3Mark(x, z, t, w, dur, op = .8) { const m = flatMesh(new T.PlaneGeomet
 function a3Stamp(m, x, z, t, T0 = 1, R = 1.65, k = 1.5) { // 큰 도장: 그림자가 짙어지면 비키기
   const g = new T.Group(), K = a3Kit(g); K.box(R * 1.7, .5, R * 1.7, 0xb8281c, 0, .25, 0); K.cyl(R * .42, R * .72, .5, 0x5a3420, 0, .7, 0, { seg: 16 }); K.cyl(R * .28, R * .36, 1.6, 0x6e4228, 0, 1.6, 0, { seg: 16 }); K.cyl(R * .4, R * .28, .4, 0x6e4228, 0, 2.5, 0, { seg: 16 }); K.done(); g.rotation.y = Math.PI / 4; g.position.set(x, 12, z);
   const sh = flatMesh(new T.PlaneGeometry(R * 1.9, R * 1.9), 0xff2818, 0, 1, .06), bd = flatMesh(new T.RingGeometry(R * 1.28, R * 1.38, 4), 0xff5040, .8, 1, .07); for (const q of [sh, bd]) { q.position.x = x; q.position.z = z; scene.add(q); } sh.rotation.z = Math.PI / 4; a3Mark(x, z, t, R * 1.6, T0, .5); let did = false;
-  addTfx(g, T0 + .55, (u, s) => { if (s < T0) { sh.material.opacity = .08 + .4 * (s / T0) ** 2; const f = Math.max(0, (s - T0 + .16) / .16); g.position.y = 12 - 12 * f * f; g.visible = s > T0 * .35; return; } if (!did) { did = true; g.position.y = 0; scene.remove(sh, bd); if (state === 'play' && !m.dead) { const c = { x, z }; snd('quake', .6); SND(() => tone(110, 'square', .12, .3, 50)); dustRing(c, R, 8); shock(c, 0xff5040, R * 1.6, .35); shakeT = Math.max(shakeT, .3); a3Mark(x, z, t, R * 2, 4.5, .95); const p = pl.mesh.position, ex = (p.x - x + p.z - z) * .7071, ez = (p.x - x - p.z + z) * .7071; if (Math.abs(ex) < R && Math.abs(ez) < R) { hurtPlayer(a3Hit(m, k), m); a3Say(p, t + '!', '#ff7a6a'); } } } if (s > T0 + .3) g.position.y = (s - T0 - .3) * 26; }, () => { [sh, bd].forEach(q => { scene.remove(q); q.geometry.dispose(); q.material.dispose(); }); }); }
+  addTfx(g, T0 + .55, (u, s) => { if (s < T0) { sh.material.opacity = .08 + .4 * (s / T0) ** 2; const f = Math.max(0, (s - T0 + .16) / .16); g.position.y = 12 - 12 * f * f; g.visible = s > T0 * .35; return; } if (!did) { did = true; g.position.y = 0; scene.remove(sh, bd); if (state === 'play' && !m.dead) { const c = { x, z }; snd('quake', .6); SND(() => tone(110, 'square', .12, .3, 50)); dustRing(c, R, 8); shock(c, 0xff5040, R * 1.6, .35); shakeT = Math.max(shakeT, .3); a3Mark(x, z, t, R * 2, 4.5, .95); const p = pl.mesh.position, ex = (p.x - x + p.z - z) * .7071, ez = (p.x - x - p.z + z) * .7071; if (k && Math.abs(ex) < R && Math.abs(ez) < R) { hurtPlayer(a3Hit(m, k), m); a3Say(p, t + '!', '#ff7a6a'); } } } if (s > T0 + .3) g.position.y = (s - T0 - .3) * 26; }, () => { [sh, bd].forEach(q => { scene.remove(q); q.geometry.dispose(); q.material.dispose(); }); }); }
 function a3Cuts(m, a, n = 3, k = 1.3) { // 단가 깎기: 한 줄 건너 깎임 → 방금 깎인 줄로 옮겨 서기
   const c = { x: pl.mesh.position.x, z: pl.mesh.position.z }, L = 13, G = 1.75, fx = Math.sin(a), fz = Math.cos(a), W = .95; for (let ph = 0; ph < 2; ph++) for (let i = -n; i <= n; i++) { if ((i + n + ph) % 2) continue; const x = c.x + fz * i * G, z = c.z - fx * i * G; later(ph * 1.05 + .01, () => { if (a3Off(m)) return; const s = flatMesh(new T.PlaneGeometry(G * .94, L), 0xffb020, 0); s.rotation.z = a; s.position.x = x; s.position.z = z;
       addTfx(s, W + .25, (u, t) => { if (t < W) s.material.opacity = .1 + .3 * (t / W) ** 2; else { s.material.color.setHex(0xffffff); s.material.opacity = Math.max(0, .9 - (t - W) * 4); } }); later(W, () => { if (a3Off(m)) return; const q = pl.mesh.position, d = (q.x - x) * fz - (q.z - z) * fx, f = (q.x - x) * fx + (q.z - z) * fz; for (let j = -2; j <= 2; j++) sparks({ x: x + fx * j * 2.6, z: z + fz * j * 2.6 }, 0xffc040, 4, 7, .3); if (i === -n || i === -n + 1) { SND(() => { hiss(.12, 'highpass', 4200, .3, 1800); tone(1800, 'sawtooth', .08, .06, 600); }); shakeT = Math.max(shakeT, .15); }
@@ -5137,9 +5138,9 @@ Object.assign(MON, {
   loader: { n: '하역 로봇', hp: 84, dmg: [8, 13], spd: 1.7, range: 1.9, cd: 1.9, xp: 38, r: .75, make: a3Mon('loader') }
 });
 /* ---------- 기술: 줄(레이저)·동그라미 예고 → 터짐 ---------- */
-function a4Beam(m, x, z, a, L, W, T0 = 1, k = 1.3, c = A4C, note) { const fx = Math.sin(a), fz = Math.cos(a), s = flatMesh(new T.PlaneGeometry(W, L), c, 0, 1, .06), e = flatMesh(new T.PlaneGeometry(.07, L), 0xffffff, 0, 1, .07); for (const q of [s, e]) { q.rotation.z = a; q.position.x = x; q.position.z = z; } scene.add(e); let hit = 0;
+function a4Beam(m, x, z, a, L, W, T0 = 1, k = 1.3, c = A4C, note) { const fx = Math.sin(a), fz = Math.cos(a), s = flatMesh(new T.PlaneGeometry(W, L), c, 0, 1, .06), e = flatMesh(new T.PlaneGeometry(.07, L), 0xffffff, 0, 1, .07); for (const q of [s, e]) { q.rotation.z = a; q.position.x = x; q.position.z = z; } scene.add(e); mrReg(e); let hit = 0;
   addTfx(s, T0 + .3, (u, t) => { if (t < T0) { s.material.opacity = .08 + .3 * (t / T0) ** 2; e.material.opacity = .4 + .4 * Math.sin(t * 26); return; } s.material.color.setHex(0xffffff); s.material.opacity = Math.max(0, .95 - (t - T0) * 3.4); e.material.opacity = 0; if (hit) return; hit = 1; if (a3Off(m)) return; SND(() => { tone(1500, 'sawtooth', .16, .09, 220); hiss(.14, 'highpass', 3800, .24, 1500); }); for (let j = -3; j <= 3; j++) sparks({ x: x + fx * j * L / 7, z: z + fz * j * L / 7 }, c, 4, 7, .3); shakeT = Math.max(shakeT, .14); const q = pl.mesh.position, d = (q.x - x) * fz - (q.z - z) * fx, f = (q.x - x) * fx + (q.z - z) * fz; if (Math.abs(d) < W * .5 + .1 && Math.abs(f) < L / 2) { hurtPlayer(a3Hit(m, k), m); if (note) a3Say(q, note, '#a0ffee'); } }, () => { scene.remove(e); e.geometry.dispose(); e.material.dispose(); }); }
-function a4Zone(m, x, z, R, T0 = 1, k = 1.4, c = A4C, end) { const rg = flatMesh(new T.RingGeometry(R - .09, R, 44), c, .8), fi = flatMesh(new T.CircleGeometry(R, 40), c, 0, 1, .05); for (const q of [rg, fi]) { q.position.x = x; q.position.z = z; } scene.add(rg);
+function a4Zone(m, x, z, R, T0 = 1, k = 1.4, c = A4C, end) { const rg = flatMesh(new T.RingGeometry(R - .09, R, 44), c, .8), fi = flatMesh(new T.CircleGeometry(R, 40), c, 0, 1, .05); for (const q of [rg, fi]) { q.position.x = x; q.position.z = z; } scene.add(rg); mrReg(rg);
   addTfx(fi, T0, u => { fi.scale.setScalar(.1 + .9 * u); fi.material.opacity = .14 + .22 * u; rg.material.opacity = .5 + .4 * Math.sin(u * 30); }, () => { scene.remove(rg); rg.geometry.dispose(); rg.material.dispose(); if (a3Off(m)) return; const p = { x, z }; if (end) end(p); else { snd('boom', .5); flashAt(p, c, 4, .3, 1.2); } shock(p, c, R * 1.1, .35); sparks(p, c, 14, 8, .5); if (pdist(x, z) < R) hurtPlayer(a3Hit(m, k), m); }); }
 function a4Crate(m, x, z, T0 = 1.1) { const g = new T.Group(); stProp('a4_crate', 2.1, g); g.position.set(x, 14, z); g.rotation.y = rnd(0, 6.28); addTfx(g, T0 + 2.4, (u, t) => { const f = Math.max(0, (t - T0 + .22) / .22); g.position.y = t < T0 ? 14 - 14 * Math.min(1, f * f) : 0; if (t > T0 + 1.9) g.scale.setScalar(Math.max(.01, 1 - (t - T0 - 1.9) * 2)); }); a4Zone(m, x, z, 1.7, T0, 1.6, 0xffc060, p => { snd('quake', .6); dustRing(p, 1.7, 8); crack(p, 1.6, 2.5); shakeT = Math.max(shakeT, .28); }); }
 Object.assign(A3SK, {
@@ -5229,7 +5230,7 @@ const A4BT = {
   a4drones(m, a, n) { let d = 0; return { upd(m, t) { m.moving = false; faceP(m); m.pose = WIND(m); if (!d && t > .6) { d = 1; bossSay(m, '드론, 출근'); const p = m.mesh.position, have = mons.filter(o => !o.dead && o.minion).length; for (let i = 0; i < n && have + i < 7; i++) { const b = i / n * 6.283, x = p.x + Math.sin(b) * 3, z = p.z + Math.cos(b) * 3; if (!free(x, z, .4)) continue; const o = spawn('drone', x, z); o.minion = 1; o.aggro = true; pillar({ x, z }, A4C, 1, 4, .5); } } return t > 1.3; } }; },
   a4rain(m, a, n) { let i = 0; return { upd(m, t) { m.moving = false; faceP(m); m.pose = WIND(m); while (i < n && t > .2 + i * .16) { const q = pl.mesh.position, e = i % 3; a4Zone(m, q.x + (e ? rnd(-4, 4) : 0), q.z + (e ? rnd(-4, 4) : 0), 1.5, 1 * a.tk, 1.3); i++; } return t > .2 + n * .16 + .7; } }; },
   // 분침: 가운데서 바늘 두 개가 돌아감. 함께 돌거나 안쪽으로
-  a4hand(m, a, sec = 5) { let g = null, nh = 0; const dir = Math.random() < .5 ? 1 : -1; return { upd(m, t, dt) { m.moving = false; m.pose = WIND(m); const p = m.mesh.position; if (!g) { bossSay(m, '시간은 내가 정한다'); g = new T.Group(); for (const [L, w] of [[10, .75], [6.5, .95]]) { const q = new T.Mesh(new T.PlaneGeometry(w, L).rotateX(-Math.PI / 2).translate(0, .07, L / 2 + .8), new T.MeshBasicMaterial({ color: A4C, transparent: true, opacity: .15, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); g.add(q); } scene.add(g); this.a0 = angP(m) + Math.PI * .5; this.g = g; }
+  a4hand(m, a, sec = 5) { let g = null, nh = 0; const dir = Math.random() < .5 ? 1 : -1; return { upd(m, t, dt) { m.moving = false; m.pose = WIND(m); const p = m.mesh.position; if (!g) { bossSay(m, '시간은 내가 정한다'); g = new T.Group(); for (const [L, w] of [[10, .75], [6.5, .95]]) { const q = new T.Mesh(new T.PlaneGeometry(w, L).rotateX(-Math.PI / 2).translate(0, .07, L / 2 + .8), new T.MeshBasicMaterial({ color: A4C, transparent: true, opacity: .15, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); g.add(q); } scene.add(g); mrReg(g); this.a0 = angP(m) + Math.PI * .5; this.g = g; }
       g.position.set(p.x, 0, p.z); const on = t > 1.1, k = Math.max(0, t - 1.1), A = [this.a0 + dir * k * .95, this.a0 + Math.PI + dir * k * .5]; g.children.forEach((q, i) => { q.rotation.y = A[i]; q.material.opacity = on ? .75 + .2 * Math.sin(t * 40) : .12 + .2 * t; }); nh -= dt || .016; if (on && nh <= 0) { const q = pl.mesh.position, dx = q.x - p.x, dz = q.z - p.z, r = Math.hypot(dx, dz); A.forEach((b, i) => { const f = dx * Math.sin(b) + dz * Math.cos(b), s = Math.abs(dx * Math.cos(b) - dz * Math.sin(b)); if (nh <= 0 && f > .8 && f < [10.8, 7.3][i] && s < .55) { nh = .7; hurtPlayer(a3Hit(m, .9), m); a3Say(q, '야근', '#a0ffee'); shove(pl, dz * dir, -dx * dir, 1); } }); } if (t > sec + 1.1 || m.dead) { scene.remove(g); return true; } }, end() { if (g) scene.remove(g); } }; },
   // 출근 확인: 동그라미 셋 중 '정상' 하나만 안전
   a4safe(m, a) { let st = 0, S = []; return { upd(m, t) { m.moving = false; faceP(m); m.pose = WIND(m); const T0 = 2.6 * a.tk; if (!st) { st = 1; bossSay(m, '출근 확인. 정상 자리에 서십시오'); const q = pl.mesh.position, b = rnd(0, 6.28), ok = Math.floor(rnd(0, 3)); for (let i = 0; i < 3; i++) { let x, z, r = 3.6; do { x = q.x + Math.sin(b + i * 2.094) * r; z = q.z + Math.cos(b + i * 2.094) * r; r -= .4; } while (r > .4 && !free(x, z, .5)); const c = i === ok ? 0x60ff90 : 0xff4a5a, d = flatMesh(new T.CircleGeometry(1.7, 36), c, .3, 1, .05), e = flatMesh(new T.RingGeometry(1.62, 1.74, 40), c, .9); for (const o of [d, e]) { o.position.x = x; o.position.z = z; } S.push([x, z, i === ok]); addTfx(d, T0, u => { d.material.opacity = .2 + .15 * Math.sin(u * 40); }); addTfx(e, T0, () => 0); a3Say({ x, y: 0, z }, i === ok ? '정상' : '야근', i === ok ? '#80ffa8' : '#ff8a94'); } }
@@ -5263,7 +5264,7 @@ function spawn(type, x, z, elite, mk) {
   const d = MON[type], f = P.floor, gk = 1 + .042 * (f - 1), ez = Math.min(1, (f - 1) / 9), mul = (1 + .32 * (f - 1)) * gk * (.78 + .22 * ez) * pHp(); // 동료와 함께면 더 단단하게
   const mesh = mk && M3[mk] && MG[M3[mk].src] ? makeMon3D(mk) : d.make(); mesh.position.set(x, 0, z); mesh.rotation.y = rnd(0, 6.28); scene.add(mesh);
   const m = { type, d, mesh, r: d.r, hp: Math.round(d.hp * mul), dmg: d.dmg.map(v => v * (1 + .24 * (f - 1)) * (1 + .048 * (f - 1)) * (.95 + .05 * ez) * pDm()), spd: d.spd, range: d.range, cd: d.cd, cdT: rnd(0, 1),
-    xp: Math.round(d.xp * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, pty: partyN(), aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
+    xp: Math.round(d.xp * (curMap() && curMap().a === 3 ? 1.25 : 1) * (1 + .28 * (f - 1)) * (1 + .02 * (f - 1)) * (1 + .15 * ((P.run && P.run.df) || 0))), name: d.n, lv: f, pty: partyN(), aggro: false, path: null, repath: 0, act: 0, walkT: 0, wander: rnd(1, 4), elite: !!elite, dead: false };
   { const ms = mapSty(); if (ms.hk) { m.hp = Math.round(m.hp * ms.hk); m.dmg = m.dmg.map(v => v * ms.dk); } } // 맵별 세기 (1막 중반 두 맵: 봇 최저 체력 93~94%라 올림)
   { const df = Math.min(3, (P.run && P.run.df) || 0); if (df) { m.hp = Math.round(m.hp * (1 + .2 * df)); m.dmg = m.dmg.map(v => v * (1 + .1 * df)); } }
   if (elite) {
@@ -5501,8 +5502,9 @@ const feelQ = (wt, q, hq) => { const F = FEEL[wt] || FEEL.ss; return q < hq ? Ma
    HQO : 칼날이 닿는 때에 맞춘 피해 시점 보정 · recoil : 칼이 지나간 쪽으로 허리·고개가 꺾임, 멈칫하는 순간 이미 꺾여 있음 */
 const SWF = { ss: [[1.2, .1], [-.2, .35], [.8, .1]], gs: [[-.4, .1], [-.5, 0], [-.35, .1]] }, HQO = { ss: [0, .02, 0], gs: [.05, -.01, .01] };
 const sm01 = x => (x = Math.max(0, Math.min(1, x))) * x * (3 - 2 * x);
-function swingFit(e, u, wt, dt) { const S = !e.sk && e.act > 0 && e.hp > 0 && SWF[wt] && SWF[wt][e.combo || 0]; let y = 0, z = 0;
-  if (S) { const a = Math.min(1, e.act), h = wt === 'gs' ? GS_HQ[e.combo || 0] : e.combo === 2 ? .58 : .5, k = a < h * .8 ? sm01(a / (h * .8)) : a < h + .16 ? 1 : 1 - sm01((a - h - .16) / (.84 - h)); y = S[0] * k; z = S[1] * k; u.fy = y; u.fz = z; }
+const SKF = { ss: { cleave: [.1, .4, .4], holy: [.1, .2, .55] }, gs: { rift: [-.2, 0, .55], cataclysm: [-.2, 0, .55] } };
+function swingFit(e, u, wt, dt) { const KF = e.sk && e.hp > 0 && SKF[wt] && SKF[wt][e.sk.id], S = KF || !e.sk && e.act > 0 && e.hp > 0 && SWF[wt] && SWF[wt][e.combo || 0]; let y = 0, z = 0;
+  if (S) { const a = Math.min(1, KF ? e.sk.t / e.sk.dur : e.act), h = KF ? KF[2] : wt === 'gs' ? GS_HQ[e.combo || 0] : e.combo === 2 ? .58 : .5, k = a < h * .8 ? sm01(a / (h * .8)) : a < h + .16 ? 1 : 1 - sm01((a - h - .16) / (.84 - h)); y = S[0] * k; z = S[1] * k; u.fy = y; u.fz = z; }
   else if (u.fy || u.fz) { const k = Math.exp(-dt * 14); y = u.fy = Math.abs(u.fy) < .01 ? 0 : u.fy * k; z = u.fz = Math.abs(u.fz) < .01 ? 0 : u.fz * k; }
   u.inner.rotation.y += y; if (z || u.fzOn) { u.inner.position.z = z; u.fzOn = !!z; } }
 const RCP = { ss: [.85, .9, 1.25], gs: [1, 1, 1.35], gun: [.5, .5, .9], mg: [.34, .34, .6], sm: [.28, .28, .45] };
@@ -5668,11 +5670,13 @@ function gainXp(v) {
 function hurtPlayer(dmg, src) {
   if (VR) return;
   if (state !== 'play') return;
-  if (Math.random() * 100 < (P.s.dodge || 0)) { if (TEST) TEST.dg = (TEST.dg || 0) + 1; snd('dodge'); num(pl.mesh.position, '회피', '#d8e8c0'); dustRing(pl.mesh.position, 1.2); return; }
+  if (!doomK && Math.random() * 100 < (P.s.dodge || 0)) { if (TEST) TEST.dg = (TEST.dg || 0) + 1; snd('dodge'); num(pl.mesh.position, '회피', '#d8e8c0'); dustRing(pl.mesh.position, 1.2); return; }
   const raw = dmg; dmg = dmg * 60 / (60 + P.s.armor) * (1 - (P.s.dr || 0) / 100) * (pl.curseT > 0 ? 1.25 : 1);
   if (src && (src.boss || src.named) && src.dmg) { /* 보스는 레벨이 앞서도 생명력 절반까지 몰고 물약 마시게 (2026-12-16 사용자): 기본 한 대 = 최대 생명력 8%(이름난 적 5%)×기술 배율 + 그 사이 내가 회복하는 양(최대 6%) */
     const k = raw / Math.max(1, (src.dmg[0] + src.dmg[1]) / 2), heal = (P.s.regen || 0) + Math.max(P.dps || 0, basePow()) * (P.s.ls || 0) / 300;
-    dmg = Math.max(dmg, (P.s.maxHp * (src.boss ? .08 : .05) * k + Math.min(heal * (src.cd || 1.5), P.s.maxHp * .06)) * rnd(.85, 1.15)); }
+    const bk = src.boss ? (curMap() && curMap().a === 0 ? .08 : .088) * k * (k > 1.25 ? 1.15 : 1) * (1 + .1 * ((src.ai && src.ai.ph) || 0)) : .07 * k * (k > 1.25 ? 1.3 : 1);
+    dmg = Math.max(dmg, (P.s.maxHp * bk + Math.min(heal * (src.cd || 1.5), P.s.maxHp * .06)) * rnd(.85, 1.15)); dmg = Math.min(dmg, P.s.maxHp * (src.boss ? .34 : .28)); }
+  if (doomK) dmg = P.s.maxHp * doomK;
   if (src && src.mesh && !(pl.act > 0) && !pl.sk) { const q = pl.mesh.position, o = src.mesh.position, l = Math.hypot(q.x - o.x, q.z - o.z) || 1; pl.rcl = { t: 0, x: (q.x - o.x) / l, z: (q.z - o.z) / l, tw: 0, p: src.boss ? .7 : .42 }; }
   dmg = retalHurt(dmg);
   if (P.s.thn && src && src.mesh && !src.dead && !src.thnT) { src.thnT = 1; hitMonster(src, Math.round((P.s.min + P.s.max) * .4 * P.s.thn), false); src.thnT = 0; }
@@ -6049,7 +6053,7 @@ function bossAura(m, A, dt) { // 몸에서 늘 불씨, 손·머리에 불, 화�
 const VFXT = {}, _v1 = new T.Vector3(), _v2 = new T.Vector3();
 const vfxTex = n => VFXT[n] || (VFXT[n] = new T.TextureLoader().load('assets/vfx/b_' + n + '.png'));
 function vspr(n, w, h, o = {}) { const s = new T.Sprite(new T.SpriteMaterial({ map: vfxTex(n), color: o.col || 0xffffff, transparent: true, depthWrite: false, opacity: 0, blending: o.add ? T.AdditiveBlending : T.NormalBlending })); s.scale.set(w, h, 1); if (o.bot) s.center.set(.5, 0); s.renderOrder = 5; s.frustumCulled = false; return s; }
-function vrun(obj, dur, upd, end) { scene.add(obj); tfx.push({ obj, t: 0, dur, upd, end }); return obj; }
+function vrun(obj, dur, upd, end) { scene.add(obj); mrReg(obj); tfx.push({ obj, t: 0, dur, upd, end }); return obj; }
 // 한 번 나타났다 사라지는 그림. o: y 높이, rise 오름, sy 아래서 솟음, pop 커지며, grow 점점 커짐, in 나타나는 시간, fo 흐려지기 시작(0~1), op 진하기, upd(s,k,t) 덧붙임
 function vpop(n, p, w, h, dur, o = {}) { const s = vspr(n, w, h, o), fo = o.fo || .6;
   return vrun(s, dur, (k, t) => { const e = Math.min(1, t / (o.in || .15)); s.material.opacity = (o.op || 1) * e * (k > fo ? (1 - k) / (1 - fo) : 1); const g = (o.pop ? .5 + .5 * e : 1) * (1 + (o.grow || 0) * k);
@@ -7519,6 +7523,8 @@ function drinkPotion() {
   if (TEST && TEST.kind === 'def') { msg('버티기 측정 중에는 물약을 쓸 수 없습니다.'); return; }
   if (!P.potions) { msg('물약이 없습니다.'); return; }
   if (pl.hp >= P.s.maxHp) return;
+  if (pl.potCd > 0) return; /* 남은 초는 단추에 */
+  if (bossOn()) pl.potCd = POTCD;
   P.potions--; snd('potion'); pl.hp = Math.min(P.s.maxHp, pl.hp + P.s.maxHp * .5); ring(pl.mesh.position, 0xff4040, 1.6); save();
 }
 
@@ -8108,6 +8114,41 @@ function bossIntro(m) {
   const el = $('bossT'); el.innerHTML = `<b>${esc(m.name)}</b><small>${esc(m.ep)}</small>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   $('vign').classList.add('on'); setTimeout(() => $('vign').classList.remove('on'), 2400);
 }
+/* ---------- 보스 필살기 + 위험 경고 (2026-12-31 사용자: "피 많은 것보다 내가 죽을 수도 있다는 박진감", "한방 잘못 맞으면 피가 절반 깎이는 스킬", "30프로 이하면 화면이 빨갛게 경고") ----------
+   맞으면 최대 생명력의 절반. 대신 붉은 예고가 크게 뜨고 피하는 길이 늘 있음. 끝나면 보스가 지쳐 반격할 틈 */
+var doomK = 0; const DOOMC = 0xff2a22, DOOMT = { b1: '집도를 시작한다', b2: '쇳물에 묻어 주마!', b3: '최종 반려!', b4: '전 구역 폐쇄', b5: '강제 종료' };
+const doomTo = q => Math.atan2(q.x, q.z);
+function doomHit(m, test, k = .5) { if (a3Off(m)) return; const one = f => { doomK = k; try { f(); } finally { doomK = 0; } };
+  if (test(pl.mesh.position)) { one(() => hurtPlayer(1, m)); shakeT = Math.max(shakeT, .7); hitStop = Math.max(hitStop, .1); }
+  if (CO.role === 'host') PARTY.forEach(q => { if (q.play && !q.apart && q.ent && test(q.ent.mesh.position)) asPM(q, () => one(() => hurtAlly(1, m))); }); }
+// 붉은 예고판: 안이 차오르다 다 차면 터짐. geo 는 세상 자리에 놓일 납작한 모양
+// 바닥이 있는 곳만 남김(벽 밖 허공에 칠해지지 않게)
+function doomClip(g, x, z) { const P0 = g.attributes.position, I = g.index.array, out = [], ok = (X, Z) => { for (const [i, j] of [[0, 0], [.35, 0], [-.35, 0], [0, .35], [0, -.35]]) { const r = grid[Math.round((Z + j) / TS)]; if (r && r[Math.round((X + i) / TS)] === 1) return true; } return false; };
+  for (let i = 0; i < I.length; i += 3) { let u = 0, v = 0; for (let k = 0; k < 3; k++) { u += P0.getX(I[i + k]) / 3; v += P0.getY(I[i + k]) / 3; } if (ok(x + u, z - v)) out.push(I[i], I[i + 1], I[i + 2]); } if (out.length) g.setIndex(out); return g; }
+function doomSign(geo, x, z, T0, at, boom) { if (!at) doomClip(geo, x, z); const a = flatMesh(geo, DOOMC, .1, 1, .07), b = flatMesh(geo.clone(), 0xffffff, 0, 1, .08); for (const q of [a, b]) { q.position.x = x; q.position.z = z; } scene.add(b); mrReg(b);
+  addTfx(a, T0, (u, t) => { const p = at && at(t); if (p) for (const q of [a, b]) { q.position.x = p.x; q.position.z = p.z; } a.material.opacity = .16 + .3 * u + .1 * Math.sin(t * (10 + 26 * u)); b.material.opacity = u > .8 ? (u - .8) * 1.6 : 0; }, () => { const p = { x: a.position.x, z: a.position.z }; scene.remove(b); b.geometry.dispose(); b.material.dispose(); boom(p); }); }
+function shout(p, t, c = '#ff6a55') { num(p, t, c); const n = nums[nums.length - 1]; n.el.style.cssText += ';font-size:26px;font-weight:700;text-shadow:0 0 8px #000,0 2px 3px #000'; n.pos.set(p.x, 2.7, p.z); }
+function doomWarn(m, T0) { const id = curMap() && curMap().boss && curMap().boss.id; bossSay(m, DOOMT[id] || '여기서 끝이다'); shout(pl.mesh.position, '피해!');
+  SND(() => { for (let i = 0; i < 4; i++) tone(196 + i * 46, 'sawtooth', .16, .13, 180 + i * 46, i * T0 / 4.6); tone(62, 'sine', T0, .3, 124); }); }
+function doomBoom(p, R, k = 1) { snd('boom', .9); flashAt(p, 0xff6040, 9 * k, .5, 2.2); shock(p, 0xff5030, R, .5); crack(p, Math.min(4.5, R * .7), 3); sparks(p, 0xff9060, 30, 11, .6); dustRing(p, R * .8, 12); shakeT = Math.max(shakeT, .5); }
+const dArc = (R, h, ang, r0 = 0) => new T.RingGeometry(r0 || .01, R, 64, Math.ceil((R - r0) / .4), h - Math.PI / 2 - ang / 2, ang);
+const dIn = (q, x, z, R, h, ang, r0 = 0) => { const dx = q.x - x, dz = q.z - z, d = Math.hypot(dx, dz); if (d > R || d < r0) return false; if (ang >= 6.28) return true; let f = Math.atan2(dx, dz) - h; f = Math.atan2(Math.sin(f), Math.cos(f)); return Math.abs(f) < ang / 2; };
+BT.doom = (m, a) => { const id = (curMap() && curMap().boss && curMap().boss.id) || 'b1', k = a.ph > 1 ? .56 : .5, sp = a.ph > 1 ? .86 : 1; let st = 0, end = 9, L = 0;
+  return { own: 1, upd(m, t, dt) { m.moving = false; m.pose = t < L ? WIND(m) : null; if (st) return t > end; st = 1; const p = m.mesh.position, h = Math.atan2(pl.mesh.position.x - p.x, pl.mesh.position.z - p.z);
+      if (id === 'b2') { const T0 = 1.75 * sp + Math.max(0, pdist(p.x, p.z) - 3) * .28, R = 7; L = T0; m.mesh.rotation.y = h; doomWarn(m, T0); doomSign(dArc(R, h, 3.0), p.x, p.z, T0, null, () => { if (a3Off(m)) return; m.act = .5; for (let i = -2; i <= 2; i++) { const q = { x: p.x + Math.sin(h + i * .55) * 4.4, y: 0, z: p.z + Math.cos(h + i * .55) * 4.4 }; doomBoom(q, 3.4, .5); } doomHit(m, q => dIn(q, p.x, p.z, R, h, 3.0), k); }); end = T0 + .7; }
+      else if (id === 'b3') { const go = (at, T0, w) => later(at, () => { if (a3Off(m)) return; const q = pl.mesh.position; if (w) shout(q, '한 번 더!'); a3Stamp(m, q.x, q.z, '최종 반려', T0, 3.1, 0); doomSign(dArc(3.1, 0, 6.2832), q.x, q.z, T0, null, c => { doomBoom(c, 3.4); doomHit(m, q => dIn(q, c.x, c.z, 3.1, 0, 6.2832), k); }); }); const A = 1.7 * sp, B = 1.35 * sp; L = A + B; doomWarn(m, A); go(0, A); go(A + .15, B, 1); end = A + B + .8; }
+      else if (id === 'b4') { const T0 = 2.3 * sp, R = 13, r0 = m.r + 2.3; L = T0; doomWarn(m, T0); shout(p, '여기는 안전', '#80ffa8'); const g = flatMesh(new T.RingGeometry(r0 - .16, r0, 48), 0x60ff90, .9, 1, .09); g.position.x = p.x; g.position.z = p.z; addTfx(g, T0, () => 0); doomSign(dArc(R, 0, 6.2832, r0), p.x, p.z, T0, null, () => { if (a3Off(m)) return; for (let i = 0; i < 8; i++) doomBoom({ x: p.x + Math.sin(i * .785) * 6, y: 0, z: p.z + Math.cos(i * .785) * 6 }, 3.2, .4); doomHit(m, q => dIn(q, p.x, p.z, R, 0, 6.2832, r0), k); }); end = T0 + .7; }
+      else if (id === 'b5') { const go = (at, T0, H, w) => later(at, () => { if (a3Off(m)) return; if (w) shout(pl.mesh.position, '반대쪽!'); doomSign(dArc(12, H, Math.PI), p.x, p.z, T0, null, () => { if (a3Off(m)) return; for (let i = -2; i <= 2; i++) doomBoom({ x: p.x + Math.sin(H + i * .6) * 5.5, y: 0, z: p.z + Math.cos(H + i * .6) * 5.5 }, 3.4, .45); doomHit(m, q => dIn(q, p.x, p.z, 12, H, Math.PI), k); }); }); const A = 1.9 * sp, B = 1.6 * sp, H = h + (Math.random() < .5 ? .9 : -.9); L = A + B; doomWarn(m, A); go(0, A, H); go(A + .1, B, H + Math.PI, 1); end = A + B + .9; }
+      else { const T0 = 2.1 * (a.ph > 1 ? .92 : 1), R = 2.6, lock = T0 * .42; let last = { x: pl.mesh.position.x, z: pl.mesh.position.z }; L = T0; doomWarn(m, T0); doomSign(dArc(R, 0, 6.2832), last.x, last.z, T0, t => { if (t < lock) { const q = pl.mesh.position; last = { x: q.x, z: q.z }; } return last; }, c => { if (a3Off(m)) return; pillar({ x: c.x, y: 0, z: c.z }, 0xff4030, 2.4, 9, .6); doomBoom(c, 3.4); doomHit(m, q => dIn(q, c.x, c.z, R, 0, 6.2832), k); }); end = T0 + .7; }
+      return false; } }; };
+/* 생명력 30% 이하: 화면 가장자리가 붉게 뛰고 심장 소리 */
+const LOWH = { el: null, t: 0, on: 0 };
+function lowTick(dt) { if (!LOWH.el) { LOWH.el = document.createElement('div'); LOWH.el.id = 'lowhp'; document.body.appendChild(LOWH.el); } const r = pl && P.s ? pl.hp / P.s.maxHp : 1, on = state === 'play' && r > 0 && r <= .3;
+  if (!on) { if (LOWH.on) { LOWH.on = 0; LOWH.el.style.opacity = 0; } return; } const u = 1 - r / .3, per = .95 - .4 * u; if (!LOWH.on) { LOWH.on = 1; LOWH.t = 0; } LOWH.t -= dt; if (LOWH.t <= 0) { LOWH.t = per; SND(() => { tone(58, 'sine', .16, .34 + .2 * u, 40); tone(52, 'sine', .18, .24 + .16 * u, 36, .19); }); }
+  const f = LOWH.t / per; LOWH.el.style.opacity = (.42 + .3 * u + .28 * f * f).toFixed(2); }
+/* 보스와 싸우는 동안 물약은 6초에 한 번 */
+const POTCD = 6; const bossOn = () => mons.some(o => o.boss && !o.dead && o.ai && o.ai.met);
+function potTick(dt) { if (pl.potCd > 0) pl.potCd = Math.max(0, pl.potCd - dt); const b = $('bPot'), c = Math.min(1, (pl.potCd || 0) / POTCD); let v = b.querySelector('.cdv'); if (!v) { v = document.createElement('span'); v.className = 'cdv'; b.appendChild(v); } const tx = c ? String(Math.ceil(pl.potCd)) : ''; if (v.textContent !== tx) v.textContent = tx; v.style.background = c ? `conic-gradient(#000c ${c * 360}deg, transparent 0)` : ''; }
 function bossStep(m, dt) {
   const A = m.ai; if (state !== 'play') return false;
   if (!A.met) { if (!(m.aggro && dist(m, pl) < 12) && dist(m, pl) > 9) return false; A.met = true; m.aggro = true; const bid = curMap() && curMap().boss && curMap().boss.id; P.seen = P.seen || {};
@@ -8121,7 +8162,7 @@ function bossStep(m, dt) {
     if (A.task && A.task.end) A.task.end(); m.act = 0; m.pose = null; m.tired = 0;
     hotTint(m, A.ph >= 2 ? 0x8a1000 : 0x5a0c00); if (A.def.fire) fireBlast(m.mesh.position, A.def.col, 4.5, { shake: .7 }); thx(A, 'rage', m, A); A.task = BT.roar(m, A, 1.7, true);
   }
-  if (!A.task) { let st = A.seq[A.i++ % A.seq.length]; if (st[0] === '?') st = st[1 + Math.floor(Math.random() * (st.length - 1))]; A.task = BT[st[0]](m, A, ...st.slice(1)); A.task.t = 0; }
+  if (!A.task) { A.dn = (A.dn || 0) + 1; const dm = A.dn % 4 === 3, td = A.dn > 3 && A.dn % 4 === 0; let st = dm ? ['doom'] : td ? ['tired', 1.9] : A.seq[A.i++ % A.seq.length]; if (st[0] === '?') st = st[1 + Math.floor(Math.random() * (st.length - 1))]; A.task = BT[st[0]](m, A, ...st.slice(1)); A.task.t = 0; }
   const k = A.task; k.t = (k.t || 0) + dt;
   if (m.act > 0 && !k.own) { m.act += dt / .45; if (m.act >= 1) m.act = 0; }
   if (k.upd(m, k.t, dt)) { if (k.end) k.end(); A.task = null; m.pose = null; m.tired = 0; if (!k.own) m.act = 0; }
@@ -8526,7 +8567,7 @@ function monTarget(m) {
 }
 function hurtAlly(dmg, src) {
   if (VR) return;
-  if (PM && PM.play) { if (CO.role === 'host' && ally && ally.down <= 0) coSend('hurt', { to: PM.uid, d: Math.round(dmg), i: src && src.nid }); return; }
+  if (PM && PM.play) { if (CO.role === 'host' && ally && ally.down <= 0) coSend('hurt', { to: PM.uid, d: Math.round(dmg), i: src && src.nid, k: doomK || undefined }); return; }
   if (!ally || ally.down > 0 || state !== 'play') return;
   dmg = Math.max(1, Math.round(dmg * 60 / (60 + ally.armor) * (ally.guardT > 0 ? .5 : 1))); ally.hp -= dmg; ally.hitT = .24; flash(ally, 0x661010); num(ally.mesh.position, dmg, '#ffa070');
   if (ally.hp < ally.maxHp * .3) allyTalk('low');
@@ -9116,7 +9157,8 @@ function eqChanged() { if (EQ() === P.eq) { recalc(); pl.mesh.userData.setWeapon
 /* ---------- 소지품: 부위별 장비 칸 + 10×4 격자 가방 ---------- */
 let selIt = null; // { eq: 칸 이름 } 또는 { bag: 아이템 }
 const SLOT_POS = { amulet: ['1', '1'], helm: ['3', '1'], weapon: ['1', '2 / 4'], weapon2: ['5', '2 / 4'], gloves: ['1', '4'], ring: ['2', '4'], armor: ['3', '4 / 6'], ring2: ['4', '4'], boots: ['5', '4'], belt: ['4 / 6', '5'] };
-const iconOf = it => { const nb = dBase(it), k = s3Icon(it), u = !k && typeof UNIQIMG === 'object' && (UNIQIMG['L:' + it.lp] || (it.set && UNIQIMG['S:' + it.slot])), e = it.era && typeof ERAIMG === 'object' && ERAIMG[it.era + ':' + nb], g = k || u || e || (!it.era && ITEMIMG[nb]); return g ? `<img src="${g}" alt="">` : `<b class="nm">${esc(baseN(it))}</b>`; };
+const jwIcon = it => { if (!it || !/^(ring|ring2|amulet|belt)$/.test(it.slot)) return ''; const s = it.slot === 'ring2' ? 'ring' : it.slot; for (let e = Math.min(3, it.era | 0); e > 0; e--) for (const g of it.r >= 3 ? ['l'] : it.r === 2 ? ['r', ''] : ['']) { const k = 'a_' + e + g + '_' + s; if (S3IC.has(k)) return `assets/set3d/ic/${k}.webp?v=${S3V}`; } return ''; };
+const iconOf = it => { const nb = dBase(it), k = s3Icon(it) || jwIcon(it), u = !k && typeof UNIQIMG === 'object' && (UNIQIMG['L:' + it.lp] || (it.set && UNIQIMG['S:' + it.slot])), e = it.era && typeof ERAIMG === 'object' && (ERAIMG[it.era + ':' + nb] || (it.slot === 'belt' && ERAIMG['1:' + nb])), g = k || u || e || ((!it.era || /^(ring|ring2|amulet|belt)$/.test(it.slot)) && ITEMIMG[nb]); return g ? `<img src="${g}" alt="">` : `<b class="nm">${esc(baseN(it))}</b>`; };
 const ERAIMG = {"1:대검": "assets/ui/era1_00.webp", "1:처형인의 대검": "assets/ui/era1_01.webp", "1:클레이모어": "assets/ui/era1_02.webp", "1:기사검·방패": "assets/ui/era1_03.webp", "1:군용 장검·방패": "assets/ui/era1_04.webp", "1:성전사의 검·방패": "assets/ui/era1_05.webp", "1:부싯돌 권총·휴대포": "assets/ui/era1_06.webp", "1:장인의 권총·청동포": "assets/ui/era1_07.webp", "1:용 문양 권총·대포": "assets/ui/era1_08.webp", "1:참나무 지팡이": "assets/ui/era1_09.webp", "1:수정 지팡이": "assets/ui/era1_10.webp", "1:대마법사의 지팡이": "assets/ui/era1_11.webp", "1:뼈 지팡이·낡은 주문서": "assets/ui/era1_12.webp", "1:해골 지팡이·검은 주문서": "assets/ui/era1_13.webp", "1:리치의 지팡이·금지된 주문서": "assets/ui/era1_14.webp", "1:쇠미늘 조끼": "assets/ui/era1_15.webp", "1:사슬 갑옷": "assets/ui/era1_16.webp", "1:판금 흉갑": "assets/ui/era1_17.webp", "1:누빈 옷": "assets/ui/era1_18.webp", "1:가죽 갑옷": "assets/ui/era1_19.webp", "1:사냥꾼 외투": "assets/ui/era1_20.webp", "1:총잡이 가죽 코트": "assets/ui/era1_21.webp", "1:수련생 로브": "assets/ui/era1_22.webp", "1:마법사 로브": "assets/ui/era1_23.webp", "1:현자의 로브": "assets/ui/era1_24.webp", "1:대마법사 로브": "assets/ui/era1_25.webp", "1:철모": "assets/ui/era1_26.webp", "1:기사 투구": "assets/ui/era1_27.webp", "1:가죽 두건": "assets/ui/era1_28.webp", "1:삼각모": "assets/ui/era1_29.webp", "1:마법 두건": "assets/ui/era1_30.webp", "1:별 고깔 모자": "assets/ui/era1_31.webp", "1:사슬 장갑": "assets/ui/era1_32.webp", "1:판금 건틀릿": "assets/ui/era1_33.webp", "1:가죽 장갑": "assets/ui/era1_34.webp", "1:사격 장갑": "assets/ui/era1_35.webp", "1:비단 장갑": "assets/ui/era1_36.webp", "1:룬 새긴 장갑": "assets/ui/era1_37.webp", "1:사슬 허리띠": "assets/ui/era1_38.webp", "1:가죽 허리띠": "assets/ui/era1_39.webp", "1:탄띠": "assets/ui/era1_40.webp", "1:장식 띠": "assets/ui/era1_41.webp", "1:부적 띠": "assets/ui/era1_42.webp", "1:판금 장화": "assets/ui/era1_43.webp", "1:가죽 장화": "assets/ui/era1_44.webp", "1:여행 장화": "assets/ui/era1_45.webp", "1:마법 장화": "assets/ui/era1_46.webp", "1:바람결 신": "assets/ui/era1_47.webp"};
 const selItem = () => selIt && (selIt.eq ? EQ()[selIt.eq] : selIt.bag ? (P.inv.includes(selIt.bag) ? selIt.bag : null) : selIt.shop ? (shopInv.includes(selIt.shop) ? selIt.shop : null) : selIt.st ? (P.stash.includes(selIt.st) ? selIt.st : null) : null);
 function statsHTML(s) {
@@ -9885,7 +9927,7 @@ pfx = vxWrap('pfx', pfx); shock = vxWrap('shock', shock); burst = vxWrap('burst'
 ring = vxWrap('ring', ring); flare = vxWrap('flare', flare); arcFx = vxWrap('arcFx', arcFx); slashArc = vxWrap('slashArc', slashArc); crack = vxWrap('crack', crack); muzFx = vxWrap('muzFx', muzFx);
 pillar = vxWrap('pillar', pillar); glowDecal = vxWrap('glowDecal', glowDecal); embers = vxWrap('embers', embers); impact = vxWrap('impact', impact); scorch = vxWrap('scorch', scorch);
 mgProj = vxWrap('mgProj', mgProj); gunBullet = vxWrap('gunBullet', gunBullet); gunRocket = vxWrap('gunRocket', gunRocket); orbShot = vxWrap('orbShot', orbShot); mgBurst = vxWrap('mgBurst', mgBurst);
-boltAt = vxWrap('boltAt', boltAt); gunBoom = vxWrap('gunBoom', gunBoom); riftFx = vxWrap('riftFx', riftFx); slash = vxWrap('slash', slash); castFx = vxWrap('castFx', castFx);
+fireBlast = vxWrap('fireBlast', fireBlast); lavaCrack = vxWrap('lavaCrack', lavaCrack); boltAt = vxWrap('boltAt', boltAt); gunBoom = vxWrap('gunBoom', gunBoom); riftFx = vxWrap('riftFx', riftFx); slash = vxWrap('slash', slash); castFx = vxWrap('castFx', castFx);
 function seeded(seed, fn) { const R = Math.random; let a = (seed >>> 0) || 1; Math.random = () => (a = (Math.imul(a, 1664525) + 1013904223) >>> 0) / 4294967296; try { return fn(); } finally { Math.random = R; } }
 function monSpec(m) { if (m.nid == null) m.nid = CO.nid = (CO.nid || 0) + 1; m.nsent = CO.wv; const p = m.mesh.position;
   return [m.nid, m.type, +p.x.toFixed(2), +p.z.toFixed(2), m.elite ? 1 : 0, m.boss ? 1 : 0, m.named ? 1 : 0, Math.round(m.hp), Math.round(m.maxHp), m.name, m.mk || '', +m.mesh.scale.x.toFixed(3), +m.r.toFixed(2), m.seal ? 'seal' : m.riftBoss ? 'rb' : '']; }
@@ -9946,7 +9988,7 @@ function coPlayMsg(m, d, me) { /* 직접 조작하는 친구 쪽: 처리했으�
     (d.b || []).forEach(([k, x, z, ry, mv, a, c, h]) => { if (k === me) return; const q = PARTY.find(q => q.uid === k), e = q && q.ent; if (!e) return; e.tx = x / 10; e.tz = z / 10; e.ry = ry / 100; e.mv = mv; if (a && !(e.act > 0)) { e.act = .01; e.combo = c; } e.hp = h / 100 * e.maxHp; e.down = h <= 0 ? 1 : 0; });
     if (d.x) vxPlay(d.u, d.x); return true; }
   if (m.t === 'p') { if (d.fx && CO.w && d.v === CO.w.v && CO.wReady === d.v) vxPlay(d.u, d.fx); return true; }
-  if (m.t === 'hurt') { if (d.to === me && state === 'play') hurtPlayer(+d.d || 1, mons.find(o => o.nid === d.i)); return true; }
+  if (m.t === 'hurt') { if (d.to === me && state === 'play') { doomK = Math.min(.6, +d.k || 0); try { hurtPlayer(+d.d || 1, mons.find(o => o.nid === d.i)); } finally { doomK = 0; } } return true; }
   if (m.t === 'xp') { gainXp(+m.d || 0); return true; }
   if (m.t === 'fx') { riftFx(d); return true; }
   if (m.t === 'rw') { P.riftMax = Math.max(P.riftMax || 0, d.t | 0); save(); banner(`균열 ${d.t}단계 공략 성공!`); return true; }
@@ -10091,6 +10133,7 @@ function loop(now) {
   if (rotBlock.matches || zoneLoading) return;
   if (state === 'talk') { animate(pl, dt); updateMonsters(0); }
   if (document.body.classList.contains('pnl') !== panelOpen) document.body.classList.toggle('pnl', panelOpen);
+  lowTick(dt); if (pl) potTick(dt);
   if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); qArrow(); updateMonsters(gdt); smTick(gdt); updateAlly(gdt); PARTY.forEach(q => q.ent && asPM(q, () => q.play ? pupBody(ally, gdt) : updateAlly(gdt))); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT || MQE) evtTick(gdt); a3Drive(gdt); if (TWD.length) { if (wildF()) TWD.forEach(f => f(gdt)); else TWD = []; } }
   else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); csTick(dt); }
   else if (state === 'dead') animate(pl, dt);
