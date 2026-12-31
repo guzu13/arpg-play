@@ -249,7 +249,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #intro.shake{animation:ish .45s linear}
 @keyframes ish{0%,100%{transform:none}20%{transform:translate(-14px,6px)}40%{transform:translate(12px,-8px)}60%{transform:translate(-8px,4px)}80%{transform:translate(6px,-3px)}}
 #intro .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 1.6s}
-#iskip{position:fixed;right:18px;bottom:16px;font-size:13px;opacity:.7}
+#tintro{align-self:center;margin-top:14px;padding:8px 18px;font-size:14px}#iskip{position:fixed;right:18px;bottom:16px;font-size:13px;opacity:.7}
 .say{position:absolute;transform:translate(-50%,-100%);max-width:240px;padding:6px 10px;background:#0d0b09ee;border:1px solid #6a5a3a;border-radius:6px;color:#efe6d2;font-size:13.5px;line-height:1.45;pointer-events:none;white-space:normal;text-align:center}
 #quest{margin-top:5px;padding-top:5px;border-top:1px solid #6a5a3a88;max-width:260px;font-size:13px;line-height:1.45;color:#d8d0bc;pointer-events:auto;cursor:pointer}#quest .qgo{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid #c8a05a;border-radius:9px;color:#ffd884;font-size:.85em;background:#2a1e10cc}#qlist{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:80vh;overflow:auto;z-index:40;background:var(--noise),linear-gradient(#1c150e,#0e0a07);border:1px solid #6a5434;border-radius:8px;padding:14px 16px 10px;color:#e8dcc4;box-shadow:0 10px 40px #000c;display:none}#qlist h3{margin:0 0 8px;font:20px var(--disp);color:var(--gold2)}#qlist .qr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3a2e1e}#qlist .qr div{flex:1;min-width:0;font-size:14px;line-height:1.4}#qlist .qr b{color:#ffd884}#qlist .qr.s b{color:#9fd0a0}#qlist .qr small{color:#9a8e74}.dt button.nv{filter:grayscale(1) brightness(.55);opacity:.6;cursor:default}
 .apc .rel{font-style:normal;font-size:11px;color:#c8a868;margin-left:4px}#qlist button.go{flex:none;width:104px;padding:9px 6px;text-align:center;white-space:nowrap;border:1px solid #c8a05a;border-radius:6px;background:linear-gradient(#4a3418,#2a1c0c);color:#ffe0a0;font-size:14px}#qlist button.go[disabled]{opacity:.4}#qlist .qx{position:absolute;right:10px;top:8px;background:none;border:0;color:#a89878;font-size:22px}
@@ -640,7 +640,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/gltf.js"></script>
-<script id="env">const ENV_IMG = {fl_terra:"assets/tex/fl_terra.webp",fl_terraN:"assets/tex/fl_terraN.webp",fl_carpet:"assets/tex/fl_carpet.webp",fl_carpetN:"assets/tex/fl_carpetN.webp",fl_asph:"assets/tex/fl_asph.webp",fl_asphN:"assets/tex/fl_asphN.webp",fl_pave:"assets/tex/fl_pave.webp",fl_paveN:"assets/tex/fl_paveN.webp",fl_lino:"assets/tex/fl_lino.webp",fl_linoN:"assets/tex/fl_linoN.webp",wall_paper:"assets/tex/wall_paper.webp",wall_paperN:"assets/tex/wall_paperN.webp",wall_tile:"assets/tex/wall_tile.webp",wall_tileN:"assets/tex/wall_tileN.webp",wall_stone:"assets/tex/wall_stone.webp",wall_stoneN:"assets/tex/wall_stoneN.webp",wall_brick:"assets/tex/wall_brick.webp",wall_brickN:"assets/tex/wall_brickN.webp",wall_rock:"assets/tex/wall_rock.webp",wall_rockN:"assets/tex/wall_rockN.webp",wall_plast:"assets/tex/wall_plast.webp",wall_plastN:"assets/tex/wall_plastN.webp",wall_bone:"assets/tex/wall_bone.webp",wall_boneN:"assets/tex/wall_boneN.webp",fl_flag:"assets/tex/fl_flag.webp",fl_flagN:"assets/tex/fl_flagN.webp",fl_tile:"assets/tex/fl_tile.webp",fl_tileN:"assets/tex/fl_tileN.webp",fl_dirt:"assets/tex/fl_dirt.webp",fl_dirtN:"assets/tex/fl_dirtN.webp",fl_mine:"assets/tex/fl_mine.webp",fl_mineN:"assets/tex/fl_mineN.webp",fl_iron:"assets/tex/fl_iron.webp",fl_ironN:"assets/tex/fl_ironN.webp",fl_cobble:"assets/tex/fl_cobble.webp",fl_cobbleN:"assets/tex/fl_cobbleN.webp",fl_grass:"assets/tex/fl_grass.webp",fl_grassN:"assets/tex/fl_grassN.webp",bone:"assets/tex/bone.webp",boneN:"assets/tex/boneN.webp",crypt:"assets/tex/crypt.webp",cryptN:"assets/tex/cryptN.webp",grave:"assets/tex/grave.webp",graveN:"assets/tex/graveN.webp",wall:"assets/tex/wall.webp",wallN:"assets/tex/wallN.webp",floor:"assets/tex/floor.webp",floorN:"assets/tex/floorN.webp",ground:"assets/tex/ground.webp",groundN:"assets/tex/groundN.webp",road:"assets/tex/road.webp",roadN:"assets/tex/roadN.webp",ruin:"assets/tex/ruin.webp",ruinN:"assets/tex/ruinN.webp",bark:"assets/tex/bark.webp",barkN:"assets/tex/barkN.webp",wood:"assets/tex/wood.webp",woodN:"assets/tex/woodN.webp",roof:"assets/tex/roof.webp",roofN:"assets/tex/roofN.webp",plaza:"assets/tex/plaza.webp",plazaN:"assets/tex/plazaN.webp",plaster:"assets/tex/plaster.webp",plasterN:"assets/tex/plasterN.webp"};</script>
+<script id="env">const ENV_IMG = {fl_sand:"assets/tex/fl_sand.webp",fl_sandN:"assets/tex/fl_sandN.webp",fl_terra:"assets/tex/fl_terra.webp",fl_terraN:"assets/tex/fl_terraN.webp",fl_carpet:"assets/tex/fl_carpet.webp",fl_carpetN:"assets/tex/fl_carpetN.webp",fl_asph:"assets/tex/fl_asph.webp",fl_asphN:"assets/tex/fl_asphN.webp",fl_pave:"assets/tex/fl_pave.webp",fl_paveN:"assets/tex/fl_paveN.webp",fl_lino:"assets/tex/fl_lino.webp",fl_linoN:"assets/tex/fl_linoN.webp",wall_paper:"assets/tex/wall_paper.webp",wall_paperN:"assets/tex/wall_paperN.webp",wall_tile:"assets/tex/wall_tile.webp",wall_tileN:"assets/tex/wall_tileN.webp",wall_stone:"assets/tex/wall_stone.webp",wall_stoneN:"assets/tex/wall_stoneN.webp",wall_brick:"assets/tex/wall_brick.webp",wall_brickN:"assets/tex/wall_brickN.webp",wall_rock:"assets/tex/wall_rock.webp",wall_rockN:"assets/tex/wall_rockN.webp",wall_plast:"assets/tex/wall_plast.webp",wall_plastN:"assets/tex/wall_plastN.webp",wall_bone:"assets/tex/wall_bone.webp",wall_boneN:"assets/tex/wall_boneN.webp",fl_flag:"assets/tex/fl_flag.webp",fl_flagN:"assets/tex/fl_flagN.webp",fl_tile:"assets/tex/fl_tile.webp",fl_tileN:"assets/tex/fl_tileN.webp",fl_dirt:"assets/tex/fl_dirt.webp",fl_dirtN:"assets/tex/fl_dirtN.webp",fl_mine:"assets/tex/fl_mine.webp",fl_mineN:"assets/tex/fl_mineN.webp",fl_iron:"assets/tex/fl_iron.webp",fl_ironN:"assets/tex/fl_ironN.webp",fl_cobble:"assets/tex/fl_cobble.webp",fl_cobbleN:"assets/tex/fl_cobbleN.webp",fl_grass:"assets/tex/fl_grass.webp",fl_grassN:"assets/tex/fl_grassN.webp",bone:"assets/tex/bone.webp",boneN:"assets/tex/boneN.webp",crypt:"assets/tex/crypt.webp",cryptN:"assets/tex/cryptN.webp",grave:"assets/tex/grave.webp",graveN:"assets/tex/graveN.webp",wall:"assets/tex/wall.webp",wallN:"assets/tex/wallN.webp",floor:"assets/tex/floor.webp",floorN:"assets/tex/floorN.webp",ground:"assets/tex/ground.webp",groundN:"assets/tex/groundN.webp",road:"assets/tex/road.webp",roadN:"assets/tex/roadN.webp",ruin:"assets/tex/ruin.webp",ruinN:"assets/tex/ruinN.webp",bark:"assets/tex/bark.webp",barkN:"assets/tex/barkN.webp",wood:"assets/tex/wood.webp",woodN:"assets/tex/woodN.webp",roof:"assets/tex/roof.webp",roofN:"assets/tex/roofN.webp",plaza:"assets/tex/plaza.webp",plazaN:"assets/tex/plazaN.webp",plaster:"assets/tex/plaster.webp",plasterN:"assets/tex/plasterN.webp"};</script>
 <script>
 (() => {
 'use strict';
@@ -943,7 +943,7 @@ function questDone() {
   if (q.done) say(q.done, 5); save(); questHud(); if (q.after) q.after();
 }
 function questKill() { const q = curQ(); if (q && q.kill && (q.zone !== 'field' || isField()) && ++P.q.n >= q.kill) questDone(); else if (q && q.kill) questHud(); }
-function questClear(d) { const q = curQ(); if (q && q.clear === d) questDone(); }
+function questClear(d) { const q = curQ(); if (q && q.clear === d) { questDone(); crewBoss(d, 1); } }
 function questReach() { const q = curQ(); if (q && q.reach != null && P.floor >= q.reach) questDone(); }
 /* ---------- 서브 퀘스트 (2026-12-31 사용자: "누구한테 받지 않고 메인 진행하다 보면 할 수 있게", "하고 싶으면 퀘스트 게시판에서") ----------
    way = 메인 퀘스트로 그 맵에 가면 저절로 시작(맵마다 하나) · kill = 이름난 적, 만나서 잡으면 바로 보상 · 나머지와 놓친 것은 게시판에서. 보고 없이 그 자리에서 끝남 */
@@ -1189,8 +1189,86 @@ const ACT_END = {
     '<b>나</b> 병원장이 말한 군주. 그리고 쪽지에 있던 문. 돌아갈 길은 그 너머에 있다.',
     '<b>나</b> 일단 쉼터로 돌아가자. 다들 걱정하고 있을 테니.']
 };
+/* ---------- 이야기 대화에 동료가 끼어드는 말 ----------
+   열쇠: '퀘스트 이름/말'(마을 사람), '/만남'·'/구함'(아이), '/번호'(주운 글·살펴본 물건), '/끝'(이름난 적), '등장/보스'·'쓰러짐/보스'
+   at = 원래 대사 몇 줄 뒤에 끼는지. 칸 이름 = 성향(brave guard joker hunter) 또는 회사 동료(lee 강태호 · jang 윤재석 · park 서민우). 없는 칸은 조용히 넘어감
+   여러 줄은 배열로, '<b>나</b> …' 로 시작하면 내 대답. 4막은 이 표에 열쇠만 더 넣으면 됨(배열을 바로 dialog 에 넘길 때는 배열.ck = '열쇠') */
+const CREW_IN = {
+  // 1막
+  '여기가 어디지?/말': { at: 3, brave: '하늘에서 떨어지고도 멀쩡해? 너 마음에 든다!', guard: '돌아가실 길, 저도 함께 찾겠습니다.', joker: ['지각 사유에 "하늘에서 떨어짐"이라고 적으면 통할까?', '<b>나</b> …증빙 내라고 하겠지.'], hunter: '돌아갈 길. 그거면 됐다.' },
+  '숨은 아이/만남': { at: 1, brave: '걱정 마라, 꼬마! 우리 둘 다 무지 세다!', guard: '이제 괜찮습니다. 천천히 말해 보세요.', joker: '착한 사람 맞아. 배고플 때만 빼고.', hunter: '…소리 낮춰. 누가 듣는다.',
+    lee: ['꼬마야, 보고는 결론부터.', '<b>나</b> 상무님, 애한테 그러지 마세요.'], jang: '천천히 말해도 돼. 받아 적을게.', park: '저도 아까 딱 저렇게 숨어 있었어요, 부장님.' },
+  '숨은 아이/구함': { at: 2, brave: '장부? 가서 뺏어 오면 되지!', guard: '이름을 적어 두고 데려간다니… 서두르시죠.', joker: '명단 관리까지 해? 쓸데없이 꼼꼼하네.', hunter: '지하. 흔적은 거기로 이어진다.',
+    lee: '장부가 있으면 결재한 놈도 있겠군.', jang: '장부는 내가 볼게. 서류는 내 전문이잖아.', park: '지하요? 부장님, 저는 입구에서 망을 볼까요…?' },
+  '구호소의 장부/2': { at: 2, brave: '누가 감히 네 이름을 적어? 찾아서 혼내 주자!', guard: '혼자 두지 않겠습니다. 제가 곁에 있습니다.', joker: '예약 손님이었네. …미안, 지금 웃을 때 아니지.', hunter: '처음부터 널 노렸군.',
+    lee: '이런 인사 발령은 결재한 적 없네.', jang: '우리 쪽 글씨는 아니야. 처음 보는 글씨다.', park: '동명이인 아닐까요? …아닌 것 같죠?' },
+  '마지막 기차/말': { at: 4, brave: '쇳덩이가 달린다고? 그 위에서 싸우면 끝내주겠는데!', guard: '연기의 도시라… 입을 가릴 천을 챙기겠습니다.', joker: ['기차면 앉아서 갈 수 있지? 제발 앉아서 가자.', '<b>나</b> 언제는 자리가 있었냐.'], hunter: '쇳길만 따라가면 된다. 놓칠 일 없겠군.',
+    lee: '출장이군. 영수증 챙기게, 김 부장.', jang: '가는 동안 눈 좀 붙이자. 며칠째 못 잤어.', park: '창가 자리는 부장님 드릴게요!' },
+  '등장/b1': { at: 3, brave: '벽에 걸릴 놈은 너다! 각오해!', guard: '이분은 환자가 아닙니다. 물러나십시오.', joker: '저 건강 검진 작년에 했는데요. 이번엔 넘어가죠?', hunter: '의사치고 말이 많군.',
+    lee: '우리 직원은 내 허락 없이 입원 못 시켜.', jang: '진료 기록부터 봅시다. 하나도 안 맞을걸.', park: '부장님, 저 예방 주사도 울면서 맞는데요…' },
+  '쓰러짐/b1': { at: 1, brave: '떨려도 서 있잖아! 그럼 이긴 거다!', guard: '잘 버티셨습니다. 손 좀 보여 주세요.', joker: '그래도 이번엔 질문 시간이 없었잖아.', hunter: '떨려도 빗나가진 않았다. 됐어.',
+    lee: '그 발표, 나도 들었네. 오늘이 더 나았어.', jang: '그 발표 자료, 내가 밤새 고쳤지. 둘 다 잘 끝났네.', park: '저는 다리가 떨려요. 잠깐만 앉을게요…' },
+  // 2막
+  '노래하는 아이/만남': { at: 1, brave: '감독? 오라 그래! 내가 상대한다!', guard: '여기서는 안 불러도 됩니다. 쉬세요.', joker: '일하면서 노래까지? 회식 노래방보다 심하네.', hunter: '…발소리다. 하나가 아니야.',
+    lee: ['억지로 부르는 노래라… 내 회식 때도 그랬나?', '<b>나</b> …조금요.'], jang: '쉬는 시간도 없었구나. 여기 앉아.', park: '저도 월요일마다 속으로 부르는 노래 있어요.' },
+  '노래하는 아이/구함': { at: 2, brave: '버렸다는 건 찔린다는 거지!', guard: '글씨가 번지기 전에 찾아야겠습니다.', joker: '서류를 운하에 버려? 파쇄기가 고장 났나.', hunter: '버린 놈은 꼭 확인하러 돌아온다.',
+    lee: '일지를 버리다니, 감사에서 걸릴 소리군.', jang: '서류가 또 물에 젖었네. 남 일 같지가 않다.', park: '제가 수영은 좀 하는데요! …물 색깔 보니 취소할게요.' },
+  '찢긴 작업 일지/2': { at: 2, brave: '넌 그럴 놈이 아니야. 내가 안다!', guard: '도장은 누구나 찍을 수 있습니다. 저는 믿습니다.', joker: '도장 서랍은 잠그고 다녔어야지. 다들 안 잠그더라.', hunter: '함정이다. 누가 널 끌어들이고 있어.',
+    lee: '내 결재를 건너뛴 서류군. 그럼 무효야.', jang: '문서 번호가 우리 양식이 아니야. 누가 흉내 냈어.', park: '부장님 도장은 늘 삐뚤게 찍히는데, 이건 반듯해요!' },
+  '등장/b2': { brave: '용광로 주인 나와라! 불부터 꺼 주마!', guard: '바닥이 뜨겁습니다. 발밑을 조심하세요.', joker: '공장장님, 온도 설정 누가 만졌어요?', hunter: '쇠다. 식는 틈을 노려.',
+    lee: '공장장! 사람을 태우는 공장이 어디 있나!', jang: '연기 마시지 마. 숨은 짧게.', park: '부장님, 저 눈썹 타는 냄새 나요!' },
+  '쓰러짐/b2': { brave: '굴뚝까지 조용해졌다! 속이 시원하네!', guard: '연기가 멎었습니다. 이제 다들 숨 쉴 수 있겠네요.', joker: '공장 멈췄다! 오늘은 전원 조기 퇴근!', hunter: '식었군.',
+    lee: '이 공장은 오늘부로 문 닫네.', jang: '일지에 적어 둘게. "오늘 투입, 없음."', park: '부장님, 공기가 맛있어요! 아주 조금요!' },
+  // 3막
+  '다음 역/말': { at: 2, brave: '행선지가 없어? 그럼 어디든 쳐들어가면 되겠네!', guard: '시각만 적힌 차표라니, 느낌이 좋지 않습니다.', joker: '월요일 아침 표를 돈 주고 사는 사람도 있어?', hunter: '시각이 곧 목적지다.',
+    lee: '월요일 아침이라. 주간 회의가 있는 날이군.', jang: '월요일 표라니. 환불 안 되나.', park: '부장님, 얼굴이 하얘지셨어요.' },
+  '7시 40분/2': { at: 2, brave: '네 거면 챙겨! 전화 오면 내가 받아 주마!', guard: '다들 걱정하며 기다리셨을 겁니다.', joker: '부재중이 몇 통이야? 나라면 못 본 척한다.', hunter: '…저 차. 앞이 부서졌다.',
+    lee: '그날 연락이 끊긴 게… 이것 때문이었나.', jang: '그날 너 대신 회의 들어간 게 나야. 한참 기다렸다.', park: '그 문자 제가 보낸 거예요. 부장님이 안 오셔서…' },
+  '아무도 없는 동네/0': { at: 1, brave: '이거 한 대 치면 하나 나오지 않냐?', guard: '마실 것은 제가 챙겨 왔습니다.', joker: '사람도 없는데 매진이야? 장사 잘하네.', hunter: '동전 넣지 마. 소리가 크다.',
+    lee: '늘 들고 다니던 그 커피군.', jang: '나도 하나 뽑으려 했는데. 야근엔 이거지.', park: '커피는 제가 타 드린다니까요!' },
+  '우리 집/1': { at: 1, brave: '찌개 일 인분? 싸우기 전에 딱 좋네!', guard: '드시면 안 됩니다. 며칠이나 지났는지 모릅니다.', joker: '하나뿐이야? 손님 올 때는 두 개 사 놔야지.', hunter: '안 상했다. 그게 더 수상하군.',
+    lee: '밥은 제대로 챙겨 먹게. 이건 지시야.', jang: '우리 집 냉장고랑 똑같네. 동기는 동기다.', park: '부장님 댁은 처음인데… 생각보다 깨끗해요!' },
+  '우리 집/2': { at: 3, brave: '그럼 저 화면에 나도 있냐? 잘 나왔어?', guard: '화면에서 떨어지세요. 누가 있습니다.', joker: '잠깐, 그럼 지금 우리는 누가 보고 있는 건데?', hunter: '…뒤.',
+    lee: '누가 근무 시간에 게임을 하고 있나.', jang: '화면에 나도 있어. 서류까지 들고.', park: '화면 속 부장님이… 방금 이쪽을 봤어요.' },
+  '컴퓨터 앞의 나/끝': { at: 4, brave: '도망가네? 회사까지 쫓아가서 끝장내자!', guard: '흔들리지 마세요. 제가 아는 분은 이쪽입니다.', joker: '얼굴은 똑같은데 저쪽이 더 피곤해 보여. 네가 이겼다.', hunter: '놈이 앞섰다. 서둘러.',
+    lee: '내 밑에 김 부장은 하나야. 저건 반려.', jang: '누가 진짜인지는 내가 안다. 동기 눈은 못 속여.', park: '저는 이쪽 부장님이 좋아요! 저쪽은 커피도 안 드실 것 같아요!' },
+  '막차/1': { at: 2, brave: '사진 없으면 어때. 얼굴은 거기 달려 있잖아!', guard: '잃어버린 게 아니라 빼앗긴 것 같습니다.', joker: '사원증 사진 잘 나온 사람 못 봤어. 차라리 잘됐지.', hunter: '주인들, 멀리 못 갔다.',
+    lee: '내 것도 있군. 젊을 때 사진이라 아꼈는데.', jang: '…내 것도 있네. 분실 신고서부터 써야겠다.', park: '제 것도요! 머리 자르고 찍은 건데!' },
+  '전원 참석/끝': { at: 2, brave: '난 한 잔 더 해도 되는데? …아니다, 가자!', guard: '이분은 이제 쉬셔야 합니다.', joker: '나왔다, 용기 있는 한마디! 녹음해 둘걸.', hunter: '들었지. 간다.',
+    lee: '나도 일어나지. …내가 먼저 일어났어야 다들 갔을 텐데.', jang: '나도 갈게. 둘이면 눈치 덜 보이잖아.', park: '우와… 부장님, 방금 엄청 멋있으셨어요.' },
+  '어제까지요/0': { at: 1, brave: '나도 느낌이 안 좋다! 이거 쓴 놈 어디 있냐!', guard: '흠집 하나 없는 물건인데요.', joker: '느낌이 안 좋으면 자기 기분을 반품해야지.', hunter: '이유가 없다. 트집이군.',
+    lee: '이런 사유는 나도 안 써 봤네. …한 번은 썼나.', jang: '사유를 이렇게 쓰면 다시 써 오라고 하는데.', park: '저 이 딱지 하루에 스무 장 받아 봤어요.' },
+  '어제까지요/2': { at: 2, brave: '잘못 넘겼으면 가서 고치면 되지! 앞장설게!', guard: '아셨으니 되돌릴 수 있습니다. 함께 가시죠.', joker: '되돌리기 버튼은 늘 어딘가 있어. 보통 제일 위층에.', hunter: '그럼 갈 곳은 정해졌군.',
+    lee: '재촉한 건 나였네. 혼자 짊어지지 말게.', jang: '그 자료 절반은 내가 만들었어. 반은 내 몫이다.', park: '숫자는 제가 넣었는데요… 같이 가서 고쳐요, 부장님.' },
+  '반려/끝': { at: 2, brave: '그래! 시원하게 찍어 버려!', guard: '네. 이제 직접 정하셔도 됩니다.', joker: '와, 셀프 결재! 직장인의 꿈이다!', hunter: '빠르군. 좋다.',
+    lee: '찍게. 책임은 내가 같이 지지.', jang: '사유는 내가 채울게. "할 만큼 했음."', park: '도장 여기요! 삐뚤게 찍으셔도 돼요!' },
+  '등장/b3': { at: 2, brave: '가짜 주제에 의자는 좋은 거 쓰네? 당장 내려와!', guard: '오래 앉았다고 주인이 되는 건 아닙니다.', joker: '의자 하나에 부장이 둘이네. 인사팀 어디 갔어?', hunter: '저쪽은 눈이 비었다. 네가 진짜다.',
+    lee: ['둘 중에 대답 빠른 쪽이 내 사람이야. 김 부장?', '<b>나</b> 네, 상무님.'], jang: '저 얼굴 알아. 마감 전날의 너다.', park: '부, 부장님이 두 분이에요… 커피도 두 잔 타요?' },
+  '쓰러짐/b3': { at: 2, brave: '잘 가라! 내일은 해 지기 전에 일어나!', guard: '편히 쉬시길. 긴 하루였을 겁니다.', joker: '저 양반, 퇴근 발걸음은 제일 가볍네.', hunter: '…쉬어라.',
+    lee: '퇴근 승인하네. 진작 해 줬어야 했는데.', jang: '남은 건 내일 하자. 내일 해도 되는 일이야.', park: '들어가세요, 부장님! 저희도 곧 갈게요!' }
+};
+let crewKeys = null, crewAt = 0; // crewAt: 마지막으로 이야기에 끼어든 때
+function crewKey(L) {
+  if (L.ck) return L.ck;
+  if (!crewKeys) { crewKeys = new Map(); const S = (a, k) => a && crewKeys.set(a, k);
+    QUESTS.forEach(q => { S(q.talk, q.n + '/말'); S(q.meet, q.n + '/만남'); S(q.safe, q.n + '/구함'); S(q.kdlg, q.n + '/끝'); (q.page || q.see || []).forEach((a, i) => S(a, q.n + '/' + i)); });
+    for (const b in BOSS_TALK) S(BOSS_TALK[b], '등장/' + b); for (const b in ACT_END) S(ACT_END[b], '쓰러짐/' + b); }
+  return crewKeys.get(L);
+}
+function crewLine(k) { // 지금 곁에 서 있는 동료의 말 (없거나 쓰러져 있으면 빈칸)
+  const E = k && CREW_IN[k]; if (!E || !P || PM || !ally || ally.down > 0) return null;
+  const v = E[crewOf() ? allyCfg().who : allyPerKey()]; return v ? [v].flat() : null;
+}
+function crewCut(L) { try { const k = Array.isArray(L) && crewKey(L), v = crewLine(k); if (!v) return L;
+  const nm = `<b>${esc(allyName())}</b> `, at = CREW_IN[k].at; crewAt = performance.now(); return [...L.slice(0, at), ...v.map(x => x.startsWith('<b>') ? x : nm + x), ...L.slice(at)]; } catch (e) { console.error(e); return L; } }
+function crewBoss(id, end) { // 보스와 대화가 없는 막은 말풍선으로. 방금 대화에 끼었으면 또 말하지 않음
+  if (end) { if (!ACT_END[id]) setTimeout(() => { const v = state === 'play' && crewLine('쓰러짐/' + id); if (v) allySay(v[0], 4.5); }, 5600); return; }
+  if (crewAt && performance.now() - crewAt < 60000 && BOSS_TALK[id]) { crewAt = 0; return; }
+  const k = 'crew:' + id, v = !BOSS_TALK[id] && P.run && !P.run.df && !(P.seen = P.seen || {})[k] && crewLine('등장/' + id); if (v) { P.seen[k] = 1; allySay(v[0], 4.5); } else allyTalk('boss', true);
+}
 // 대화 상자
 function dialog(lines, end) {
+  lines = crewCut(lines);
   const d = $('dlg'); let i = 0; state = 'talk';
   let typing = 0;
   const show = () => { const m = /^<b>([^<]*)<\/b>\s*/.exec(lines[i]), who = m ? m[1] : '', body = m ? lines[i].slice(m[0].length) : lines[i];
@@ -1452,7 +1530,9 @@ function introVid() { return new Promise(res => {
   ids.forEach(k => { $(k).textContent = ''; }); $('iimg').style.opacity = 0; I.style.display = 'grid'; I.insertBefore(v, I.children[1]); I.appendChild(t); $('iskip').onclick = () => end(true); v.onended = () => setTimeout(() => end(true), 700); v.onerror = () => end(false);
   const iv = setInterval(() => { const n = performance.now(); if (v.currentTime > last) { last = v.currentTime; lt = n; on = true; } else if (!document.hidden && !v.ended && n - lt > (on ? 6000 : 5000)) return end(on); else if (document.hidden) lt = n; while (st + 1 < S.length && v.currentTime >= S[st + 1][0]) S[++st][1](); }, 100);
   v.play().catch(() => { v.muted = true; v.play().catch(() => end(false)); }); }); }
-async function intro() {
+async function intro(re) {
+  try { localStorage.setItem('abyss.introSeen', 1); } catch (e) {}
+  if (re) { state = 'intro'; await introVid(); state = 'play'; questHud(); return; }
   if (await introVid()) { P.intro = 1; save(); questHud(); say('…여긴 어디지? 이거, 옛날에 밤새 하던 그 게임 아냐?', 5); return; }
   const I = $('intro'), M = $('iimg'), w = ms => new Promise(r => setTimeout(r, ms)); let skip = false;
   const line = async (id, txt, ms) => { if (skip) return; $(id).textContent = txt; $(id).classList.add('on'); await w(ms); };
@@ -2787,7 +2867,7 @@ function actLight() { // 액트마다 안개·빛 색
   if (P.floor === -1 && atSt()) { amb.color.setHex(0x7a746c); hemi.color.setHex(0xb8b0a4); }
   torch.intensity = P.floor === -1 ? 0 : isField() ? (a3On() ? .3 : .6) : a3On() ? .7 : 1.7; // 마을은 모닥불·집 불빛으로 충분 → 들고 다니는 빛 끔, 들판은 약하게
   const S = P.floor !== -1 && !isField() && mapSty().lt; if (S) { amb.color.setHex(S.amb); hemi.color.setHex(S.hemi); torch.color.setHex(S.torch); scene.fog.color.setHex(S.fog); scene.background.setHex(S.fog); amb.intensity = S.ai; hemi.intensity = S.hi; }
-  const IF = P.floor !== -1 && isField() && indF(); if (IF) { scene.fog.color.setHex(IF.fog); scene.background.setHex(IF.fog); fogN = scene.fog.near = 26; fogF = scene.fog.far = 56; amb.color.setHex(0x8a8070); hemi.color.setHex(0xb8a890); torch.color.setHex(0xffb060); if (IF.lt) { amb.color.setHex(IF.lt.amb); hemi.color.setHex(IF.lt.hemi); torch.color.setHex(IF.lt.torch); } }
+  const IF = P.floor !== -1 && isField() && indF(); wildLight(); if (IF && !wildF()) { scene.fog.color.setHex(IF.fog); scene.background.setHex(IF.fog); fogN = scene.fog.near = 26; fogF = scene.fog.far = 56; amb.color.setHex(0x8a8070); hemi.color.setHex(0xb8a890); torch.color.setHex(0xffb060); if (IF.lt) { amb.color.setHex(IF.lt.amb); hemi.color.setHex(IF.lt.hemi); torch.color.setHex(IF.lt.torch); } }
 }
 // 보스·이름난 적이 픽 쓰러지지 않게 (2026-12-16 사용자 "보스는 좀 더 세게, 1막은 쉬워도 되지만 픽 쓰러지면 재미없다"): 내 실제 초당 피해(P.dps) × 최소 초
 let dpsB = { t: 0, m: new Map() };
@@ -2853,18 +2933,49 @@ function fieldTexs() {
 }
 // 2막 들판 동네 (2026-12-16 사용자: "2막은 오픈필드 — 동네동네 웨이포인트, 배경은 산업혁명"): 맵마다 바닥·가장자리·소품 묶음
 const INDF = {
-  '석탄 마을': { gt: 'ground', gc: 0x5a524a, rt: 'road', rc: 0x6a625a, edge: ['house', 'house', 'coal'], fill: ['coal', 'cart', 'cart', 'crate', 'house', 'lamp', 'tank'], fog: 0x2a2622, mons: ['miner', 'miner', 'rat', 'miner'] },
-  '매연 거리': { gt: 'road', gc: 0x6a625a, rt: 'plaza', rc: 0x8a8078, edge: ['house', 'house', 'house', 'fact'], fill: ['lamp', 'lamp', 'crate', 'house', 'cart', 'chim', 'wall2'], fog: 0x302a24, mons: ['miner', 'overseer', 'rat', 'doll'] },
-  '운하 부두': { gt: 'plaza', gc: 0x6e6862, rt: 'road', rc: 0x7a7068, edge: ['fact', 'house', 'crate'], fill: ['crate', 'crate', 'crane', 'lamp', 'cart', 'tank'], fog: 0x262a2a, canal: 1, mons: ['rat', 'rat', 'miner', 'overseer'] },
-  '방직 공장 지대': { gt: 'floor', gc: 0x7a7068, rt: 'plaza', rc: 0x8a8078, edge: ['fact', 'fact', 'house'], fill: ['spool', 'spool', 'crate', 'pipe', 'chim', 'lamp'], fog: 0x2e2a26, mons: ['doll', 'doll', 'overseer', 'miner'] },
-  '증기 기관 단지': { gt: 'crypt', gc: 0x5e5a56, rt: 'plaza', rc: 0x6e6a66, edge: ['fact', 'chim', 'tank'], fill: ['boiler', 'boiler', 'pipe', 'pipe', 'chim', 'tank', 'lamp'], fog: 0x2a2420, mons: ['golem', 'doll', 'overseer', 'miner'], named: { t: 'golem', k: 'steam', n: '압력 과부하 골렘', tint: 0xffa080 } }
+  '석탄 마을': { gt: 'fl_sand', gc: 0xc4bcb4, rt: 'road', rc: 0x9a8878, edge: ['house', 'house', 'coal', 'wmesa'], fill: ['coal', 'cart', 'cart', 'crate', 'house', 'lamp', 'tank', 'wrock', 'wcac', 'wtree', 'wwag', 'wrock', 'wcac', 'wtree', 'wwag'], fog: 0x2a2622, mons: ['miner', 'miner', 'rat', 'miner'] },
+  '매연 거리': { gt: 'fl_sand', gc: 0xa89e94, rt: 'plaza', rc: 0x9c8c7c, edge: ['house', 'house', 'house', 'fact'], fill: ['lamp', 'lamp', 'crate', 'house', 'cart', 'chim', 'wall2', 'wbar', 'wtree', 'wwag', 'wbar', 'wtree', 'wwag'], fog: 0x302a24, mons: ['miner', 'overseer', 'rat', 'doll'] },
+  '운하 부두': { gt: 'fl_sand', gc: 0xccc4b8, rt: 'plaza', rc: 0xa09080, edge: ['fact', 'house', 'crate', 'wmesa'], fill: ['crate', 'crate', 'crane', 'lamp', 'cart', 'tank', 'wrock', 'wbar', 'wcac', 'wpump', 'wrock', 'wbar', 'wcac', 'wpump'], fog: 0x262a2a, canal: 1, mons: ['rat', 'rat', 'miner', 'overseer'] },
+  '방직 공장 지대': { gt: 'fl_sand', gc: 0xc4b0a8, rt: 'plaza', rc: 0x988478, edge: ['fact', 'fact', 'house', 'wder'], fill: ['spool', 'spool', 'crate', 'pipe', 'chim', 'lamp', 'wpump', 'wcac', 'wrock', 'wbar', 'wpump', 'wcac', 'wrock', 'wbar'], fog: 0x2e2a26, mons: ['doll', 'doll', 'overseer', 'miner'] },
+  '증기 기관 단지': { gt: 'fl_sand', gc: 0xa88c80, rt: 'plaza', rc: 0x806a5c, edge: ['fact', 'chim', 'tank', 'wmesa', 'wder'], fill: ['boiler', 'boiler', 'pipe', 'pipe', 'chim', 'tank', 'lamp', 'wder', 'wrock', 'wbar', 'wtree', 'wder', 'wrock', 'wbar', 'wtree'], fog: 0x2a2420, mons: ['golem', 'doll', 'overseer', 'miner'], named: { t: 'golem', k: 'steam', n: '압력 과부하 골렘', tint: 0xffa080 } }
 };
+const W2 = new Set(['w2_barrels', 'w2_brush', 'w2_cactus', 'w2_deadtree', 'w2_derrick', 'w2_mesa', 'w2_rocks', 'w2_wagon', 'w2_windpump']);
+/* ---------- 막마다 다른 하늘 (2026-12-31 사용자: "1막은 약간 다크, 2막은 황야 같은 분위기") ----------
+   1막 = 차가운 달밤 · 2막 = 해 질 녘 모래바람 부는 붉은 황야의 공업도시 */
+const WILD = { // 2막 동네별 하늘·모래 빛
+  '석탄 마을':      { fog: 0x6e5a44, amb: 0x8a7c6c, hemi: 0xd8c0a0, sun: 0xffdcb0, dust: 0xd8b890 },
+  '매연 거리':      { fog: 0x5c4e3c, amb: 0x807464, hemi: 0xc8b494, sun: 0xffd8a8, dust: 0xc8ac84 },
+  '운하 부두':      { fog: 0x74644e, amb: 0x8c8274, hemi: 0xdcc8ac, sun: 0xffe4c0, dust: 0xdcc4a0 },
+  '방직 공장 지대': { fog: 0x74543f, amb: 0x8c7464, hemi: 0xdcb498, sun: 0xffd0a4, dust: 0xdcb08c },
+  '증기 기관 단지': { fog: 0x603c28, amb: 0x846450, hemi: 0xd8a07c, sun: 0xffbc84, dust: 0xd49c70 }
+};
+const wildF = () => { const M = curMap(); return M && P.floor !== -1 && M.a === 1 && isField() && WILD[M.n]; };
+function wildLight() { key.color.setHex(0xffe0b8); key.intensity = 1.1; const M = P.floor !== -1 && curMap();
+  const bg = c => { scene.fog.color.setHex(c); scene.background.setHex(c); };
+  if (P.floor === -1 && atSt()) { bg(0x5a4836); amb.color.setHex(0x8c7a68); hemi.color.setHex(0xd8bc9c); key.color.setHex(0xffdcb4); return; }
+  if (!M || !isField()) return;
+  if (M.a === 0) { bg(0x0c121c); fogN = scene.fog.near = 24; fogF = scene.fog.far = 54; amb.color.setHex(0x4c5e7c); hemi.color.setHex(0x86a2cc); key.color.setHex(0xa8c4f4); key.intensity = .95; torch.color.setHex(0xffb878); torch.intensity = .45; return; }
+  const W = wildF(); if (!W) return; bg(W.fog); fogN = scene.fog.near = 25; fogF = scene.fog.far = 60; amb.color.setHex(W.amb); amb.intensity = .74; hemi.color.setHex(W.hemi); hemi.intensity = .74; key.color.setHex(W.sun); key.intensity = .95; torch.color.setHex(0xffb070); torch.intensity = .15; }
+let wildT = null; const wildTex = () => { if (wildT) return wildT; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); for (let i = 0; i < 26; i++) { const a = 30 + Math.random() * 68, b = 44 + Math.random() * 40, r = 14 + Math.random() * 28, g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } return wildT = new T.CanvasTexture(c); };
+function wildWind(W) { // 모래바람: 바닥을 훑는 모래 줄기 + 떠가는 흙먼지 덩이 + 굴러가는 마른 덤불. 화면 오른쪽 아래로 붊
+  const N = 230, pos = new Float32Array(N * 6), S = [], wx = .94, wz = .1, R = 24; for (let i = 0; i < N; i++) S.push([rnd(-R, R), Math.pow(Math.random(), 2.2) * 4 + .05, rnd(-R, R), rnd(6, 15), rnd(.35, 1.1)]);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); const ln = new T.LineSegments(g, new T.LineBasicMaterial({ color: W.dust, transparent: true, opacity: .34, depthWrite: false })); ln.frustumCulled = false;
+  const D = [], G = new T.Group(); for (let i = 0; i < 9; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: wildTex(), color: W.dust, transparent: true, opacity: 0, depthWrite: false, fog: false })); s.scale.set(rnd(12, 18), rnd(4, 7), 1); D.push([s, rnd(-R, R), rnd(-R, R), rnd(2.4, 4.6), rnd(0, 6)]); G.add(s); }
+  ln.onBeforeRender = () => { const dt = Math.min(.05, frameDt || .016), t = performance.now() / 1000, gu = .75 + .45 * Math.sin(t * .37) + .2 * Math.sin(t * 1.3), p = pl.mesh.position; ln.position.set(p.x, 0, p.z); G.position.set(p.x, 0, p.z);
+    S.forEach((q, i) => { q[0] += q[3] * gu * wx * dt; q[2] += q[3] * gu * wz * dt; if (q[0] > R) { q[0] = -R; q[2] = rnd(-R, R); } const y = q[1] + Math.sin(t * 2 + i) * .06, k = i * 6; pos[k] = q[0]; pos[k + 1] = y; pos[k + 2] = q[2]; pos[k + 3] = q[0] - q[4] * wx; pos[k + 4] = y + .02; pos[k + 5] = q[2] - q[4] * wz; }); g.attributes.position.needsUpdate = true;
+    D.forEach(q => { q[1] += q[3] * gu * dt; if (q[1] > R) { q[1] = -R; q[2] = rnd(-R, R); } q[0].position.set(q[1], 1.3, q[2]); q[0].material.opacity = .30 * Math.max(0, 1 - Math.abs(q[1]) / R) * (.6 + .4 * gu); }); };
+  levelGroup.add(ln, G);
+  if (typeof W2 !== 'undefined' && W2.has('w2_brush')) for (let i = 0; i < 5; i++) { const o = new T.Group(), b = new T.Group(), sz = rnd(1, 1.5); stProp('w2_brush', sz, b); b.children[0].position.y = -sz * .36; o.add(b); let x = rnd(-R, R), z = rnd(-R, R), v = rnd(2.2, 4), a = 0; const h = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial()); levelGroup.add(o); TWD.push(dt => { x += v * dt; a += v * dt / (sz * .4); if (x > R) { x = -R; z = rnd(-R, R); } const p = pl.mesh.position; o.position.set(p.x + x, sz * .38 + Math.abs(Math.sin(a * .5)) * .35, p.z + z); b.rotation.set(0, 0, -a); }); }
+}
+let TWD = []; // 굴러가는 덤불
 const indF = () => { const M = curMap(); return M && (M.a === 1 || M.a === 2) && INDF[M.n]; };
+Object.assign(FOBJ, { wmesa: { r: 3.9 }, wrock: { r: 1.3 }, wtree: { r: 0.6 }, wcac: { r: 0.5 }, wpump: { r: 1 }, wder: { r: 1.8 }, wwag: { r: 1.2 }, wbar: { r: 0.8 } });
 Object.assign(FOBJ, { lm: { r: 3 }, house: { r: 2.2 }, fact: { r: 2.4 }, chim: { r: .9 }, tank: { r: 1.4 }, coal: { r: 1.3 }, crate: { r: .9 }, pipe: { r: 1 }, cart: { r: .8 }, spool: { r: .8 }, boiler: { r: 1.8 }, crane: { r: 1.2 }, lamp: { r: .3 }, wall2: { r: 1.4 } });
 let indSmoke = [], indLamps = 0;
 /* 2막 소품 → 그림→3D 모델 [모델 이름(여럿이면 하나 고름), 가장 긴 변, 높이(가릴 때)] — assets/npc3d/a2_*.json */
 const A2M = { house: [['a2_house_a', 'a2_house_b', 'a2_house_c'], 7, 5], coal: ['a2_coalheap', 4.6, 1.8], cart: ['a2_minecart', 2.6, 1.6], tank: ['a2_watertower', 8, 6], fact: ['a2_factory', 11, 7],
   boiler: ['a2_boiler', 5.5, 3.4], spool: ['a2_spools', 2.8, 1.4], pipe: ['a2_piperack', 7, 3], lamp: ['a2_gaslamp', 4.4, 4], chim: ['a2_chimney', 12, 4], crane: ['a2_steamcrane', 7.5, 6] };
+Object.assign(A2M, { wmesa: ['w2_mesa', 15, 8], wrock: ['w2_rocks', 4.4, 2], wtree: ['w2_deadtree', 5.6, 4.5], wcac: ['w2_cactus', 3.6, 3], wpump: ['w2_windpump', 8.5, 7], wder: ['w2_derrick', 12, 10], wwag: ['w2_wagon', 4.4, 1.8], wbar: ['w2_barrels', 2.6, 1.3] });
 /* 동네 이정표 (길 중간 옆 빈터에 하나) [모델, 가장 긴 변, 높이] */
 const A2LM = { '매연 거리': ['a2_gasholder', 15, 10], '운하 부두': ['a2_steamcrane', 14, 11], '방직 공장 지대': ['a2_mill', 19, 9], '증기 기관 단지': ['a2_bigboiler', 14, 8] };
 const inCanal = (x, y) => Math.abs(x - y) < 2.4;
@@ -2975,18 +3086,18 @@ function indCanal() { // 운하 부두: 맵을 가로지르는 검은 물길 + �
   for (const x of [-2.2, 2.2]) { const r = new T.Mesh(new T.BoxGeometry(.15, .15, w + 3), wd); r.position.set(x, 1, 0); g.add(r); for (let k = -2; k <= 2; k++) { const pp = new T.Mesh(new T.BoxGeometry(.18, 1, .18), wd); pp.position.set(x, .5, k * (w + 2) / 4); pp.castShadow = true; g.add(pp); } }
   g.position.set(bp.x, 0, bp.z); g.rotation.y = a; levelGroup.add(g);
 }
-const a3Low = (k, x, y) => { const R = { apt: 26, villa: 16, shopk: 15, pub: 17, tent: 7, whs: 14, cont: 9, silo: 14, tower: 28, bb: 14 }[k]; if (!R) return k; for (const L of [fieldRoad, fieldX]) for (const q of L) { const dx = x * TS - q.x, dz = y * TS - q.z, s = (dx + dz) / 1.414; if (s > -2 && s < R && Math.abs(dx - dz) / 1.414 < 11) return pick(indF().low || ['pcar', 'scoot', 'trash', 'cone', 'pcar']); } return k; };
-function indEdge(put0, I, ok) { const put = I.a3 ? (k, x, y, s) => { if (I.line && fieldRoad.some(p => Math.hypot(p.x / TS - x, p.z / TS - y) < 2.6)) return; put0(a3Low(k, x, y), x, y, s); } : put0; // 가장자리: 집·공장 띠, 그 안쪽 한 줄은 맵 소품
+const a3Low = (k, x, y) => { const R = { wmesa: 24, wder: 15, apt: 26, villa: 16, shopk: 15, pub: 17, tent: 7, whs: 14, cont: 9, silo: 14, tower: 28, bb: 14 }[k]; if (!R) return k; for (const L of [fieldRoad, fieldX]) for (const q of L) { const dx = x * TS - q.x, dz = y * TS - q.z, s = (dx + dz) / 1.414; if (s > -2 && s < R && Math.abs(dx - dz) / 1.414 < 11) return /^w/.test(k) && k !== 'whs' ? 'wrock' : pick(indF().low || ['pcar', 'scoot', 'trash', 'cone', 'pcar']); } return k; };
+function indEdge(put0, I, ok) { const put = I.a3 ? (k, x, y, s) => { if (I.line && fieldRoad.some(p => Math.hypot(p.x / TS - x, p.z / TS - y) < 2.6)) return; put0(a3Low(k, x, y), x, y, s); } : (k, x, y, s) => put0(/^w(mesa|der)$/.test(k) ? a3Low(k, x, y) : k, x, y, s); // 가장자리: 집·공장 띠, 그 안쪽 한 줄은 맵 소품
   for (let i = 1; i < GW - 1; i += 4.6) for (const [x, y] of [[i, rnd(0, 1.2)], [i, GH - 1 - rnd(0, 1.2)], [rnd(0, 1.2), i], [GW - 1 - rnd(0, 1.2), i]]) put(pick(I.edge), x + rnd(-.4, .4), y, rnd(.9, 1.1));
   for (let i = 4; i < GW - 4; i += 6) for (const [x, y] of [[i, rnd(4, 5)], [i, GH - 1 - rnd(4, 5)], [rnd(4, 5), i], [GW - 1 - rnd(4, 5), i]]) if (ok(x, y)) put(pick(I.fill), x + rnd(-.8, .8), y, rnd(.85, 1.05));
 }
 function indFill(I) {
   const roadD = (x, y) => { let m = 99; for (const p of fieldRoad) { const d = Math.hypot(p.x / TS - x, p.z / TS - y); if (d < m) m = d; } return m; };
   const open = (x, y, rd) => { const c = grid[Math.round(y)] && grid[Math.round(y)][Math.round(x)]; return c && roadD(x, y) > rd && !(I.canal && inCanal(x, y)); };
-  scatter('rock_09', 130, .5, (x, y) => open(x, y, .6), 0x6a6460); scatter('namaqualand_stones_01', 70, 1.2, (x, y) => open(x, y, 1.2), 0x5e5852);
+  scatter('rock_09', 130, .5, (x, y) => open(x, y, .6), 0xa06a48); scatter('namaqualand_stones_01', 90, 1.4, (x, y) => open(x, y, 1.2), 0xa87050); scatter('dry_branches_medium_01', 70, 1.7, (x, y) => open(x, y, 1.6), 0xb89068);
   if (I.canal) indCanal();
   const gs = indSmoke.filter(q => !q.col), st = indSmoke.filter(q => q.col); if (gs.length) smokeStacks(gs); if (st.length) smokeStacks(st, 0xd8d4cc);
-  ashFall(0x3e3a38);
+  TWD = []; if (wildF()) wildWind(wildF()); else ashFall(0x3e3a38);
 }
 function genField() {
   grid = []; for (let y = 0; y < GH; y++) { const r = new Uint8Array(GW); if (y > 1 && y < GH - 2) for (let x = 2; x < GW - 2; x++) r[x] = 1; grid.push(r); }
@@ -3006,7 +3117,7 @@ function genField() {
   fieldProps = []; const I = indF(); indSmoke = []; indLamps = 0;
   if (I && I.canal) { rooms.forEach(r => { if (Math.abs(r.cx - r.cy) < 4.5) { const k = r.cx > r.cy ? 1 : -1; r.cx += k * 3; r.cy -= k * 3; r.x = r.cx - 2; r.y = r.cy - 2; } });
     for (let y = 2; y < GH - 2; y++) for (let x = 2; x < GW - 2; x++) if (inCanal(x, y) && roadD(x, y) > 2.6) grid[y][x] = 0; }
-  const block = (x, y, r) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (Math.hypot(dx, dy) <= r && grid[y + dy] && grid[y + dy][x + dx] !== undefined) grid[y + dy][x + dx] = 0; };
+  const block = (x, y, r) => { const n = Math.max(2, Math.ceil(r)); for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) if (Math.hypot(dx, dy) <= r && grid[y + dy] && grid[y + dy][x + dx] !== undefined) grid[y + dy][x + dx] = 0; };
   const put = (k, x, y, s) => { fieldProps.push({ k, x, y, s }); if (FOBJ[k].r) block(Math.round(x), Math.round(y), FOBJ[k].r * s); };
   if (I) indEdge(put, I, (x, y) => roadD(x, y) > 3.2 && Math.hypot(x - S[0], y - S[1]) > 5 && Math.hypot(x - G[0], y - G[1]) > 6 && !(I.canal && inCanal(x, y))); else {
   for (let i = 0; i < GW; i += 2.6) { put(pick(['tree', 'tree', 'rocks']), i + rnd(-.5, .5), rnd(0, 1.5), rnd(.9, 1.2)); put(pick(['tree', 'tree', 'rocks']), i + rnd(-.5, .5), GH - 1 - rnd(0, 1.5), rnd(.9, 1.2)); }
@@ -3030,7 +3141,7 @@ function buildField() {
   const I = indF(), ft = fieldTexs(), M = FIELD_IMG.meta, W = (GW - 1) * TS, H = (GH - 1) * TS, S = Math.max(W, H) + 70;
   ft.grass.repeat.set(S / 8, S / 8);
   const real = typeof ENV_IMG === 'object' && PG.gothic_statue;
-  const gm = new T.Mesh(new T.PlaneGeometry(S, S), real ? dunMat({ ground: I ? 'fl_mine' : 'fl_grass', road: 'fl_cobble', plaza: 'fl_flag', floor: 'fl_iron', crypt: 'fl_flag', fl_pave: 'fl_pave', fl_asph: 'fl_asph' }[I ? I.gt : 'ground'], { s: I && I.a3 ? .2 : .18, wet: I ? .8 : .5, big: 1 }, { color: new T.Color(I ? I.gc : 0x8e959c).lerp(new T.Color(0x9a948c), .4) }) : new T.MeshLambertMaterial({ map: ft.grass, color: 0xa09a90, depthWrite: false }));
+  const gm = new T.Mesh(new T.PlaneGeometry(S, S), real ? dunMat({ ground: I ? 'fl_mine' : 'fl_grass', road: 'fl_cobble', plaza: 'fl_flag', floor: 'fl_iron', crypt: 'fl_flag', fl_pave: 'fl_pave', fl_asph: 'fl_asph', fl_sand: 'fl_sand' }[I ? I.gt : 'ground'], { s: I && I.a3 ? .2 : .18, wet: I ? (I.gt === 'fl_sand' ? 0 : .8) : .5, big: 1 }, { color: I && I.gt === 'fl_sand' ? new T.Color(I.gc) : new T.Color(I ? I.gc : 0x76869c).lerp(new T.Color(0x9a948c), I ? .4 : 0) }) : new T.MeshLambertMaterial({ map: ft.grass, color: 0xa09a90, depthWrite: false }));
   gm.rotation.x = -Math.PI / 2; gm.position.set(W / 2, 0, H / 2); gm.receiveShadow = true; gm.renderOrder = -2; levelGroup.add(gm);
   // 흙길: 곡선을 따라가는 띠 메시
   const R = fieldRoad, n = R.length, pos = [], uv = [], idx = [], RW = 2.1; let v = 0;
@@ -3172,9 +3283,9 @@ const softLit = s => { s.fragmentShader = s.fragmentShader.replace('#include <ma
 function stProp(k, sc, g, x = 0, ry = 0, mir = false, mats = null) { // mats: 주면 재료를 복제해 넣음(가릴 때 이 물체만 흐리게)
   const w = new T.Group(); w.position.x = x; w.rotation.y = ry; w.scale.set(mir ? -sc : sc, sc, sc); g.add(w); if (k === 'a3_lamp') a3Glow(w, .925, 0xfff0d0, .4, .5).position.x = .12; /* 등 밑에 불빛 */ // mir: 좌우 거울 (그림 있는 면은 카메라 쪽 그대로, 앞뒤만 바꿈)
   (STG[k] = STG[k] || new Promise(res => new T.GLTFLoader().load(`assets/npc3d/${k}.json`, res, undefined, () => res(null)))).then(gl => {
-    if (!gl) return; if (/^a2_/.test(k) && !gl.cut) { gl.cut = 1; cutBase(gl.scene); } const m = gl.scene.clone(true); let lo = 1e9;
-    m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.geometry.computeBoundingBox(); lo = Math.min(lo, o.geometry.boundingBox.min.y); if (o.material.map) o.material.map.encoding = T.LinearEncoding; o.material.roughness = .8; o.material.metalness = 0; if (/^t_/.test(k)) { o.material.onBeforeCompile = lampGlow; o.material.customProgramCacheKey = () => 'lampG'; } if (mats) { const q = o.material; o.material = q.clone(); if (/^t_/.test(k)) { o.material.onBeforeCompile = q.onBeforeCompile; o.material.customProgramCacheKey = q.customProgramCacheKey; } mats.push(o.material); } if (/^(a3|p3)_/.test(k)) { o.material.onBeforeCompile = softLit; o.material.customProgramCacheKey = () => 'softL'; } });
-    m.position.y = -lo; w.add(m); });
+    if (!gl) return; if (/^(a2|w2)_/.test(k) && !/mesa|rocks|cactus/.test(k) && !gl.cut) { gl.cut = 1; cutBase(gl.scene); const cz = { a2_house_a: [.47, 1], a2_house_b: [-.355, -1] }[k]; if (cz) gl.scene.traverse(o => { if (!o.isMesh || !o.geometry.index) return; const p = o.geometry.attributes.position, V = new T.Vector3(), ix = o.geometry.index.array, z = i => V.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).z * cz[1] > cz[0] * cz[1], q = []; for (let i = 0; i < ix.length; i += 3) if (!z(ix[i])) q.push(ix[i], ix[i + 1], ix[i + 2]); o.geometry.setIndex(q); }); } const m = gl.scene.clone(true); let lo = 1e9;
+    m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.geometry.computeBoundingBox(); lo = Math.min(lo, o.geometry.boundingBox.min.y); if (o.material.map) o.material.map.encoding = T.LinearEncoding; o.material.roughness = .8; o.material.metalness = 0; if (/^t_/.test(k)) { o.material.onBeforeCompile = lampGlow; o.material.customProgramCacheKey = () => 'lampG'; } if (mats) { const q = o.material; o.material = q.clone(); if (/^t_/.test(k)) { o.material.onBeforeCompile = q.onBeforeCompile; o.material.customProgramCacheKey = q.customProgramCacheKey; } mats.push(o.material); } if (/^(a2|w2|a3|p3)_/.test(k)) { o.material.onBeforeCompile = softLit; o.material.customProgramCacheKey = () => 'softL'; } });
+    m.position.y = -lo; if (k === 'w2_mesa') w.scale.y *= 1.9; w.add(m); });
   return w;
 }
 function buildStation() {
@@ -7723,7 +7834,7 @@ function poolAt(m, x, z) {
     if ((tick -= dt) <= 0 && pdist(x, z) < 1.3) { tick = .5; hurtPlayer(bdmg(m, .35), m); } });
 }
 function bossIntro(m) {
-  snd('boss'); setTimeout(() => allyTalk('boss', true), 2600);
+  snd('boss'); { const b = curMap() && curMap().boss && curMap().boss.id; setTimeout(() => crewBoss(b), 2600); }
   const el = $('bossT'); el.innerHTML = `<b>${esc(m.name)}</b><small>${esc(m.ep)}</small>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   $('vign').classList.add('on'); setTimeout(() => $('vign').classList.remove('on'), 2400);
 }
@@ -8950,7 +9061,7 @@ function showTitle() {
   $('title').style.display = 'grid'; $('hud').style.display = 'none'; $('top').style.display = $('mini').style.display = 'none';
   const S = slots(); if (!S[selSlot]) selSlot = Math.max(0, S.findIndex(Boolean));
   if (S[selSlot]) pickSlot(selSlot, S, true); csClose();
-  $('tbtn').innerHTML = '<div class="tap">화면을 누르세요</div>'; // 누르면 캐릭터 선택
+  $('tbtn').innerHTML = '<div class="tap">화면을 누르세요</div><button class="sm" id="tintro">▶ 인트로 보기</button>'; $('tintro').onclick = e => { e.stopPropagation(); introVid(); }; // 누르면 캐릭터 선택
 }
 /* ---------- 캐릭터 선택: 저장 칸마다 지금 장비 그대로 3D 기사 ---------- */
 let CS = null;
@@ -9064,7 +9175,7 @@ function start(s) {
   if (P.eq.weapon2) { const w = P.eq.weapon2; P.eq.weapon2 = null; if (!bagAdd(w) && !bagAdd(w, P.stash)) P.eq.weapon2 = w; }
   recalc(); pl.hp = P.s.maxHp; pl.mp = P.s.maxMp; pl.mesh.userData.setWeapon(curWt());
   $('title').style.display = 'none'; $('hud').style.display = ''; $('top').style.display = $('mini').style.display = ''; clearShowcase(); state = 'play'; enterFloor();
-  if (!P.intro) intro(); else questHud();
+  let sn = 1; try { sn = localStorage.getItem('abyss.introSeen'); } catch (e) {} if (!P.intro) intro(); else if (!sn && !/[?&](shot|rec|test)=/.test(location.search)) intro(1); else questHud();
 }
 $('revive').onclick = () => { P.gold = Math.floor(P.gold * .9); recalc(); pl.hp = P.s.maxHp; pl.mp = P.s.maxMp; $('dead').style.display = 'none'; state = 'play'; enterFloor(); };
 
@@ -9708,7 +9819,7 @@ function loop(now) {
   if (rotBlock.matches || zoneLoading) return;
   if (state === 'talk') { animate(pl, dt); updateMonsters(0); }
   if (document.body.classList.contains('pnl') !== panelOpen) document.body.classList.toggle('pnl', panelOpen);
-  if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); qArrow(); updateMonsters(gdt); smTick(gdt); updateAlly(gdt); PARTY.forEach(q => q.ent && asPM(q, () => q.play ? pupBody(ally, gdt) : updateAlly(gdt))); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT || MQE) evtTick(gdt); a3Drive(gdt); }
+  if (state === 'play') { ecoTick(dt); const gdt = hitStop > 0 ? (hitStop -= dt, dt * .12) : slowT > 0 ? (slowT -= dt, dt * .3) : dt; updatePlayer(gdt); qArrow(); updateMonsters(gdt); smTick(gdt); updateAlly(gdt); PARTY.forEach(q => q.ent && asPM(q, () => q.play ? pupBody(ally, gdt) : updateAlly(gdt))); updateProj(gdt); testTick(gdt); if (riseSpots.length || boneTraps.length) lairTick(); if (EVT || MQE) evtTick(gdt); a3Drive(gdt); if (TWD.length) { if (wildF()) TWD.forEach(f => f(gdt)); else TWD = []; } }
   else if (state === 'title') { if (pl.sk) { const k = pl.sk; k.t += dt; if (k.hit && k.t >= k.dur * k.hitAt) { k.hit(); k.hit = null; } if (k.t >= k.dur) pl.sk = null; } else pl.mesh.rotation.y = titleRot; animate(pl, dt); csTick(dt); }
   else if (state === 'dead') animate(pl, dt);
   if (state !== 'play') PARTY.forEach(q => q.ent && (state === 'title' ? memDrop(q) : asPM(q, () => { allyLabel(dt); animate(ally, dt); })));
