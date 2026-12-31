@@ -108,6 +108,9 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 /* 패널 */
 #panel{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--noise),linear-gradient(90deg,#0c0a08f2,#15110df5);box-shadow:-2px 0 0 #6b5230,-3px 0 0 #000,-12px 0 30px #000;padding:16px 18px;overflow:auto;display:none;z-index:5}
 #panel h2{font:30px/1.1 var(--disp);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.phd{position:sticky;top:-16px;z-index:8;margin:-16px -18px 8px;padding:14px 18px 4px;background:var(--noise),linear-gradient(#17120c,#110d09);box-shadow:0 1px 0 #6b5230,0 8px 12px #000a}
+#allyp .aph,#partyw .aph,#tradew .aph{position:sticky;top:-14px;z-index:8;margin:-14px -14px 8px;padding:12px 14px 8px;background:#120e0a;border-bottom:1px solid #6a5a3a}#partyw .aph,#tradew .aph{background:#0e1218}#tradew .aph{top:-12px;margin-top:-12px}
+#qlist>h3{position:sticky;top:-14px;z-index:7;margin:-14px -16px 8px!important;padding:12px 16px 8px;background:#1a140d;border-bottom:1px solid #3a2e1e}
 #panel h3{margin:16px 0 7px;font:19px var(--disp);color:var(--gold);display:flex;align-items:center;gap:8px}
 #panel h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#6b5230,transparent)}
 .x{background:var(--noise),#120e0a;border:0;width:40px;height:40px;box-shadow:var(--frame);color:var(--gold);font-size:18px}
@@ -253,7 +256,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #tintro{align-self:center;margin-top:14px;padding:8px 18px;font-size:14px}#iskip{position:fixed;right:18px;bottom:16px;font-size:13px;opacity:.7}
 .say{position:absolute;transform:translate(-50%,-100%);max-width:240px;padding:6px 10px;background:#0d0b09ee;border:1px solid #6a5a3a;border-radius:6px;color:#efe6d2;font-size:13.5px;line-height:1.45;pointer-events:none;white-space:normal;text-align:center}
 #quest{margin-top:5px;padding-top:5px;border-top:1px solid #6a5a3a88;max-width:260px;font-size:13px;line-height:1.45;color:#d8d0bc;pointer-events:auto;cursor:pointer}#quest .qgo{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid #c8a05a;border-radius:9px;color:#ffd884;font-size:.85em;background:#2a1e10cc}#qlist{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,92vw);max-height:80vh;overflow:auto;z-index:40;background:var(--noise),linear-gradient(#1c150e,#0e0a07);border:1px solid #6a5434;border-radius:8px;padding:14px 16px 10px;color:#e8dcc4;box-shadow:0 10px 40px #000c;display:none}#qlist h3{margin:0 0 8px;font:20px var(--disp);color:var(--gold2)}#qlist .qr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #3a2e1e}#qlist .qr div{flex:1;min-width:0;font-size:14px;line-height:1.4}#qlist .qr b{color:#ffd884}#qlist .qr.s b{color:#9fd0a0}#qlist .qr small{color:#9a8e74}.dt button.nv{filter:grayscale(1) brightness(.55);opacity:.6;cursor:default}
-.apc .rel{font-style:normal;font-size:11px;color:#c8a868;margin-left:4px}#qlist button.go{flex:none;width:104px;padding:9px 6px;text-align:center;white-space:nowrap;border:1px solid #c8a05a;border-radius:6px;background:linear-gradient(#4a3418,#2a1c0c);color:#ffe0a0;font-size:14px}#qlist button.go[disabled]{opacity:.4}#qlist .qx{position:absolute;right:10px;top:8px;background:none;border:0;color:#a89878;font-size:22px}
+.apc .rel{font-style:normal;font-size:11px;color:#c8a868;margin-left:4px}#qlist button.go{flex:none;width:104px;padding:9px 6px;text-align:center;white-space:nowrap;border:1px solid #c8a05a;border-radius:6px;background:linear-gradient(#4a3418,#2a1c0c);color:#ffe0a0;font-size:14px}#qlist button.go[disabled]{opacity:.4}#qlist .qx{position:sticky;float:right;top:-6px;margin:-8px -8px 0 0;padding:4px 8px;z-index:9;background:none;border:0;color:#a89878;font-size:22px}
 #quest b{color:#ffd884;font-weight:600}#quest small{color:#9a8e74}
 #quest .sqh{margin-top:6px;font-size:.92em;color:#cfc4ad}#quest .sqh::first-line{color:#9fd0a0}#quest .sqs{font-size:.85em;opacity:.8}.lbl.obj{color:#bfe0ff;border-color:#6a8ab0}
 #arenaP{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#0008}#arenaP .ab{width:min(420px,92vw);padding:18px 20px;background:linear-gradient(#1d1812,#0e0b08);border:1px solid #6a5028;border-radius:8px;color:#e8dcc4;box-shadow:0 10px 40px #000}
@@ -362,8 +365,8 @@ body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none}
 @media(orientation:portrait){#title:not(.sel) .thd{background:radial-gradient(ellipse at center,#000b,transparent 75%)}}
  /* 제목 글이 그림 위에서 안 읽히던 것 */
 @media (max-height:500px){
- #panel .wtabs~.tnote{display:none} /* 기술 창: 설명 글 숨겨 기술 나무가 보이게 */
- #panel>h2{padding-top:2px;padding-bottom:2px} #panel>h2 .gt{font-size:22px}
+ #panel .phd+.tnote{display:none} /* 기술 창: 설명 글 숨겨 기술 나무가 보이게 */
+ #panel .phd{padding-top:6px} #panel .phd h2{margin-bottom:4px} #panel .phd h2 .gt{font-size:22px}
  .wtab{flex-direction:row;gap:6px;padding:5px 6px;text-align:left}.wtab .pic{width:30px;height:30px}.wtab svg{width:26px;height:26px}.wtab b{font-size:14px}.wtab small{display:none}.wtab .pts{top:2px;right:4px;font-size:13px}
 }
 @media (max-height:400px){ /* 폴드 접은 화면 가로 등 아주 낮은 화면 */
@@ -7461,8 +7464,7 @@ function renderSkills() {
   const gear = `<h3>장비 기술</h3>${gk.length ? `<div class="gsks">${gk.map(id => `<button class="gskb ${slotSel >= 0 ? 'pick' : ''}" data-gsk="${id}"><span class="ic">${ic(id)}</span>${sl.indexOf(id) >= 0 ? `<em class="sk-k">${SLOTK[sl.indexOf(id)]}</em>` : ''}<b class="r${GSK[id].k + 1}">${GSK[id].n}</b></button>`).join('')}</div>` : '<p class="tnote">희귀·전설 장비를 끼면 기술이 생깁니다. 세트 6부위를 모두 끼면 궁극기.</p>'}`;
   const slots = gear + `<h3>기술 버튼</h3><div class="slots">${sl.map((id, i) => `<button class="slot ${slotSel === i ? 'on' : ''}" data-slot2="${i}">${id ? ic(id) : ''}<small>${SLOTK[i]}</small></button>`).join('')}</div>
     <p class="tnote">${slotSel >= 0 ? `<b style="color:var(--gold2)">${SLOTK[slotSel]}</b> 칸에 넣을 기술을 위에서 누르세요. 같은 칸을 다시 누르면 비웁니다.` : '칸을 누른 뒤 배운 기술이나 장비 기술을 누르면 그 버튼에 넣습니다.'}</p>`;
-  $('panel').innerHTML = `<h2><span class="gt">무예 수련</span><button class="x" id="pclose">✕</button></h2>
-  <div class="wtabs">${tabs}</div>
+  $('panel').innerHTML = `<div class="phd"><h2><span class="gt">무예 수련</span><button class="x" id="pclose">✕</button></h2><div class="wtabs">${tabs}</div></div>
   <div class="tnote">레벨마다 1점(퀘스트 보상으로도 얻음). 기술 레벨은 계속 올릴 수 있고, 같은 갈래 기술끼리 1점마다 서로 피해 +5%.<br><b style="color:#f3c04a">금테·글자</b> 버튼에 넣은 기술 · <span style="color:#a89a80">흐리고 점선</span> 배웠지만 버튼에 없음 · <span style="color:#9fe8ff">안 써 봄</span> 아직 한 번도 안 쓴 기술</div>
   <div class="tree2" style="height:${H}px">
     <svg class="lines"><defs><filter id="gl"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${lines}</svg>
@@ -9196,7 +9198,7 @@ function renderWp() {
   }).join('');
   const BL = wpDf < 3 ? MAPS.filter(m => m.boss && (P.kb || {})[wpDf + ',' + m.boss.id]) : []; // 보스 사냥
   if (BL.length) rows = `<div class="dg"><b>☠ 보스 사냥</b><small>보스 앞에서 바로 시작 · 희귀 하나는 꼭 · 전설은 못 얻을 때마다 확률이 오름</small><div class="dt">${BL.map(m => `<button class="big" data-boss="${wpDf},${m.g}">${m.boss.n}<i>전설·세트 ${Math.round(bossLeg(m.boss) * 100)}%</i></button>`).join('')}</div></div>` + rows;
-  $('panel').innerHTML = `<h2><span class="gt">${WPN()}</span><button class="x" id="pclose">✕</button></h2>${tabs}
+  $('panel').innerHTML = `<div class="phd"><h2><span class="gt">${WPN()}</span><button class="x" id="pclose">✕</button></h2></div>${tabs}
   ${P.floor !== -1 ? '<div style="margin:4px 0 8px"><button class="big" id="wpTown" style="width:100%">⌂ ' + ['쉼터로', '기차역으로', '편의점으로', '옥상으로'][townA()] + ' (돌아가는 문이 남습니다)</button></div>' : P.camp ? '<div style="margin:4px 0 8px"><button class="big" id="wpSwap" style="width:100%">⇄ ' + ['순례자의 쉼터로', '매연의 기차역으로', '불 켜진 편의점으로', '옥상 정원으로'][(townA() + 1) % (P.camp + 1)] + '</button></div>' : ''}<p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${riftRow()}${trialRow()}${rows}</div>`;
 }
 
