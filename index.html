@@ -149,7 +149,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 @keyframes dzp{50%{filter:brightness(1.35)}}
 #bossAg{display:none;position:fixed;left:50%;bottom:calc(206px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;padding:8px 22px;font:700 16px var(--disp);color:#ffd8c8;background:linear-gradient(#6a2218e8,#380e08e8);border:1px solid #c85a3a;border-radius:4px;box-shadow:0 4px 14px #000c}body.pnl #bossAg{display:none!important}@media(max-height:500px){#bossAg{bottom:calc(84px + env(safe-area-inset-bottom))}}
 #stairBtn{display:none;position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;padding:10px 26px;font:700 17px var(--disp);color:#fff0d0;background:linear-gradient(#6a4a1ae8,#3a2408e8);border:1px solid #d8a040;border-radius:4px;box-shadow:0 4px 14px #000c,0 0 12px #ffb04060;animation:stp 1.4s ease-in-out infinite}@keyframes stp{50%{box-shadow:0 4px 14px #000c,0 0 22px #ffb040a0}}
-#salz{position:fixed;left:calc(50% - 190px);bottom:14px;z-index:60;width:170px;height:52px;display:none;align-items:center;justify-content:center;font:600 15px var(--disp);color:#ffe8b0;background:linear-gradient(#5a4010e8,#2a1c06e8);border:1px dashed #ffc060;box-shadow:0 4px 16px #000c;pointer-events:none}#salz.on{display:flex}#salz.hv{background:linear-gradient(#a07020,#5a3a08);color:#fff}.cft.salr{grid-template-columns:repeat(5,1fr)}.salr button.ok{box-shadow:0 0 0 2px #ff7a4a inset}
+#salz{position:fixed;left:calc(50% - 190px);bottom:14px;z-index:60;width:170px;height:52px;display:none;align-items:center;justify-content:center;font:600 15px var(--disp);color:#ffe8b0;background:linear-gradient(#5a4010e8,#2a1c06e8);border:1px dashed #ffc060;box-shadow:0 4px 16px #000c;pointer-events:none}#salz.on{display:flex}#salz.hv{background:linear-gradient(#a07020,#5a3a08);color:#fff}.cft.salr button{flex:1 0 auto;min-width:28%}.salr button.ok{box-shadow:0 0 0 2px #ff7a4a inset}
 #trashz{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;width:170px;height:52px;display:none;align-items:center;justify-content:center;gap:8px;font:600 15px var(--disp);color:#ffd0c8;background:linear-gradient(#5a1410e8,#2a0806e8);border:1px dashed #ff7a6a;box-shadow:0 4px 16px #000c;pointer-events:none}#trashz.on{display:flex}#trashz.hv{background:linear-gradient(#a02018f0,#5a0c08f0);border-style:solid;color:#fff;transform:translateX(-50%) scale(1.08)}
 .ghost.trash{filter:grayscale(1) brightness(.6) sepia(1) hue-rotate(-40deg) saturate(4)}
 .ghost.trash::after{content:'버리기';position:absolute;left:50%;top:100%;transform:translateX(-50%);font:600 13px var(--disp);color:#fff;background:#a01810;padding:1px 8px;white-space:nowrap}
@@ -223,7 +223,7 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .dg{padding:8px 10px;background:#0008;box-shadow:inset 0 0 0 1px #3a3022}.dg b{display:block;font-size:17px;color:var(--ink)}.dg small{display:block;color:var(--dim);font-size:12.5px;margin:2px 0 6px}.dg.off{opacity:.45}
 .up5{grid-template-columns:repeat(5,1fr)!important}.up5 button{font-size:12px!important;padding:5px 1px!important;gap:3px!important}.up5+.upb{padding-top:6px}.ups{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 6px}.ups button{margin:0;padding:6px 2px;font-size:14px;display:flex;justify-content:center;gap:6px;opacity:.7}.ups button b{color:#f2d04b}.ups button.on{opacity:1;border-color:#c9a45a}.ups button.pk{box-shadow:0 0 8px #ffb040}
 .upe{display:grid;gap:3px;margin:0 0 6px;font-size:13px;color:#c9a0ff}.upe button{margin:0 0 0 6px;padding:1px 6px;font-size:11.5px}
-.wss{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0}.wss button{margin:0;padding:5px 4px;font-size:13px;opacity:.6;display:flex;flex-direction:column;align-items:center}.wss button i{font-style:normal;font-size:11px;color:var(--dim)}.wss button.on{opacity:1;border-color:#c9a45a}.wss button:disabled{opacity:.25}
+.wss{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0}.wss button{margin:0;padding:5px 4px;font-size:13px;opacity:.6;display:flex;flex-direction:column;align-items:center}.wss button i{font-style:normal;font-size:11px;color:var(--dim)}.wss button.on{opacity:1;border-color:#c9a45a}.wss button:disabled{opacity:.42}.wss.w4{grid-template-columns:repeat(4,1fr);margin:3px 0 0}.wss.w4 button{padding:4px 1px;line-height:1.25;min-width:0;white-space:nowrap}.upb{padding:7px 10px;gap:1px}.upb #upGo{padding:6px 0;margin:4px 0 0;font-size:18px;min-height:0}.wss.w4 button{background:#1a130c;border:1px solid #5a4a30;opacity:1}.wss.w4 button.on{background:#3e2d16;border-color:#ffd070;box-shadow:0 0 8px #ffb04066}.wss.w4 button:disabled{opacity:.42}.wss.w4 button b{font-size:14px}.wss.w4 button i{font-size:11px;color:#c8b890}.wss button .upg{color:#7aff9a}@media(max-width:800px){.wss.w4{grid-template-columns:1fr 1fr}}#panel .card.pop>b:first-child{display:block;padding:9px 12px 0}#upfx{position:fixed;z-index:60;overflow:hidden;background:#0009;border-radius:6px}#upfx canvas{position:absolute;inset:0;width:100%;height:100%}#upfx .uf{position:absolute;left:0;right:0;top:42%;transform:translateY(-50%);text-align:center}#upfx .ufi{width:92px;height:92px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3a2c18,#0c0a08);border:2px solid #8a6a34;border-radius:8px}#upfx .ufi img{max-width:82%;max-height:88%;object-fit:contain}#upfx .uft{height:36px;margin-top:10px;font:900 28px/36px var(--ttl,serif);text-shadow:0 2px 6px #000}#upfx .ufs{height:22px;font-size:16px;line-height:22px;text-shadow:0 1px 3px #000}#upfx.ok .uft{color:#ffe08a;text-shadow:0 0 18px #ffae30,0 2px 4px #000}#upfx.ok .ufs{color:#fff2c0}#upfx.no .uft{color:#b8b8c2}#upfx.no .ufs{color:#9a9aa4}#upfx.no .ufi{filter:grayscale(.85) brightness(.65)}#upfx.ok .ufi{border-color:#ffe08a;box-shadow:0 0 34px #ffb040}#upfx .hit{animation:ufh .18s}#upfx .win{animation:ufw .45s}#upfx .lose{animation:ufl .4s}@keyframes ufh{0%{transform:scale(1.12) translateY(5px)}50%{transform:scale(.94)}100%{transform:none}}@keyframes ufw{0%{transform:scale(.7)}45%{transform:scale(1.28)}100%{transform:none}}@keyframes ufl{0%,100%{transform:none}20%{transform:translateX(-9px) rotate(-4deg)}45%{transform:translateX(8px) rotate(3deg)}70%{transform:translateX(-5px)}}
 .mats{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0;font-size:14px}.mats b{color:#fff}.cfh{margin:10px 0 4px;font:15px var(--disp);color:var(--gold2)}.cfh i{font-size:12px;color:#a8987a;font-style:normal}.cft{display:flex;flex-wrap:wrap;gap:5px}.cft button{flex:1 1 30%;min-width:0;margin:0;padding:6px 4px;font-size:13px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#2c2218,#17110c);border:1px solid #5a4628;border-radius:4px;color:#d8c8a8}.cft button i{font-size:11px;color:#a8987a;font-style:normal}.cft button:disabled{opacity:.4}.lpb{display:flex;flex-direction:column;gap:4px;font-size:12px;max-height:150px;overflow:auto}.lpb i{color:#a8987a;font-style:normal}.rr{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid #3a2e1e}.rr>i{font-size:12px;color:#a8987a;font-style:normal}.rr button{margin:0;text-align:left;font-size:13px;padding:5px 8px;word-break:keep-all}
 #trialHud{display:none;position:fixed;top:calc(50px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;background:rgba(10,7,4,.78);border:1px solid #8a6a30;border-radius:4px;padding:4px 14px;text-align:center;font:600 14px var(--disp);color:#f0dca8;white-space:nowrap}#trialHud span{font-size:20px;margin-left:8px;color:#fff}#trialHud span.lo{color:#ff6a4a}#trialHud i{display:block;font-style:normal;font-size:12px;color:#c8b088}.dg.tri{border-color:#a0702a}
 .stab{display:flex;gap:4px;margin:10px 0 6px}.stab button{flex:1;margin:0;padding:7px 4px;font-size:15px;opacity:.55}.stab button.on{opacity:1;border-color:#c9a45a}
@@ -458,7 +458,7 @@ body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none}
 .card .req{color:var(--dim);font-size:11.5px;margin-top:6px}.card .req.nw{color:#ff5a4a}
 .card .vs{padding:6px 14px 0;font-size:12px;color:var(--dim)}
 #panel .card.pop .row{padding:8px 12px 0;gap:6px;flex-wrap:wrap}
-#panel .card.pop .row button{flex:1;min-width:60px;padding:7px 4px;white-space:nowrap;letter-spacing:-.02em;font:14px var(--disp);border:1px solid #6a5028;background:linear-gradient(#3a2a16,#1a130c);color:var(--gold2)}
+#panel .card.pop .row button{flex:1 0 auto;max-width:100%;min-width:56px;padding:7px 8px;white-space:normal;word-break:keep-all;letter-spacing:-.02em;font:14px var(--disp);border:1px solid #6a5028;background:linear-gradient(#3a2a16,#1a130c);color:var(--gold2)}
 #panel .card.pop .row button.s{border-color:#3a2c18;background:#0008;color:var(--dim)}
 /* 단독 패널(기술·비석)도 같은 금테 */
 #panel:not(.two){box-shadow:-1px 0 0 #000,-2px 0 0 #5a4526,-3px 0 0 #0a0806,-4px 0 0 #4a3920,-14px 0 30px #000}
@@ -1604,9 +1604,9 @@ function introVid() { return new Promise(res => {
   ids.forEach(k => { $(k).textContent = ''; }); $('iimg').style.opacity = 0; I.style.display = 'grid'; I.insertBefore(v, I.children[1]); I.appendChild(t); $('iskip').onclick = () => end(true); v.onended = () => setTimeout(() => end(true), 700); v.onerror = () => end(false);
   const iv = setInterval(() => { const n = performance.now(); if (v.currentTime > last) { last = v.currentTime; lt = n; on = true; } else if (!document.hidden && !v.ended && n - lt > (on ? 6000 : 5000)) return end(on); else if (document.hidden) lt = n; while (st + 1 < S.length && v.currentTime >= S[st + 1][0]) S[++st][1](); }, 100);
   v.play().catch(() => { v.muted = true; v.play().catch(() => end(false)); }); }); }
-async function intro(re) {
-  try { localStorage.setItem('abyss.introSeen', 1); } catch (e) {}
-  if (re) { state = 'intro'; await introVid(); state = 'play'; questHud(); return; }
+const introKey = () => 'abyss.introSeen.' + ((NET.on && NET.user && NET.user.id) || 'local'), introDone = () => { try { if (localStorage.getItem(introKey())) return true; } catch (e) {} return slots().some(q => q && q.intro); };
+async function intro() {
+  try { localStorage.setItem(introKey(), 1); } catch (e) {}
   if (await introVid()) { P.intro = 1; save(); questHud(); say('…여긴 어디지? 이거, 옛날에 밤새 하던 그 게임 아냐?', 5); return; }
   const I = $('intro'), M = $('iimg'), w = ms => new Promise(r => setTimeout(r, ms)); let skip = false;
   const line = async (id, txt, ms) => { if (skip) return; $(id).textContent = txt; $(id).classList.add('on'); await w(ms); };
@@ -1935,6 +1935,7 @@ function itFix(it, K = 1, um) { if (!it || it.u != null || !it.aff) return it; c
   for (; u < 60; u++) { const M = ring ? null : uMain(it, u); if (ring ? 1 + uE(it.r, u) * .06 >= want - .05 : M && (M.min ? (M.min + M.max) / 2 : M.ar) >= old * .995) break; }
   it.u = it.u0 = u; const k = afK(it); it.aff.forEach(a => { const A = AFF.find(x => x.k === a.k); if (A && !A.fix) a.b = a.v * (ring ? K : 1) / k; }); if (um && um.length) it.um = um.filter(Boolean).slice(); return itSet(it); }
 const dropU = lv => lv < 3 ? 0 : Math.max(0, Math.floor((lv - 1) / 2.8 * .72 + Math.random() * 2 - .5)); // 깊은 곳일수록 이미 강화된 채로
+const selAll = () => P.inv.filter(it => !itMine(it));
 const itMine = it => !!it && ((it.u || 0) > (it.u0 || 0) || (it.um || []).length > 0); // 내가 키운 것: 한꺼번에 팔기·분해에서 빼기
 
 /* 2026-12-31 사용자: "레어부터는 준보스급에게만, 일반 몬스터는 진~~짜 어쩌다 한 번" — [희귀, 전설·세트] 확률. 여기만 고치면 됨 */
@@ -1950,13 +1951,13 @@ function makeItem(ilvl, minR, slot, forceR, forceWt) {
   }
   let L = null, SP = null;
   if (r === 3) { const ws = slot === 'weapon' || (!slot && Math.random() < .5); // 전설: 무기면 특별 효과·기술, 나머지는 능력치 묶음
-    if (ws) { const c = LEG.filter(l => l.slot === 'weapon' && WT_ON.includes(l.wt) && (!forceWt || !WT_ON.includes(forceWt) || l.wt === forceWt)); if (c.length) { L = pick(c); slot = 'weapon'; forceWt = L.wt; } else r = 2; }
+    if (ws) { const c = LEG.filter(l => l.slot === 'weapon' && WT_ON.includes(l.wt) && (!forceWt || !WT_ON.includes(forceWt) || l.wt === forceWt)); if (c.length) { const w = WT_ON.includes(forceWt) ? forceWt : wtNext('leg'), c2 = c.filter(l => l.wt === w); L = pick(c2.length ? c2 : c); slot = 'weapon'; forceWt = L.wt; } else r = 2; }
     else { const c = Object.entries(ARMLEG).filter(([, A]) => !slot || A.slot === slot || (cat(slot) === 'ring' && A.slot === 'ring' && slot !== 'amulet')); if (c.length) { const [id, A] = pick(c); L = { id, n: A.n }; slot = slot && cat(slot) === 'ring' && slot !== 'amulet' ? slot : A.slot; } else r = 2; } }
   if (r === 4) { const c = Object.entries(SETS.pal.p).filter(([q]) => !slot || q === slot); if (c.length) { SP = pick(c); slot = SP[0]; } else r = 2; }
   slot = slot || pick(['weapon', 'weapon', 'armor', 'armor', 'ring', 'helm', 'helm', 'gloves', 'belt', 'legs', 'legs', 'boots', 'amulet']);
   r = Math.max(r, minR || 0); if (cat(slot) === 'ring') r = Math.max(r, 1);
   let list = BASES[slot]; if (ARMOR_SLOTS.includes(slot)) { const f = 'pl', L2 = list.filter(x => x.fam === f); if (L2.length) list = L2; } // 방어구는 공통(판금 표를 기준으로 뽑고, 보이는 것만 든 무기를 따름)
-  if (slot === 'weapon') { const wt = WT_ON.includes(forceWt) ? forceWt : pick(WT_ON); list = list.filter(x => x.wt === wt); }
+  if (slot === 'weapon') { const wt = WT_ON.includes(forceWt) ? forceWt : wtNext('d'); list = list.filter(x => x.wt === wt); }
   const E = ilvl + rBonus(ilvl, r); // 등급만큼 몇 레벨 위처럼
   const bi = Math.min(list.length - 1, Math.floor(r >= 3 ? E / (slot === 'weapon' ? 3.5 : 2.5) : rnd(0, 1 + E / (slot === 'weapon' ? 3.5 : 2.5))));
   const anc = r >= 3 && Math.random() < .1; // 태고: 수치가 더 높은 드문 판
@@ -3331,7 +3332,7 @@ function makeNPC(name, mode, tint, x, z, face, mk) {
 function talkTo(n) { if (ARENA && TEST) { if (arenaMon && TEST.t >= 0) { pl.target = arenaMon; pl.npcTarget = null; pl.itemTarget = null; } return; } // 측정 중엔 창 대신 공격
   pl.npcTarget = n; pl.target = null; pl.itemTarget = null; pl.autoAtk = false; pathTo(pl, n.pos.x, n.pos.z); }
 function openNpc(n) { hideTip(); selIt = null; panelOpen = true; panelMode = n.mode; $('panel').style.display = 'block'; renderPanel(); }
-function restockShop() { shopInv = []; const lv = clampLv(P.lvl); for (let i = 0; i < 9; i++) bagAdd(makeItem(lv, Math.random() < .25 ? 1 : 0), shopInv); }
+function restockShop() { shopInv = []; WTDK = 'shop'; try { const lv = clampLv(P.lvl); for (let i = 0; i < 9; i++) bagAdd(makeItem(lv, Math.random() < .25 ? 1 : 0), shopInv); } finally { WTDK = ''; } }
 // 굴뚝·기관차 연기: 위로 오르며 바람 따라 흩어짐
 function smokeStacks(src, col) {
   const per = 24, N = src.length * per, pos = new Float32Array(N * 3), age = new Float32Array(N), life = new Float32Array(N);
@@ -4395,8 +4396,8 @@ function w3Get(root, kind, it) { const k = w3Pick(kind, it); if (!k) return null
     q.needsUpdate = true; }
   const m = new T.Mesh(W3[k].g, s3Mat(W3[k], it.r, 0, .6)); m.material.envMapIntensity = .6; if (it.r < 3) m.material.color.multiplyScalar(.9); if (k === 'dragoncan') m.material.color.setRGB(.42, .3, .3); if (k === 'stormcan') m.material.color.setRGB(.62, .62, .7); m.castShadow = true; m.scale.setScalar(sz.len); return { m, s: sz }; }
 // 가방 그림: 새 모델을 그대로 찍은 것
-const S3IC = new Set((/*IC*/'0cl_armor 0cl_boots 0cl_gloves 0cl_helm 0cl_legs 0le_armor 0le_boots 0le_gloves 0le_helm 0le_legs 0pl_armor 0pl_boots 0pl_gloves 0pl_helm 0pl_legs 1cl_armor 1cl_boots 1cl_gloves 1cl_helm 1cl_legs 1l_cl_armor 1l_cl_boots 1l_cl_gloves 1l_cl_helm 1l_cl_legs 1l_le_armor 1l_le_boots 1l_le_gloves 1l_le_helm 1l_le_legs 1l_pl_armor 1l_pl_boots 1l_pl_gloves 1l_pl_helm 1l_pl_legs 1le_armor 1le_boots 1le_gloves 1le_helm 1le_legs 1pl_armor 1pl_boots 1pl_gloves 1pl_helm 1pl_legs 1r_cl_armor 1r_cl_boots 1r_cl_gloves 1r_cl_helm 1r_cl_legs 1r_le_armor 1r_le_boots 1r_le_gloves 1r_le_helm 1r_le_legs 1r_pl_armor 1r_pl_boots 1r_pl_gloves 1r_pl_helm 1r_pl_legs 2cl_armor 2cl_boots 2cl_gloves 2cl_helm 2cl_legs 2l_cl_armor 2l_cl_boots 2l_cl_gloves 2l_cl_helm 2l_cl_legs 2l_le_armor 2l_le_boots 2l_le_gloves 2l_le_helm 2l_le_legs 2l_pl_armor 2l_pl_boots 2l_pl_gloves 2l_pl_helm 2l_pl_legs 2le_armor 2le_boots 2le_gloves 2le_helm 2le_legs 2pl_armor 2pl_boots 2pl_gloves 2pl_helm 2pl_legs 2r_cl_armor 2r_cl_boots 2r_cl_gloves 2r_cl_helm 2r_cl_legs 2r_le_armor 2r_le_boots 2r_le_gloves 2r_le_helm 2r_le_legs 2r_pl_armor 2r_pl_boots 2r_pl_gloves 2r_pl_helm 2r_pl_legs 3cl_armor 3cl_boots 3cl_gloves 3cl_helm 3cl_legs 3l_cl_armor 3l_cl_boots 3l_cl_gloves 3l_cl_helm 3l_cl_legs 3l_le_armor 3l_le_boots 3l_le_gloves 3l_le_helm 3l_le_legs 3l_pl_armor 3l_pl_boots 3l_pl_gloves 3l_pl_helm 3l_pl_legs 3le_armor 3le_boots 3le_gloves 3le_helm 3le_legs 3pl_armor 3pl_boots 3pl_gloves 3pl_helm 3pl_legs 3r_cl_armor 3r_cl_boots 3r_cl_gloves 3r_cl_helm 3r_cl_legs 3r_le_armor 3r_le_boots 3r_le_gloves 3r_le_helm 3r_le_legs 3r_pl_armor 3r_pl_boots 3r_pl_gloves 3r_pl_helm 3r_pl_legs a_1_amulet a_1_belt a_1_ring a_1l_amulet a_1l_belt a_1l_ring a_1r_amulet a_1r_belt a_1r_ring a_2_amulet a_2_belt a_2_ring a_2l_amulet a_2l_belt a_2l_ring a_2r_amulet a_2r_belt a_2r_ring a_3_amulet a_3_belt a_3_ring a_3l_amulet a_3l_belt a_3l_ring a_3r_amulet a_3r_belt a_3r_ring l_cl_armor l_cl_boots l_cl_gloves l_cl_helm l_cl_legs l_le_armor l_le_boots l_le_gloves l_le_helm l_le_legs l_pl_armor l_pl_boots l_pl_gloves l_pl_helm l_pl_legs r_cl_armor r_cl_boots r_cl_gloves r_cl_helm r_cl_legs r_le_armor r_le_boots r_le_gloves r_le_helm r_le_legs r_pl_armor r_pl_boots r_pl_gloves r_pl_helm r_pl_legs s_cl_armor s_cl_boots s_cl_gloves s_cl_helm s_cl_legs s_le_armor s_le_boots s_le_gloves s_le_helm s_le_legs s_pl_armor s_pl_boots s_pl_gloves s_pl_helm s_pl_legs w_0ca w_0cb w_0cc w_0great w_0pistol w_0staff w_0sword w_1cb w_1cc w_1great w_1pistol w_1r_great w_1r_pistol w_1r_skull w_1r_staff w_1r_sword w_1skull w_1staff w_1sword w_2ca w_2cannon w_2cc w_2great w_2greatb w_2pistol w_2pistolb w_2r_great w_2r_pistol w_2r_skull w_2r_staff w_2r_sword w_2skull w_2skullb w_2staff w_2staffb w_2sword w_2swordb w_3cannon w_3cb w_3cc w_3great w_3greatb w_3pistol w_3pistolb w_3r_great w_3r_pistol w_3r_skull w_3r_staff w_3r_sword w_3skull w_3skullb w_3staff w_3staffb w_3sword w_3swordb w_bashwave w_bladestorm w_bloodlust w_bloodoath w_deadeye w_dragoncan w_dragonmaw w_emberheart w_frostcore w_lichtome w_plaguetome w_r_great w_r_pistol w_r_skull w_r_staff w_r_sword w_skull w_stormbarrel w_stormcan w_stormeye w_titanfall w_twin w_w_avatarx w_w_cleavewave w_w_critboom w_w_firestep w_w_healnova w_w_holy3 w_w_quakefist w_w_stormx w_w_thorns w_w_trismite w_w_walksanct').split(' '));
-function s3Icon(it) { if (!it || !it.base) return ''; const k = it.slot === 'weapon' ? (it.wt && W3D[it.wt] ? (it.wt === 'gun' && S3IC.has('w_' + w3Pick('cannon', it)) ? 'w_' + w3Pick('cannon', it) : 'w_' + w3Pick(it.wt, it)) : '') : S3PART.includes(it.slot) ? s3Key(it, nowFam()) + '_' + it.slot : ''; return S3IC.has(k) ? `assets/set3d/ic/${k}.webp?v=${S3V}` : ''; }
+const S3IC = new Set((/*IC*/'0cl_armor 0cl_boots 0cl_gloves 0cl_helm 0cl_legs 0le_armor 0le_boots 0le_gloves 0le_helm 0le_legs 0pl_armor 0pl_boots 0pl_gloves 0pl_helm 0pl_legs 1cl_armor 1cl_boots 1cl_gloves 1cl_helm 1cl_legs 1l_cl_armor 1l_cl_boots 1l_cl_gloves 1l_cl_helm 1l_cl_legs 1l_le_armor 1l_le_boots 1l_le_gloves 1l_le_helm 1l_le_legs 1l_pl_armor 1l_pl_boots 1l_pl_gloves 1l_pl_helm 1l_pl_legs 1le_armor 1le_boots 1le_gloves 1le_helm 1le_legs 1pl_armor 1pl_boots 1pl_gloves 1pl_helm 1pl_legs 1r_cl_armor 1r_cl_boots 1r_cl_gloves 1r_cl_helm 1r_cl_legs 1r_le_armor 1r_le_boots 1r_le_gloves 1r_le_helm 1r_le_legs 1r_pl_armor 1r_pl_boots 1r_pl_gloves 1r_pl_helm 1r_pl_legs 2cl_armor 2cl_boots 2cl_gloves 2cl_helm 2cl_legs 2l_cl_armor 2l_cl_boots 2l_cl_gloves 2l_cl_helm 2l_cl_legs 2l_le_armor 2l_le_boots 2l_le_gloves 2l_le_helm 2l_le_legs 2l_pl_armor 2l_pl_boots 2l_pl_gloves 2l_pl_helm 2l_pl_legs 2le_armor 2le_boots 2le_gloves 2le_helm 2le_legs 2pl_armor 2pl_boots 2pl_gloves 2pl_helm 2pl_legs 2r_cl_armor 2r_cl_boots 2r_cl_gloves 2r_cl_helm 2r_cl_legs 2r_le_armor 2r_le_boots 2r_le_gloves 2r_le_helm 2r_le_legs 2r_pl_armor 2r_pl_boots 2r_pl_gloves 2r_pl_helm 2r_pl_legs 3cl_armor 3cl_boots 3cl_gloves 3cl_helm 3cl_legs 3l_cl_armor 3l_cl_boots 3l_cl_gloves 3l_cl_helm 3l_cl_legs 3l_le_armor 3l_le_boots 3l_le_gloves 3l_le_helm 3l_le_legs 3l_pl_armor 3l_pl_boots 3l_pl_gloves 3l_pl_helm 3l_pl_legs 3le_armor 3le_boots 3le_gloves 3le_helm 3le_legs 3pl_armor 3pl_boots 3pl_gloves 3pl_helm 3pl_legs 3r_cl_armor 3r_cl_boots 3r_cl_gloves 3r_cl_helm 3r_cl_legs 3r_le_armor 3r_le_boots 3r_le_gloves 3r_le_helm 3r_le_legs 3r_pl_armor 3r_pl_boots 3r_pl_gloves 3r_pl_helm 3r_pl_legs a_1_amulet a_1_belt a_1_ring a_1l_amulet a_1l_belt a_1l_ring a_1r_amulet a_1r_belt a_1r_ring a_2_amulet a_2_belt a_2_ring a_2l_amulet a_2l_belt a_2l_ring a_2r_amulet a_2r_belt a_2r_ring a_3_amulet a_3_belt a_3_ring a_3l_amulet a_3l_belt a_3l_ring a_3r_amulet a_3r_belt a_3r_ring l_cl_armor l_cl_boots l_cl_gloves l_cl_helm l_cl_legs l_le_armor l_le_boots l_le_gloves l_le_helm l_le_legs l_pl_armor l_pl_boots l_pl_gloves l_pl_helm l_pl_legs r_cl_armor r_cl_boots r_cl_gloves r_cl_helm r_cl_legs r_le_armor r_le_boots r_le_gloves r_le_helm r_le_legs r_pl_armor r_pl_boots r_pl_gloves r_pl_helm r_pl_legs s_cl_armor s_cl_boots s_cl_gloves s_cl_helm s_cl_legs s_le_armor s_le_boots s_le_gloves s_le_helm s_le_legs s_pl_armor s_pl_boots s_pl_gloves s_pl_helm s_pl_legs w_0ca w_0ca_1pistol w_0ca_1r_pistol w_0ca_r_pistol w_0cb w_0cb_r_pistol w_0cc w_0cc_r_pistol w_0great w_0pistol w_0staff w_0sword w_1cb w_1cb_1r_pistol w_1cc w_1cc_1r_pistol w_1great w_1pistol w_1r_great w_1r_pistol w_1r_skull w_1r_staff w_1r_sword w_1skull w_1staff w_1sword w_2ca w_2ca_2pistolb w_2ca_2r_pistol w_2cannon w_2cannon_2pistolb w_2cannon_2r_pistol w_2cc w_2cc_2pistolb w_2cc_2r_pistol w_2great w_2greatb w_2pistol w_2pistolb w_2r_great w_2r_pistol w_2r_skull w_2r_staff w_2r_sword w_2skull w_2skullb w_2staff w_2staffb w_2sword w_2swordb w_3cannon w_3cannon_3pistolb w_3cannon_3r_pistol w_3cb w_3cb_3pistolb w_3cb_3r_pistol w_3cc w_3cc_3pistolb w_3cc_3r_pistol w_3great w_3greatb w_3pistol w_3pistolb w_3r_great w_3r_pistol w_3r_skull w_3r_staff w_3r_sword w_3skull w_3skullb w_3staff w_3staffb w_3sword w_3swordb w_bashwave w_bladestorm w_bloodlust w_bloodoath w_deadeye w_dragoncan w_dragonmaw w_emberheart w_frostcore w_lichtome w_plaguetome w_r_great w_r_pistol w_r_skull w_r_staff w_r_sword w_skull w_stormbarrel w_stormcan w_stormeye w_titanfall w_twin w_w_avatarx w_w_cleavewave w_w_critboom w_w_firestep w_w_healnova w_w_holy3 w_w_quakefist w_w_stormx w_w_thorns w_w_trismite w_w_walksanct').split(' '));
+function s3Icon(it) { if (!it || !it.base) return ''; const k = it.slot === 'weapon' ? (it.wt && W3D[it.wt] ? (it.wt === 'gun' && S3IC.has('w_' + w3Pick('cannon', it) + '_' + w3Pick('gun', it)) ? 'w_' + w3Pick('cannon', it) + '_' + w3Pick('gun', it) : it.wt === 'gun' && S3IC.has('w_' + w3Pick('cannon', it)) ? 'w_' + w3Pick('cannon', it) : 'w_' + w3Pick(it.wt, it)) : '') : S3PART.includes(it.slot) ? s3Key(it, nowFam()) + '_' + it.slot : ''; return S3IC.has(k) ? `assets/set3d/ic/${k}.webp?v=${S3V}` : ''; }
 function knClone() { const m = T.SkeletonUtils.clone(KN3D.scene); s3Clear(m); m.traverse(o => { if (o.isMesh) o.visible = true; }); return m; } // 기사 복제(주인공이 입은 새 몸은 빼고)
 function applyLook(root, eq) {
   const ok = s3Dress(root, eq); applyLook0(root, ok ? { weapon: eq.weapon } : eq); const p = kParts(root); if (ok) gx(root).glow.push(...(gx(root).s3m || []));
@@ -9044,15 +9045,15 @@ function gamble(key) {
 }
 /* ---------- 아이템 강화: 실패해도 깨지거나 내려가지 않음, 골드만 잃음 ---------- */
 const UP_SLOTS = ['weapon', 'armor', 'helm', 'gloves', 'belt', 'legs', 'boots', 'ring', 'ring2', 'amulet'];
-const UP_PT = [1, 1, 1, .9, .85, .8, .75, .7, .65, .6, .55, .5, .46, .42, .38, .34, .3, .27, .24, .21, .18, .16, .14, .12, .1, .09, .08, .07, .06, .055, .05];
-const upBase = u => u < UP_PT.length ? UP_PT[u] : u < 40 ? .04 : .03; // 지금 단계 → 다음 단계 성공 확률
+const UP_PT = [1, .9, .8, .7, .6, .52, .46, .4, .35, .3, .27, .24, .21, .185, .165, .145, .13, .115, .1, .09, .08, .072, .065, .058, .052, .046, .042, .038, .034, .032, .03];
+const upBase = u => u < UP_PT.length ? UP_PT[u] : u < 40 ? .025 : .02; // 지금 단계 → 다음 단계 성공 확률
 const UMS = i => i < 2 ? 5 * (i + 1) : 10 * i, umN = u => u < 5 ? 0 : u < 20 ? (u < 10 ? 1 : 2) : Math.floor(u / 10) + 1; // 효과 고르기: +5 +10 +20 +30 …
 const upGet = k => k === 'bag' ? (selIt && selIt.bag && P.inv.includes(selIt.bag) ? selIt.bag : null) : P.eq[k];
 const upLv = sl => { const it = P.eq[sl]; return it ? it.u || 0 : 0; };
 const upCost = it => Math.round(40 * (1 + 2.8 * it.u) * (.6 + .07 * it.u) / 10) * 10;
-const upPity = it => { const b = upBase(it.u); return Math.min(b, (it.uf || 0) * b * .1); }, upFeed = it => .3 * (it.fd || 0);
+const upPity = it => { const b = upBase(it.u); return Math.min(b, (it.uf || 0) * b * .1); }, upFeed = it => .2 * (it.fd || 0);
 // 숫돌: 다음 강화 1번 확률 배율 (축복 = 반드시 성공)
-const WS = [{ n: '거친 숫돌', m: 1.5, c: 'r1', col: 0x6a9fff }, { n: '고운 숫돌', m: 2.5, c: 'r2', col: 0xf2d04b }, { n: '축복받은 숫돌', m: 0, c: 'r3', col: 0xff8a30 }];
+const WS = [{ n: '거친 숫돌', m: 1.5, c: 'r1', col: 0x6a9fff }, { n: '고운 숫돌', m: 2, c: 'r2', col: 0xf2d04b }, { n: '축복받은 숫돌', m: 0, c: 'r3', col: 0xff8a30 }];
 const upChance = (it, w) => { const b = upBase(it.u) + upPity(it); return w === 2 ? 1 : Math.min(1, b * (w >= 0 && WS[w] ? WS[w].m : 1) + upFeed(it)); };
 const itName = it => (it && it.u ? `+${it.u} ` : '') + itNm(it), itNm = it => { if (!it || !it.name || !FAMB[it.base]) return it && it.name; const a = rawN(it), b = baseN(it); return a !== b && it.name.endsWith(a) ? it.name.slice(0, -a.length) + b : it.name; }; // 방어구 이름은 든 무기에 맞게
 // 5단계마다 고르는 효과
@@ -9068,8 +9069,8 @@ function upeOffer(sl) { const pool = UPE[upCat(sl)].slice(); const o = []; while
 let upSl = 'weapon', upWs = -1, upLast = null;
 const upAfter = it => { recalc(); if (P.eq.weapon === it) pl.mesh.userData.setWeapon(curWt()); };
 function enhance(it) { if (!it) return; P.ws = P.ws || [0, 0, 0]; if (it.uo) return msg('먼저 효과를 고르세요.');
-  const c = upCost(it); if (P.gold < c) return msg('골드가 부족합니다.'); if (upWs >= 0 && !(P.ws[upWs] > 0)) upWs = -1;
-  const p = upChance(it, upWs); P.gold -= c; const pn = $('panel'); if (upWs >= 0) { P.ws[upWs]--; if (!P.ws[upWs]) upWs = -1; } it.fd = 0;
+  const c = upCost(it); if (P.gold < c) return msg('골드가 부족합니다.'); if (upWs >= 0 && !wsOk(upWs)) upWs = -1;
+  const p = upChance(it, upWs); P.gold -= c; const pn = $('panel'); if (upWs >= 0) { wsUse(upWs); if (!wsOk(upWs)) upWs = -1; } it.fd = 0;
   if (Math.random() >= p) { it.uf = (it.uf || 0) + 1; snd('anvil'); msg('강화 실패… 단계는 그대로, 다음 확률이 조금 오릅니다.'); return; }
   const n0 = umN(it.u); it.u++; it.uf = 0; itSet(it); const u = it.u, up = umN(u) > n0; msg(`강화 성공! <span class="r${it.r}">${esc(itName(it))}</span>`); ring(pl.mesh.position, 0xffd870, 2); sfx(up ? 'set' : 'rare');
   if (up) { it.uo = { i: umN(u) - 1, o: upeOffer(it.slot) }; banner(`+${u} · 효과를 고르세요`); }
@@ -9079,7 +9080,7 @@ const upOpen = it => upCost(it) * 2;
 function upReroll(it, i) { if (!it || it.uo) return; const c = upOpen(it); if (P.gold < c) return msg('골드가 부족합니다.'); P.gold -= c; it.uo = { i, o: upeOffer(it.slot) }; }
 // 같은 전설·세트를 재료로: 다음 강화 확률 +30%p
 const feedL = it => !it || it.r < 3 ? [] : [...P.inv, ...(P.stash || [])].filter(o => o !== it && o.r === it.r && !itMine(o) && (it.lp ? o.lp === it.lp : o.set === it.set && o.slot === it.slot));
-function upEat(it) { const o = feedL(it)[0]; if (!o) return; if (upBase(it.u) + upPity(it) + upFeed(it) >= 1) return msg('이미 반드시 성공합니다.'); const i = P.inv.indexOf(o); if (i >= 0) P.inv.splice(i, 1); else P.stash.splice(P.stash.indexOf(o), 1); it.fd = (it.fd || 0) + 1; snd('anvil'); msg('재료로 썼습니다. 다음 성공 확률 +30%'); }
+function upEat(it) { const o = feedL(it)[0]; if (!o) return; if (upBase(it.u) + upPity(it) + upFeed(it) >= 1) return msg('이미 반드시 성공합니다.'); const i = P.inv.indexOf(o); if (i >= 0) P.inv.splice(i, 1); else P.stash.splice(P.stash.indexOf(o), 1); it.fd = (it.fd || 0) + 1; snd('anvil'); msg('재료로 썼습니다. 다음 성공 확률 +20%'); }
 // 강화 옮기기: 끼고 있는 것 → 가방에서 고른 것 (3단계 깎임, 고른 효과도 함께)
 const MVL = 3, mvFrom = it => { if (!it || P.eq[it.slot] === it) return null; const L = (it.slot === 'ring' ? [P.eq.ring, P.eq.ring2] : [P.eq[it.slot]]).filter(x => x && x !== it && x.u - MVL > it.u); return L.sort((a, b) => b.u - a.u)[0] || null; };
 const mvCost = (a, b) => { let c = 0; for (let u = b.u; u < a.u - MVL; u++) c += upCost({ u }) * .5; return Math.round(c / 10) * 10; };
@@ -9089,13 +9090,44 @@ function upTab() { if (selIt && selIt.bag && selIt.bag !== upLast) { upLast = se
   if (!it) return cells + '<p class="tnote">낀 장비나 아래 가방의 장비를 고르세요.</p>';
   const u = it.u, fmt = v => (v * 100 >= 10 ? Math.round(v * 100) : (v * 100).toFixed(1).replace(/\.0$/, '')) + '%', nm = `<b class="r${it.r}">${esc(itName(it))}</b>`; let body;
   if (it.uo) body = `<div class="upb">${nm}<span>+${UMS(it.uo.i)} 효과 고르기</span>${it.uo.o.map(id => `<button class="big" data-upk="${id}">${esc(upeN(id))}</button>`).join('')}</div>`;
-  else { if (upWs >= 0 && !(P.ws[upWs] > 0)) upWs = -1; const b = upBase(u), pt = upPity(it), fd = upFeed(it), A = uMain(it, u), B = uMain(it, u + 1), f = feedL(it), a = sl === 'bag' ? mvFrom(it) : null, R = Math.round;
+  else { if (upWs >= 0 && (!wsOk(upWs) || upChance(it, upWs) - upChance(it, -1) <= .0005)) upWs = -1; const b = upBase(u), pt = upPity(it), fd = upFeed(it), A = uMain(it, u), B = uMain(it, u + 1), f = feedL(it), a = sl === 'bag' ? mvFrom(it) : null, R = Math.round;
     const gain = A ? A.min ? `피해 ${it.min}–${it.max} → <b class="rg">${R(B.min)}–${R(B.max)}</b>` : `방어 ${it.ar} → <b class="rg">${R(B.ar)}</b>` : it.aff.filter(x => x.b != null).slice(0, 2).map(x => `${esc(affTxt(x))} → <b class="rg">${Math.max(1, R(x.b * afK({ ...it, u: u + 1 })))}</b>`).join(' · ') || '옵션이 자랍니다';
     const mine = [...Array(umN(u))].map((_, i) => (it.um || [])[i]), effs = mine.length ? `<div class="upe">${mine.map((id, i) => `<span>+${UMS(i)} ${id ? esc(upeN(id)) : '빈 효과'} <button data-uprr="${i}">${id ? '다시 고르기' : '열기'} ${upOpen(it).toLocaleString()}</button></span>`).join('')}</div>` : '';
-    const ws = `<div class="wss"><button class="${upWs < 0 ? 'on' : ''}" data-upw="-1">숫돌 안 씀</button>${WS.map((w, i) => `<button class="${upWs === i ? 'on' : ''}" data-upw="${i}" ${P.ws[i] ? '' : 'disabled'}><span class="${w.c}">${w.n}</span><i>${w.m ? '×' + w.m : '반드시 성공'} · ${P.ws[i]}개</i></button>`).join('')}</div>`;
-    body = `<div class="upb">${nm}<span>${gain}${umN(u + 1) > umN(u) ? ' · 효과 하나 고르기' : ''}</span><span>성공 <b class="rg">${fmt(upChance(it, upWs))}</b>${pt + fd > 0 ? ` (기본 ${fmt(b)} + 보너스 ${fmt(pt + fd)})` : ''}</span><button class="big" id="upGo">강화 · ${upCost(it).toLocaleString()} 골드</button>`
-      + (f.length ? `<button class="big" id="upEat">같은 장비를 재료로 (${f.length}개) · 확률 +30%</button>` : '') + (a ? `<button class="big" id="upMv">낀 장비의 +${a.u} 옮겨 받기 → +${a.u - MVL} · ${mvCost(a, it).toLocaleString()} 골드</button>` : '') + (P.ws.some(n => n > 0) ? ws : '') + '</div>' + effs; }
+    const ws = wsHtml(it);
+    body = `<div class="upb">${nm}<span>${gain}${umN(u + 1) > umN(u) ? ' · 효과 하나 고르기' : ''}</span><span>성공 <b class="rg">${fmt(upChance(it, upWs))}</b>${upWs >= 0 ? ` (${WS[upWs].n} +${pcTxt(upChance(it, upWs) - upChance(it, -1))})` : pt + fd > 0 ? ` (기본 ${fmt(b)} + 보너스 ${fmt(pt + fd)})` : ''}</span>${ws}<button class="big" id="upGo">강화 · ${upCost(it).toLocaleString()} 골드</button>`
+      + (f.length ? `<button class="big" id="upEat">같은 장비를 재료로 (${f.length}개) · 확률 +${pcTxt(Math.min(.2, Math.max(0, 1 - upChance(it, -1))))}</button>` : '') + (a ? `<button class="big" id="upMv">낀 장비의 +${a.u} 옮겨 받기 → +${a.u - MVL} · ${mvCost(a, it).toLocaleString()} 골드</button>` : '') + '</div>' + effs; }
   return cells + body + '<p class="tnote">실패해도 단계는 그대로입니다. 새 장비로 바꿀 때는 가방에서 고르면 강화를 옮길 수 있습니다(3단계 깎임).</p>'; }
+/* ---------- 강화: 재료 바로 쓰기 · 오르는 확률 표시 · 두드리는 연출 (2026-12-31 사용자) ---------- */
+// 숫돌이 없어도 분해 재료가 있으면 그 자리에서 씀 (제작과 같은 값)
+const wsRcp = i => WS_RCP.find(r => r[2] === i), wsMat = i => { const [k, n] = wsRcp(i); return (mats()[k] || 0) >= n; }, wsOk = i => (P.ws && P.ws[i] > 0) || wsMat(i);
+const wsUse = i => { if (P.ws[i] > 0) P.ws[i]--; else { const [k, n] = wsRcp(i); mats()[k] -= n; } };
+const pcTxt = v => (v * 100 >= 10 || v <= 0 ? Math.round(v * 100) : (v * 100).toFixed(1).replace(/\.0$/, '')) + '%';
+function wsHtml(it) { const p0 = upChance(it, -1); return `<div class="wss w4"><button class="${upWs < 0 ? 'on' : ''}" data-upw="-1"><span>재료 없이</span><b>${pcTxt(p0)}</b><i>골드만</i></button>${WS.map((w, i) => { const [k, n] = wsRcp(i), up = upChance(it, i) - p0, ok = wsOk(i) && up > .0005;
+  return `<button class="${upWs === i ? 'on' : ''}" data-upw="${i}" ${ok ? '' : 'disabled'}><span class="${w.c}">${w.n.replace(' 숫돌', '')}</span><b class="upg">${up > .0005 ? '+' + pcTxt(up) : '필요 없음'}</b><i>${P.ws[i] > 0 ? `숫돌 ${P.ws[i]}개` : `${MATN[k]} ${mats()[k] || 0}/${n}`}</i></button>`; }).join('')}</div>`; }
+let UPF = null;
+function upPlay(it) { if (UPF && !UPF.done) return; if (UPF) UPF.end();
+  const go = () => { enhance(it); save(); if (panelOpen) renderPanel(); };
+  if (!it || it.uo || P.gold < upCost(it)) return go();
+  const r = $('panel').getBoundingClientRect(), o = document.createElement('div'); o.id = 'upfx'; o.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  o.innerHTML = `<canvas></canvas><div class="uf"><div class="ufi q${it.r}">${iconOf(it)}</div><div class="uft"></div><div class="ufs"></div></div>`; document.body.appendChild(o);
+  const cv = o.firstChild, g = cv.getContext('2d'), W = cv.width = Math.max(1, Math.round(r.width)), H = cv.height = Math.max(1, Math.round(r.height)), ic = o.querySelector('.ufi'), tx = o.querySelector('.uft'), ts = o.querySelector('.ufs'), Q = [];
+  let t = 0, last = performance.now(), hit = 0, res = 0, raf = 0; const cx = W / 2, cy = H * .42;
+  const F = UPF = { done: false, end() { cancelAnimationFrame(raf); o.remove(); if (UPF === F) UPF = null; } };
+  const spark = (n, c, sp, up, l, s) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (.35 + Math.random() * .65); Q.push({ x: cx + (Math.random() - .5) * 30, y: cy + (Math.random() - .5) * 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, l: l * (.6 + Math.random() * .4), t: 0, c: c[i % c.length], s: s * (.6 + Math.random() * .8) }); } };
+  const pop = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+  const step = () => { const n = performance.now(), dt = Math.min(.05, (n - last) / 1000); last = n; t += dt;
+    if (hit < 2 && t >= hit * .33) { hit++; snd('anvil'); pop(ic, 'hit'); spark(16 + hit * 5, ['#fff2c0', '#ffc050', '#ff8a30'], 330, 90, .45, 2.4); }
+    if (!res && t >= .66) { const u0 = it.u, p0 = upChance(it, -1); go(); res = it.u > u0 ? 1 : -1; F.done = true; o.style.pointerEvents = 'none';
+      if (res > 0) { o.classList.add('ok'); pop(ic, 'win'); tx.textContent = '강화 성공!'; ts.textContent = `+${u0} → +${it.u}`; spark(70, ['#fff6d0', '#ffd870', '#ffb040', '#ffffff'], 420, 160, 1, 3.4); if (navigator.vibrate) navigator.vibrate([20, 40, 60]); }
+      else { o.classList.add('no'); pop(ic, 'lose'); tx.textContent = '강화 실패'; const d = upChance(it, -1) - p0; ts.textContent = `+${it.u} 그대로` + (d > .0005 ? ` · 다음 확률 +${pcTxt(d)}` : ''); spark(36, ['#8a8a92', '#5a5a64', '#3c3c46'], 190, -20, .9, 4.2); SND(() => { tone(190, 'triangle', .45, .3, 52); tone(95, 'sine', .4, .3, 40, .05); }); if (navigator.vibrate) navigator.vibrate(60); } }
+    g.clearRect(0, 0, W, H);
+    if (res > 0) { const k = t - .66, a = Math.max(0, 1 - k / .95), R = Math.max(W, H) * (.2 + Math.min(1, k * 2.6) * .5); g.save(); g.globalCompositeOperation = 'lighter'; g.translate(cx, cy); g.rotate(k * .5); const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, `rgba(255,226,140,${.6 * a})`); gr.addColorStop(1, 'rgba(255,170,50,0)'); g.fillStyle = gr; for (let i = 0; i < 14; i++) { const b = i / 14 * 6.283, w = i % 2 ? .07 : .12; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(b - w) * R, Math.sin(b - w) * R); g.lineTo(Math.cos(b + w) * R, Math.sin(b + w) * R); g.fill(); } g.restore(); }
+    g.globalCompositeOperation = res < 0 ? 'source-over' : 'lighter'; for (let i = Q.length; i--;) { const p = Q[i]; p.t += dt; if (p.t > p.l) { Q.splice(i, 1); continue; } p.vy += 520 * dt; p.vx *= 1 - dt * 1.6; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - p.t / p.l; g.strokeStyle = p.c; g.lineWidth = p.s; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * .022, p.y - p.vy * .022); g.stroke(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (t > 1.65) o.style.opacity = Math.max(0, 1 - (t - 1.65) / .25); if (t > 1.9) return F.end(); raf = requestAnimationFrame(step); };
+  step(); }
+// 무기 종류가 고르게: 다섯 종류를 섞어 한 바퀴씩 (떨어지는 것 · 전설 · 상점 따로 셈)
+let WTDK = '';
+function wtNext(k) { const D = P ? (P.wtq = P.wtq || {}) : {}, key = WTDK || k; let q = D[key]; if (!q || !q.length) { q = WT_ON.slice(); for (let i = q.length; i-- > 1;) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } D[key] = q; } return q.pop(); }
 function dropWs(p, w) { addDrop(p, 'ws', w, WS[w].col, WS[w].n, WS[w].c); if (w >= 1) { const d = drops[drops.length - 1]; d.mesh.add(beamFor(w + 1)); if (w === 2) { sfx('leg'); flashAt(p, WS[2].col, 6, .8, 2); } } }
 const potPrice = () => 20 + 5 * Math.max(0, P.deepest);
 /* ---------- 분해·제작: 분해하면 재료, 재료로 숫돌·옵션 다시 굴리기·전설 힘 새기기·세트 부위 ---------- */
@@ -9120,7 +9152,7 @@ function reroll(it, i) { const M = mats(), need = it.r >= 2 ? 'cry' : 'dust', n 
   const pool = AFF.filter(a => !a.old && (a.s.includes(cat(it.slot)) || a.s.includes(it.slot)) && !have.has(a.k)); if (!pool.length) return;
   const a = pick(pool), nx = a.fix ? { k: a.k, v: a.v[0] + (it.anc ? 1 : 0) } : { k: a.k, b: +rnd(a.v[0], a.v[1]).toFixed(2), v: 1 };
   M[need] -= n; P.gold -= rrCost(); it.aff[i] = nx; itSet(it); if (it.rn) it.name = rareName(it); snd('anvil'); msg(`다시 굴림: ${esc(affTxt(x))} → <span class="r2">${esc(affTxt(it.aff[i]))}</span>`); }
-const WS_RCP = [['dust', 12, 0], ['cry', 3, 1], ['ess', 2, 2]];
+const WS_RCP = [['dust', 12, 0], ['cry', 3, 1], ['ess', 3, 2]];
 function craftWs(j) { const [k, n, w] = WS_RCP[j], M = mats(); if ((M[k] || 0) < n) return msg(`${MATJ[k]} 모자랍니다 (${n}개)`); M[k] -= n; P.ws = P.ws || [0, 0, 0]; P.ws[w]++; snd('anvil'); msg(`만듦: <span class="${WS[w].c}">${WS[w].n}</span> (${P.ws[w]}개)`); }
 function craftSet(sl) { const M = mats(); if ((M.set || 0) < 5) return msg('세트 조각이 모자랍니다 (5개)'); const it = makeItem(P.lvl, 0, sl, 4); if (!bagAdd(it)) return msg('가방에 자리가 없습니다.'); M.set -= 5; snd('anvil'); banner('세트 · ' + it.name); }
 function npcSection() {
@@ -9211,7 +9243,7 @@ function renderBag() {
   const ws = (P.ws || [0, 0, 0]).map((n, i) => `<span class="wsn" title="${WS[i].n}"><i style="background:#${WS[i].col.toString(16).padStart(6, '0')}"></i>${n}</span>`).join('');
   const tab = npc ? 'bag' : invTab;
   const right = tab === 'stat' ? statsHTML2(s) : tab === 'up' ? upHTML()
-    : `<div class="cur"><span class="coin"><i></i>${P.gold.toLocaleString()}</span>${ws}${EQ() === P.eq && P.inv.some(better) ? '<button class="fbtn up" id="wearUp">▲ 모두 착용</button>' : ''}<button class="fbtn${mMode ? ' on' : ''}" id="mMode" title="눌러 둔 동안 아이템을 여러 개 고를 수 있습니다 (PC는 Ctrl+클릭)">여러 개 고르기</button><button class="fbtn" id="bagSort">정렬</button><button class="fbtn${P.hideN ? ' on' : ''}" id="hideN" title="바닥에 떨어진 일반(흰색) 아이템을 안 보이게 합니다">바닥 일반템 숨기기 ${P.hideN ? '켬' : '끔'}</button></div><div class="bagbox"><div class="bag" id="bagg">${bag}</div></div>`;
+    : `<div class="cur"><span class="coin"><i></i>${P.gold.toLocaleString()}</span>${ws}${EQ() === P.eq && P.inv.some(better) ? '<button class="fbtn up" id="wearUp">▲ 모두 착용</button>' : ''}<button class="fbtn${mMode ? ' on' : ''}" id="mMode" title="눌러 둔 동안 아이템을 여러 개 고를 수 있습니다 (PC는 Ctrl+클릭)">여러 개 고르기</button>${mMode && panelMode !== 'stash' && selAll().length ? `<button class="fbtn${selAll().every(it => mSel.has(it)) ? ' on' : ''}" id="mAll">${selAll().every(it => mSel.has(it)) ? '전체 해제' : '전체 선택'}</button>` : ''}<button class="fbtn" id="bagSort">정렬</button><button class="fbtn${P.hideN ? ' on' : ''}" id="hideN" title="바닥에 떨어진 일반(흰색) 아이템을 안 보이게 합니다">바닥 일반템 숨기기 ${P.hideN ? '켬' : '끔'}</button></div><div class="bagbox"><div class="bag" id="bagg">${bag}</div></div>`;
   let card = '';
   if (sel) {
     const inBag = !!selIt.bag, other = !!(selIt.shop || selIt.st), cmp = inBag || other ? EQ()[eqSlotFor(sel)] || null : undefined;
@@ -9273,7 +9305,7 @@ $('panel').addEventListener('click', e => {
   if (b.dataset.tab) { skTab = b.dataset.tab; return renderPanel(); }
   if (b.dataset.stab) { smithTab = b.dataset.stab; return renderPanel(); }
   if (b.dataset.gam) { gamble(b.dataset.gam); save(); return renderPanel(); }
-  if (b.id === 'upGo') { enhance(upGet(upSl)); save(); return renderPanel(); }
+  if (b.id === 'upGo') return upPlay(upGet(upSl));
   if (b.id === 'upEat') { upEat(upGet(upSl)); save(); return renderPanel(); }
   if (b.id === 'upMv') { upMove(upGet(upSl)); save(); return renderPanel(); }
   if (b.dataset.salr != null) { const r = +b.dataset.salr; if (r >= 2 && salOk !== r) { salOk = r; return renderPanel(); } salOk = -1; salvage(P.inv.filter(it => it.r === r && !itMine(it))); save(); return renderPanel(); }
@@ -9310,6 +9342,7 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.bi != null) { const it = P.inv[+b.dataset.bi]; mDropOk = 0;
     if (e.ctrlKey || e.metaKey || mMode) { if (mSel.has(it)) mSel.delete(it); else mSel.add(it); if (selIt && selIt.bag && !mSel.size) selIt = null; else if (selIt && selIt.bag) { mSel.add(selIt.bag); selIt = null; } } // Ctrl(핸드폰은 '여러 개 고르기')로 여러 개
     else { mSel.clear(); selIt = selIt && selIt.bag === it ? null : { bag: it }; } }
+  else if (b.id === 'mAll') { const L = selAll(), all = L.every(it => mSel.has(it)); selIt = null; mDropOk = 0; mSel.clear(); if (!all) { L.forEach(it => mSel.add(it)); const k = P.inv.length - L.length; if (k) msg(`직접 강화한 장비 ${k}개는 뺐습니다`); } }
   else if (b.id === 'mMode') { mMode = !mMode; if (!mMode) mSel.clear(); }
   else if (b.dataset.act === 'mclr') { mSel.clear(); mDropOk = 0; }
   else if (b.dataset.act === 'msell' && mSel.size) { let g = 0; for (const it of mSel) { const i = P.inv.indexOf(it); if (i >= 0) { g += it.val; P.inv.splice(i, 1); } } P.gold += g; snd('coin'); msg(`${mSel.size}개 판매 — ${g.toLocaleString()} 골드`); mSel.clear(); }
@@ -9400,7 +9433,7 @@ function showTitle() {
   $('title').style.display = 'grid'; $('hud').style.display = 'none'; $('top').style.display = $('mini').style.display = 'none';
   const S = slots(); if (!S[selSlot]) selSlot = Math.max(0, S.findIndex(Boolean));
   if (S[selSlot]) pickSlot(selSlot, S, true); csClose();
-  $('tbtn').innerHTML = '<div class="tap">화면을 누르세요</div><button class="sm" id="tintro">▶ 인트로 보기</button>'; $('tintro').onclick = e => { e.stopPropagation(); introVid(); }; // 누르면 캐릭터 선택
+  $('tbtn').innerHTML = '<div class="tap">화면을 누르세요</div>';  // 누르면 캐릭터 선택
 }
 /* ---------- 새 판 확인 ---------- */
 { let told = 0; const mine = Date.parse(document.lastModified); const chk = async () => { if (document.hidden || !/^https/.test(location.protocol)) return; try { const h = (await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' })).headers.get('last-modified'), t = h && Date.parse(h); if (!t || !mine || t <= mine + 2000) return;
@@ -9521,7 +9554,7 @@ function start(s) {
   if (P.eq.weapon2) { const w = P.eq.weapon2; P.eq.weapon2 = null; if (!bagAdd(w) && !bagAdd(w, P.stash)) P.eq.weapon2 = w; }
   recalc(); pl.hp = P.s.maxHp; pl.mp = P.s.maxMp; pl.mesh.userData.setWeapon(curWt());
   $('title').style.display = 'none'; $('hud').style.display = ''; $('top').style.display = $('mini').style.display = ''; clearShowcase(); state = 'play'; enterFloor();
-  let sn = 1; try { sn = localStorage.getItem('abyss.introSeen'); } catch (e) {} if (!P.intro) intro(); else if (!sn && !/[?&](shot|rec|test)=/.test(location.search)) intro(1); else questHud();
+  if (P.intro) questHud(); else if (introDone()) { P.intro = 1; save(); questHud(); } else intro();
 }
 $('revive').onclick = () => { P.gold = Math.floor(P.gold * .9); recalc(); pl.hp = P.s.maxHp; pl.mp = P.s.maxMp; $('dead').style.display = 'none'; state = 'play'; enterFloor(); };
 
