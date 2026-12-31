@@ -920,12 +920,13 @@ function qArrow() {
   if (!best) { objs(side); live(m => m.name === '도굴꾼 두목 크레그' && on1('ring') || Object.keys(SQ).some(id => SQ[id].kill === m.name && on1(id))); } // 그다음 서브
   if (hid) { live(m => m.named); if (!best) npcs.forEach(n => { if (n.name === '숨은 보물 상자') see(n.pos.x, n.pos.z); }); }
   if (!best && bossMap()) live(m => m.boss);
-  if (!best && q && q.kill && (q.zone !== 'field' || isField())) live(m => !m.chain);
+  const any = () => { live(m => !m.chain && Math.hypot(m.mesh.position.x - p.x, m.mesh.position.z - p.z) >= 3.6); if (!best) live(m => !m.chain); };
+  if (!best && q && q.kill && (q.zone !== 'field' || isField())) any();
   if (!best && gi >= 0 && !(T0 && T0.map === M.n) && P.bty && P.bty.day === btyDay()) P.bty.L.forEach(b => { if (!b.got && b.n < b.need && b.map === M.n) live(m => b.k === 'kill' ? m.type === b.mon : m.name === b.mon); });
   const back = () => { npcs.forEach(n => { if (n.name && n.name[0] === '▲') see(n.pos.x, n.pos.z); }); if (!best && townGate && isField()) see(townGate.x, townGate.z); };
   if (!best && (T0 && T0.town || gi >= 0 && tg >= 0 && tg < gi)) back(); // 할 일이 마을·앞쪽 맵이면 돌아가는 길로
   if (!best && stairs && !stairs.locked) see(stairs.x, stairs.z);
-  if (!best) live(m => !m.chain); if (!best) back(); if (!best && stairs) see(stairs.x, stairs.z);
+  if (!best) any(); if (!best) back(); if (!best && stairs) see(stairs.x, stairs.z);
   guideTo(best && bd >= 3.5 ? best : null);
 }
 /* ---------- 길잡이: 목표까지 실제 길(벽·문 따라)을 바닥 빛길로 ---------- */
@@ -939,7 +940,7 @@ function guideField(tx, tz) {
   return d;
 }
 function guideTo(tg) {
-  if (!gDots) { const tex = vtex('glow'); gDots = []; for (let i = 0; i < 40; i++) { const m = new T.Mesh(geo('gdot', () => new T.PlaneGeometry(1, 1)), new T.MeshBasicMaterial({ map: tex, color: 0xffe09a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.visible = false; scene.add(m); gDots.push(m); } }
+  if (!gDots) { const tex = vtex('glow'); gDots = []; for (let i = 0; i < 40; i++) { const m = new T.Mesh(geo('gdot', () => new T.PlaneGeometry(1, 1)), new T.MeshBasicMaterial({ map: tex, color: 0xffe09a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.visible = false; scene.add(m); gDots.push(m); } }
   gTg = tg; const off = () => { gPath = []; gDots.forEach(m => m.visible = false); };
   if (!tg || !gOn || !pl || TEST) return off();
   const p = pl.mesh.position, now = performance.now() / 1000, key = tileOf(tg.x) + ',' + tileOf(tg.z);
@@ -959,7 +960,7 @@ function guideTo(tg) {
     const A = out[seg], B = out[seg + 1], L = Math.hypot(B.x - A.x, B.z - A.z) || 1, u = (along - acc) / L;
     m.position.set(A.x + (B.x - A.x) * u, .1, A.z + (B.z - A.z) * u); m.visible = true;
     const fade = Math.min(1, (along - .9) / 1.2) * Math.min(1, (tot - along) / 4 + .3), wave = .72 + .28 * Math.sin(now * 4 - along * .9);
-    m.material.opacity = .95 * fade * wave; m.scale.setScalar(.8 + .35 * wave); along += SP; n++;
+    m.material.opacity = .95 * fade * wave; { const e = eraNow(), k = e >= 2 ? 1.4 : 1.25; m.material.color.setRGB(e >= 2 ? 1.5 : 1.35, e >= 2 ? 1.12 : 1.15, e >= 2 ? .42 : .72); m.scale.setScalar(k * (.8 + .35 * wave)); } along += SP; n++;
   }
 }
 function questDone() {
@@ -10192,6 +10193,13 @@ function lockLandscape() {
 addEventListener('pointerdown', lockLandscape, { capture: true });
 /* 로그인·온라인 버튼: 어떤 기기든 전체 화면으로 (2026-12-16 사용자: "브라우저로 해도 로그인 누르면 전체화면") */
 function goFull() { if (document.fullscreenElement || document.webkitFullscreenElement) return; const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(() => { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); }).catch(() => {}); } /* PC: Esc 는 게임이 씀(창 닫기), 전체 화면은 Esc 길게 눌러야 풀림 (2026-12-16) */
+let fsOn = false, fsWant = false, fsOut = -1e9, fsHid = -1e9;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsChg = () => { const n = performance.now(); if (fsEl()) { fsOn = true; fsWant = false; } else if (fsOn) { fsOn = false; fsOut = n; if (document.hidden || n - fsHid < 1500) fsWant = true; } };
+document.addEventListener('fullscreenchange', fsChg); document.addEventListener('webkitfullscreenchange', fsChg);
+document.addEventListener('visibilitychange', () => { const n = performance.now(); if (document.hidden && (fsOn || n - fsOut < 1500)) fsWant = true; fsHid = n; });
+const fsBack = () => { if (!fsWant) return; if (fsEl()) { fsWant = false; return; } if (smallPhone()) lockLandscape(); else goFull(); };
+addEventListener('pointerup', fsBack, { capture: true }); addEventListener('keydown', e => { if (e.key !== 'Escape') fsBack(); }, { capture: true });
 function loop(now) {
   requestAnimationFrame(loop);
   const GS = window.GSPD || 1, dt = Math.min(.05 * GS, (now - last) / 1000 * GS); last = now; frameDt = dt; // GSPD: 시험용 빨리 감기
