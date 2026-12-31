@@ -1192,7 +1192,7 @@ const ACT_END = {
 /* ---------- 이야기 대화에 동료가 끼어드는 말 ----------
    열쇠: '퀘스트 이름/말'(마을 사람), '/만남'·'/구함'(아이), '/번호'(주운 글·살펴본 물건), '/끝'(이름난 적), '등장/보스'·'쓰러짐/보스'
    at = 원래 대사 몇 줄 뒤에 끼는지. 칸 이름 = 성향(brave guard joker hunter) 또는 회사 동료(lee 강태호 · jang 윤재석 · park 서민우). 없는 칸은 조용히 넘어감
-   여러 줄은 배열로, '<b>나</b> …' 로 시작하면 내 대답. 4막은 이 표에 열쇠만 더 넣으면 됨(배열을 바로 dialog 에 넘길 때는 배열.ck = '열쇠') */
+   여러 줄은 배열로, '<b>나</b> …' 로 시작하면 내 대답. 4막은 아래 CREW_IN4, 결말은 '결말'(배열을 바로 dialog 에 넘길 때는 배열.ck = '열쇠') */
 const CREW_IN = {
   // 1막
   '여기가 어디지?/말': { at: 3, brave: '하늘에서 떨어지고도 멀쩡해? 너 마음에 든다!', guard: '돌아가실 길, 저도 함께 찾겠습니다.', joker: ['지각 사유에 "하늘에서 떨어짐"이라고 적으면 통할까?', '<b>나</b> …증빙 내라고 하겠지.'], hunter: '돌아갈 길. 그거면 됐다.' },
@@ -1247,9 +1247,45 @@ const CREW_IN = {
   '쓰러짐/b3': { at: 2, brave: '잘 가라! 내일은 해 지기 전에 일어나!', guard: '편히 쉬시길. 긴 하루였을 겁니다.', joker: '저 양반, 퇴근 발걸음은 제일 가볍네.', hunter: '…쉬어라.',
     lee: '퇴근 승인하네. 진작 해 줬어야 했는데.', jang: '남은 건 내일 하자. 내일 해도 되는 일이야.', park: '들어가세요, 부장님! 저희도 곧 갈게요!' }
 };
+// 4막 '없던 층' (4막을 뺀 판에서는 붙이지 않음 — 옛 보스에게 엉뚱한 말을 하지 않게)
+const CREW_IN4 = {
+  '층 이름이 없다/말': { at: 3, brave: '없는 층이면 벽을 뚫고 들어가면 되지!', guard: '그럼 저희가 처음으로 내려온 사람이 되겠습니다.', joker: '층 이름도 안 붙였어? 총무팀 뭐 하냐.', hunter: '내려온 자가 없다. 그럼 전부 위에 있겠군.',
+    lee: '상무인 나도 모르는 층이라니. 괘씸하군.', jang: '층별 안내도에도 없어. 그거 내가 매년 고쳤거든.', park: '매일 버튼 앞에 서는데 그런 건 처음 봐요!' },
+  '첫 출근/0': { at: 2, brave: '사람 잘못 봤어! 눈은 장식이냐?', guard: '기록이 틀렸다기엔, 망설임이 없군요.', joker: '27년? 퇴직금부터 물어봐. 얼른.', hunter: '이름을 안다. 기다리고 있었군.',
+    lee: '27년이면 나보다 오래 다녔군. …선배님?', jang: '남은 연차가 며칠인지만 물어봐.', park: '27년이면 저 유치원 때부터 다니신 거예요?' },
+  '첫 출근/1': { at: 1, brave: '자판기가 또 비었어? 이쯤 되면 싸우자는 거지!', guard: '누군가 같은 자리에서 같은 것을 마셨군요.', joker: '커피 취향까지 복사했네. 좀 바꿔 보지.', hunter: '바닥의 발자국. 네 것과 같다.',
+    lee: '미래에도 커피는 모자라는군.', jang: '미래라면서 채워 놓는 사람이 없네.', park: '제 텀블러에 조금 남았는데 드릴까요?' },
+  '첫 출근/2': { at: 2, brave: '하루 종일 일만 하니까 부서지지!', guard: '그냥 두시죠. 이제야 처음 쉬는 걸 테니까요.', joker: '로봇도 사원증 잃어버리면 혼나나?', hunter: '싸운 흔적이 없다. 그냥 멈춘 거다.',
+    lee: '휴가가 해당 없음이라니. 이건 나도 너무하다 싶네.', jang: '이십사 시간이면 야근 수당 계산이 안 되는데.', park: '휴가 해당 없음… 부장님, 저는 해당 있죠?' },
+  '사람 없는 창고/끝': { at: 3, brave: '빙빙 돌기만 했어? 듣기만 해도 어지럽다!', guard: '이제 내려놓으셔도 됩니다.', joker: '보낸 곳도 여기, 받는 곳도 여기. 배송 참 빠르네.', hunter: '제자리만 돌았군.',
+    lee: '재고가 왜 안 줄어드는지 이제 알겠군.', jang: '보낸 이와 받는 이가 같아. 송장이 아깝다.', park: '상자 하나 열어 봤는데요… 상자가 들어 있었어요.' },
+  '똑같은 얼굴/0': { at: 1, brave: '야, 너 왜 거기 들어가 있어! …어? 그럼 너는?', guard: '이쪽을 보세요. 지금 말하는 분이 진짜입니다.', joker: '하나 사면 하나 더 주는 거였어?', hunter: '숨소리가 없다. 빈 껍데기다.',
+    lee: '김 부장이 둘이면 보고서도 두 배인가.', jang: '넥타이 매듭까지 똑같네. 저러면 나도 헷갈려.', park: '부장님, 등에 이름표 붙여도 돼요? 헷갈릴까 봐요.' },
+  '똑같은 얼굴/1': { at: 2, brave: '세지 마! 머리 아프다! 앞만 보고 가자!', guard: '몇 번째든, 여기까지 걸어온 분은 한 분입니다.', joker: '난 또 번호표 뽑고 기다리는 줄인 줄 알았네.', hunter: '번호는 저것들에게나 붙는다.',
+    lee: '사람을 번호로 부르면 쓰나. 자네는 김 부장이야.', jang: '몇 번째든 내 동기는 너 하나야.', park: '740명이면 결재는 빨리 나겠어요. …죄송해요.' },
+  '똑같은 얼굴/2': { at: 1, brave: '사람도 없는데 정상이래! 정상이 뭔지 모르네!', guard: '의자가 차갑습니다. 오래 비어 있었군요.', joker: '이름표만 두고 퇴근? 이거 천재인데?', hunter: '미끼로는 잘 만들었다.',
+    lee: '멀리서 보면 자네가 앉아 있는 줄 알겠어.', jang: '이거 알아. 모니터만 켜 두고 가는 거.', park: '저 여기다 보고한 적 있는 것 같은데… 대답이 없으셨어요.' },
+  '지워지는 것들/0': { at: 1, brave: '저 때 너, 눈이 반짝반짝하네!', guard: '참 즐거워 보이십니다.', joker: '새벽 네 시? 다음 날 지각했지? 안 봐도 알아.', hunter: '지금 싸울 때와 같은 눈이다.',
+    lee: '저러니 아침마다 하품을 했군.', jang: '나도 저 시간에 깨어 있었는데. 서류랑.', park: '우와, 부장님도 스무 살이 있으셨네요!' },
+  '지워지는 것들/1': { at: 2, brave: '삭제? 해 봐! 그 전에 네가 꺼진다!', guard: '불필요한 기억은 없습니다.', joker: '내 신입 때 실수나 지워 주지, 왜 저런 걸 지워.', hunter: '지우게 두지 마.',
+    lee: '그 넥타이, 내가 고쳐 매 줬지. 지울 기억이 아니야.', jang: '저날 네 옆자리가 나였어. 그걸 왜 지워.', park: '안 돼요! 첫 출근 날은 저도 안 잊어버렸단 말이에요!' },
+  '지워지는 것들/2': { at: 3, brave: '널 멈춰 세운 놈, 이번엔 우리가 멈춰 세우자.', guard: '지각은 잘못이 아닙니다. 멈춰 세운 쪽이 잘못입니다.', joker: '지각 한 번에 세상을 멈춰? 반차라는 게 있잖아.', hunter: '누굴 노려야 하는지 알겠군.',
+    lee: '지각 한 번쯤, 내가 눈감아 주면 될 일이었네.', jang: '그날 회의, 십 분 미뤄 놨었어. 천천히 와도 됐는데.', park: '늦으셔도 괜찮았는데… 저희는 기다리고 있었어요.' },
+  '등장/b4': { at: 2, brave: '세는 게 일이냐? 그럼 네가 맞는 횟수나 세라!', guard: '사람을 그렇게 들여다보시면 안 됩니다.', joker: '네 번이면 적은 편이지. 커피를 몇 잔 마시는데.', hunter: '눈이 많군. 전부 끄면 된다.',
+    lee: '상무인 나도 그건 안 셌네.', jang: '내 건 말하지 마. 나도 안 궁금해.', park: '저, 저는 몇 번이에요? 아니, 말하지 마세요!' },
+  '쓰러짐/b4': { brave: '다 꺼졌다! 볼 테면 직접 와서 봐!', guard: '이제 아무도 보지 않습니다. 편히 걸으세요.', joker: '감시 끝! 이제 대충 걸어도 되지?', hunter: '시선이 사라졌다.',
+    lee: '지켜보는 것과 챙기는 건 다르지. 나도 새겨야겠군.', jang: '기록은 여기까지. 나머지는 안 적을게.', park: '부장님, 이제 하품해도 되죠? 하암…' },
+  '등장/b5': { at: 3, brave: '시간을 없애? 그럼 네 차례부터다!', guard: '늦더라도 도착하는 편이 낫습니다.', joker: '그럼 점심시간도 없앤 거야? 진짜 나쁜 놈이네.', hunter: '다 들었다. 끝내자.',
+    lee: '지각을 없애랬지, 아침을 없애랬나.', jang: '7시 41분이 없으면 퇴근도 안 와. 계산이 틀렸어.', park: '그럼 영영 월요일이에요? 그건 안 돼요!' },
+  // 결말은 작별 인사 한 줄만
+  '결말': { at: 2, brave: '가라! 뒤는 내가 지킨다!', guard: '함께해서 영광이었습니다. 조심히 들어가세요.', joker: '드디어 퇴근이네. …수고했다, 진짜로.', hunter: '…잘 가라.',
+    lee: '퇴근하게, 김 부장. 이건 지시야.', jang: '먼저 들어가. 이번엔 남은 일 없어.', park: '들어가세요, 부장님! 내일 뵙겠습니다!' }
+};
+if (QUESTS.some(q => q.n === '첫 출근')) Object.assign(CREW_IN, CREW_IN4);
 let crewKeys = null, crewAt = 0; // crewAt: 마지막으로 이야기에 끼어든 때
 function crewKey(L) {
   if (L.ck) return L.ck;
+  if (/^<b>근태 관리 AI<\/b> …미처리/.test(L[0])) return '결말'; // 결말은 그때그때 만드는 배열이라 첫 줄로 알아봄
   if (!crewKeys) { crewKeys = new Map(); const S = (a, k) => a && crewKeys.set(a, k);
     QUESTS.forEach(q => { S(q.talk, q.n + '/말'); S(q.meet, q.n + '/만남'); S(q.safe, q.n + '/구함'); S(q.kdlg, q.n + '/끝'); (q.page || q.see || []).forEach((a, i) => S(a, q.n + '/' + i)); });
     for (const b in BOSS_TALK) S(BOSS_TALK[b], '등장/' + b); for (const b in ACT_END) S(ACT_END[b], '쓰러짐/' + b); }
@@ -4439,20 +4475,20 @@ function animMixamo(e, dt) {
 /* ---------- 실시간 3D 몬스터 (Mixamo) ---------- */
 // scale: 크기 · stride: 한 주기에 나아가는 거리(원본) · runAt: 이 속도부터 달리기 · atk: 공격 동작 구간(시작·타격·끝)
 const M3 = {
-  ghoul: { src: 'zombie', scale: 1.5, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: .86, e: 1.4 } },
-  bat: { src: 'parasite', scale: 1.35, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: 1.0, h: 1.58, e: 2.0 } },
-  caster: { src: 'caster', scale: 1.55, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .3, h: .78, e: 1.3 } },
+  ghoul: { src: 'zombie', scale: 1.5, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: 1.1, e: 1.6 } },
+  bat: { src: 'parasite', scale: 1.35, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: .85, h: 1.35, e: 1.95 } },
+  caster: { src: 'caster', scale: 1.55, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .35, h: 1.2, e: 1.65 } },
   brute: { src: 'brute', scale: 2.3, stride: { walk: 2.15, run: 2.36 }, runAt: 3, atk: { s: 0, h: .32, e: .75 } },
   crawler: { src: 'crawler', scale: 1.5, stride: { walk: .9, run: 1.5 }, runAt: 2.2, atk: { s: .2, h: .55, e: 1.1 } },
-  monk: { src: 'caster', scale: 1.5, tint: 0xa8b0a0, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .3, h: .78, e: 1.3 } },
-  flagel: { src: 'zombie', scale: 1.55, tint: 0x8a8a8a, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: .86, e: 1.4 } },
-  miner: { src: 'zombie', body: 'miner', scale: 1.5, tint: 0xb0a8a0, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: .86, e: 1.4 } },
-  overseer: { src: 'caster', body: 'overseer', scale: 1.55, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .3, h: .78, e: 1.3 } },
-  rat: { src: 'parasite', scale: 1.0, tint: 0x4a4440, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: 1.0, h: 1.58, e: 2.0 } },
-  doll: { src: 'caster', body: 'doll', scale: 1.4, tint: 0xe0c090, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .3, h: .78, e: 1.3 } },
+  monk: { src: 'caster', scale: 1.5, tint: 0xa8b0a0, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .35, h: 1.2, e: 1.65 } },
+  flagel: { src: 'zombie', scale: 1.55, tint: 0x8a8a8a, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: 1.1, e: 1.6 } },
+  miner: { src: 'zombie', body: 'miner', scale: 1.5, tint: 0xb0a8a0, stride: { walk: 1.39, run: 2.49 }, runAt: 1.5, atk: { s: .35, h: 1.1, e: 1.6 } },
+  overseer: { src: 'caster', body: 'overseer', scale: 1.55, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .35, h: 1.2, e: 1.65 } },
+  rat: { src: 'parasite', scale: 1.0, tint: 0x4a4440, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: .85, h: 1.35, e: 1.95 } },
+  doll: { src: 'caster', body: 'doll', scale: 1.4, tint: 0xe0c090, stride: { walk: 2.43, run: 3.7 }, runAt: 3, atk: { s: .35, h: 1.2, e: 1.65 } },
   golem: { src: 'brute', body: 'golem', scale: 2.4, tint: 0xc0a890, stride: { walk: 2.15, run: 2.36 }, runAt: 3, atk: { s: 0, h: .32, e: .75 } },
   chief: { src: 'brute', body: 'chief', scale: 2.3, stride: { walk: 2.15, run: 2.36 }, runAt: 3, atk: { s: 0, h: .32, e: .75 } },
-  bonebug: { src: 'parasite', scale: 1.0, tint: 0xe0d4b8, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: 1.0, h: 1.58, e: 2.0 } }
+  bonebug: { src: 'parasite', scale: 1.0, tint: 0xe0d4b8, stride: { walk: 2.15, run: 2.36 }, runAt: 2.4, atk: { s: .85, h: 1.35, e: 1.95 } }
 };
 // 2026-12-31 새 몸: 그림에서 만든 몬스터·보스 몸(assets/mon3d/m_*, b*)에 원래 동작을 옮겨 입힘. 목록은 proto/look/build.py 가 적음
 const MNB = new Set(/*MH*/'b1 b2 b3 b4 b5 be m_bat m_bonebug m_brute m_caster m_courier m_crawler m_doll m_flagel m_ghoul m_golem m_miner m_monk m_neigh m_overseer m_paper m_phone m_rat m_sala'.split(' ')), MBH = { zombie: 2.07, crawler: 2.07, parasite: 2.1, caster: 2.32, brute: 2.38 };
@@ -4531,7 +4567,7 @@ function animMon3D(e, dt) {
   if (e.dead) { key = 'death'; t = Math.min(A.death.getClip().duration - .02, (e.deadT || 0) * 1.15); }
   else if (e.act > 0) { key = 'atk'; t = kTime(c.atk, Math.min(1, e.act), .55); }
   else if (e.pose != null) { key = 'atk'; t = e.pose; }
-  else if (e.hitT > 0 && A.hit) { e.hitT -= dt; key = 'hit'; t = .15 + (1 - e.hitT / .24) * .45; }
+  else if (e.hitT > 0 && A.hit) { e.hitT -= dt; key = 'hit'; t = .15 + (1 - e.hitT / Math.max(.24, e.hitL || 0)) * .5; }
   const tw = {}; for (const k in A) tw[k] = 0;
   if (key) { tw[key] = 1; A[key].time = t; }
   else {
@@ -4545,7 +4581,7 @@ function animMon3D(e, dt) {
   for (const k in A) { u.w[k] += (tw[k] - u.w[k]) * (1 - Math.exp(-dt * (tw[k] > u.w[k] ? 18 : 10))); if (u.w[k] < .002) u.w[k] = 0; sum += u.w[k]; }
   for (const k in A) { const a = A[k]; a.setEffectiveWeight(sum ? u.w[k] / sum : 0); a.timeScale = k === 'idle' ? (e.stunT > 0 ? .3 : e.tired ? 2.6 : 1) : 0; }
   if (e.boss) u.inner.rotation.x += ((e.tired ? .3 : 0) - u.inner.rotation.x) * Math.min(1, dt * 5);
-  u.mixer.update(dt);
+  u.mixer.update(dt); recoilBones(e, u, dt);
 }
 /* 썩은 망자 */
 function makeGhoul() {
@@ -5195,7 +5231,7 @@ function feelSnd(wt, crit) { if (!actx || actx.state !== 'running') return; cons
 function feelHit(m, crit) {
   const wt = curWt(), F = FEEL[wt] || FEEL.ss, q = m.mesh.position, pp = pl.mesh.position, dx = q.x - pp.x, dz = q.z - pp.z, dl = Math.hypot(dx, dz) || 1, ux = dx / dl, uz = dz / dl, r = m.r || .5, hy = 1 + r * .6, hp = { x: q.x - ux * r * .6, z: q.z - uz * r * .6 }, K = (crit ? 1.5 : 1) * (uHit() || setFull() ? .55 : 1);
   hitStop = Math.max(hitStop, F.stop * (crit ? 1.6 : 1)); if (!(m.feelT > performance.now())) { m.feelT = performance.now() + 60; camKick(ux, uz, F.kick * K * .5); }
-  if (!m.boss) m.tl = Math.max(m.tl || 0, F.tilt * (m.elite || m.named ? .5 : 1) * Math.min(1.4, K)); feelSnd(wt, crit);
+  recoilHit(m, pp, wt, pl.sk ? 2 : pl.combo || 0, crit, !!pl.sk); if (!m.boss) m.tl = Math.max(m.tl || 0, (m.mesh.userData.kind === 'mixamo-mon' ? .3 : 1) * F.tilt * (m.elite || m.named ? .5 : 1) * Math.min(1.4, K)); feelSnd(wt, crit);
   const v = { x: ux * 5, y: 0, z: uz * 5 };
   if (wt === 'gs') { // 살과 뼈가 뒤로 뿜어짐
     pfx('spark', { n: crit ? 14 : 8, p: hp, y: hy, spd: [4, 12], up: [0, 4], v: { x: ux * 8, y: 0, z: uz * 8 }, drag: 2.5, g: 9, life: [.15, .35], s: [.7, .1], c: [0xffd8a0, 0xff6a30], a: [1, 0], line: true });
@@ -5298,6 +5334,27 @@ let UHN = []; function uniqHit(m, hp, hy, ux, uz, crit) { const U = uHit(), F = 
 function uWarm() { const U = uHit(), go = f => (window.requestIdleCallback || (g => setTimeout(g, 200)))(f); if (U) (U[0] === 'jaw' ? ['jawU', 'jawD'] : [U[0]]).forEach(k => go(() => { uTex(k); uTex(k, 1); })); if (setFull()) go(() => uTex('sun')); }
 // 휘두름의 빠르기: 준비는 느리게 모았다가 맞는 순간으로 확 빨라지고, 뒤는 힘이 풀리듯
 const feelQ = (wt, q, hq) => { const F = FEEL[wt] || FEEL.ss; return q < hq ? Math.pow(q / hq, F.wind) * hq : hq + (1 - Math.pow(1 - (q - hq) / (1 - hq), 1.7)) * (1 - hq); };
+/* ---------- 때림과 맞음의 합 (2026-12-31 사용자: "때리는거하고 타격받는거하고 합이 맞아야하는데 어설픈데") ----------
+   SWF [몸 돌림, 내딛기] : 칼날이 정말 적의 몸을 지나가게 (out/fit.py 로 잰 값)
+   HQO : 칼날이 닿는 때에 맞춘 피해 시점 보정 · recoil : 칼이 지나간 쪽으로 허리·고개가 꺾임, 멈칫하는 순간 이미 꺾여 있음 */
+const SWF = { ss: [[1.2, .1], [-.2, .35], [.8, .1]], gs: [[-.4, .1], [-.5, 0], [-.35, .1]] }, HQO = { ss: [0, .02, 0], gs: [.05, -.01, .01] };
+const sm01 = x => (x = Math.max(0, Math.min(1, x))) * x * (3 - 2 * x);
+function swingFit(e, u, wt, dt) { const S = !e.sk && e.act > 0 && e.hp > 0 && SWF[wt] && SWF[wt][e.combo || 0]; let y = 0, z = 0;
+  if (S) { const a = Math.min(1, e.act), h = wt === 'gs' ? GS_HQ[e.combo || 0] : e.combo === 2 ? .58 : .5, k = a < h * .8 ? sm01(a / (h * .8)) : a < h + .16 ? 1 : 1 - sm01((a - h - .16) / (.84 - h)); y = S[0] * k; z = S[1] * k; u.fy = y; u.fz = z; }
+  else if (u.fy || u.fz) { const k = Math.exp(-dt * 14); y = u.fy = Math.abs(u.fy) < .01 ? 0 : u.fy * k; z = u.fz = Math.abs(u.fz) < .01 ? 0 : u.fz * k; }
+  u.inner.rotation.y += y; if (z || u.fzOn) { u.inner.position.z = z; u.fzOn = !!z; } }
+const RCP = { ss: [.85, .9, 1.25], gs: [1, 1, 1.35], gun: [.5, .5, .9], mg: [.34, .34, .6], sm: [.28, .28, .45] };
+// 맞은 놈에게 꺾임을 건다. sd: 칼이 지나간 옆(+1/-1), 0 이면 곧장 뒤로
+function recoilHit(m, from, wt, c, crit, sk) { if (!m.mesh || !from) return; const q = m.mesh.position, dx = q.x - from.x, dz = q.z - from.z, l = Math.hypot(dx, dz) || 1, fx = dx / l, fz = dz / l, sd = sk ? 0 : wt === 'ss' ? [.5, 1, 0][c] : wt === 'gs' ? [1, 1, .5][c] : 0;
+  let x = fx * (sd ? .65 : 1) + fz * sd * .75, z = fz * (sd ? .65 : 1) - fx * sd * .75; const n = Math.hypot(x, z) || 1; const P0 = (RCP[wt] || RCP.ss)[c] * (crit ? 1.25 : 1) * (sk ? 1.2 : 1) * (m.boss ? .22 : m.named ? .45 : m.elite ? .6 : 1), o = m.rcl;
+  if (o && o.t < .1 && o.p > P0) return; m.rcl = { t: 0, x: x / n, z: z / n, tw: -sd, p: Math.min(1.45, P0) };
+  const u = m.mesh.userData; if (u.kind === 'mixamo-mon' && u.w && u.A.hit && !m.boss && !(m.act > 0) && m.pose == null) { m.hitL = m.hitT = .3 + .26 * Math.min(1, P0); for (const k in u.w) u.w[k] *= .35; u.w.hit = .65; } }
+const _rq = new T.Quaternion(), _rp = new T.Quaternion(), _rt = new T.Quaternion(), _ra = new T.Vector3(), _ry = new T.Vector3(0, 1, 0);
+// 동작 계산 뒤 뼈에 덧붙임(공격 중이어도 보임)
+function recoilBones(e, u, dt) { const r = e.rcl; if (!r) return; if (e.dead && r.t > .12) { e.rcl = null; return; } const h = Math.max(0, r.t - .12), w = Math.exp(-3.2 * h) * Math.cos(4.4 * h); r.t += dt; if (r.t > 1.1) { e.rcl = null; return; }
+  if (!u.rb) { u.rb = []; u.inner.traverse(o => { const n = o.name || ''; if (!o.isBone && !/mixamorig/i.test(n)) return; const k = /Spine$/i.test(n) ? .3 : /Spine1$/i.test(n) ? .32 : /Spine2$/i.test(n) ? .28 : /Neck$/i.test(n) ? .25 : /Head$/i.test(n) ? .3 : /(Left|Right)Arm$/i.test(n) ? -.35 : 0; if (k) u.rb.push([o, k]); }); }
+  if (!u.rb.length) return; u.inner.updateWorldMatrix(true, false); const A = r.p * w;
+  for (const [b, k] of u.rb) { b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_rp); _rq.setFromAxisAngle(_ra.set(r.z, 0, -r.x), A * k); if (k > 0 && r.tw) _rq.multiply(_rt.setFromAxisAngle(_ry, A * k * .8 * r.tw)); /* 세상 기준 돌림을 뼈 기준으로 */ b.quaternion.premultiply(_rt.copy(_rp).invert().multiply(_rq).multiply(_rp)); } }
 // 몸의 무게: 휘두를 때 젖혔다 숙이고 허리를 틀고, 달릴 때 앞으로 기울고 도는 쪽으로 눕기
 function feelBody(e, u, wt, dt) { const F = FEEL[wt] || FEEL.ss; let x = 0, y = 0, z = 0;
   if (e.hp > 0) { const a = e.sk ? Math.min(1, e.sk.t / e.sk.dur) : e.act > 0 ? Math.min(1, e.act) : 0, h = e.sk ? e.sk.hitAt || .5 : .5, big = (e.combo || 0) === 2 && !e.sk ? 1.35 : 1, sd = (e.combo || 0) === 1 ? -1 : 1;
@@ -5305,18 +5362,19 @@ function feelBody(e, u, wt, dt) { const F = FEEL[wt] || FEEL.ss; let x = 0, y = 
     const ry = e.mesh.rotation.y, d = u.ry == null ? 0 : Math.atan2(Math.sin(ry - u.ry), Math.cos(ry - u.ry)); u.ry = ry; if (e.moving && dt > 0) { x += .075 * Math.min(1, (e.vNow || 0) / 5); z = Math.max(-.14, Math.min(.14, d / dt * -.022)); }
     if (e.hitT > 0 && !(a > 0)) x -= .1; }
   const k = 1 - Math.exp(-dt * (x > (u.lx || 0) ? 34 : 14)); u.lx = (u.lx || 0) + (x - (u.lx || 0)) * k; u.ly = (u.ly || 0) + (y - (u.ly || 0)) * k; u.lz = (u.lz || 0) + (z - (u.lz || 0)) * (1 - Math.exp(-dt * 8));
-  u.inner.rotation.x = u.lx; u.inner.rotation.z = u.lz; u.inner.rotation.y += u.ly; }
+  u.inner.rotation.x = u.lx; u.inner.rotation.z = u.lz; u.inner.rotation.y += u.ly; swingFit(e, u, wt, dt); if (e.rcl && e === pl) { if (e.act > 0 || e.sk) e.rcl = null; else recoilBones(e, u, dt); } }
 // 무기 끝이 지나간 자리에 남는 빛 띠(내 캐릭터만)
-let TRL = null; const TRN = 14, _tv = new T.Vector3();
+let TRL = null; const TRN = 48, TRP = 14, _tv = new T.Vector3();
 function trailTick(e, u, wt, dt) { const F = FEEL[wt]; if (!F || !F.tr) return; const X = gx(u.inner), W = wt === 'gs' ? X.gsW : wt === 'ss' ? X.swW : X.mgS;
   if (!TRL) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(TRN * 6), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(TRN * 6), 3)); const ix = []; for (let i = 0; i < TRN - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(ix);
     TRL = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); TRL.frustumCulled = false; TRL.L = []; }
   if (TRL.parent !== scene) scene.add(TRL);
   const a = e.sk ? e.sk.t / e.sk.dur : e.act, h = e.sk ? e.sk.hitAt || .5 : .5, on = F && F.tr && W && W.parent && e.hp > 0 && a > h * .55 && a < h + .28, L = TRL.L; L.forEach(q => q.t -= dt);
   while (L.length && L[L.length - 1].t <= 0) L.pop();
-  if (on) { const top = W.userData.top || 1.02; W.updateWorldMatrix(true, false); L.unshift({ t: wt === 'gs' ? .2 : .13, a: _tv.set(0, top, 0).applyMatrix4(W.matrixWorld).clone(), b: _tv.set(0, top * F.tr[1], 0).applyMatrix4(W.matrixWorld).clone() }); if (L.length > TRN) L.pop(); }
+  if (on) { const top = W.userData.top || 1.02; W.updateWorldMatrix(true, false); L.unshift({ t: wt === 'gs' ? .2 : .13, a: _tv.set(0, top, 0).applyMatrix4(W.matrixWorld).clone(), b: _tv.set(0, top * F.tr[1], 0).applyMatrix4(W.matrixWorld).clone() }); if (L.length > TRP) L.pop(); }
   TRL.visible = L.length > 1; if (!TRL.visible) return; const lp = P.eq.weapon && P.eq.weapon.r >= 3, UH = uHit(), c = new T.Color(UH ? UH[2] : setFull() ? 0xffd870 : lp && wt !== 'mg' && wt !== 'sm' ? 0xffc060 : F.tr[0]), p = TRL.geometry.attributes.position, cl = TRL.geometry.attributes.color;
-  for (let i = 0; i < TRN; i++) { const q = L[Math.min(i, L.length - 1)], k = i < L.length ? F.tr[2] * Math.pow(1 - i / L.length, 1.6) : 0; p.setXYZ(i * 2, q.a.x, q.a.y, q.a.z); p.setXYZ(i * 2 + 1, q.b.x, q.b.y, q.b.z); cl.setXYZ(i * 2, c.r * k, c.g * k, c.b * k); cl.setXYZ(i * 2 + 1, c.r * k * .12, c.g * k * .12, c.b * k * .12); }
+  const LN = L.length - 1, cr = (n, v, j, f) => { const P0 = L[Math.max(0, j - 1)][n][v], P1 = L[j][n][v], P2 = L[Math.min(LN, j + 1)][n][v], P3 = L[Math.min(LN, j + 2)][n][v]; return P1 + .5 * f * (P2 - P0 + f * (2 * P0 - 5 * P1 + 4 * P2 - P3 + f * (3 * (P1 - P2) + P3 - P0))); }, cv = (n, j, f) => ({ x: cr(n, 'x', j, f), y: cr(n, 'y', j, f), z: cr(n, 'z', j, f) });
+  for (let i = 0; i < TRN; i++) { const s = i / (TRN - 1) * LN, j = Math.min(LN - 1, Math.floor(s)), q = { a: cv('a', j, s - j), b: cv('b', j, s - j) }, k = F.tr[2] * Math.pow(1 - s / LN, 1.6); p.setXYZ(i * 2, q.a.x, q.a.y, q.a.z); p.setXYZ(i * 2 + 1, q.b.x, q.b.y, q.b.z); cl.setXYZ(i * 2, c.r * k, c.g * k, c.b * k); cl.setXYZ(i * 2 + 1, c.r * k * .12, c.g * k * .12, c.b * k * .12); }
   p.needsUpdate = cl.needsUpdate = true; }
 /* ---------- 전투 ---------- */
 function flash(e, c) { const u = e.mesh.userData; u.mats.forEach(m => m.emissive.setHex(c)); if (u.anims) { Object.values(u.anims).forEach(v => v.mat.color.setHex(0xff5a50)); e.hitT = .24; } if (u.kind === 'mixamo' || u.kind === 'mixamo-mon') e.hitT = .24; e.flashT = .12; }
@@ -5331,7 +5389,7 @@ function hitMonster(m, dmg, crit, by) {
   if (m.chain && TEST) testHit(dmg, crit, by);
   if (m.riftBoss && !CO.netHit) { if (mons.some(o => o.seal && !o.dead)) { dmg = Math.max(1, Math.round(dmg * .15)); if (!(m.shT > performance.now())) { m.shT = performance.now() + 1400; num(m.mesh.position, '봉인', '#c890ff', true); } } else if (m.vulT > performance.now()) dmg = Math.round(dmg * 1.3); } /* 균열 수호자: 봉인석이 남아 있으면 거의 안 들어감 */
   const hp0 = m.hp; if (by !== 'ally' && (m.elite || m.boss || m.named)) dpsNote(m, dmg); if (m.boss || m.named) bigRoar(m, (hp0 - dmg) / m.maxHp); /* 한 방에 안 죽는 놈으로만 잼, 넘치는 피해도 셈 */ m.hp -= dmg; m.aggro = true; if (CO.play && m.nid != null) { coSend('h', { u: NET.user && NET.user.id, i: m.nid, d: dmg, c: crit ? 1 : 0 }); if (m.hp < 1) m.hp = 1; } /* 친구 화면: 피해는 방장에게, 죽음은 방장이 정함 */ if (m.d.steam && m.hp > 0 && !(m.stmT > performance.now())) { m.stmT = performance.now() + 3500; steamBurst(m); } flash(m, crit ? 0xfff0c0 : 0xb86050); m.punch = crit ? 1.4 : 1;
-  if (!by && pl && !VR) { feelHit(m, crit); if (m.hp <= 0) sfx('kill'); } else { const q = m.mesh.position, pp = pl.mesh.position, dx = q.x - pp.x, dz = q.z - pp.z, dl = Math.hypot(dx, dz) || 1, hy = 1 + (m.r || .5) * .6, hp = { x: q.x - dx / dl * (m.r || .5) * .6, z: q.z - dz / dl * (m.r || .5) * .6 };
+  if (!by && pl && !VR) { feelHit(m, crit); if (m.hp <= 0) sfx('kill'); } else { recoilHit(m, by === 'ally' && ally && ally.mesh ? ally.mesh.position : pl.mesh.position, by === 'ally' && ally && ally.wt || 'ss', 0, crit, true); const q = m.mesh.position, pp = pl.mesh.position, dx = q.x - pp.x, dz = q.z - pp.z, dl = Math.hypot(dx, dz) || 1, hy = 1 + (m.r || .5) * .6, hp = { x: q.x - dx / dl * (m.r || .5) * .6, z: q.z - dz / dl * (m.r || .5) * .6 };
     pfx('spark', { n: crit ? 10 : 4, p: hp, y: hy, spd: [3, crit ? 11 : 7], up: [0, 2.5], v: { x: dx / dl * 5, y: 0, z: dz / dl * 5 }, drag: 3, g: 6, life: [.1, .25], s: [crit ? .6 : .4, .1], c: [0xffffff, crit ? 0xffd84a : 0xffb070], a: [1, 0], line: true });
     flare(hp, crit ? 0xffd84a : 0xffc890, crit ? 2.2 : 1.1, crit ? .14 : .08, hy); if (crit) shock(hp, 0xfff0c0, 1.6, .2); sfx(m.hp <= 0 ? 'kill' : crit ? 'crit' : 'hit'); if (crit) { hitStop = Math.max(hitStop, .07); shakeT = Math.max(shakeT, .14); } burst(m.mesh.position, crit ? 0xffd84a : 0xffb070, crit ? 7 : 3, { spd: 4, up: 3, y: 1, life: .35, sz: .7 }); }
   num(m.mesh.position, dmg, crit ? '#ffd84a' : '#fff', crit); if (!VR) skHooks(m, dmg, by);
@@ -5428,6 +5486,7 @@ function hurtPlayer(dmg, src) {
   if (src && (src.boss || src.named) && src.dmg) { /* 보스는 레벨이 앞서도 생명력 절반까지 몰고 물약 마시게 (2026-12-16 사용자): 기본 한 대 = 최대 생명력 8%(이름난 적 5%)×기술 배율 + 그 사이 내가 회복하는 양(최대 6%) */
     const k = raw / Math.max(1, (src.dmg[0] + src.dmg[1]) / 2), heal = (P.s.regen || 0) + Math.max(P.dps || 0, basePow()) * (P.s.ls || 0) / 300;
     dmg = Math.max(dmg, (P.s.maxHp * (src.boss ? .08 : .05) * k + Math.min(heal * (src.cd || 1.5), P.s.maxHp * .06)) * rnd(.85, 1.15)); }
+  if (src && src.mesh && !(pl.act > 0) && !pl.sk) { const q = pl.mesh.position, o = src.mesh.position, l = Math.hypot(q.x - o.x, q.z - o.z) || 1; pl.rcl = { t: 0, x: (q.x - o.x) / l, z: (q.z - o.z) / l, tw: 0, p: src.boss ? .7 : .42 }; }
   dmg = retalHurt(dmg);
   if (P.s.thn && src && src.mesh && !src.dead && !src.thnT) { src.thnT = 1; hitMonster(src, Math.round((P.s.min + P.s.max) * .4 * P.s.thn), false); src.thnT = 0; }
   if (pl.guardT > 0) dmg *= 1 - Math.min(.75, .35 + .05 * rank('ss', 'guard'));
@@ -7341,8 +7400,8 @@ function gearAura(dt) {
 function pulseGear(root, t) { if (!root || !gx(root).glow) return; const k = (.5 + .5 * Math.sin(t * 3.2)) * (1 + gearLv() * .2); gx(root).glow.forEach(m => { if (m.emissive) m.emissive.setHex(m.userData.e).multiplyScalar(.5 + k * .8); else m.opacity = (.25 + k * .45) * (m.userData.k || 1); }); }
 function updatePlayer(dt) {
   const p = pl.mesh.position, s = P.s; gearAura(dt); { const t = performance.now() / 1000; pulseGear(pl.mesh.userData.inner, t); pulseGear(dollM, t); }
-  for (const m of mons) if (m.tl != null && !m.dead) { m.tl *= Math.exp(-dt * 9); if (m.tl < .005) { m.tl = null; m.mesh.rotation.x = 0; } else m.mesh.rotation.x = -m.tl; } else if (m.tl != null) m.tl = null; // 맞으면 뒤로 젖혀짐
-  for (const m of mons) if (m.punch > 0) { if (!m.bs) m.bs = m.mesh.scale.x; m.punch = Math.max(0, m.punch - dt * 7); const k = Math.sin(m.punch * Math.PI) * .13 * Math.min(1, m.punch + .3); m.mesh.scale.set(m.bs * (1 + k), m.bs * (1 - k * .9), m.bs * (1 + k)); if (!m.punch) m.mesh.scale.setScalar(m.bs); }
+  for (const m of mons) if (m.tl != null && !m.dead) { m.tl *= Math.exp(-dt * 9); if (m.tl < .005) { m.tl = null; m.mesh.rotation.x = 0; } else { m.mesh.rotation.order = 'YXZ'; m.mesh.rotation.x = -m.tl; } } else if (m.tl != null) m.tl = null; // 맞으면 뒤로 젖혀짐
+  for (const m of mons) if (m.punch > 0) { if (!m.bs) m.bs = m.mesh.scale.x; m.punch = Math.max(0, m.punch - dt * 7); const k = Math.sin(m.punch * Math.PI) * (m.mesh.userData.kind === 'mixamo-mon' ? .03 : .13) * Math.min(1, m.punch + .3); m.mesh.scale.set(m.bs * (1 + k), m.bs * (1 - k * .9), m.bs * (1 + k)); if (!m.punch) m.mesh.scale.setScalar(m.bs); }
   if (pl.slowT > 0) pl.slowT -= dt;
   if (pl.buffT > 0 && (pl.buffT -= dt) <= 0) { recalc(); msg('축복이 사라졌습니다.'); }
   if (pl.curseT > 0) { pl.curseT -= dt; if (Math.random() < dt * 8) pfx('glow', { n: 1, p, y: 1.2, r: .5, spd: [.3, .8], up: 1.2, life: [.5, .8], s: [.15, .3], c: [0xa040ff, 0x6020a0], a: [.8, 0] }); }
@@ -7407,15 +7466,15 @@ function updatePlayer(dt) {
   }
   if (pl.act > 0 && !busy) {
     pl.act += dt / pl.actDur;
-    if (pl.pending && curWt() === 'gs' && pl.act > GS_HQ[pl.combo || 0]) { const m = pl.pending; pl.pending = null; if (!m.dead) { slash(pl, (pl.combo || 0) === 2, pl.combo || 0); gsStrike(pl.combo || 0, m, s); } }
+    if (pl.pending && curWt() === 'gs' && pl.act > GS_HQ[pl.combo || 0] + HQO.gs[pl.combo || 0]) { const m = pl.pending; pl.pending = null; if (!m.dead) { slash(pl, (pl.combo || 0) === 2, pl.combo || 0); gsStrike(pl.combo || 0, m, s); } }
     if (pl.pending && curWt() === 'gun' && pl.act > GUN_HQ[pl.combo || 0]) { const m = pl.pending; pl.pending = null; if (!m.dead) gunFire(pl.combo || 0, m, s); }
     /* 2026-12-17 사용자: "지팡이·주문서 일반공격이 모션만 있고 안 나감" — 휘두르는 사이 목표가 (동료·파티원·앞 탄에) 먼저 죽으면 탄을 버렸음. 이제 가까운 다른 적, 없으면 그 자리로라도 쏨 */
     if (pl.pending && (curWt() === 'mg' || curWt() === 'sm') && pl.act > MG_HQ[pl.combo || 0]) { const m = mgRetgt(pl.pending); pl.pending = null; (curWt() === 'mg' ? mgFire : smFire)(pl.combo || 0, m, s); }
-    if (pl.pending && curWt() === 'ss' && pl.act > (pl.combo === 2 ? .58 : .5)) {
+    if (pl.pending && curWt() === 'ss' && pl.act > (pl.combo === 2 ? .58 : .5) + HQO.ss[pl.combo || 0]) {
       const c = pl.combo || 0, big = c === 2, m = pl.pending, mp = m.mesh.position, dx = mp.x - p.x, dz = mp.z - p.z;
       slash(pl, big, c); const crit = Math.random() * 100 < s.crit;
       if (big) { if (hasLp('w_quakefist')) fissure(p.x, p.z, Math.atan2(dx, dz), 5, 1.2, .5); shakeT = .22; hitStop = .13; camKick(dx, dz, .3); if (Math.hypot(dx, dz) > 1.1) shove(pl, dx, dz, .4); if (!m.elite) shove(m, dx, dz, 1); num(pl.mesh.position, '3연타', '#ffb347'); }
-      else { hitStop = .05; if (!m.elite) shove(m, dx, dz, .25); }
+      else { hitStop = .07; if (!m.elite) shove(m, dx, dz, Math.min(.8, Math.max(.3, 1.5 - Math.hypot(dx, dz)))); }
       hitMonster(m, Math.round(rnd(s.min, s.max + 1 - 1e-6) * (crit ? s.critMul : 1) * CB_DMG[c] * (c === 2 ? 1 + .15 * rank(curWt(), 'combo') : 1)), crit); pl.pending = null;
       if (pl.avT > 0) { aoeHit(mp.x, mp.z, 2.2, .6); ring(mp, 0xffe08a, 1.6); burst(mp, 0xffe7a0, 8, { spd: 5, y: 1 }); flashAt(mp, 0xffe0a0, 2.5, .2); }
     }
