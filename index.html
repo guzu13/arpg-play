@@ -649,6 +649,10 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 #rwF{position:fixed;inset:0;z-index:38;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#fff0c8,#ff9a30 45%,#000c)}#rwF.t4{background:radial-gradient(circle at 50% 45%,#e8ffe8,#40d060 45%,#000c)}#rwF.on{animation:rwfl 1.1s ease-out}@keyframes rwfl{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
 @media(max-height:480px){#rwC{top:3%}#rwC h3{font-size:18px;margin-bottom:4px}#rwC .lg em{font-size:25px;margin-bottom:4px}#rwC .hero u{width:54px;height:54px}#rwC .rb{padding:6px 18px 8px}#rwC u{width:28px;height:28px}}
 </style>
+<style id="grcss">
+.gr{display:inline-block;min-width:1.15em;margin-right:5px;padding:0 3px;border:1px solid;border-radius:4px;background:#0009;font:700 .78em/1.35 var(--body,sans-serif);text-align:center;vertical-align:2px;color:#a8a090}.gr.g1{color:#7ad07a}.gr.g2{color:#6ab8ff}.gr.g3{color:#ffd24a;background:#5a2400;box-shadow:0 0 7px #ff8a20}
+.bi>.gr,.sl>.gr{position:absolute;left:1px;top:1px;margin:0;z-index:2;font-size:10px;line-height:1.25;pointer-events:none}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -884,7 +888,7 @@ function qNext() { while (!P.endw && P.q && !QUESTS[P.q.i] && (P.qd || 0) < 2 &&
 let RWI = null, RWP = 0, rwQ = [], rwT = 0; const WSNM = ['거친 숫돌', '고운 숫돌', '축복받은 숫돌'];
 function rwItem(it) { if (RWI) RWI.push(it); if (!bagAdd(it)) { dropItem(pl.mesh.position, it); msg('가방이 가득 차 발밑에 떨어뜨렸습니다.'); } return it; }
 function rwRun(head, name, fn, xp) { const g = P.gold, p = P.potions, s = P.bonusSp || 0, w = (P.ws || [0, 0, 0]).slice(); RWI = []; let I; try { fn(); } finally { I = RWI; RWI = null; }
-  const L = I.map(it => ({ c: 'r' + it.r, r: it.r, h: iconOf(it), t: itName(it), s: RNAME[it.r] + ' ' + (SLOTN[it.slot] || '장비') })), W = P.ws || [0, 0, 0];
+  const L = I.map(it => ({ c: 'r' + it.r, r: it.r, h: iconOf(it), t: itName(it), s: grT(it) + RNAME[it.r] + ' ' + (SLOTN[it.slot] || '장비') })), W = P.ws || [0, 0, 0];
   if (P.bonusSp > s) L.push({ c: 'zsp', h: '✦', t: '기술 점수', s: '+' + (P.bonusSp - s) }); WSNM.forEach((n, i) => W[i] > w[i] && L.push({ c: 'zws zw' + i, h: '◆', t: n, s: '×' + (W[i] - w[i]) }));
   if (P.gold > g) L.push({ c: 'zgd', h: '', t: '골드', s: '+' + Math.round(P.gold - g).toLocaleString() }); if (P.potions > p) L.push({ c: 'zpt', h: '', t: '물약', s: '×' + (P.potions - p) }); if (xp) L.push({ c: 'zxp', h: '▲', t: '경험치', s: '+' + Math.round(xp).toLocaleString() });
   if (L.length) { rwQ.push({ head, name, L, top: Math.max(0, ...L.map(x => x.r || 0)) }); if (!rwT) rwT = setTimeout(rwNext, 250); } return L; }
@@ -2095,13 +2099,17 @@ const canWear = () => true;
 const UG = [2, 2.2, 2.5, 2.8, 2.8], US = [1, 4.5, 8, 10.5, 10.5], uE = (r, u) => US[r] + UG[r] * u, AFCAP = 80;
 const STDW = {}; const stdW = wt => STDW[wt] = STDW[wt] || BASES.weapon.filter(b => b.wt === wt);
 const lerpT = (L, E, f) => { const x = Math.min(L.length - 1, Math.max(0, E / 14 * (L.length - 1))), i = Math.min(L.length - 2, Math.floor(x)); return L.length < 2 ? f(L[0]) : f(L[i]) + (f(L[i + 1]) - f(L[i])) * (x - i); };
-const uPow = (r, u, anc) => (1 + uE(r, u) * .1) * (1 + .02 * u) * (anc ? 1.15 : 1), afK = it => (1 + Math.min(AFCAP, uE(it.r, it.u)) * .06) * (it.anc ? 1.3 : 1);
-function uMain(it, u) { const E = uE(it.r, u), k = uPow(it.r, u, it.anc); if (it.slot === 'weapon') { const L = stdW(it.wt || 'gs'); if (!L.length) return null; const q = L[0].spd / (it.spd || L[0].spd); return { min: lerpT(L, E, b => b.min) * k * q, max: lerpT(L, E, b => b.max) * k * q, ar: L[0].ar ? lerpT(L, E, b => b.ar || 0) * k : 0 }; }
+const GRD = { n: ['C', 'B', 'A', 'S'], m: [1, 1.05, 1.1, 1.15], a: [1, 1.1, 1.2, 1.3], p: [.4, .3, .2, .1] }; // 이름 · 기본 수치 배율 · 옵션 배율 · 나올 확률
+const grOf = it => !it || !(it.r >= 2) ? -1 : it.anc ? 3 : it.g || 0;
+const gRoll = () => { const k = 1 + .25 * Math.min(2, (P && P.run && P.floor !== -1 && P.run.df) || 0), x = Math.random(); return x < GRD.p[3] * k ? 3 : x < (GRD.p[3] + GRD.p[2]) * k ? 2 : x < (GRD.p[3] + GRD.p[2]) * k + GRD.p[1] ? 1 : 0; }; // 하드·헬은 A·S 가 더 자주
+const grB = it => { const g = grOf(it); return g < 0 ? '' : `<span class="gr g${g}">${GRD.n[g]}</span>`; }, grT = it => { const g = grOf(it); return g < 0 ? '' : GRD.n[g] + '급 '; };
+const uPow = (r, u, g) => (1 + uE(r, u) * .1) * (1 + .02 * u) * (GRD.m[g] || 1), afK = it => (1 + Math.min(AFCAP, uE(it.r, it.u)) * .06) * (GRD.a[grOf(it)] || 1);
+function uMain(it, u) { const E = uE(it.r, u), k = uPow(it.r, u, grOf(it)); if (it.slot === 'weapon') { const L = stdW(it.wt || 'gs'); if (!L.length) return null; const q = L[0].spd / (it.spd || L[0].spd); return { min: lerpT(L, E, b => b.min) * k * q, max: lerpT(L, E, b => b.max) * k * q, ar: L[0].ar ? lerpT(L, E, b => b.ar || 0) * k : 0 }; }
   if (cat(it.slot) === 'armor') return { ar: lerpT(BASES[it.slot].filter(b => b.fam === 'pl'), E, b => b.ar) * k }; return null; }
 function itSet(it) { it.u = it.u || 0; const M = uMain(it, it.u); if (M) { if (M.min) { it.min = Math.max(1, Math.round(M.min)); it.max = Math.max(it.min + 1, Math.round(M.max)); } if (M.ar) it.ar = Math.max(1, Math.round(M.ar)); }
   it.aff.forEach(a => { if (a.b != null) a.v = Math.max(1, Math.round(a.b * afK(it))); }); it.ilvl = Math.min(AFCAP, Math.round(1 + UG[it.r] * it.u)); return it; }
 // 예전 아이템(레벨 방식) → 강화 방식: 지금 힘보다 약해지지 않는 가장 낮은 단계로. K = 끼던 칸의 강화 배율
-function itFix(it, K = 1, um) { if (!it || it.u != null || !it.aff) return it; const E = it.nv ? it.ilvl + rBonus(it.ilvl, it.r) : it.ilvl, ring = cat(it.slot) === 'ring', old = it.slot === 'weapon' ? (it.min + it.max) / 2 * K : ring ? 0 : (it.ar || 0) * K, want = (1 + E * .06) * (ring ? K : 1); let u = 0;
+function itFix(it, K = 1, um) { if (it && it.r >= 2 && it.g == null && it.aff) { const h = (hashId(it.id || 'x') >>> 0) % 100; it.g = it.anc ? 3 : h < 45 ? 0 : h < 78 ? 1 : 2; if (it.u != null) itSet(it); } if (!it || it.u != null || !it.aff) return it; const E = it.nv ? it.ilvl + rBonus(it.ilvl, it.r) : it.ilvl, ring = cat(it.slot) === 'ring', old = it.slot === 'weapon' ? (it.min + it.max) / 2 * K : ring ? 0 : (it.ar || 0) * K, want = (1 + E * .06) * (ring ? K : 1); let u = 0;
   for (; u < 60; u++) { const M = ring ? null : uMain(it, u); if (ring ? 1 + uE(it.r, u) * .06 >= want - .05 : M && (M.min ? (M.min + M.max) / 2 : M.ar) >= old * .995) break; }
   it.u = it.u0 = u; const k = afK(it); it.aff.forEach(a => { const A = AFF.find(x => x.k === a.k); if (A && !A.fix) a.b = a.v * (ring ? K : 1) / k; }); if (um && um.length) it.um = um.filter(Boolean).slice(); return itSet(it); }
 const dropU = lv => lv < 3 ? 0 : Math.max(0, Math.floor((lv - 1) / 2.8 * .72 + Math.random() * 2 - .5)); // 깊은 곳일수록 이미 강화된 채로
@@ -2130,10 +2138,10 @@ function makeItem(ilvl, minR, slot, forceR, forceWt) {
   if (slot === 'weapon') { const wt = WT_ON.includes(forceWt) ? forceWt : wtNext('d'); list = list.filter(x => x.wt === wt); }
   const E = ilvl + rBonus(ilvl, r); // 등급만큼 몇 레벨 위처럼
   const bi = Math.min(list.length - 1, Math.floor(r >= 3 ? E / (slot === 'weapon' ? 3.5 : 2.5) : rnd(0, 1 + E / (slot === 'weapon' ? 3.5 : 2.5))));
-  const anc = r >= 3 && Math.random() < .1; // 태고: 수치가 더 높은 드문 판
+  const gr = r >= 2 ? gRoll() : -1, anc = gr === 3; // S급
   const b = list[bi], sc = (1 + E * .1) * (anc ? 1.15 : 1);
   const it = { id: Math.random().toString(36).slice(2), slot, r, ilvl, base: b.n, aff: [] }, era = eraNow(); if (era) it.era = era;
-  it.nv = 1; if (anc) it.anc = 1; if (L) it.lp = L.id; if (SP) it.set = 'pal'; if (r === 2 && slot === 'weapon') it.gs = pick(GRARE);
+  it.nv = 1; if (gr >= 0) it.g = gr; if (anc) it.anc = 1; if (L) it.lp = L.id; if (SP) it.set = 'pal'; if (r === 2 && slot === 'weapon') it.gs = pick(GRARE);
   if (slot === 'weapon') { it.min = Math.round(b.min * sc); it.max = Math.round(b.max * sc); it.spd = b.spd; it.wt = b.wt; if (b.ar) it.ar = Math.round(b.ar * sc); if (r === 2 && b.wt === 'gs') it.gs = pick(GRARE_GS); if (r === 2 && b.wt === 'gun') it.gs = pick(GRARE_GUN); if (r === 2 && b.wt === 'mg') it.gs = pick(GRARE_MG); if (r === 2 && b.wt === 'sm') it.gs = pick(GRARE_SM); }
   if (cat(slot) === 'armor') it.ar = Math.round(b.ar * sc);
   const pool = AFF.filter(a => !a.old && (a.s.includes(cat(slot)) || a.s.includes(slot)));
@@ -2172,7 +2180,7 @@ const affText = a => AFF.find(x => x.k === a.k).f(a.v);
 function affPct(a, it) { const A = AFF.find(x => x.k === a.k); if (!A || a.b == null || A.v[1] === A.v[0]) return 100; return Math.max(0, Math.min(100, Math.round((a.b - A.v[0]) / (A.v[1] - A.v[0]) * 100))); }
 function itemHTML(it, cmp) { // 카드: 등급색 머리 · 주 성능 큰 숫자 · 붙은 능력
   const rn = it.r >= 3 ? RNAME[it.r] : ['일반', '마법', '희귀'][it.r] || '';
-  let s = `<div class="ch q${it.r}"><b class="r${it.r}">${it.anc ? '<span class="anc">태고</span> ' : ''}${esc(itName(it))}</b><small>${rn} · ${SLOTN[it.slot]}${it.r >= 2 ? ' · ' + esc(baseN(it)) : ''}${it.era ? ' · ' + ERAN[it.era] : ''}</small></div><div class="cb">`;
+  let s = `<div class="ch q${it.r}"><b class="r${it.r}">${grB(it)}${esc(itName(it))}</b><small>${rn} · ${SLOTN[it.slot]}${it.r >= 2 ? ' · ' + esc(baseN(it)) : ''}${it.era ? ' · ' + ERAN[it.era] : ''}</small></div><div class="cb">`;
   if (it.slot === 'weapon') s += `<div class="bigv">${it.min}–${it.max}<small>피해</small>${cmpTag(cmp, (it.min + it.max) / 2, c => (c.min + c.max) / 2)}</div><div class="s">${WT[it.wt || 'gs']} · 속도 ${it.spd}${it.ar ? ` · 방패 방어 ${it.ar}` : ''}${it.wt === 'gs' ? ' · 양손: 막기 없음, 휘두르면 앞의 적 모두 벰' : it.wt === 'gun' ? ' · 멀리서 쏨: 권총 두 발 → 어깨 포 한 방(폭발), 막기 없음' : ''}</div>`;
   if (cat(it.slot) === 'armor') s += `<div class="bigv">${it.ar}<small>방어</small>${cmpTag(cmp, it.ar, c => c.ar)}</div>`;
   if (ARMOR_SLOTS.includes(it.slot)) { const f = nowFam(), on = 1; s += `<div class="s">공통 장비 · 무기에 따라 모양이 바뀜 (지금 ${FAMN[f]})</div>`;
@@ -7927,8 +7935,8 @@ function addDrop(p, kind, data, color, label, cls) {
         else if (data.r === 2) { shock(q, RCOL[2], 1.4, .3); sparks(q, RCOL[2], 6, 4, .3); } }); }
 }
 function dropItem(p, it) { if (it && it.r >= 3 && CO.role === 'host') evPush('loot', `전설 장비 "${itName(it)}" 이(가) 떨어졌다`, 1, itName(it));
-  addDrop(p, 'item', it, RCOL[it.r], (it.anc ? '태고 ' : '') + itName(it), 'r' + it.r + (it.anc ? ' an' : ''));
-  if (it.r >= 3) { banner(`${it.anc ? '태고 ' : ''}${RNAME[it.r]} · ${itName(it)}`); sfx(it.r === 3 ? 'leg' : 'set'); flashAt(p, RCOL[it.r], 6, .8, 2); msg(`<span class="r${it.r}">${RNAME[it.r]} 아이템이 떨어졌습니다: ${esc(itName(it))}</span>`); }
+  addDrop(p, 'item', it, RCOL[it.r], (grOf(it) >= 0 ? `[${GRD.n[grOf(it)]}] ` : '') + itName(it), 'r' + it.r + (it.anc ? ' an' : ''));
+  if (it.r >= 3) { banner(`${grT(it)}${RNAME[it.r]} · ${itName(it)}`); sfx(it.r === 3 ? 'leg' : 'set'); flashAt(p, RCOL[it.r], 6, .8, 2); msg(`<span class="r${it.r}">${RNAME[it.r]} 아이템이 떨어졌습니다: ${esc(itName(it))}</span>`); }
   else if (it.r === 2) sfx('rare');
 }
 function dropGold(p, v) { addDrop(p, 'gold', v, 0xe8c040, `${v} 골드`, 'rg'); }
@@ -9666,7 +9674,7 @@ let invTab = 'bag';
 const SK_L = ['helm', 'armor', 'legs', 'boots', 'gloves'], SK_R = ['amulet', 'ring', 'ring2', 'belt'];
 function renderBag() {
   const AW = EQ() !== P.eq, s = AW && ally && ally.s ? ally.s : P.s, sel = selItem(); if (!sel) selIt = null; const pn = $('panel'); pn.classList.add('two');
-  const sock = (k, cls = '') => { const it = EQ()[k], on = selIt && selIt.eq === k; return `<div class="sl sk2 ${cls} ${it ? 'f q' + it.r + (it.anc ? ' an' : '') : 'e'}${on ? ' on' : ''}" data-slot="${k}">${it ? iconOf(it) + '<i class="gem"></i>' : `<small>${SLOTN[k]}</small>`}${it && it.u ? `<u>+${it.u}</u>` : ''}</div>`; };
+  const sock = (k, cls = '') => { const it = EQ()[k], on = selIt && selIt.eq === k; return `<div class="sl sk2 ${cls} ${it ? 'f q' + it.r + (it.anc ? ' an' : '') : 'e'}${on ? ' on' : ''}" data-slot="${k}">${it ? iconOf(it) + '<i class="gem"></i>' : `<small>${SLOTN[k]}</small>`}${grB(it)}${it && it.u ? `<u>+${it.u}</u>` : ''}</div>`; };
   const npc = panelMode === 'smith' ? '대장장이 길드' : panelMode === 'herb' ? '약초상' : panelMode === 'stash' ? '창고' : null;
   const dps = Math.round((s.min + s.max) / 2 / s.interval * (1 + s.crit / 100 * (s.critMul - 1)));
   const left = npc ? `<div class="hd2"><span class="nm">${npc}</span></div><div class="npcb">${npcSection()}</div>`
@@ -9677,7 +9685,7 @@ function renderBag() {
     </div>`;
   const tabs = npc ? '<div class="tabs"><b class="on">소지품</b></div>' : `<div class="tabs">${[['bag', '소지품'], ['stat', '능력치'], ['up', '강화 현황']].map(([k, n]) => `<b class="${invTab === k ? 'on' : ''}" data-itab="${k}">${n}</b>`).join('')}</div>`;
   bagFix(); if (P.stash) bagFix(P.stash);
-  const bag = P.inv.map((it, i) => { const [w, h] = isz(it); return `<div class="bi q${it.r}${it.anc ? ' an' : ''}${canWear(it) ? '' : ' nw'}${selIt && selIt.bag === it ? ' on' : ''}${mSel.has(it) ? ' ms' : ''}" data-bi="${i}" style="left:${it.pos.x * 10}%;top:${it.pos.y * 100 / BAG_H}%;width:${w * 10}%;height:${h * 100 / BAG_H}%"><div>${iconOf(it)}</div>${better(it) ? '<i class="bt">▲</i>' : ''}</div>`; }).join('');
+  const bag = P.inv.map((it, i) => { const [w, h] = isz(it); return `<div class="bi q${it.r}${it.anc ? ' an' : ''}${canWear(it) ? '' : ' nw'}${selIt && selIt.bag === it ? ' on' : ''}${mSel.has(it) ? ' ms' : ''}" data-bi="${i}" style="left:${it.pos.x * 10}%;top:${it.pos.y * 100 / BAG_H}%;width:${w * 10}%;height:${h * 100 / BAG_H}%"><div>${iconOf(it)}</div>${grB(it)}${better(it) ? '<i class="bt">▲</i>' : ''}</div>`; }).join('');
   const ws = (P.ws || [0, 0, 0]).map((n, i) => `<span class="wsn" title="${WS[i].n}"><i style="background:#${WS[i].col.toString(16).padStart(6, '0')}"></i>${n}</span>`).join('');
   const tab = npc ? 'bag' : invTab;
   const right = tab === 'stat' ? statsHTML2(s) : tab === 'up' ? upHTML()
