@@ -620,7 +620,7 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 #qlist .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}#qlist .qgrid .qr{margin:0}
 </style>
 <style id="clrcss">
-#intro.wake .il{background:none;color:#2c3438;text-shadow:none}#intro.wake #iskip{color:#2c3438;border-color:#2c343866;background:#fff8}
+#intro.vid #il1,#intro.vid #il2{position:fixed;left:0;right:0;bottom:6vh;width:max-content;margin:0 auto;max-width:88vw}#intro.wake .il{background:none;color:#2c3438;text-shadow:none}#intro.wake #iskip{color:#2c3438;border-color:#2c343866;background:#fff8}
 #arenaP .row.lk{opacity:.35;pointer-events:none}#arenaP .row{transition:opacity .3s}
 #clr{position:fixed;inset:0;z-index:62;display:none;place-items:center;padding:16px;box-sizing:border-box;text-align:center;color:#eadfc6;background:radial-gradient(90% 80% at 50% 42%,#3a2a14e8,#0b0806f5 70%)}
 #clr .cw{width:min(560px,94vw);opacity:0;transform:translateY(14px);transition:opacity .9s,transform .9s}#clr.on .cw{opacity:1;transform:none}
@@ -2139,9 +2139,9 @@ function makeItem(ilvl, minR, slot, forceR, forceWt) {
     r = (minR || 0) >= 2 && x < lc * 1.7 ? (x < lc * .85 ? 3 : 4) : Math.random() < .7 ? 0 : 1; // 희귀 이상은 부르는 쪽이 정할 때만
   }
   let L = null, SP = null;
-  if (r === 3) { const ws = slot === 'weapon' || (!slot && Math.random() < .5); // 전설: 무기면 특별 효과·기술, 나머지는 능력치 묶음
-    if (ws) { const c = LEG.filter(l => l.slot === 'weapon' && WT_ON.includes(l.wt) && (!forceWt || !WT_ON.includes(forceWt) || l.wt === forceWt)); if (c.length) { const w = WT_ON.includes(forceWt) ? forceWt : wtNext('leg'), c2 = c.filter(l => l.wt === w); L = pick(c2.length ? c2 : c); slot = 'weapon'; forceWt = L.wt; } else r = 2; }
-    else { const c = Object.entries(ARMLEG).filter(([, A]) => !slot || A.slot === slot || (cat(slot) === 'ring' && A.slot === 'ring' && slot !== 'amulet')); if (c.length) { const [id, A] = pick(c); L = { id, n: A.n }; slot = slot && cat(slot) === 'ring' && slot !== 'amulet' ? slot : A.slot; } else r = 2; } }
+  if (r === 3) { const ws = slot === 'weapon' || (!slot && mixBag('lw', [1, 0]) === 1); // 전설: 무기 반·방어구와 장신구 반을 두 개씩 묶어 섞음. 무기면 특별 효과·기술, 나머지는 능력치 묶음
+    if (ws) { const c = LEG.filter(l => l.slot === 'weapon' && WT_ON.includes(l.wt) && (!forceWt || !WT_ON.includes(forceWt) || l.wt === forceWt)); if (c.length) { const w = WT_ON.includes(forceWt) ? forceWt : wtNext('leg'), c2 = c.filter(l => l.wt === w); L = mixPick('lid', c2.length ? c2 : c, l => l.id); slot = 'weapon'; forceWt = L.wt; } else r = 2; }
+    else { const c = Object.entries(ARMLEG).filter(([, A]) => !slot || A.slot === slot || (cat(slot) === 'ring' && A.slot === 'ring' && slot !== 'amulet')); if (c.length) { const [id, A] = mixPick('aid', c, x => x[0]); L = { id, n: A.n }; slot = slot && cat(slot) === 'ring' && slot !== 'amulet' ? slot : A.slot; } else r = 2; } }
   if (r === 4) { const c = Object.entries(SETS.pal.p).filter(([q]) => !slot || q === slot); if (c.length) { SP = pick(c); slot = SP[0]; } else r = 2; }
   slot = slot || pick(['weapon', 'weapon', 'armor', 'armor', 'ring', 'helm', 'helm', 'gloves', 'belt', 'legs', 'legs', 'boots', 'amulet']);
   r = Math.max(r, minR || 0); if (cat(slot) === 'ring') r = Math.max(r, 1);
@@ -2362,7 +2362,9 @@ const SK = {
 const TIER_LV = [0, 1, 6, 12, 18, 24], SK_MAX = 99, TEST_LV = 0; // TEST_LV: 시험용 최고 레벨(정식 레벨 곡선 정하면 0으로)
 const COLN = ['방 패', '검 술', '신 앙'], COLNW = { ss: COLN, gs: ['파 쇄', '검 풍', '광 기'], gun: ['사 격', '포 격', '기 교'], mg: ['불 꽃', '물 결', '바 람'], sm: ['소 환', '저 주', '계 약'] }, SLOTK = ['Q', 'W', 'E', 'R', '2', '3', '4', '5'];
 // 같은 갈래 다른 기술 1점마다 +5% (함께 키우기)
-const syn = (wt, sk) => 1 + .05 * SK[wt].filter(o => o.col === sk.col && o.id !== sk.id && sk.col != null).reduce((a, o) => a + rank(wt, o.id), 0);
+const GUNP = 1.4; // 총 기술 배율 (설명 글 gunD 도 같은 값을 씀)
+const gunD = (wt, t) => wt === 'gun' ? t.replace(/피해 (\d+)%/g, (_, n) => `피해 ${Math.round(n * GUNP)}%`) : t;
+const syn = (wt, sk) => (wt === 'gun' ? GUNP : 1) * (1 + .05 * SK[wt].filter(o => o.col === sk.col && o.id !== sk.id && sk.col != null).reduce((a, o) => a + rank(wt, o.id), 0));
 function slotsOf(wt) {
   P.slots = P.slots || {};
   if (!P.slots[wt]) { P.slots[wt] = Array(8).fill(null); SK[wt].filter(x => x.act && rank0(wt, x.id)).slice(0, 8).forEach((x, i) => P.slots[wt][i] = x.id); }
@@ -2428,7 +2430,7 @@ function calcStats(EQ, noUp) { // noUp: 동료 — 내 칸 강화·버프 빼고
   { const B = !noUp && pl && pl.buffT > 0 && pl.buff; if (B === 'str') s.dmgPct += 30; if (B === 'ward') s.armor = Math.round(s.armor * 1.5); if (B === 'wind') { s.speed += 25; s.aspd += 25; } }
   const k = (1 + (P.lvl - 1) * .06) * (1 + s.dmgPct / 100);
   s.min = Math.round(s.min * k); s.max = Math.max(s.min, Math.round(s.max * k));
-  s.interval = 1 / (s.spd * (1 + s.aspd / 100) * 1.15);
+  s.interval = 1 / (s.spd * (1 + s.aspd / 100) * (wt === 'gun' ? 1.04 : 1.15));
   s.move = 5.2 * (1 + s.speed / 100); s.cdr = Math.min(s.set >= 4 ? 50 : 40, s.cdr);
   s.fireDmg = Math.round((10 + P.lvl * 3) * (1 + s.fire / 100));
   s.gsk = gearSk(EQ, s.set);
@@ -3191,26 +3193,26 @@ function ending(df) {
   if (!P.endw || P.floor !== -1 || ARENA) { ending.on = 0; return; } // 그사이 쉼터를 떠났으면 다음에 돌아올 때
   if (state !== 'play' || zoneLoading) return setTimeout(() => ending(df), 800);
   if (df) return clearCard(df);
-  dialog(['(쉼터 앞. 김 부장이 가방을 들고 서 있다.)', '<b>퇴근 못 한 김 부장</b> …나, 이제 가도 되는 거야?', '<b>나</b> 그래. 수고했어. 같이 퇴근하자.', '(벽시계의 분침이 움직인다. 처음으로, 한 칸. 7시 41분.)', '(어디선가 들리던 그 소리가, 점점 가까워진다.)'], async () => { state = 'talk'; if (!(END_MP4 && await endVid())) await endWake(); state = 'play'; clearCard(0); });
+  dialog(['(쉼터 앞. 김 부장이 가방을 들고 서 있다.)', '<b>퇴근 못 한 김 부장</b> …나, 이제 가도 되는 거야?', '<b>나</b> 그래. 수고했어. 같이 퇴근하자.', '(벽시계의 분침이 움직인다. 처음으로, 한 칸. 7시 41분.)', '(어디선가 들리던 그 소리가, 점점 가까워진다.)'], async () => { state = 'talk'; if (!END_MP4) await endWake(); else if (await endWake(1) !== 'skip' && !(await endVid())) await endWake(2); state = 'play'; clearCard(0); });
 }
-const END_MP4 = 0; // 병실 영상이 생기면 1 (assets/video/ending.mp4)
+const END_MP4 = 1; // 병실 영상 (assets/video/ending.mp4). 못 틀면 글로 대신
 // 까만 화면 → 심장 박동기 소리 → 부르는 목소리 → 하얀 빛 → 병실에서 눈뜸
-function endWake() { return new Promise(res => {
-  const I = $('intro'), F = $('iflash'), ids = ['il1', 'il2', 'il3'], TM = []; let done = false; const at = (t, f) => TM.push(setTimeout(f, t * 1000)), mu = MUSN && MUSN.el; if (mu) mu.pause();
+function endWake(part) { /* part 1 = 까만 화면까지(뒤는 영상), 2 = 병실 글만(영상을 못 틀 때) */ return new Promise(res => {
+  const I = $('intro'), F = $('iflash'), ids = ['il1', 'il2', 'il3'], TM = []; let done = false; const at = (t, f) => { if (part === 1 && t > 12.3 || part === 2 && t < 11) return; TM.push(setTimeout(f, (part === 2 ? t - 11 : t) * 1000)); }, mu = MUSN && MUSN.el; if (mu) mu.pause();
   const off = () => ids.forEach(k => $(k).classList.remove('on')), put = (k, x) => { off(); $(k).textContent = x; $(k).classList.add('on'); }, beep = () => { if (actx && !SND_OFF) tone(988, 'sine', .16, .09, 988); };
-  const end = () => { if (done) return; done = true; TM.forEach(clearTimeout); off(); I.style.display = 'none'; I.style.background = ''; I.classList.remove('wake'); F.style.opacity = 0; if (mu && !document.hidden) mu.play().catch(() => {}); res(); };
-  ids.forEach(k => { $(k).textContent = ''; $(k).classList.remove('on'); }); $('iimg').style.opacity = 0; F.style.transition = 'none'; F.style.opacity = 0; I.style.transition = ''; I.style.opacity = 1; I.style.background = '#000'; I.style.display = 'grid'; $('iskip').onclick = end;
+  const end = v => { if (done) return; done = true; TM.forEach(clearTimeout); off(); I.style.display = 'none'; I.style.background = ''; I.classList.remove('wake'); F.style.opacity = 0; if (mu && !document.hidden) mu.play().catch(() => {}); res(v); };
+  ids.forEach(k => { $(k).textContent = ''; $(k).classList.remove('on'); }); $('iimg').style.opacity = 0; F.style.transition = 'none'; F.style.opacity = 0; I.style.transition = ''; I.style.opacity = 1; I.style.background = '#000'; I.style.display = 'grid'; $('iskip').onclick = () => end('skip'); if (part === 1) at(12.3, () => end('ok'));
   for (let i = 0; i < 9; i++) at(.8 + i * 1.15, beep);
   at(1.4, () => put('il1', '삐… 삐… 삐…')); at(4.2, off); at(5, () => put('il2', '"들리세요? …부장님?"')); at(7.6, off); at(8.3, () => put('il2', '"손가락이 움직였어요! 선생님!"')); at(10.6, off);
   at(11, () => { F.style.transition = 'opacity 1.4s'; F.style.opacity = 1; }); at(12.8, () => { I.style.background = 'radial-gradient(80% 90% at 50% 20%,#fffdf6,#dfe6e6 55%,#aeb9bc)'; I.classList.add('wake'); F.style.transition = 'opacity 2s'; F.style.opacity = 0; });
-  at(13.6, () => put('il1', '하얀 천장. 병실이다.')); at(16.4, off); at(17, () => put('il1', '사고가 나고, 스무하루 만의 아침.')); at(19.8, off); at(20.4, () => put('il1', '긴 꿈을 꾼 것 같다.')); at(23, off); at(23.6, () => put('il1', '그런데 베개 옆에, 낯선 금화 한 닢이 놓여 있다.')); at(27, off); at(27.9, end); }); }
+  at(13.6, () => put('il1', '하얀 천장. 병실이다.')); at(16.4, off); at(17, () => put('il1', '사고가 나고, 스무하루 만의 아침.')); at(19.8, off); at(20.4, () => put('il1', '긴 꿈을 꾼 것 같다.')); at(23, off); at(23.6, () => put('il1', '그런데 베개 옆에, 낯선 금화 한 닢이 놓여 있다.')); at(27, off); at(27.9, () => end('ok')); }); }
 function endVid() { return new Promise(res => {
   const I = $('intro'), v = document.createElement('video'), ids = ['il1', 'il2', 'il3'], bk = $('iimg'); let done = false, on = false, st = -1, last = 0, lt = performance.now();
   const off = () => ids.forEach(k => $(k).classList.remove('on')), put = (k, x) => { off(); if (x) { $(k).textContent = x; $(k).classList.add('on'); } };
-  v.src = 'assets/video/ending.mp4?v=1'; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.muted = SND_OFF; v.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000';
-  const end = ok => { if (done) return; done = true; clearInterval(iv); off(); v.pause(); v.remove(); I.style.display = 'none'; res(ok); };
-  const S = /*ENDSUB*/[[2.4, () => put('il1', '월요일 저녁 7시 41분.')], [5.2, () => put()], [7.6, () => put('il1', '돌아왔다.')], [10.2, () => put()], [12, () => put('il1', '남은 일은, 내일 하자.')], [14.8, () => put()], [16.4, () => put('il2', '…이건?')], [18.6, () => put()]]/*ENDSUB*/;
-  ids.forEach(k => { $(k).textContent = ''; }); bk.style.opacity = 0; I.style.transition = ''; I.style.opacity = 1; I.style.display = 'grid'; I.insertBefore(v, I.children[1]); $('iskip').onclick = () => end(true); v.onended = () => end(true); v.onerror = () => end(false);
+  v.src = 'assets/video/ending.mp4?v=1'; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.muted = SND_OFF; v.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#fff';
+  const end = ok => { if (done) return; done = true; clearInterval(iv); off(); v.pause(); v.remove(); I.classList.remove('vid'); I.style.display = 'none'; res(ok); };
+  const S = /*ENDSUB*/[[.9, () => put('il1', '하얀 천장. 병실이다.')], [3.1, () => put()], [3.7, () => put('il1', '사고가 나고, 스무하루 만의 아침.')], [6, () => put()], [6.8, () => put('il1', '긴 꿈을 꾼 것 같다.')], [9.4, () => put()], [11.9, () => put('il1', '…그런데 이건?')], [14.4, () => put()]]/*ENDSUB*/;
+  ids.forEach(k => { $(k).textContent = ''; }); bk.style.opacity = 0; I.style.transition = ''; I.style.opacity = 1; I.style.display = 'grid'; I.insertBefore(v, I.children[1]); I.classList.add('vid'); $('iskip').onclick = () => end(true); v.onended = () => end(true); v.onerror = () => end(false);
   const iv = setInterval(() => { const n = performance.now(); if (v.currentTime > last) { last = v.currentTime; lt = n; on = true; } else if (!document.hidden && !v.ended && n - lt > 6000) return end(on); else if (document.hidden) lt = n; while (st + 1 < S.length && v.currentTime >= S[st + 1][0]) S[++st][1](); }, 100);
   v.play().catch(() => { v.muted = true; v.play().catch(() => end(false)); }); }); }
 function clearCard(df) { // 축하 화면: 잘못 눌리지 않게 단추는 조금 뒤에 살아남
@@ -5741,6 +5743,7 @@ function spawnMonsters() {
   for (let k = 0; k < Math.min(df, 3); k++) { const r = rooms[ri(1, rooms.length - 1)]; if (r) spawnF(pick(types), r.cx * TS, r.cy * TS, true); } // 높은 난이도: 정예 더
 }
 const MF = { tex: new Set(), geo: new Set(), sk: new Set() };
+{ const u = T.Skeleton.prototype.update; T.Skeleton.prototype.update = function () { if (this.boneTexture && !MF.sk.has(this)) MF.sk.add(this); return u.call(this); }; }
 { const f = T.Skeleton.prototype.computeBoneTexture; if (f) T.Skeleton.prototype.computeBoneTexture = function () { MF.sk.add(this); return f.call(this); }; }
 function mfScan(tex, geo, sk) { const mt = m => { if (!m) return; for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) tex.add(v); } if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) tex.add(v); } };
   scene.traverse(o => { if (o.geometry) geo.add(o.geometry); if (o.skeleton) sk.add(o.skeleton); if (Array.isArray(o.material)) o.material.forEach(mt); else mt(o.material); mt(o.customDepthMaterial); }); }
@@ -7856,7 +7859,7 @@ function skTip(wt, sk) {
   const r = rank0(wt, sk.id), lvOk = P.lvl >= TIER_LV[sk.t], rqOk = !sk.req || rank0(wt, sk.req) > 0;
   const rq = [!lvOk ? `${TIER_LV[sk.t]}레벨 필요` : '', !rqOk ? `${SK[wt].find(x => x.id === sk.req).n} 1점 필요` : ''].filter(Boolean).join(' · ');
   return `<h5 class="gt">${sk.n}</h5><div class="ty">${sk.act ? `기술 · 재사용 ${+(sk.cd * (1 - (P.s ? P.s.cdr : 0) / 100)).toFixed(1)}초` : '수련 (항상 적용)'} · ${r}레벨</div>
-    <div class="cur">${sk.d(Math.max(1, r))}</div>${r && r < SK_MAX ? `<div class="nx">다음 단계: ${sk.d(r + 1)}</div>` : ''}${rq ? `<div class="rq">${rq}</div>` : ''}
+    <div class="cur">${gunD(sk.act ? wt : 0, sk.d(Math.max(1, r)))}</div>${r && r < SK_MAX ? `<div class="nx">다음 단계: ${gunD(sk.act ? wt : 0, sk.d(r + 1))}</div>` : ''}${rq ? `<div class="rq">${rq}</div>` : ''}
     <div class="hint">${matchMedia('(pointer: coarse)').matches ? '탭: 1점 투자 · 길게 누르기: 설명 · − : 1점 빼기' : '클릭: 1점 투자 · − : 1점 빼기'}</div>`;
 }
 let skHold = 0; // 기술 버튼 꾹 누르는 중이면 다른 손가락(이동 등)이 눌러도 설명 유지
@@ -9584,7 +9587,11 @@ function upPlay(it) { if (UPF && !UPF.done) return; if (UPF) UPF.end();
   step(); }
 // 무기 종류가 고르게: 다섯 종류를 섞어 한 바퀴씩 (떨어지는 것 · 전설 · 상점 따로 셈)
 let WTDK = '';
-function wtNext(k) { const D = P ? (P.wtq = P.wtq || {}) : {}, key = WTDK || k; let q = D[key]; if (!q || !q.length) { q = WT_ON.slice(); for (let i = q.length; i-- > 1;) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } D[key] = q; } return q.pop(); }
+function wtNext(k) { const D = P ? (P.wtq = P.wtq || {}) : {}, key = WTDK || k; let q = D[key]; if (!q || !q.length) { q = WT_ON.slice(); for (let t = 0; t < 60; t++) { mixUp(q); if (wtOk(D[key + '_l'], q[q.length - 1]) && q.every((w, i) => !i || wtOk(q[i - 1], w))) break; } D[key] = q; } return D[key + '_l'] = q.pop(); }
+function mixUp(q) { for (let i = q.length; i-- > 1;) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } return q; }
+const wtBl = w => w === 'ss' || w === 'gs', wtOk = (a, b) => a !== b && !(wtBl(a) && wtBl(b));
+function mixBag(k, L) { const D = P ? (P.wtq = P.wtq || {}) : {}; if (!D[k] || !D[k].length) D[k] = mixUp(L.slice()); return D[k].pop(); }
+function mixPick(k, L, id) { const D = P ? (P.wtq = P.wtq || {}) : {}, R = D[k] = D[k] || [], F = L.filter(x => !R.includes(id(x))), c = pick(F.length ? F : L); R.push(id(c)); while (R.length > 5) R.shift(); return c; }
 function dropWs(p, w) { addDrop(p, 'ws', w, WS[w].col, WS[w].n, WS[w].c); if (w >= 1) { const d = drops[drops.length - 1]; d.mesh.add(beamFor(w + 1)); if (w === 2) { sfx('leg'); flashAt(p, WS[2].col, 6, .8, 2); } } }
 const potPrice = () => 20 + 5 * Math.max(0, P.deepest);
 /* ---------- 분해·제작: 분해하면 재료, 재료로 숫돌·옵션 다시 굴리기·전설 힘 새기기·세트 부위 ---------- */
