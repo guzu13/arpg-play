@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>눈떠보니 게임속</title>
+<!-- 가로로 안 바뀌는 폰(자동 회전 꺼짐·메신저 안 창)에서 게임 화면을 눕혀서 보여 줌. 폰이 실제로 가로가 되면 그대로 보여 줌 -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#050403;position:fixed;inset:0;touch-action:none;overscroll-behavior:none}iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#050403}</style>
+</head>
+<body>
+<script>
+const f = document.createElement('iframe'); f.allow = 'fullscreen; autoplay; clipboard-write; screen-wake-lock; gamepad'; f.allowFullscreen = true;
+const por = () => { const o = screen.orientation; if (o && o.type) return o.type.startsWith('portrait'); if ('orientation' in window) return window.orientation % 180 === 0; return innerHeight > innerWidth; }; // 글자판이 떠도 안 헷갈리게 폰 방향으로 봄
+const fit = () => { const v = window.visualViewport, W = innerWidth, H = Math.min(innerHeight, v ? v.height : 1e9), r = por() && W < 600, s = f.style;
+  const w = r ? Math.max(H, W * 1.2) : W, h = r ? W : innerHeight; s.width = w + 'px'; s.height = h + 'px'; s.transform = r ? `translateX(${W}px) rotate(90deg)` : 'none'; scrollTo(0, 0); };
+fit(); f.src = 'index.html' + location.search + location.hash; document.body.appendChild(f); f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
+addEventListener('resize', fit); addEventListener('orientationchange', () => { fit(); setTimeout(fit, 350); }); if (window.visualViewport) visualViewport.addEventListener('resize', fit); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => setTimeout(fit, 60));
+</script>
+</body>
+</html>
