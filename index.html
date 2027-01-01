@@ -2130,7 +2130,7 @@ const itMine = it => !!it && ((it.u || 0) > (it.u0 || 0) || (it.um || []).length
 /* 2026-12-31 사용자: "레어부터는 준보스급에게만, 일반 몬스터는 진~~짜 어쩌다 한 번" — [희귀, 전설·세트] 확률. 여기만 고치면 됨 */
 const DROPR = { n: [.0015, .0001], elite: [.08, .003], named: [.35, .03] };
 /* 보스: 반복 사냥의 맛 (2026-12-31 사용자: "메피스토를 밤새 잡던 감성, 극악은 말고"). 희귀 하나는 늘, 전설·세트는 확률 — 못 얻을 때마다 3%씩 올라 언젠가는 나옴 */
-const bossLeg = B => Math.min(1, (B.fin ? .3 : ACT_END[B.id] ? .2 : .15) + .03 * (P.bl || 0));
+const bossLeg = B => Math.min(1, (B.fin ? .3 : ACT_END[B.id] ? .2 : .15) * (1 + .5 * ((P.run && P.run.df) || 0)) + .03 * (P.bl || 0));
 function mobItem(lv, k) { const dk = 1 + .5 * ((P && P.run && P.floor !== -1 && P.run.df) || 0), [a, b] = DROPR[k], x = Math.random(); return makeItem(lv, 0, null, x < b * dk ? (Math.random() < .5 ? 3 : 4) : x < (a + b) * dk ? 2 : k === 'n' ? (Math.random() < .3 ? 1 : 0) : 1); }
 function makeItem(ilvl, minR, slot, forceR, forceWt) {
   ilvl = clampLv(ilvl); let r = forceR;
@@ -9651,7 +9651,7 @@ function renderWp() {
     return `<div class="dg"><b>액트 ${a + 1} · ${A.n}${got === bs.length ? ' ✓' : ''}</b><small>${A.maps.filter(m => !m.nw).length}곳 · 끝에 ${bs.map(m => m.boss.n).join(', ')}</small><div class="dt">${A.maps.filter(m => !m.nw).map(m => wpVis(wpDf, m) && m.g < (P.wp[wpDf] || 0) ? `<button class="big" data-map="${wpDf},${m.g}">${m.boss ? '☠ ' : ''}${m.n}<i>레벨 ${mapLv(wpDf, m.g)}</i></button>` : `<button class="big nv" disabled>${m.boss ? '☠ ' : ''}${m.g < (P.wp[wpDf] || 0) ? m.n : '???'}<i>${m.g < (P.wp[wpDf] || 0) ? '아직 안 가 봄' : '잠김'}</i></button>`).join('')}</div></div>`;
   }).join('');
   const BL = wpDf < 3 ? MAPS.filter(m => m.boss && (P.kb || {})[wpDf + ',' + m.boss.id]) : []; // 보스 사냥
-  if (BL.length) rows = `<div class="dg"><b>☠ 보스 사냥</b><small>보스 앞에서 바로 시작 · 희귀 하나는 꼭 · 전설은 못 얻을 때마다 확률이 오름</small><div class="dt">${BL.map(m => `<button class="big" data-boss="${wpDf},${m.g}">${m.boss.n}<i>전설·세트 ${Math.round(bossLeg(m.boss) * 100)}%</i></button>`).join('')}</div></div>` + rows;
+  if (BL.length) rows = `<div class="dg"><b>☠ 보스 사냥</b><small>보스 앞에서 바로 시작 · 희귀 하나는 꼭 · 전설은 난이도가 높을수록, 못 얻을 때마다 확률이 오름</small><div class="dt">${BL.map(m => `<button class="big" data-boss="${wpDf},${m.g}">${m.boss.n}<i>전설·세트 ${Math.round(bossLeg(m.boss) * 100)}%</i></button>`).join('')}</div></div>` + rows;
   $('panel').innerHTML = `<div class="phd"><h2><span class="gt">${WPN()}</span><button class="x" id="pclose">✕</button></h2></div>${tabs}
   ${P.floor !== -1 ? '<div style="margin:4px 0 8px"><button class="big" id="wpTown" style="width:100%">⌂ ' + ['쉼터로', '기차역으로', '옥상으로', '편의점으로'][townA()] + ' (돌아가는 문이 남습니다)</button></div>' : P.camp ? '<div style="margin:4px 0 8px"><button class="big" id="wpSwap" style="width:100%">⇄ ' + ['순례자의 쉼터로', '매연의 기차역으로', '옥상 정원으로', '불 켜진 편의점으로'][(townA() + 1) % (P.camp + 1)] + '</button></div>' : ''}<p class="tnote">갈 곳을 고르세요. ☠ 맵 끝에는 수하가 기다립니다.</p><div style="display:grid;gap:8px">${riftRow()}${trialRow()}${rows}</div>`;
 }
