@@ -598,6 +598,26 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 .lgp .lsu{background:none;border:0;padding:0;margin:0;color:#c8a870;font:12.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c8a87055}.lgp .lsu:hover{color:#f0d89a}
 @media (max-height:560px){.lgp{padding:12px 14px 9px;gap:6px}.lgp .lf{height:36px}.lgp .lgo{height:38px;font-size:15px}#title:has(.lgp) .tbox p{display:none}}
 </style>
+<style id="qtidy">
+#qlist{padding:0 14px 14px;border-radius:12px;background:linear-gradient(#211a13,#120d09);border-color:#7d6238}
+#qlist .qh{position:sticky;top:0;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -14px;padding:0 6px 0 14px;background:#1b140ef8;border-bottom:1px solid #5a452a}
+#qlist nav{display:flex;gap:20px}
+#qlist .qt{padding:12px 2px 10px;border:0;border-bottom:2px solid transparent;background:none;color:#8f8268;font:18px var(--disp);white-space:nowrap}
+#qlist .qt.on{color:var(--gold2);border-color:#d8ac5c}
+#qlist .qh .qx{position:static;float:none;margin:0;width:44px;height:44px;padding:0;font-size:20px;line-height:44px;text-align:center}
+#qlist h4{display:flex;align-items:center;gap:7px;margin:14px 2px 7px;font-size:12px;font-weight:600;letter-spacing:.06em;color:#a8977a}
+#qlist h4 i{font-style:normal;color:#6f6350}#qlist h4:after{content:'';flex:1;height:1px;background:#3a2e1e}
+#qlist .qs{margin:10px 2px 0;font-size:13px;line-height:1.5;color:#a8977a}
+#qlist .qr{display:flex;gap:12px;align-items:center;margin:0 0 7px;padding:10px 10px 10px 13px;border:1px solid #3d3122;border-left:3px solid #d8ac5c;border-radius:8px;background:#2a2118b0}
+#qlist .qr.s{border-left-color:#7fb884}#qlist .qr.h{border-left-color:#9a86d0}#qlist .qr.off{border-left-color:#4a4236;opacity:.62}
+#qlist .qr b{font-size:15px;line-height:1.3;color:#f2dcae}#qlist .qr.s b{color:#b4dcb4}#qlist .qr.h b{color:#cabcf0}
+#qlist .qr .qm{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+#qlist .qd{font-size:13px;line-height:1.4;color:#c9bea6}#qlist .qr small{font-size:12px}
+#qlist .qp{height:4px;margin-top:4px;border-radius:2px;background:#0c0906;overflow:hidden}#qlist .qp i{display:block;height:100%;border-radius:2px;background:#d8ac5c}#qlist .s .qp i{background:#7fb884}
+#qlist .qr em{flex:none;min-width:38px;text-align:right;font:600 15px var(--disp);color:#f2dcae}#qlist .qr em s{text-decoration:none;font-size:12px;color:#8f8268}
+#qlist button.go{width:84px;min-height:38px;padding:0 4px;border-radius:7px;font-size:13px}
+#qlist .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}#qlist .qgrid .qr{margin:0}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -857,15 +877,19 @@ function qGo(T) {
   const mv = T.camp != null && P.camp && townA() !== T.camp; if (mv) P.town = T.camp; if (P.floor === -1 && !mv) return talk();
   snd('portal'); P.run = null; P.floor = -1; enterFloor(); let k = 0; const w = setInterval(() => { if (++k > 60) return clearInterval(w); if (P.floor === -1 && !zoneLoading && state === 'play' && npcs.some(n => T.town === 'board' ? n.name === '퀘스트 게시판' : n.mode === T.town)) { clearInterval(w); setTimeout(talk, 400); } }, 100);
 }
+// 창 머리(탭)와 카드: 할 일·게시판·도감이 같은 모양을 씀
+const qHead = (tabs, sub) => `<div class="qh"><nav>${tabs.map(([t, a]) => `<button class="qt${a ? '' : ' on'}" ${a || ''}>${t}</button>`).join('')}</nav><button class="qx">✕</button></div>${sub ? `<p class="qs">${sub}</p>` : ''}`;
+const qSec = (t, L) => L.length ? `<h4>${t}<i>${L.length}</i></h4>${L.join('')}` : '';
+const qCard = (c, name, d, o = {}) => `<div class="qr ${c}"><div class="qm"><b>${name}</b><span class="qd">${d}</span>${o.need ? `<span class="qp"><i style="width:${Math.min(100, o.n / o.need * 100)}%"></i></span>` : ''}${o.note ? `<small>${o.note}</small>` : ''}</div>${o.need ? `<em>${Math.min(o.n, o.need)}<s>/${o.need}</s></em>` : ''}${o.b || ''}</div>`;
 function qPanel(on) {
   const el = $('qlist'); if (!on) { el.style.display = 'none'; return; } const q = curQ(), rows = [];
-  const row = (cls, name, d, T, key) => rows.push(`<div class="qr ${cls}"><div><b>${name}</b><br>${d}</div>${T ? `<button class="go" data-k="${key}" ${qCanGo(T) ? '' : 'disabled'}>${T.town ? '보고하러' : '바로 가기'}</button>` : ''}</div>`);
+  const sub = [], row = (cls, name, d, T, key, o) => (cls === 's' ? sub : rows).push(qCard(cls, name, d, Object.assign({ b: T ? `<button class="go" data-k="${key}" ${qCanGo(T) ? '' : 'disabled'}>${T.town ? '보고하러' : '바로 가기'}</button>` : '' }, o)));
   const bg = q && q.clear ? MAPS.findIndex(m => m.boss && m.boss.id === q.clear) : -1, rl = bg >= 0 ? recLv(bg) : 0;
-  if (q) row('', '◆ ' + q.n, q.d + (q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : '') + (rl ? ` <small style="color:${P.lvl >= rl ? '#9fd0a0' : '#ff9a7a'}">권장 ${rl}레벨 · 지금 ${P.lvl}</small>` : ''), qTgt(null), 'm');
-  Object.entries(P.sq || {}).filter(([id, v]) => SQ[id] && v.s === 1 && (v.b || P.floor !== -1 && curMap() && curMap().n === SQ[id].map)).forEach(([id, v]) => row('s', '◇ ' + SQ[id].n + sqTag(SQ[id]), SQ[id].d1 + (SQ[id].need ? ` <small>(${v.n}/${SQ[id].need})</small>` : '') + (qCanGo(qTgt(id)) ? '' : ' <small>(아직 길이 안 열림)</small>'), qTgt(id), id));
-  const bn = sqLeft().filter(id => sqAct(id) === townA() && !(sqSt(id) && sqSt(id).b) && qCanGo({ map: SQ[id].map })).length; if (bn) rows.push(`<div class="qr s"><div><b>◇ 퀘스트 게시판</b><br>골라 할 수 있는 퀘스트 ${bn}개</div><button class="go" data-t="1">바로 가기</button></div>`);
-  const hr = HIDDEN.map((h, k) => P.hid && P.hid[k] ? `<div class="qr s"><div><b>◈ ${h.n}</b><br>${h.from} 아래 숨은 던전${P.hid[k] > 1 ? ' <small>(보물 챙김)</small>' : ''}</div><button class="go" data-h="${k}">바로 가기</button></div>` : '').join('');
-  el.innerHTML = `<button class="qx">✕</button><h3>할 일 <button class="go" data-c="1" style="float:right;margin-right:28px;padding:4px 10px;font-size:13px">도감</button></h3>${rows.join('') || '<div class="qr"><div>지금은 할 일이 없다.</div></div>'}${hr}`; el.style.display = 'block';
+  if (q) row('', q.n, q.d, qTgt(null), 'm', { need: q.kill || (q.need > 1 ? q.need : 0), n: P.q.n, note: rl ? `<span style="color:${P.lvl >= rl ? '#9fd0a0' : '#ff9a7a'}">권장 ${rl}레벨 · 지금 ${P.lvl}</span>` : '' });
+  Object.entries(P.sq || {}).filter(([id, v]) => SQ[id] && v.s === 1 && (v.b || P.floor !== -1 && curMap() && curMap().n === SQ[id].map)).forEach(([id, v]) => row('s', SQ[id].n + sqTag(SQ[id]), SQ[id].d1, qTgt(id), id, { need: SQ[id].need, n: v.n, note: qCanGo(qTgt(id)) ? '' : '아직 길이 안 열림' }));
+  const bn = sqLeft().filter(id => sqAct(id) === townA() && !(sqSt(id) && sqSt(id).b) && qCanGo({ map: SQ[id].map })).length; if (bn) sub.push(qCard('s', '퀘스트 게시판', `골라 할 수 있는 퀘스트 ${bn}개`, { b: '<button class="go" data-t="1">바로 가기</button>' }));
+  const hr = HIDDEN.map((h, k) => P.hid && P.hid[k] ? qCard('h', h.n, `${h.from} 아래`, { note: P.hid[k] > 1 ? '보물 챙김' : '', b: `<button class="go" data-h="${k}">바로 가기</button>` }) : '').filter(Boolean);
+  el.innerHTML = qHead([['할 일'], ['도감', 'data-c="1"']]) + (qSec('메인', rows) + qSec('서브', sub) + qSec('숨은 던전', hr) || '<p class="qs">지금은 할 일이 없다.</p>'); el.style.display = 'block'; el.scrollTop = 0; el.querySelector('[data-c]').onclick = e => { e.stopPropagation(); cdxOpen(); };
   el.querySelector('.qx').onclick = () => qPanel(false);
   el.querySelectorAll('button.go').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.c) return cdxOpen(); if (b.dataset.h != null) { if (state !== 'play' || zoneLoading) return; qPanel(false); snd('portal'); return hidGo(+b.dataset.h); } if (b.dataset.bm) return qGo({ map: b.dataset.bm, main: 1 }); if (b.dataset.t) return qGo({ town: 'board' }); const k = b.dataset.k; qGo(qTgt(k === 'm' ? null : k)); });
 }
@@ -876,7 +900,7 @@ function btyMake() {
   const pool = G.length ? G : MAPS.map((m, g) => ({ m, g })).filter(({ m }) => m.a === 0 && !m.k && !m.boss && MSTY[m.n]).slice(0, 1);
   for (let i = 0; i < 3; i++) { const { m } = pick(pool), S = MSTY[m.n];
     if (i === 2 && S.named) L.push({ k: 'named', map: m.n, mon: S.named.n, need: 1, n: 0, d: `${m.n}의 ${S.named.n}` });
-    else { const t = pick(S.mons.filter(t => t !== 'crawler' && t !== 'bonebug')), need = 8 + ri(0, 3) * 2; L.push({ k: 'kill', map: m.n, mon: t, need, n: 0, d: `${m.n}에서 ${MON[t].n} ${need}마리` }); } }
+    else { const Q0 = S.mons.filter(t => t !== 'crawler' && t !== 'bonebug'), Q1 = Q0.filter(t => !L.some(b => b.map === m.n && b.mon === t)), t = pick(Q1.length ? Q1 : Q0), need = 8 + ri(0, 3) * 2; L.push({ k: 'kill', map: m.n, mon: t, need, n: 0, d: `${m.n}에서 ${MON[t].n} ${need}마리` }); } }
   P.bty = { day: btyDay(), L }; save();
 }
 function btyKill(m) { const B = P && P.bty, M = curMap(); if (!B || !M || P.run.hid != null) return; B.L.forEach(b => { if (b.got || b.n >= b.need || b.map !== M.n) return;
@@ -887,10 +911,9 @@ function btyOpen() {
   const el = $('qlist'); state = 'play';
   P.bty.L.forEach(b => { if (!b.got && b.n >= b.need) { b.got = 1; btyRw(b); banner('의뢰 완료'); } }); // 예전 저장: 보상만 남은 것
   const L = sqLeft(), open = L.filter(id => qCanGo({ map: SQ[id].map })), more = L.length - open.length;
-  el.innerHTML = `<button class="qx">✕</button><h3>퀘스트 게시판</h3><div class="qr"><div><small>하고 싶은 것만 골라 바로 시작 · 끝나면 그 자리에서 보상</small></div></div>`
-    + open.map(id => { const Q = SQ[id], st = sqSt(id); return `<div class="qr s"><div><b>◇ ${Q.n}</b>${sqTag(Q)}<br>${Q.d1}${Q.need ? ` <small>(${st ? st.n : 0}/${Q.need})</small>` : ''}</div><button class="go" data-s="${id}">바로 가기</button></div>`; }).join('')
-    + (more ? `<div class="qr"><div><small>길이 더 열리면 ${more}개 더</small></div></div>` : '')
-    + P.bty.L.map((b, i) => `<div class="qr"><div><b>${b.k === 'named' ? '◆ 이름난 놈' : '✦ 오늘의 소탕'}</b><br>${b.d} <small>(${Math.min(b.n, b.need)}/${b.need})</small></div><button class="go" ${b.got ? 'disabled' : `data-b="${i}"`}>${b.got ? '끝남' : '바로 가기'}</button></div>`).join('');
+  const go = (a, off) => `<button class="go" ${off ? 'disabled' : a}>${off ? '끝남' : '바로 가기'}</button>`;
+  el.innerHTML = qHead([['퀘스트 게시판']], '골라서 바로 시작 · 끝나면 그 자리에서 보상') + qSec('서브', open.map(id => { const Q = SQ[id], st = sqSt(id); return qCard('s', Q.n + sqTag(Q), Q.d1, { need: Q.need, n: st ? st.n : 0, b: go(`data-s="${id}"`) }); })) + (more ? `<p class="qs">길이 더 열리면 ${more}개 더</p>` : '')
+    + qSec('오늘의 의뢰', P.bty.L.map((b, i) => qCard(b.got ? 'off' : '', b.k === 'named' ? '이름난 놈' : '오늘의 소탕', b.d, { need: b.need, n: b.n, b: go(`data-b="${i}"`, b.got) }))); el.scrollTop = 0;
   el.style.display = 'block'; el.querySelector('.qx').onclick = () => qPanel(false);
   el.querySelectorAll('button.go').forEach(bt => bt.onclick = e => { e.stopPropagation(); const g = bt.dataset.b, id = bt.dataset.s;
     if (id) { sqStart(id, 1); save(); return qGo(qTgt(id)); }
@@ -903,8 +926,8 @@ function cdxKill(m) { if (!P || m.clone || !MON[m.type]) return; P.cdx = P.cdx |
   if (m.named || m.boss) { P.cdn = P.cdn || {}; if (!P.cdn[m.name]) { P.cdn[m.name] = 1; msg(`<span class="rg">도감에 올랐다 — ${m.name}</span>`); } } }
 function cdxOpen() {
   const el = $('qlist'), C = P.cdx || {}, N = P.cdn || {}, all = Object.keys(MON).filter(t => !MON[t].hide);
-  const rows = all.map(t => { const c = C[t] || 0, nx = CDX_M.find(v => v > c); return `<div class="qr ${c ? 's' : ''}"><div><b>${c ? MON[t].n : '???'}</b> <small>${c}마리${nx ? ` · 다음 보상 ${nx}` : ' · 완료'}</small></div></div>`; }).join('');
-  const nm = Object.keys(N); el.innerHTML = `<button class="qx">✕</button><h3>도감</h3><div class="qr"><div>몬스터 ${all.filter(t => C[t]).length}/${all.length} · 이름난 적 ${nm.length}</div><button class="go" data-q="1">할 일</button></div>${rows}${nm.length ? `<div class="qr"><div><b>쓰러뜨린 이름난 적</b><br><small>${nm.join(' · ')}</small></div></div>` : ''}`;
+  const rows = all.slice().sort((a, b) => (C[b] || 0) - (C[a] || 0)).map(t => { const c = C[t] || 0, nx = CDX_M.find(v => v > c); return qCard(c ? 's' : 'off', c ? MON[t].n : '???', nx ? `다음 보상까지 ${nx - c}마리` : '완료', { need: nx || c, n: c }); });
+  const nm = Object.keys(N); el.innerHTML = qHead([['할 일', 'data-q="1"'], ['도감']], `몬스터 ${all.filter(t => C[t]).length}/${all.length} · 이름난 적 ${nm.length}`).replace('class="qt on"', 'class="qt on"') + `<h4>몬스터</h4><div class="qgrid">${rows.join('')}</div>` + (nm.length ? `<h4>쓰러뜨린 이름난 적<i>${nm.length}</i></h4><p class="qs">${nm.join(' · ')}</p>` : ''); el.scrollTop = 0;
   el.style.display = 'block'; el.querySelector('.qx').onclick = () => qPanel(false); el.querySelector('[data-q]').onclick = e => { e.stopPropagation(); qPanel(true); };
 }
 // 권장 레벨: 병원장 같은 우두머리 맵 앞에서 알려 줌
