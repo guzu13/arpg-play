@@ -915,7 +915,7 @@ function qRw(q) { const L = []; if (q.sp) L.push('기술 점수 ' + q.sp); if (q
 function sqRw(Q) { const P0 = P; let t = ''; P = { lvl: P0.lvl, gold: 0, potions: 0, bonusSp: 0, ws: [0, 0, 0] }; try { Q.reward(); t = [P.bonusSp && '기술 점수 ' + P.bonusSp, ...WSNM.map((n, i) => P.ws[i] && `${n} ${P.ws[i]}개`), P.gold && '골드 ' + P.gold.toLocaleString(), P.potions && `물약 ${P.potions}개`].filter(Boolean).join(' · '); } finally { P = P0; } return rwQm(Q.slot) + (t ? ' · ' + t : ''); }
 const btyRwT = b => { const k = b.k === 'named' ? 2 : 1; return `${rwQm()} · 골드 ${(150 * k * Math.max(1, P.lvl)).toLocaleString()} · 경험치`; };
 // 게시판 보상은 희귀·전설·세트만 (2027-01-02 사용자: "일반이나 마법은 의미 없어 안 하러 갈 거니까"). [전설, 세트] 확률, 나머지는 희귀
-const BRW = { kill: [.07, .05], named: [.17, .13], sub: [.25, .2], hard: [.6, .4] };
+const BRW = { kill: [.006, .004], named: [.012, .008], sub: [.018, .012], hard: [.03, .02] }; // 둘을 합쳐 5% 를 넘지 않게 (2027-01-02 사용자)
 const rwRoll = k => { const [a, b] = BRW[k], x = Math.random(); return x < a ? 3 : x < a + b ? 4 : 2; };
 const btyR = b => rwRoll(b.k === 'named' ? 'named' : 'kill'); // 끝낸 순간에 정해짐 (사용자: "그래야 드롭해서 보는 재미가 있지")
 function sqR(q) {
