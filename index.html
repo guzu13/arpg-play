@@ -647,7 +647,9 @@ body.chat #bChat{border-color:#c8a060}#bSnd{position:absolute;left:10px;bottom:1
 #rwC .hero{flex-basis:100%;justify-content:center}#rwC .hero u{width:72px;height:72px;border-width:2px;box-shadow:0 0 26px currentColor}#rwC .hero b{font-size:19px}
 #rwC .ray{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px;border-radius:50%;background:repeating-conic-gradient(#ffb04055 0 7deg,transparent 7deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:rwray 16s linear infinite}#rwC .t4 .ray{background:repeating-conic-gradient(#60ff8044 0 7deg,transparent 7deg 24deg)}#rwC .ray.b{animation-direction:reverse;animation-duration:24s;opacity:.6}@keyframes rwray{to{transform:rotate(360deg)}}
 #rwF{position:fixed;inset:0;z-index:38;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#fff0c8,#ff9a30 45%,#000c)}#rwF.t4{background:radial-gradient(circle at 50% 45%,#e8ffe8,#40d060 45%,#000c)}#rwF.on{animation:rwfl 1.1s ease-out}@keyframes rwfl{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
-@media(max-height:480px){#rwC{top:3%}#rwC h3{font-size:18px;margin-bottom:4px}#rwC .lg em{font-size:25px;margin-bottom:4px}#rwC .hero u{width:54px;height:54px}#rwC .rb{padding:6px 18px 8px}#rwC u{width:28px;height:28px}}
+#rwC .qb{width:72px;height:72px;margin:2px auto 4px;display:grid;place-items:center;font:700 44px/1 var(--disp);color:#ffe9b0;border:2px solid #f2d04b;border-radius:12px;background:#0009;animation:rwqb 1.5s linear both}@keyframes rwqb{0%{transform:scale(.6);border-color:#f2d04b;box-shadow:0 0 8px #f2d04b}15%{transform:none}30%{border-color:#ff9a30;box-shadow:0 0 18px #ff9a30;transform:rotate(-5deg)}42%{transform:rotate(5deg)}55%{border-color:#50e070;box-shadow:0 0 26px #50e070;transform:rotate(-8deg)}68%{transform:rotate(8deg);border-color:#f2d04b}80%{border-color:#ff9a30;box-shadow:0 0 40px #ff9a30;transform:rotate(-10deg) scale(1.1)}90%{transform:rotate(10deg) scale(1.18);border-color:#50e070}100%{transform:scale(1.3);box-shadow:0 0 70px #fff;border-color:#fff}}
+.rwq{color:#ffe0a0;font-weight:700}
+@media(max-height:480px){#rwC .qb{width:54px;height:54px;font-size:32px}#rwC{top:3%}#rwC h3{font-size:18px;margin-bottom:4px}#rwC .lg em{font-size:25px;margin-bottom:4px}#rwC .hero u{width:54px;height:54px}#rwC .rb{padding:6px 18px 8px}#rwC u{width:28px;height:28px}}
 </style>
 <style id="grcss">
 .gr{display:inline-block;min-width:1.15em;margin-right:5px;padding:0 3px;border:1px solid;border-radius:4px;background:#0009;font:700 .78em/1.35 var(--body,sans-serif);text-align:center;vertical-align:2px;color:#a8a090}.gr.g1{color:#7ad07a}.gr.g2{color:#6ab8ff}.gr.g3{color:#ffd24a;background:#5a2400;box-shadow:0 0 7px #ff8a20}
@@ -887,13 +889,16 @@ function qNext() { while (!P.endw && P.q && !QUESTS[P.q.i] && (P.qd || 0) < 2 &&
 /* 보상 카드: 무엇을 받았는지 재서 보여 줌. 전설은 크게 */
 let RWI = null, RWP = 0, rwQ = [], rwT = 0; const WSNM = ['거친 숫돌', '고운 숫돌', '축복받은 숫돌'];
 function rwItem(it) { if (RWI) RWI.push(it); if (!bagAdd(it)) { dropItem(pl.mesh.position, it); msg('가방이 가득 차 발밑에 떨어뜨렸습니다.'); } return it; }
-function rwRun(head, name, fn, xp) { const g = P.gold, p = P.potions, s = P.bonusSp || 0, w = (P.ws || [0, 0, 0]).slice(); RWI = []; let I; try { fn(); } finally { I = RWI; RWI = null; }
+function rwRun(head, name, fn, xp, box, say2) { const g = P.gold, p = P.potions, s = P.bonusSp || 0, w = (P.ws || [0, 0, 0]).slice(); RWI = []; let I; try { fn(); } finally { I = RWI; RWI = null; }
   const L = I.map(it => ({ c: 'r' + it.r, r: it.r, h: iconOf(it), t: itName(it), s: grT(it) + RNAME[it.r] + ' ' + (SLOTN[it.slot] || '장비') })), W = P.ws || [0, 0, 0];
   if (P.bonusSp > s) L.push({ c: 'zsp', h: '✦', t: '기술 점수', s: '+' + (P.bonusSp - s) }); WSNM.forEach((n, i) => W[i] > w[i] && L.push({ c: 'zws zw' + i, h: '◆', t: n, s: '×' + (W[i] - w[i]) }));
   if (P.gold > g) L.push({ c: 'zgd', h: '', t: '골드', s: '+' + Math.round(P.gold - g).toLocaleString() }); if (P.potions > p) L.push({ c: 'zpt', h: '', t: '물약', s: '×' + (P.potions - p) }); if (xp) L.push({ c: 'zxp', h: '▲', t: '경험치', s: '+' + Math.round(xp).toLocaleString() });
-  if (L.length) { rwQ.push({ head, name, L, top: Math.max(0, ...L.map(x => x.r || 0)) }); if (!rwT) rwT = setTimeout(rwNext, 250); } return L; }
+  if (L.length) { rwQ.push({ head, name, L, top: Math.max(0, ...L.map(x => x.r || 0)), box: box && I.length, say2: say2 && (() => say2(L)) }); if (!rwT) rwT = setTimeout(rwNext, 250); } return L; }
 function rwNext() { rwT = 0; if (!rwQ.length) return; if (state !== 'play' || zoneLoading || $('dlg').style.display === 'block') { rwT = setTimeout(rwNext, 400); return; }
   const o = rwQ.shift(), lg = o.top >= 3; let d = $('rwC'); if (!d) { d = document.createElement('div'); d.id = 'rwC'; document.body.appendChild(d); }
+  if (o.box) { o.box = 0; rwQ.unshift(o); d.className = ''; d.innerHTML = `<div class="rb bx"><small>${o.head}</small><h3>${esc(o.name)}</h3><div class="qb">?</div></div>`; void d.offsetWidth; d.className = 'on'; snd('quest'); // 먼저 '?' 가 떨다가 열림
+    for (let i = 0; i < 7; i++) setTimeout(() => { if (actx && !SND_OFF) tone(300 + i * 70, 'triangle', .1, .08, 340 + i * 80); }, 250 + i * 170); rwT = setTimeout(rwNext, 1550); return; }
+  if (o.say2) o.say2();
   const t0 = lg ? 1.1 : .35; d.className = ''; d.innerHTML = `<div class="rb ${lg ? 'lg' : ''} t${o.top}">${lg ? '<i class="ray"></i><i class="ray b"></i>' : ''}<small>${o.head}</small><h3>${esc(o.name)}</h3>${lg ? `<em>${o.top === 4 ? '세트 보상!' : '전설 보상!'}</em>` : ''}<div class="rl">${o.L.map((x, i) => `<span class="${x.c}${x.r >= 3 ? ' hero' : ''}" style="animation-delay:${(x.r >= 3 ? .45 : t0 + i * .16).toFixed(2)}s"><u>${x.h}</u><b>${esc(x.t)}<i>${x.s}</i></b></span>`).join('')}</div></div>`; void d.offsetWidth; d.className = 'on';
   const p = pl.mesh.position, col = lg ? (o.top === 4 ? 0x60ff80 : 0xff9a30) : o.top === 2 ? 0xffe060 : 0xffd870; snd('quest'); sfx('set'); ring(p, col, 3); sparks(p, col, lg ? 50 : 20, lg ? 9 : 6, lg ? 1 : .6);
   o.L.forEach((x, i) => setTimeout(() => { if (actx && !SND_OFF) tone(660 * Math.pow(1.122, i * 2), 'triangle', .18, .1, 660 * Math.pow(1.122, i * 2)); }, (t0 + i * .16) * 1000));
@@ -905,15 +910,16 @@ function rwNext() { rwT = 0; if (!rwQ.length) return; if (state !== 'play' || zo
   const ms = (lg ? 5600 : 3300) + o.L.length * 160; setTimeout(() => d.className = 'off', ms); rwT = setTimeout(rwNext, ms + 500); }
 // 미리 보기: 실제로 주지 않고 무엇을 주는지만
 const rwG = (r, slot) => `<span class="r${r}">${RNAME[r]} ${slot ? SLOTN[slot] || '장비' : '장비'}</span>`;
+const rwQm = slot => `<span class="rwq">미확인 ${slot ? SLOTN[slot] || '장비' : '장비'}</span>`; // 게시판 장비: 무엇인지는 끝낸 뒤에 공개
 function qRw(q) { const L = []; if (q.sp) L.push('기술 점수 ' + q.sp); if (q.rw) { RWP = 1; try { L.push(q.rw()); } finally { RWP = 0; } } return L.join(' · '); }
-function sqRw(Q) { const P0 = P; let t = ''; P = { lvl: P0.lvl, gold: 0, potions: 0, bonusSp: 0, ws: [0, 0, 0] }; try { Q.reward(); t = [P.bonusSp && '기술 점수 ' + P.bonusSp, ...WSNM.map((n, i) => P.ws[i] && `${n} ${P.ws[i]}개`), P.gold && '골드 ' + P.gold.toLocaleString(), P.potions && `물약 ${P.potions}개`].filter(Boolean).join(' · '); } finally { P = P0; } return rwG(sqR(Q), Q.slot) + (t ? ' · ' + t : ''); }
-const btyRwT = b => { const k = b.k === 'named' ? 2 : 1; return `${rwG(btyR(b))} · 골드 ${(150 * k * Math.max(1, P.lvl)).toLocaleString()} · 경험치`; };
+function sqRw(Q) { const P0 = P; let t = ''; P = { lvl: P0.lvl, gold: 0, potions: 0, bonusSp: 0, ws: [0, 0, 0] }; try { Q.reward(); t = [P.bonusSp && '기술 점수 ' + P.bonusSp, ...WSNM.map((n, i) => P.ws[i] && `${n} ${P.ws[i]}개`), P.gold && '골드 ' + P.gold.toLocaleString(), P.potions && `물약 ${P.potions}개`].filter(Boolean).join(' · '); } finally { P = P0; } return rwQm(Q.slot) + (t ? ' · ' + t : ''); }
+const btyRwT = b => { const k = b.k === 'named' ? 2 : 1; return `${rwQm()} · 골드 ${(150 * k * Math.max(1, P.lvl)).toLocaleString()} · 경험치`; };
 // 게시판 보상은 희귀·전설·세트만 (2027-01-02 사용자: "일반이나 마법은 의미 없어 안 하러 갈 거니까"). [전설, 세트] 확률, 나머지는 희귀
 const BRW = { kill: [.07, .05], named: [.17, .13], sub: [.25, .2], hard: [.6, .4] };
 const rwRoll = k => { const [a, b] = BRW[k], x = Math.random(); return x < a ? 3 : x < a + b ? 4 : 2; };
-const btyR = b => b.r || (b.r = rwRoll(b.k === 'named' ? 'named' : 'kill'));
-function sqR(q) { const id = Object.keys(SQ).find(k => SQ[k] === q), k = (P.qd || 0) + ':' + id, T = P.sqr = P.sqr || {}; if (T[k]) return T[k]; // 퀘스트마다 한 번 정해지고 안 바뀜
-  let r = rwRoll(q.hard ? 'hard' : 'sub'); if (r === 4 && q.slot && !SETS.pal.p[q.slot]) r = 3; if (r === 3 && q.slot && q.slot !== 'weapon' && !Object.values(ARMLEG).some(A => A.slot === q.slot)) r = 2; return T[k] = r; }
+const btyR = b => rwRoll(b.k === 'named' ? 'named' : 'kill'); // 끝낸 순간에 정해짐 (사용자: "그래야 드롭해서 보는 재미가 있지")
+function sqR(q) {
+  let r = rwRoll(q.hard ? 'hard' : 'sub'); if (r === 4 && q.slot && !SETS.pal.p[q.slot]) r = 3; if (r === 3 && q.slot && q.slot !== 'weapon' && !Object.values(ARMLEG).some(A => A.slot === q.slot)) r = 2; return r; }
 const QB2 = () => QUESTS.findIndex(q => q.clear === 'b2'); // 강철 공장장 퀘스트 번호
 const qStage = i => i <= 2 ? i : i <= 7 ? 2 : i <= QB2() ? 3 : Math.max(3, i - 11); // 맵별 메인 퀘스트(2~6) 넣기 전 단계 번호 (마을 사람 말)
 function mqRw(k) { if (RWP) return `골드 · 물약 ${k}개` + (k > 1 ? ' · ' + rwG(1) : ''); P.gold += ri(30, 60) * k * Math.max(1, P.floor); P.potions += k; if (k > 1) rwItem(makeItem(dropLv(P.floor + 1), 0, null, 1)); return 1; }
@@ -976,14 +982,14 @@ function btyMake() {
 }
 function btyKill(m) { const B = P && P.bty, M = curMap(); if (!B || !M || P.run.hid != null) return; B.L.forEach(b => { if (b.got || b.n >= b.need || b.map !== M.n) return;
   if (b.k === 'kill' ? m.type === b.mon : m.name === b.mon) { b.n++; if (b.k === 'kill' && b.n >= 4 && !mons.some(o => o !== m && !o.dead && o.type === b.mon)) b.n = b.need; if (b.n >= b.need) { b.got = 1; btyRw(b); msg(`<span class="rg">의뢰 완료: ${b.d}</span>`); save(); } } }); }
-function btyRw(b) { const k = b.k === 'named' ? 2 : 1, xp = P.lvl * 40 * k; rwRun('의뢰 완료', b.d, () => { P.gold += 150 * k * Math.max(1, P.lvl); rwItem(makeItem(clampLv(P.lvl + 2), 0, null, btyR(b))); }, xp); gainXp(xp); }
+function btyRw(b) { const k = b.k === 'named' ? 2 : 1, xp = P.lvl * 40 * k; rwRun('의뢰 완료', b.d, () => { P.gold += 150 * k * Math.max(1, P.lvl); rwItem(makeItem(clampLv(P.lvl + 2), 0, null, btyR(b))); }, xp, 1); gainXp(xp); }
 function btyOpen() {
   if (!P.bty || P.bty.day !== btyDay() || P.bty.L.every(b => b.got)) btyMake();
   const el = $('qlist'); state = 'play';
   P.bty.L.forEach(b => { if (!b.got && b.n >= b.need) { b.got = 1; btyRw(b); } }); // 예전 저장: 보상만 남은 것
   const L = sqLeft(), open = L.filter(id => qCanGo({ map: SQ[id].map })), more = L.length - open.length;
   const go = (a, off) => `<button class="go" ${off ? 'disabled' : a}>${off ? '끝남' : '바로 가기'}</button>`;
-  el.innerHTML = qHead([['퀘스트 게시판' + (P.qd ? ' · ' + DIFF[P.qd] : '')]], '골라서 바로 시작 · 끝나면 그 자리에서 보상') + qSec('서브', open.map(id => { const Q = SQ[id], st = sqSt(id); return qCard('s', Q.n, Q.d1, { rw: sqRw(Q), need: Q.need, n: st ? st.n : 0, b: go(`data-s="${id}"`) }); })) + (more ? `<p class="qs">길이 더 열리면 ${more}개 더</p>` : '')
+  el.innerHTML = qHead([['퀘스트 게시판' + (P.qd ? ' · ' + DIFF[P.qd] : '')]], '장비는 희귀·전설·세트 중 하나 · 끝내면 공개') + qSec('서브', open.map(id => { const Q = SQ[id], st = sqSt(id); return qCard('s', Q.n, Q.d1, { rw: sqRw(Q), need: Q.need, n: st ? st.n : 0, b: go(`data-s="${id}"`) }); })) + (more ? `<p class="qs">길이 더 열리면 ${more}개 더</p>` : '')
     + qSec('오늘의 의뢰', P.bty.L.map((b, i) => qCard(b.got ? 'off' : '', b.k === 'named' ? '이름난 놈' : '오늘의 소탕', b.d, { rw: b.got ? '' : btyRwT(b), need: b.need, n: b.n, b: go(`data-b="${i}"`, b.got) }))); el.scrollTop = 0;
   el.style.display = 'block'; el.querySelector('.qx').onclick = () => qPanel(false);
   el.querySelectorAll('button.go').forEach(bt => bt.onclick = e => { e.stopPropagation(); const g = bt.dataset.b, id = bt.dataset.s;
@@ -1206,7 +1212,7 @@ const sqLeft = () => { if (qProg() < 2) return []; const t = townA(), o = id => 
 function sqStart(id, b) { P.sq = P.sq || {}; const st = P.sq[id] || (P.sq[id] = { s: 1, n: 0 }); if (b) st.b = 1; }
 // 끝남: 돌아가 알릴 것 없이 그 자리에서 보상
 function sqGo(id) { if (qProg() < 2) return; P.sq = P.sq || {}; const Q = SQ[id], st = P.sq[id] || (P.sq[id] = { s: 1, n: 0 }); if (st.s === 3) return; st.s = 3;
-  const r = rwRun('서브 퀘스트 완료', Q.n, () => { sqGear(Q); Q.reward(); }); msg(`<span class="rg">${Q.n} — ${r.map(x => esc(x.t) + ' ' + (x.r == null ? x.s : '')).join(' · ')}</span>`); setTimeout(() => { if (state === 'play') say(Q.fin, 4.5); }, 1700); recalc(); save(); questHud(); }
+  rwRun('서브 퀘스트 완료', Q.n, () => { sqGear(Q); Q.reward(); }, 0, 1, L => msg(`<span class="rg">${Q.n} — ${L.map(x => esc(x.t) + ' ' + (x.r == null ? x.s : '')).join(' · ')}</span>`)); setTimeout(() => { if (state === 'play') say(Q.fin, 4.5); }, 1700); recalc(); save(); questHud(); }
 let sqFixP = null; function sqFix() { sqFixP = P; for (const id in P.sq || {}) { const Q = SQ[id], st = P.sq[id]; if (Q && (st.s === 2 || st.s === 1 && Q.need && st.n >= Q.need)) { st.s = 1; sqGo(id); } } } // 예전 저장: 보고만 남은 부탁은 바로 보상
 // 맵 안 물건: 이름표 눌러 다가가면 쓰임
 function mapObj(name, x, z, mesh, use) {
