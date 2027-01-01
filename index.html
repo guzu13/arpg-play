@@ -4467,7 +4467,7 @@ function buildGear(root, eq) {
 }
 
 /* ---------- 새 몸(리뉴얼 2026-12-30): 옷 입은 사람을 통째로 만들고 모자·상의·장갑·하의·신발로 나눈 모델. 아이템은 공통, 든 무기 계열(pl 판금·le 가죽·cl 로브)로 모양이 정해짐 ---------- */
-const S3 = {}, S3P = {}, S3PART = ['helm', 'armor', 'gloves', 'legs', 'boots'], S3V = 2;
+const S3 = {}, S3P = {}, S3PART = ['helm', 'armor', 'gloves', 'legs', 'boots'], S3V = 3;
 // 만들어 둔 모델 목록(proto/look/build.py 가 채움). 등급마다 다른 옷: 0·1 시대 기본, r_ 희귀, l_ 전설, s_ 세트
 const S3HAVE = new Set((/*HAVE*/'0ca 0cb 0cc 0cl 0great 0le 0pistol 0pl 0shield 0staff 0sword 1cb 1cc 1cl 1great 1l_cl 1l_le 1l_pl 1l_shield 1le 1pistol 1pl 1r_cl 1r_great 1r_le 1r_pistol 1r_pl 1r_shield 1r_skull 1r_staff 1r_sword 1shield 1skull 1staff 1sword 2ca 2cannon 2cc 2cl 2great 2greatb 2l_cl 2l_le 2l_pl 2l_shield 2le 2pistol 2pistolb 2pl 2r_cl 2r_great 2r_le 2r_pistol 2r_pl 2r_shield 2r_skull 2r_staff 2r_sword 2shield 2skull 2skullb 2staff 2staffb 2sword 2swordb 3cannon 3cb 3cc 3cl 3great 3greatb 3l_cl 3l_le 3l_pl 3l_shield 3le 3pistol 3pistolb 3pl 3r_cl 3r_great 3r_le 3r_pistol 3r_pl 3r_shield 3r_skull 3r_staff 3r_sword 3shield 3skull 3skullb 3staff 3staffb 3sword 3swordb bashwave bladestorm bloodlust bloodoath cannon deadeye dragoncan dragonmaw emberheart frostcore l_cl l_le l_pl l_shield lichtome plaguetome r_cl r_great r_le r_pistol r_pl r_shield r_skull r_staff r_sword s_cl s_le s_pl s_shield skull stormbarrel stormcan stormeye titanfall twin w_avatarx w_cleavewave w_critboom w_firestep w_healnova w_holy3 w_quakefist w_stormx w_thorns w_trismite w_walksanct').split(' '));
 const itH = it => { let h = 7; for (const c of String(it.id || it.name || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
