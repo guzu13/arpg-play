@@ -868,7 +868,7 @@ function campMove(c = 1) { P.camp = Math.max(P.camp || 0, c); P.town = c; if (c 
 function questHud() {
   const q = curQ(), el = $('quest'); if (!el) return;
   if (!P || state !== 'play') { el.style.display = 'none'; return; }
-  el.style.display = ''; el.innerHTML = (q ? `<b>◆ ${q.n}</b>${qTgt(null) ? '<span class="qgo">▶ 가기</span>' : ''}<br>${q.d}${q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : ''}` : (P.dfo ? `<b>◆ 끝없는 싸움</b><br>${WPN()}에서 더 높은 난이도에 도전하자` : '<b>◆ 돌아가는 길</b><br>심연의 군주를 찾아가자'))
+  el.style.display = ''; el.innerHTML = (q ? `<b>◆ ${q.n}</b>${qTgt(null) ? '<span class="qgo">▶ 가기</span>' : ''}<br>${q.d}${q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : ''}` : P.endw ? '<b>◆ 퇴근</b><br>아이템을 챙기고 쉼터로 돌아가자' : (P.dfo ? `<b>◆ 끝없는 싸움</b><br>${WPN()}에서 더 높은 난이도에 도전하자` : '<b>◆ 돌아가는 길</b><br>심연의 군주를 찾아가자'))
     + (() => { const M = P.floor !== -1 && curMap(), L = Object.entries(P.sq || {}).filter(([, v]) => v.s === 1 || v.s === 2);
       return M ? L.filter(([id, v]) => v.s === 1 && SQ[id].map === M.n).map(([id, v]) => `<div class="sqh">◇ ${SQ[id].n}<br>${SQ[id].d1}${SQ[id].need ? ` <small>(${v.n}/${SQ[id].need})</small>` : ''}</div>`).join('') : ''; })();
 }
@@ -3117,13 +3117,14 @@ function runClear(m) {
   stairs.locked = false; if (stairs.ring) { stairs.ring.visible = true; stairs.ring.material.color.setHex(0xffd870); } stairLight.color.setHex(0xffd870);
   if (R.df === 0) questClear(M.boss.id); save();
   if (R.df === 0 && first && ACT_END[M.boss.id]) setTimeout(() => { if (state !== 'play') return; cine(ACT_END[M.boss.id], M.boss.id === 'b5' ? { x: stairs.x, z: stairs.z } : null, () => { actCard(`제${M.a + 1}막 끝`, ACTS[M.a].n, 3600); P.backAct = M.a + 1; save(); }); }, 2600);
-  if (M.boss.fin && R.df < 3 && first) setTimeout(() => P.run === R && ending(R.df), 2600);
+  if (M.boss.fin && R.df < 3 && first) { P.endw = R.df + 1; save(); questHud(); setTimeout(() => P.endw && P.floor !== -1 && msg('<span class=rg>아이템을 챙기고 쉼터로 돌아가면 이야기가 이어집니다.</span>'), 3500); }
 }
-// 엔딩: 끝판왕을 처음 쓰러뜨리면 — 노멀은 짧은 대화 → 영상 → 축하 화면, 하드·헬은 축하 화면 → 다음 난이도
+// 엔딩: 끝판왕을 처음 쓰러뜨리고 아이템을 챙겨 쉼터로 돌아오면(2027-01-02 사용자) — 노멀은 짧은 대화 → 영상 → 축하 화면, 하드·헬은 축하 화면 → 다음 난이도
 function ending(df) {
+  if (!P.endw || P.floor !== -1 || ARENA) { ending.on = 0; return; } // 그사이 쉼터를 떠났으면 다음에 돌아올 때
   if (state !== 'play' || zoneLoading) return setTimeout(() => ending(df), 800);
   if (df) return clearCard(df);
-  dialog(['<b>퇴근 못 한 김 부장</b> …나, 이제 가도 되는 거야?', '<b>나</b> 그래. 수고했어. 같이 퇴근하자.', '(벽시계의 분침이 움직인다. 처음으로, 한 칸. 7시 41분.)', '(어디선가 들리던 그 소리가, 점점 가까워진다.)'], async () => { state = 'talk'; if (!(END_MP4 && await endVid())) await endWake(); state = 'play'; clearCard(0); });
+  dialog(['(쉼터 앞. 김 부장이 가방을 들고 서 있다.)', '<b>퇴근 못 한 김 부장</b> …나, 이제 가도 되는 거야?', '<b>나</b> 그래. 수고했어. 같이 퇴근하자.', '(벽시계의 분침이 움직인다. 처음으로, 한 칸. 7시 41분.)', '(어디선가 들리던 그 소리가, 점점 가까워진다.)'], async () => { state = 'talk'; if (!(END_MP4 && await endVid())) await endWake(); state = 'play'; clearCard(0); });
 }
 const END_MP4 = 0; // 병실 영상이 생기면 1 (assets/video/ending.mp4)
 // 까만 화면 → 심장 박동기 소리 → 부르는 목소리 → 하얀 빛 → 병실에서 눈뜸
@@ -3146,12 +3147,12 @@ function endVid() { return new Promise(res => {
   const iv = setInterval(() => { const n = performance.now(); if (v.currentTime > last) { last = v.currentTime; lt = n; on = true; } else if (!document.hidden && !v.ended && n - lt > 6000) return end(on); else if (document.hidden) lt = n; while (st + 1 < S.length && v.currentTime >= S[st + 1][0]) S[++st][1](); }, 100);
   v.play().catch(() => { v.muted = true; v.play().catch(() => end(false)); }); }); }
 function clearCard(df) { // 축하 화면: 잘못 눌리지 않게 단추는 조금 뒤에 살아남
-  let d = $('clr'); if (!d) { d = document.createElement('div'); d.id = 'clr'; document.body.appendChild(d); } state = 'talk'; const nx = Math.min(3, df + 1), f = n => Math.round(n).toLocaleString(), kills = Object.values(P.cdx || {}).reduce((a, b) => a + b, 0);
+  let d = $('clr'); if (!d) { d = document.createElement('div'); d.id = 'clr'; document.body.appendChild(d); } state = 'talk'; P.endw = 0; ending.on = 0; save(); const nx = Math.min(3, df + 1), f = n => Math.round(n).toLocaleString(), kills = Object.values(P.cdx || {}).reduce((a, b) => a + b, 0);
   d.innerHTML = `<div class="cw"><small>축하합니다</small><h2>${DIFF[df]} 클리어</h2><b class="cn">${esc(P.nick || '이름 없는 모험가')}</b><div class="crec"><span><i>레벨</i>${P.lvl}</span><span><i>쓰러뜨린 적</i>${f(kills)}</span><span><i>이름난 적</i>${f(Object.keys(P.cdn || {}).length)}</span></div>
     <p>${nx < 3 ? `${DIFF[nx]}가 열렸습니다 · 서브 보스와 좋은 장비가 늘고, 강화를 ${nx < 2 ? '+20까지' : '끝없이'} 할 수 있습니다` : '끝없는 계단이 열렸습니다 · 한 층 내려갈수록 더 강해집니다'}</p><div class="cb"><button data-g="1">${DIFF[nx]} 시작</button><button data-g="0" class="s">쉼터로</button></div></div>`;
   d.style.display = 'grid'; d.className = ''; void d.offsetWidth; d.className = 'on'; sfx('set'); const t0 = performance.now();
   d.onclick = e => { const b = e.target.closest('button'); if (!b || performance.now() - t0 < 1500) return; d.style.display = 'none'; state = 'play'; snd('portal'); questHud();
-    if (+b.dataset.g) { P.town = nx < 3 ? 0 : P.town; save(); if (nx < 3) startMap(nx, 0); else startMap(3, 0, 1); } else { P.run = null; P.floor = -1; save(); enterFloor(); } }; }
+    if (+b.dataset.g) { P.town = nx < 3 ? 0 : P.town; save(); if (nx < 3) startMap(nx, 0); else startMap(3, 0, 1); } else save(); }; }
 const FOBJ = { tree: { h: 7.5, r: 1 }, rocks: { w: 5, r: 1.6 }, wall: { w: 6, r: 1.6 }, gate: { w: 8.5 }, log: { r: 1 }, stump: { r: .7 } };
 let townGate = null;
 let fieldTex = null, fieldProps = [], fieldRoad = [], propSprites = [];
@@ -5728,6 +5729,7 @@ function enterFloorNow() { snd('portal');
   PARTY.forEach(q => { memBuild(q); if (q.ent) asPM(q, allyPlace); }); /* 층을 옮기면 파티원도 내 옆으로 */ if (CO.play) coPupWorld(); else if (CO.role === 'host' && PARTY.some(q => q.play)) setTimeout(() => coWorld(), 50); allyEnsure(); if (ally) { allyPlace(); if (ally.sold) { msg(`<span class="rg">${esc(allyName())}</span>: 지난번 제 몫 남는 템 팔아서 ${ally.sold.toLocaleString()} 골드 보냈어요.`); ally.sold = 0; } ally.pots = Math.max(ally.pots || 0, 3); ally.cmd = ally.cmd === 'wait' ? 'auto' : ally.cmd; setTimeout(() => allyTalk('enter', true), 2500); }
   { const lo = $('loadov'); if (lo) setTimeout(() => lo.remove(), 250); }
   { const f = P.floor; setTimeout(() => { if (P && P.floor === f && !zoneLoading) try { mfSweep(); } catch (e) { console.warn('비우기', e); } }, 900); }
+  if (P.floor === -1 && !ARENA && P.endw && !ending.on) { ending.on = 1; setTimeout(() => ending(P.endw - 1), 1500); }
   if (P.floor === -1 && P.backAct) { const a = P.backAct; P.backAct = 0; save(); setTimeout(() => townCheer(a), 1500); }
 }
 let arrivedT = 0;
