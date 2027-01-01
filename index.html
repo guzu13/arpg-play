@@ -907,7 +907,13 @@ function rwNext() { rwT = 0; if (!rwQ.length) return; if (state !== 'play' || zo
 const rwG = (r, slot) => `<span class="r${r}">${RNAME[r]} ${slot ? SLOTN[slot] || '장비' : '장비'}</span>`;
 function qRw(q) { const L = []; if (q.sp) L.push('기술 점수 ' + q.sp); if (q.rw) { RWP = 1; try { L.push(q.rw()); } finally { RWP = 0; } } return L.join(' · '); }
 function sqRw(Q) { const P0 = P; let t = ''; P = { lvl: P0.lvl, gold: 0, potions: 0, bonusSp: 0, ws: [0, 0, 0] }; try { Q.reward(); t = [P.bonusSp && '기술 점수 ' + P.bonusSp, ...WSNM.map((n, i) => P.ws[i] && `${n} ${P.ws[i]}개`), P.gold && '골드 ' + P.gold.toLocaleString(), P.potions && `물약 ${P.potions}개`].filter(Boolean).join(' · '); } finally { P = P0; } return rwG(sqR(Q), Q.slot) + (t ? ' · ' + t : ''); }
-const btyRwT = b => { const k = b.k === 'named' ? 2 : 1; return `골드 ${(150 * k * Math.max(1, P.lvl)).toLocaleString()} · 경험치 · ` + (k > 1 ? rwG(2) : rwG(1) + ' (절반 확률)'); };
+const btyRwT = b => { const k = b.k === 'named' ? 2 : 1; return `${rwG(btyR(b))} · 골드 ${(150 * k * Math.max(1, P.lvl)).toLocaleString()} · 경험치`; };
+// 게시판 보상은 희귀·전설·세트만 (2027-01-02 사용자: "일반이나 마법은 의미 없어 안 하러 갈 거니까"). [전설, 세트] 확률, 나머지는 희귀
+const BRW = { kill: [.07, .05], named: [.17, .13], sub: [.25, .2], hard: [.6, .4] };
+const rwRoll = k => { const [a, b] = BRW[k], x = Math.random(); return x < a ? 3 : x < a + b ? 4 : 2; };
+const btyR = b => b.r || (b.r = rwRoll(b.k === 'named' ? 'named' : 'kill'));
+function sqR(q) { const id = Object.keys(SQ).find(k => SQ[k] === q), k = (P.qd || 0) + ':' + id, T = P.sqr = P.sqr || {}; if (T[k]) return T[k]; // 퀘스트마다 한 번 정해지고 안 바뀜
+  let r = rwRoll(q.hard ? 'hard' : 'sub'); if (r === 4 && q.slot && !SETS.pal.p[q.slot]) r = 3; if (r === 3 && q.slot && q.slot !== 'weapon' && !Object.values(ARMLEG).some(A => A.slot === q.slot)) r = 2; return T[k] = r; }
 const QB2 = () => QUESTS.findIndex(q => q.clear === 'b2'); // 강철 공장장 퀘스트 번호
 const qStage = i => i <= 2 ? i : i <= 7 ? 2 : i <= QB2() ? 3 : Math.max(3, i - 11); // 맵별 메인 퀘스트(2~6) 넣기 전 단계 번호 (마을 사람 말)
 function mqRw(k) { if (RWP) return `골드 · 물약 ${k}개` + (k > 1 ? ' · ' + rwG(1) : ''); P.gold += ri(30, 60) * k * Math.max(1, P.floor); P.potions += k; if (k > 1) rwItem(makeItem(dropLv(P.floor + 1), 0, null, 1)); return 1; }
@@ -970,7 +976,7 @@ function btyMake() {
 }
 function btyKill(m) { const B = P && P.bty, M = curMap(); if (!B || !M || P.run.hid != null) return; B.L.forEach(b => { if (b.got || b.n >= b.need || b.map !== M.n) return;
   if (b.k === 'kill' ? m.type === b.mon : m.name === b.mon) { b.n++; if (b.k === 'kill' && b.n >= 4 && !mons.some(o => o !== m && !o.dead && o.type === b.mon)) b.n = b.need; if (b.n >= b.need) { b.got = 1; btyRw(b); msg(`<span class="rg">의뢰 완료: ${b.d}</span>`); save(); } } }); }
-function btyRw(b) { const k = b.k === 'named' ? 2 : 1, xp = P.lvl * 40 * k; rwRun('의뢰 완료', b.d, () => { P.gold += 150 * k * Math.max(1, P.lvl); if (k > 1 || Math.random() < .5) rwItem(makeItem(clampLv(P.lvl + 2), 0, null, k > 1 ? 2 : 1)); }, xp); gainXp(xp); }
+function btyRw(b) { const k = b.k === 'named' ? 2 : 1, xp = P.lvl * 40 * k; rwRun('의뢰 완료', b.d, () => { P.gold += 150 * k * Math.max(1, P.lvl); rwItem(makeItem(clampLv(P.lvl + 2), 0, null, btyR(b))); }, xp); gainXp(xp); }
 function btyOpen() {
   if (!P.bty || P.bty.day !== btyDay() || P.bty.L.every(b => b.got)) btyMake();
   const el = $('qlist'); state = 'play';
@@ -1191,7 +1197,6 @@ const SQ = {
     reward: () => { P.ws = P.ws || [0, 0, 0]; P.ws[2] += 2; P.gold += 300 * Math.max(1, P.lvl); return '빛나는 숫돌 2개 · 골드'; } }
 };
 // 부탁 장비 (2026-12-16 사용자): 어려운 부탁(hard)은 전설, 나머지는 희귀 — 부위(slot 없으면 아무거나)·수치·옵션은 무작위
-const sqR = q => q.hard ? 3 : q.kill || q === SQ.ring ? 2 : 1; // 전설 = 어려운 것, 희귀 = 이름난 적, 나머지는 마법
 const sqTag = q => ` <span style="color:${['', '#8ab0ff', '#e8d06a', '#ff9a3a'][sqR(q)]};font-size:.8em">${RNAME[sqR(q)]} 보상</span>`;
 function sqGear(q) { const r = sqR(q), it = makeItem(dropLv(Math.max(P.lvl, 2)) + (q.hard ? 2 : 0), 0, q.slot || null, r, q.slot === 'weapon' ? curWt() : undefined);
   return rwItem(it); }
