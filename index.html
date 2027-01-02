@@ -366,6 +366,7 @@ body.pnl #bSnd,body.pnl #bChat,body.chat #bSnd{display:none}
 #title:not(.sel){background:none}#title:not(.sel)>div.tbox{background:none}
 @media(orientation:landscape){#title:not(.sel)>div.tbox{position:absolute;inset:0;margin:0;padding:2vh 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2.6vh,22px);background:linear-gradient(90deg,transparent 12%,#0008 36%,#0008 64%,transparent 88%)}#title:not(.sel) .thd{padding:0 7vw;background:none}#title:not(.sel) .thd p{color:#e6dcc4;text-shadow:0 1px 3px #000,0 0 10px #000}#title:not(.sel) #tbtn{width:min(44vw,400px);min-width:0;max-height:74vh;overflow:auto;align-items:stretch}#title:not(.sel) #tbtn .lgp{margin:0 auto}#title:not(.sel) #tbtn:has(.tap){width:auto;overflow:visible}}@media(orientation:landscape) and (max-height:560px){#title:not(.sel):has(.lgp) .orn{display:none}#title:not(.sel):has(.lgp) .tbox h1{font-size:46px;line-height:1.05}}#title h1.lg{--w:min(56vw,96vh);line-height:1;animation:none;filter:none;text-shadow:none}#title h1.lg img{display:block;width:var(--w);margin:calc(var(--w)*-.11) auto calc(var(--w)*-.1);pointer-events:none;filter:drop-shadow(0 3px 8px #000)}#title h1.lg small{position:relative;font-size:clamp(13px,calc(var(--w)*.046),26px);letter-spacing:.4em;text-indent:.4em;margin:0;color:#f3e6c6;text-shadow:0 1px 3px #000,0 0 10px #000}@media(orientation:portrait){#title h1.lg{--w:min(92vw,56vh)}}@media(orientation:landscape) and (max-height:560px){#title:not(.sel):has(.lgp) h1.lg{--w:min(40vw,76vh)}#title:not(.sel):has(.tap)>div.tbox{justify-content:flex-end;padding-bottom:5vh;gap:3vh}#title:not(.sel):has(.tap) h1.lg{--w:min(52vw,92vh)}#title:not(.sel):has(.tap) .orn{display:none}}#title.sel>div.tbox{background:none}#csm .rkh small{flex:1;margin-left:10px;color:#8c9db2;font-size:12px;text-align:left}#csm .rkw{width:min(640px,95vw)}#csm .rkw .rtab{margin:0 0 5px;gap:3px}#csm .rkw .rtab i{font-style:normal;opacity:.7;font-size:11px}#csm .rkw #rk3 button{padding:0 8px;font-size:12px}@media(max-height:480px){#csm .rkw .rtab button{height:27px}#csm .rkw .rkl{min-height:70px}}#csm .pv{max-height:52vh;padding:2px 6px}#csm .pv h5{margin:8px 0 2px;color:#ffd870;font-size:14px}#csm .pv p{margin:0;text-align:left;font-size:13px;line-height:1.5}body:not(.adon) .adb{display:none!important}#adw{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;background:rgba(0,0,0,.86);color:#e8eef8;font-weight:700;font-size:17px;text-align:center}#adw i{display:block;font-size:40px;font-style:normal;margin:6px 0 12px;color:#8ec5ff}#adw p{margin:8px 0;opacity:.75;font-size:14px}.adsay{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:99991;background:rgba(10,16,26,.94);border:1px solid #4a78b0;border-radius:8px;padding:10px 18px;color:#e8f0fa;font-weight:700;font-size:15px;white-space:nowrap}#panel #upAd{font-size:14px!important;min-height:0!important;padding:7px 10px!important;margin-top:6px!important}#adrn{font-size:12.5px;opacity:.7;margin:8px 0 0}.skm{width:24px!important;height:22px!important;line-height:20px!important}.pts.z0{opacity:.45}.sk2>u{left:auto!important;right:3px!important;top:1px!important}.wtab .pts{left:14px !important;right:auto !important;top:auto !important;bottom:3px !important;padding:1px 4px;border-radius:7px;background:#05070be6;box-shadow:0 0 0 1px #2c3e56;font-size:12px;line-height:1.1}
 @media (min-width:861px) and (max-width:1100px) and (min-height:501px){#bossbar{left:48%!important;width:30vw!important}}@media (max-width:860px){#bossbar{top:58px!important}}
+body.osapp #top,body.osapp #chatw,body.osapp #bDia,body.osapp #bChat,body.osapp #bSnd,body.osapp #hud .orbw,body.osapp #hud #bPot{translate:var(--osl,0px) 0}body.osapp #mini,body.osapp #tbtn,body.osapp #hud .sk:not(#bPot){translate:calc(-1*var(--osr,0px)) 0}
 body.store #bParty,body.store #partyhud,body.store #chtab,body.store #chatqk .cpy,body.store #chatlog [data-fb]{display:none!important}body.store.diag #bDia{width:42px}#title.sel{background:linear-gradient(#000c,transparent 20%,transparent 74%,#000c)}.csp span{white-space:nowrap;letter-spacing:-.03em}#title .tap{color:#fff;text-shadow:0 0 6px #000,0 1px 3px #000}#title #tintro{background:#07080ab8;border:1px solid #637995;color:#f0e0b8;border-radius:6px}
 @media(orientation:portrait){#title:not(.sel) .thd{background:radial-gradient(ellipse at center,#000b,transparent 75%)}}
  /* 제목 글이 그림 위에서 안 읽히던 것 */
@@ -738,6 +739,7 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
   <p class="adb" id="adrn">광고로 일어나면 골드를 잃지 않습니다. 이번 판 보스 기록은 남지 않습니다.</p>
 </div></div>
 
+<script>try { localStorage.getItem('x'); } catch (e) { (() => { const m = new Map(), S = { getItem: k => m.has(k + '') ? m.get(k + '') : null, setItem: (k, v) => { m.set(k + '', v + ''); }, removeItem: k => { m.delete(k + ''); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; for (const n of ['localStorage', 'sessionStorage']) try { Object.defineProperty(window, n, { value: S, configurable: true }); } catch (_) {} window.NOSTORE = 1; })(); }</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/gltf.js?v=2"></script>
 <script id="env">const ENV_IMG = {op_white:"assets/tex/op_white.webp",op_whiteN:"assets/tex/op_whiteN.webp",op_wood:"assets/tex/op_wood.webp",op_woodN:"assets/tex/op_woodN.webp",fl_office:"assets/tex/fl_office.webp",fl_officeN:"assets/tex/fl_officeN.webp",wp_living:"assets/tex/wp_living.webp",wp_livingN:"assets/tex/wp_livingN.webp",wp_bed:"assets/tex/wp_bed.webp",wp_bedN:"assets/tex/wp_bedN.webp",wp_kit:"assets/tex/wp_kit.webp",wp_kitN:"assets/tex/wp_kitN.webp",wp_study:"assets/tex/wp_study.webp",wp_studyN:"assets/tex/wp_studyN.webp",fl_oak:"assets/tex/fl_oak.webp",fl_oakN:"assets/tex/fl_oakN.webp",fl_ktile:"assets/tex/fl_ktile.webp",fl_ktileN:"assets/tex/fl_ktileN.webp",fl_hex:"assets/tex/fl_hex.webp",fl_hexN:"assets/tex/fl_hexN.webp",fl_sky:"assets/tex/fl_sky.webp",fl_skyN:"assets/tex/fl_skyN.webp",wall_panel:"assets/tex/wall_panel.webp",wall_panelN:"assets/tex/wall_panelN.webp",wall_server:"assets/tex/wall_server.webp",wall_serverN:"assets/tex/wall_serverN.webp",fl_sand:"assets/tex/fl_sand.webp",fl_sandN:"assets/tex/fl_sandN.webp",fl_terra:"assets/tex/fl_terra.webp",fl_terraN:"assets/tex/fl_terraN.webp",fl_carpet:"assets/tex/fl_carpet.webp",fl_carpetN:"assets/tex/fl_carpetN.webp",fl_asph:"assets/tex/fl_asph.webp",fl_asphN:"assets/tex/fl_asphN.webp",fl_pave:"assets/tex/fl_pave.webp",fl_paveN:"assets/tex/fl_paveN.webp",fl_lino:"assets/tex/fl_lino.webp",fl_linoN:"assets/tex/fl_linoN.webp",wall_paper:"assets/tex/wall_paper.webp",wall_paperN:"assets/tex/wall_paperN.webp",wall_tile:"assets/tex/wall_tile.webp",wall_tileN:"assets/tex/wall_tileN.webp",wall_stone:"assets/tex/wall_stone.webp",wall_stoneN:"assets/tex/wall_stoneN.webp",wall_brick:"assets/tex/wall_brick.webp",wall_brickN:"assets/tex/wall_brickN.webp",wall_rock:"assets/tex/wall_rock.webp",wall_rockN:"assets/tex/wall_rockN.webp",wall_plast:"assets/tex/wall_plast.webp",wall_plastN:"assets/tex/wall_plastN.webp",wall_bone:"assets/tex/wall_bone.webp",wall_boneN:"assets/tex/wall_boneN.webp",fl_flag:"assets/tex/fl_flag.webp",fl_flagN:"assets/tex/fl_flagN.webp",fl_tile:"assets/tex/fl_tile.webp",fl_tileN:"assets/tex/fl_tileN.webp",fl_dirt:"assets/tex/fl_dirt.webp",fl_dirtN:"assets/tex/fl_dirtN.webp",fl_mine:"assets/tex/fl_mine.webp",fl_mineN:"assets/tex/fl_mineN.webp",fl_iron:"assets/tex/fl_iron.webp",fl_ironN:"assets/tex/fl_ironN.webp",fl_cobble:"assets/tex/fl_cobble.webp",fl_cobbleN:"assets/tex/fl_cobbleN.webp",fl_grass:"assets/tex/fl_grass.webp",fl_grassN:"assets/tex/fl_grassN.webp",bone:"assets/tex/bone.webp",boneN:"assets/tex/boneN.webp",crypt:"assets/tex/crypt.webp",cryptN:"assets/tex/cryptN.webp",grave:"assets/tex/grave.webp",graveN:"assets/tex/graveN.webp",wall:"assets/tex/wall.webp",wallN:"assets/tex/wallN.webp",floor:"assets/tex/floor.webp",floorN:"assets/tex/floorN.webp",ground:"assets/tex/ground.webp",groundN:"assets/tex/groundN.webp",road:"assets/tex/road.webp",roadN:"assets/tex/roadN.webp",ruin:"assets/tex/ruin.webp",ruinN:"assets/tex/ruinN.webp",bark:"assets/tex/bark.webp",barkN:"assets/tex/barkN.webp",wood:"assets/tex/wood.webp",woodN:"assets/tex/woodN.webp",roof:"assets/tex/roof.webp",roofN:"assets/tex/roofN.webp",plaza:"assets/tex/plaza.webp",plazaN:"assets/tex/plazaN.webp",plaster:"assets/tex/plaster.webp",plasterN:"assets/tex/plasterN.webp"};</script>
@@ -1573,6 +1575,31 @@ function dialog(lines, end) {
 }
 /* ---------- 수련장: 사슬에 묶인 괴수로 공격력(기술 8개 다 쓸 때까지 피해 합계)·버티기(점점 세지는 공격) 측정 ---------- */
 const STORE = window.STORE_BUILD === 1 || /[?&]store\b/.test(location.search); if (STORE) document.body.classList.add('store'); // 싱글판(원스토어)
+/* ---------- 원스토어 앱 ---------- */
+const OS = { on: STORE && (() => { try { return window.top !== window && !window.top.document; } catch (e) { return true; } })(), /* 눕혀 보는 우리 화면(rot.html)은 아님 */ sdk: null, ok: 0, pause: 0, pct: 0, boot: 0, sent: 0 };
+const osTry = f => { try { return f(); } catch (e) { console.warn('os', e); } };
+function osSil(v) { SND_OFF = v || localStorage.getItem('arpg_snd') === '0'; if (actx) { if (SND_OFF) actx.suspend(); else if (!OS.pause && !document.hidden) actx.resume(); } if (MUSN) MUSN.el.muted = SND_OFF; $('bSnd').classList.toggle('off', SND_OFF); }
+function osLoad(p) { OS.pct = Math.max(OS.pct, Math.min(99, p)); if (OS.ok) osTry(() => OS.sdk.setLoadingProgress(OS.pct)); }
+function osReady() { if (!OS.ok || !OS.boot || OS.sent) return; OS.sent = 1; osTry(() => OS.sdk.setLoadingProgress(100)); osTry(() => OS.sdk.startGameAsync().catch(e => { OS.sent = 0; console.warn('os start', e.reason); if ((OS.re = (OS.re || 0) + 1) < 4) setTimeout(osReady, 1500); })); }
+function osBack() { /* 뒤로 가기: 열린 창이 있으면 그것부터 닫음. 없으면 앱이 끝낼지 물음 */
+  if (AD.busy) return true; const vis = e => e && e.offsetParent !== null || e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+  if (document.querySelector('#csm.nb')) { netShut(); return true; }
+  const d = $('dlg'); if (vis(d)) { const b = d.querySelector('[data-a="x"],#dlgn'); if (b) { b.click(); return true; } }
+  if (vis($('qlist'))) { $('qlist').style.display = 'none'; return true; }
+  if (vis($('allyp'))) { allyPanel(false); return true; }
+  if (panelOpen) { togglePanel(); return true; } return false; }
+/* 꺼지기 직전 저장: 기기에 쓰고, 서버에는 창이 닫혀도 끝까지 가는 방식으로 보냄(큰 저장은 그 방식이 안 되어 보통 방식) */
+function osSave(end) { if (!P || state === 'title') return; save(); const id = netId(); if (!id || !NET.dirty) return; if (!end || !NET.tok) return netFlush();
+  const body = JSON.stringify({ nick: P.nick || '순례자', lvl: P.lvl, wt: (P.eq.weapon && P.eq.weapon.wt) || 'ss', data: P, updated_at: new Date().toISOString() }); if (new Blob([body]).size > 60000) return netFlush();
+  fetch(SB_URL + '/rest/v1/characters?id=eq.' + encodeURIComponent(id), { method: 'PATCH', keepalive: true, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + NET.tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body }).catch(() => {}); }
+async function osInit(tr) { if (!OS.on) return; try {
+  const k = OS.sdk || (OS.sdk = (window.__osMock || await import('https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js')).createSDK());
+  if (!tr) { k.on('pause', e => { OS.pause = 1; adHush(true); if (!e || e.reason === 'background') osTry(() => osSave(0)); }); k.on('resume', e => { OS.pause = 0; if (e && typeof e.ringerSilent === 'boolean') osSil(e.ringerSilent); adHush(false); });
+    k.on('exit', () => osTry(() => osSave(1))); osTry(() => k.onBackPressed(() => osTry(osBack) === true)); }
+  const i = await k.initializeAsync(); if (i.err) { OS.on = false; return; }
+  OS.ok = 1; if (i.ringerSilent) osSil(true); const a = i.safeArea || {}, st = document.documentElement.style; st.setProperty('--osl', (+a.left || 0) + 'px'); st.setProperty('--osr', (+a.right || 0) + 'px'); document.body.classList.add('osapp');
+  adInit(k, window.STORE_AD || ''); osLoad(OS.pct); osReady();
+} catch (e) { console.warn('os init', e && (e.reason || e)); if ((tr | 0) < 3) setTimeout(() => osInit((tr | 0) + 1), 2000); } }
 let TEST = null, arenaMon = null;
 function arenaAt(x, z, face) {
   const m = spawn('brute', x, z); arenaMon = m; m.chain = 1; m.hp = m.maxHp = 1e15; m.spd = 0; m.cd = m.cdT = 1e9; m.name = '사슬에 묶인 파쇄자'; m.home = { x, z }; m.mesh.scale.multiplyScalar(1.3); m.r *= 1.25; m.mesh.rotation.y = face;
@@ -2740,7 +2767,7 @@ function needProps(list, cb) {
 }
 // 시작할 때 불러오는 것들(기사·몬스터) 진행 표시
 let bootN = 0, bootDone = 0;
-const bootTick = () => { const el = document.getElementById('bootl'); if (el) el.textContent = `불러오는 중 ${Math.round(bootDone / Math.max(1, bootN) * 100)}%`; };
+const bootTick = () => { const el = document.getElementById('bootl'); const p = Math.round(bootDone / Math.max(1, bootN) * 100); if (el) el.textContent = `불러오는 중 ${p}%`; osLoad(p); };
 // 소품 하나: size = 가장 긴 변 길이, 바닥에 붙여 놓음. 재질은 복제(흐리게 할 때 따로 움직이게)
 function prop3d(k, size, tint) {
   if (!PG[k]) { console.warn('소품 없음', k); const e = new T.Group(); e.userData = { mats: [], h: 0, hw: 0 }; return e; }
@@ -8985,7 +9012,8 @@ function dpFix(a, s) { /* 할 수 없는 행동은 코드가 바꿈 */
 const AD = { sdk: null, id: '', busy: 0, test: STORE ? (location.search.match(/[?&]ad=(test|none)\b/) || [])[1] : null };
 const adOk = () => STORE && !!(AD.test || AD.sdk && AD.id), adMark = () => document.body.classList.toggle('adon', adOk());
 function adInit(sdk, id) { try { if (STORE && id && sdk.ads.isSupported('rewarded') && sdk.ads.isSupported('getRewardStatus')) { AD.sdk = sdk; AD.id = id; } } catch (e) {} adMark(); } /* initializeAsync 뒤에 부를 것 */
-function adHush(on) { if (on) { if (actx) actx.suspend(); if (MUSN) MUSN.el.pause(); } else if (!document.hidden) { if (actx && !SND_OFF) actx.resume(); if (MUSN) musPlay(MUSN); } }
+function adHush(on) { if (on) { if (actx) actx.suspend(); if (MUSN) MUSN.el.pause(); } else if (!document.hidden && !OS.pause) { if (actx && !SND_OFF) actx.resume(); if (MUSN) musPlay(MUSN); } }
+osInit();
 function adBox(t) { let d = $('adw'); if (!t) { if (d) d.remove(); return null; } if (!d) { d = document.createElement('div'); d.id = 'adw'; ['pointerdown', 'click', 'keydown'].forEach(k => d.addEventListener(k, e => e.stopPropagation())); document.body.appendChild(d); } d.innerHTML = `<div>${t}</div>`; return d; }
 function adSay(t) { const d = document.createElement('div'); d.className = 'adsay'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 const adFake = () => new Promise(ok => { if (AD.test === 'none') return ok({ status: 'failed', reason: 'no_fill' }); let n = 3; const d = adBox(`<b>광고 시험 화면</b><p>여기에 광고가 나옵니다</p><i>${n}</i><button class="sm">닫기</button>`), iv = setInterval(() => { if (--n > 0) d.querySelector('i').textContent = n; else { clearInterval(iv); ok({ status: 'rewarded' }); } }, 1000); d.querySelector('button').onclick = () => { clearInterval(iv); ok({ status: 'dismissed' }); }; });
@@ -10229,7 +10257,7 @@ function modeMenu() {
   $('mPv').onclick = e => { e.stopPropagation(); privUI(); }; $('mDel').onclick = e => { e.stopPropagation(); accDel(); }; $('mCh').onclick = e => { e.stopPropagation(); adCheer(); };
   $('mOut').onclick = async e => { e.stopPropagation(); try { await NET.sb.auth.signOut(); } catch (er) {} NET.user = null; NET.on = false; NET.chars = []; modeMenu(); };
 }
-function privUI() { netBox(`<b class="ct">개인정보 안내</b><div class="nl pv"><h5>받는 것</h5><p>아이디, 비밀번호(암호로 바꿔 저장), 캐릭터 별명, 게임 진행과 기록. 이름·전화번호·이메일은 받지 않습니다.</p><h5>쓰는 곳</h5><p>로그인, 이어서 하기, 랭킹. 별명·레벨·기록은 랭킹에서 다른 사람에게도 보입니다.</p><h5>보관</h5><p>계정을 지울 때까지 보관하고, 지우면 캐릭터와 기록도 함께 지웁니다. 저장은 Supabase 서버를 씁니다.</p><h5>지우기</h5><p>로그인한 뒤 첫 화면의 「계정 삭제」에서 바로 지울 수 있습니다.</p></div><div class="bt"><button id="nok2">확인</button></div>`, 1); $('nok2').onclick = netShut; }
+function privUI() { netBox(`<b class="ct">개인정보 안내</b><div class="nl pv"><h5>받는 것</h5><p>아이디, 비밀번호(암호로 바꿔 저장), 캐릭터 별명, 게임 진행과 기록. 이름·전화번호·이메일은 받지 않습니다.</p><h5>쓰는 곳</h5><p>로그인, 이어서 하기, 랭킹. 별명·레벨·기록은 랭킹에서 다른 사람에게도 보입니다.</p><h5>보관</h5><p>계정을 지울 때까지 보관하고, 지우면 캐릭터와 기록도 함께 지웁니다. 저장은 Supabase 서버를 씁니다.</p>${STORE ? '<h5>광고</h5><p>광고는 원스토어가 보여 주고, 그때 쓰이는 기기 정보는 원스토어 방침을 따릅니다. 아이디나 게임 기록은 광고 쪽에 넘기지 않습니다.</p><h5>문의</h5><p>원스토어 상품 화면에 적힌 판매자 연락처로 보내 주세요.</p>' : ''}<h5>지우기</h5><p>로그인한 뒤 첫 화면의 「계정 삭제」에서 바로 지울 수 있습니다.</p></div><div class="bt"><button id="nok2">확인</button></div>`, 1); $('nok2').onclick = netShut; }
 function accDel() { const id = idOf(NET.user); netBox(`<b class="ct">계정 삭제</b><p>캐릭터와 기록이 모두 지워지고 되돌릴 수 없습니다.<br>지우려면 아이디 <b>${esc(id)}</b> 을(를) 그대로 적으세요.</p><input id="adi" maxlength="80" autocomplete="off" autocapitalize="off"><div class="er" id="ade"></div><div class="bt"><button id="adn">취소</button><button id="ady">삭제</button></div>`); $('adn').onclick = netShut; let busy = false;
   $('ady').onclick = async () => { if (busy) return; if ($('adi').value.trim() !== id) { $('ade').textContent = '아이디가 맞지 않습니다'; return; } busy = true;
     try { const { error } = await NET.sb.rpc('delete_me'); if (error) throw error; } catch (e) { busy = false; $('ade').textContent = netErr(e); return; }
@@ -10827,7 +10855,7 @@ async function rankOne(b, r) {
 }
 
 /* ---------- 메인 루프 ---------- */
-function boot() { const bl = document.getElementById('bootl'); if (bl) bl.remove(); makePlayer(); newChar(); recalc(); if (pl.mesh.userData.setWeapon) pl.mesh.userData.setWeapon(curWt()); genDungeon(); buildLevel(); pl.mesh.position.set(rooms[0].cx * TS, 0, rooms[0].cy * TS); pl.walkT = 0; makeShowcase(); showTitle(); requestAnimationFrame(loop); if (CO_JOIN) setTimeout(coAuto, 400); }
+function boot() { const bl = document.getElementById('bootl'); if (bl) bl.remove(); makePlayer(); newChar(); recalc(); if (pl.mesh.userData.setWeapon) pl.mesh.userData.setWeapon(curWt()); genDungeon(); buildLevel(); pl.mesh.position.set(rooms[0].cx * TS, 0, rooms[0].cy * TS); pl.walkT = 0; makeShowcase(); showTitle(); requestAnimationFrame(loop); OS.boot = 1; setTimeout(osReady, 300); if (CO_JOIN) setTimeout(coAuto, 400); }
 let last = performance.now(), miniT = 0;
 
 /* ---------- 가로 화면: 일반 핸드폰은 가로로 고정, 폴드 펼친 화면·패드는 그대로 ---------- */
@@ -10837,15 +10865,15 @@ const FD = (() => { try { return top !== self && top.document.documentElement ? 
 let orLock = 0;
 function orient() { const o = FD.defaultView.screen.orientation; if (orLock > 2 || !smallPhone() || !o || !o.lock || !/^portrait/.test(o.type || '')) return; orLock++; try { Promise.resolve(o.lock('landscape')).then(() => { orLock = 0; }).catch(() => {}); } catch (e) {} }
 function lockLandscape() {
-  if (!smallPhone()) return; if (fsEl()) return orient();
+  if (OS.on || !smallPhone()) return; if (fsEl()) return orient();
   const el = FD.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
   if (!rq) return;
   try { Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(orient).catch(() => {}); } catch (e) {}
 }
 addEventListener('pointerup', lockLandscape, { capture: true });
-$('rot').addEventListener('click', () => { lockLandscape(); let n = 0; const t = setInterval(() => { if (!rotBlock.matches) return clearInterval(t); if (++n < 9) return; clearInterval(t); try { if (P && state !== 'title') save(); } catch (e) {} if (inRot) return; location.replace('rot.html' + location.search + location.hash); }, 130); });
+$('rot').addEventListener('click', () => { lockLandscape(); let n = 0; const t = setInterval(() => { if (!rotBlock.matches) return clearInterval(t); if (++n < 9) return; clearInterval(t); try { if (P && state !== 'title') save(); } catch (e) {} if (inRot || OS.on) return; location.replace('rot.html' + location.search + location.hash); }, 130); });
 /* 로그인·온라인 버튼: 어떤 기기든 전체 화면으로 (2026-12-16 사용자: "브라우저로 해도 로그인 누르면 전체화면") */
-function goFull() { if (fsEl()) return; if (smallPhone()) return lockLandscape(); const el = FD.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(() => { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); }).catch(() => {}); } /* PC: Esc 는 게임이 씀(창 닫기), 전체 화면은 Esc 길게 눌러야 풀림 (2026-12-16) */
+function goFull() { if (OS.on || fsEl()) return; if (smallPhone()) return lockLandscape(); const el = FD.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(() => { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); }).catch(() => {}); } /* PC: Esc 는 게임이 씀(창 닫기), 전체 화면은 Esc 길게 눌러야 풀림 (2026-12-16) */
 let fsOn = false, fsWant = false, fsOut = -1e9, fsHid = -1e9;
 function fsEl() { return FD.fullscreenElement || FD.webkitFullscreenElement; }
 const fsChg = () => { const n = performance.now(); if (fsEl()) { fsOn = true; fsWant = false; } else if (fsOn) { fsOn = false; fsOut = n; if (document.hidden || n - fsHid < 1500) fsWant = true; } };
@@ -10854,7 +10882,7 @@ document.addEventListener('visibilitychange', () => { const n = performance.now(
 const fsBack = () => { if (!fsWant) return; if (fsEl()) { fsWant = false; return; } if (smallPhone()) lockLandscape(); else goFull(); };
 addEventListener('pointerup', fsBack, { capture: true }); addEventListener('keydown', e => { if (e.key !== 'Escape') fsBack(); }, { capture: true });
 function loop(now) {
-  requestAnimationFrame(loop);
+  requestAnimationFrame(loop); if (OS.pause || AD.busy) { last = now; return; }
   const GS = window.GSPD || 1, dt = Math.min(.05 * GS, (now - last) / 1000 * GS); last = now; frameDt = dt; gameClk += dt; // GSPD: 시험용 빨리 감기
   if (rotBlock.matches || zoneLoading) return;
   if (state === 'talk') { animate(pl, dt); updateMonsters(0); }
