@@ -9182,7 +9182,7 @@ function chatLocal(text, silent, replyOnly) {
   if (has('무서', '무섭', '겁나', '쫄려', '쫄았')) { topic = 'fear'; return R({ brave: ['무섭긴! 내가 있잖아!', '겁나면 내 뒤에 서!'], guard: ['제가 앞에 서겠습니다.', '괜찮습니다. 함께라면 이깁니다.'], joker: ['나도 무서워… 손잡을래? …아 갑옷이라 차갑네.', '괜찮아, 무서운 건 월요일 아침이 더 무서워.'], hunter: ['두려움은 감을 날카롭게 한다.', '…붙어 있어라.'] }); }
   if (has('배고', '밥', '먹을', '치킨', '라면', '커피')) { topic = 'food'; return R({ joker: ['여기 치킨집 있으면 소원이 없겠다…', '커피… 커피 마시고 싶다. 아메리카노 아이스로.', '물약 맛이 딸기맛이면 좋겠는데 쇠맛임.'], brave: ['싸우고 나서 먹는 밥이 제일 맛있지!'], guard: ['쉼터에 가면 따뜻한 것이 있을 겁니다.'], hunter: ['사냥이 끝나면 먹자.'] }); }
   if (has('뭐해야', '뭐하지', '할일', '퀘스트', '다음엔', '어디가', '목표', '부탁')) { topic = 'quest'; return R(q ? { all: [`지금은 「${q.n}」 — ${q.d}.`, `${q.d}. 그게 먼저야.`], guard: `지금 할 일은 「${q.n}」입니다. ${q.d}.` } : { all: ['큰일은 다 했어. 비석에서 더 높은 난이도로 가 보자!'] }); }
-  if (has('장비', '뭐입', '뭐끼', '템', '무기', '갑옷', '세졌', '강해', '능력', '스탯')) { topic = 'gear'; return R({ brave: [`내 장비? ${nG}칸 챙겼어! 더 좋은 거 나오면 알아서 입을게!`, `생명력 ${ally.maxHp}, 피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}! 든든하지?`], guard: [`장비는 ${nG}칸 갖췄습니다. P 창에서 보실 수 있습니다.`, `생명력 ${ally.maxHp}, 방어 ${Math.round(ally.armor)}입니다.`], joker: [`옷장 공개! ${nG}칸 착용 중. P 누르면 나 구경 가능~`, `피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}. 연봉도 이만큼 오르면 좋겠다.`], hunter: [`${nG}칸. 충분하다.`, `피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}.`] }); }
+  if (has('장비', '뭐입', '뭐끼', '템', '무기', '갑옷', '세졌', '강해', '능력', '스탯')) { topic = 'gear'; return R({ brave: [`내 장비? ${nG}칸 챙겼어! 더 좋은 거 있으면 입혀 줘!`, `생명력 ${ally.maxHp}, 피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}! 든든하지?`], guard: [`장비는 ${nG}칸 갖췄습니다. P 창에서 보실 수 있습니다.`, `생명력 ${ally.maxHp}, 방어 ${Math.round(ally.armor)}입니다.`], joker: [`옷장 공개! ${nG}칸 착용 중. P 누르면 나 구경 가능~`, `피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}. 연봉도 이만큼 오르면 좋겠다.`], hunter: [`${nG}칸. 충분하다.`, `피해 ${Math.round(ally.dmg[0])}~${Math.round(ally.dmg[1])}.`] }); }
   if (has('몇마리', '처치', '킬', '많이잡')) { topic = 'kills'; return R({ all: [`난 ${ally.kills || 0}마리 잡았어!`], joker: `${ally.kills || 0}마리! 실적 보고 끝~`, hunter: `${ally.kills || 0}.` }); }
   if (has('여기어디', '여긴어디', '무슨곳', '어떤곳')) { topic = 'where'; return R({ all: [`여긴 ${M}. ${MAP_LINE[M] || '조심해서 가자.'}`] }); }
   if (has('좋아해', '사랑', '친구', '동료', '최애', '고마워너')) { topic = 'love'; return R({ brave: ['하하! 나도 너랑 싸우는 게 좋아!', '전우지! 끝까지 간다!'], guard: ['…영광입니다. 끝까지 지키겠습니다.', '저도 함께해서 다행입니다.'], joker: ['어머 고백이야? 던전에서? 로맨틱하네~', '우린 같은 회사 동기 같은 거지! 야근 동기.', '나도 너 좋아! 근데 물약은 안 줌 ㅋㅋ'], hunter: ['…그래.', '…나쁘지 않다.'] }); }
@@ -9273,21 +9273,13 @@ function updateAlly0(dt) {
   if ((a.chatT -= dt) <= 0) { a.chatT = C.chat * rnd(.7, 1.3); if (!mons.some(m => !m.dead && m.aggro)) allyTalk('idle'); }
 }
 // 동료 몫 전리품: 플레이어마다 떨어지는 템이 따로 (경쟁 없음). 동료 몫은 바로 받아 나으면 입고, 아니면 버림
-function allyWearIt(it) {
-  if (!it.slot || it.slot === 'weapon2' || (it.slot === 'weapon' && it.wt && !WT_ON.includes(it.wt))) return false;
-  const G = allyGear(), sl = it.slot === 'ring' ? (!G.ring ? 'ring' : !G.ring2 ? 'ring2' : iVal(G.ring) <= iVal(G.ring2) ? 'ring' : 'ring2') : it.slot;
-  if (!EQ_SLOTS.includes(sl)) return false; const cur = G[sl];
-  if (cur && iVal(it) <= iVal(cur) * 1.001) return false;
-  G[sl] = it; allyStats(); allyEnsure(); msg(`<span class="rg">${esc(allyName())}</span>: 제 몫으로 <span class="r${it.r}">${esc(itName(it))}</span>을(를) 주워 입었습니다.`);
-  if (it.r >= 2) allyTalk('loot', true); save(); return true;
-}
 function allyOwnLoot(m) { // 몬스터가 쓰러질 때 동료 몫 굴림 (내 몫과 따로)
   PARTY.forEach(q => { if (!q.ent || q.ent.down > 0) return; const R = Math.random(), lv = dropLv(P.floor + (m.elite || m.named || m.boss ? 1 : 0)); /* 파티 플레이어 몫: 그 사람 계정으로 보냄 */
     const it = m.boss ? makeItem(lv, 2) : m.named ? mobItem(lv, 'named') : m.elite ? (R < .7 ? mobItem(lv, 'elite') : null) : R < .08 ? mobItem(lv, 'n') : null;
     if (it) { coSend('item', { to: q.uid, it }); msg(`<span class="pn">${esc(q.nick)}</span> 몫: <span class="r${it.r}">${esc(itName(it))}</span>`); } });
   if (!allyOn() || !ally || ally.down > 0) return; const R = Math.random(), lv = dropLv(P.floor + (m.elite || m.named || m.boss ? 1 : 0));
   const it = m.boss ? makeItem(lv, 2) : m.named ? mobItem(lv, 'named') : m.elite ? (R < .7 ? mobItem(lv, 'elite') : null) : R < .08 ? mobItem(lv, 'n') : null;
-  if (it && !allyWearIt(it)) { const g = Math.round(it.val * (1 + P.s.gf / 100)); P.gold += g; ecoGain && ecoGain(g); ally.sold = (ally.sold || 0) + g; } // 안 입는 건 알아서 팔고 골드는 내 몫으로
+  if (it) { const g = Math.round(it.val * (1 + P.s.gf / 100)); P.gold += g; ecoGain && ecoGain(g); ally.sold = (ally.sold || 0) + g; } // 안 입는 건 알아서 팔고 골드는 내 몫으로
   if (ally.pots < 5 && Math.random() < (m.boss || m.named ? 1 : m.elite ? .5 : .1)) ally.pots++; // 물약도 제 몫으로 챙김
 }
 // 동료가 근처 전리품 줍기 (주인공 가방으로)
@@ -9908,11 +9900,11 @@ function equipFromBag(it, slot) {
   slot = slot || eqSlotFor(it);
   const ok = slot === 'weapon' || slot === 'weapon2' ? it.slot === 'weapon' : slot === 'ring' || slot === 'ring2' ? it.slot === 'ring' : slot === it.slot;
   if (!ok) { msg(`${SLOTN[slot]} 칸에는 넣을 수 없습니다.`); return false; }
-  const old = EQ()[slot], at = it.pos; P.inv.splice(P.inv.indexOf(it), 1); EQ()[slot] = it; delete it.pos;
+  const old = EQ()[slot], at = it.pos; P.inv.splice(P.inv.indexOf(it), 1); EQ()[slot] = it; delete it.pos; delete it.auto;
   if (old) { old.pos = null; if (bagFree(at.x, at.y, ...isz(old), old) ) { old.pos = { x: at.x, y: at.y }; P.inv.push(old); } else if (!bagAdd(old)) { EQ()[slot] = old; it.pos = at; P.inv.push(it); msg('가방에 자리가 없습니다.'); return false; } }
   selIt = null; eqChanged(); return true;
 }
-function unequip(slot) { const it = EQ()[slot]; if (!it) return; if (!bagAdd(it)) { msg('가방이 가득 찼습니다.'); return; } EQ()[slot] = null; selIt = null; eqChanged(); }
+function unequip(slot) { const it = EQ()[slot]; if (!it) return; if (!bagAdd(it)) { msg('가방이 가득 찼습니다.'); return; } delete it.auto; EQ()[slot] = null; selIt = null; eqChanged(); }
 $('panel').addEventListener('click', e => {
   if (dragJustEnded) return;
   if (dragJustEnded) return;
