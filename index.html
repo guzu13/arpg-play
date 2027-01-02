@@ -8937,13 +8937,12 @@ function crewMeet(k, n) { const W = CREW[k];
 }
 function allyStats() { if (!ally) return; const C = allyP(), s = calcStats(allyGear(), true), r = ally.hp / (ally.maxHp || 1); ally.s = s; // 동료가 입은 장비로 계산
   ally.maxHp = Math.round(s.maxHp * C.hpm); ally.hp = Math.max(1, Math.min(ally.maxHp, r * ally.maxHp)); ally.dmg = [s.min * C.dm, s.max * C.dm]; ally.armor = s.armor; ally.crit = s.crit; ally.iv = Math.max(.55, s.interval * 1.1) * (crewOf() ? { lee: 1.45, jang: 1, park: .62 }[allyCfg().who] : 1); ally.spd = P.s.move * .95; const w = allyGear().weapon, wt = crewOf() ? crewOf().wt : (w && w.wt) || 'ss'; if (ally.wt !== wt) { ally.wt = wt; ally.mesh.userData.lastAtk = null; } }
-// 동료 장비: 주인공과 같은 칸. 처음엔 기본 장비(auto), auto 는 레벨이 5 넘게 앞서면 새것으로. 좋은 건 가방에서 넘겨줌
+// 동료 장비: 주인공과 같은 칸. 처음엔 기본 장비(auto), 그 뒤로는 사용자만 바꿈. 좋은 건 가방에서 넘겨줌
 function allyGear() {
   if (PM) return PM.eq; /* 파티 플레이어: 그 사람 캐릭터가 입은 장비 그대로 */
   const C = allyCfg(), lv = clampLv(P.lvl);
   if (!C.eq || C.eq.lv != null) { const o = C.eq; C.eq = {}; EQ_SLOTS.forEach(k => C.eq[k] = null);
     [['weapon', 'ss'], ['armor'], ['helm']].forEach(([k, w]) => { const it = (o && o[k]) || makeItem(lv, 0, k, 0, w); it.auto = 1; C.eq[k] = it; }); save(); }
-  [['weapon', 'ss'], ['armor'], ['helm']].forEach(([k, w]) => { const it = C.eq[k]; if (it && it.auto && lv - (it.al || 0) >= 5) { const n = makeItem(lv, 0, k, 0, w); n.auto = 1; n.al = lv; C.eq[k] = n; } });
   return C.eq;
 }
 const allyKey = () => { const C = allyCfg(), e = allyGear(); return (crewOf() ? 'crew:' + C.who + '/' : C.per + C.col + '/') + ['weapon', 'armor', 'helm', 'gloves', 'legs', 'boots'].map(k => e[k] ? e[k].name + e[k].r : '').join('|'); };
@@ -9735,7 +9734,7 @@ let upSl = 'weapon', upWs = -1, upLast = null;
 const upAfter = it => { recalc(); if (upAl()) allyStats(); if (P.eq.weapon === it) pl.mesh.userData.setWeapon(curWt()); };
 function enhance(it) { if (!it) return; P.ws = P.ws || [0, 0, 0]; if (it.uo) return msg('먼저 효과를 고르세요.'); if (upFull(it)) return msg(`${DIFF[P.dfo || 0]}${P.dfo ? '를' : '을'} 클리어하면 더 강화할 수 있습니다.`);
   const c = upCost(it); if (P.gold < c) return msg('골드가 부족합니다.'); if (upWs >= 0 && !wsOk(upWs)) upWs = -1;
-  const p = upChance(it, upWs); P.gold -= c; delete it.auto; /* 키운 기본 장비는 레벨이 올라도 새것으로 안 바꿈 */ const pn = $('panel'); if (upWs >= 0) { wsUse(upWs); if (!wsOk(upWs)) upWs = -1; } it.fd = it.ad = 0;
+  const p = upChance(it, upWs); P.gold -= c; delete it.auto; const pn = $('panel'); if (upWs >= 0) { wsUse(upWs); if (!wsOk(upWs)) upWs = -1; } it.fd = it.ad = 0;
   if (Math.random() >= p) { it.uf = (it.uf || 0) + 1; snd('anvil'); msg('강화 실패… 단계는 그대로, 다음 확률이 조금 오릅니다.'); return; }
   const n0 = umN(it.u); it.u++; it.uf = 0; itSet(it); const u = it.u, up = umN(u) > n0; msg(`강화 성공! <span class="r${it.r}">${esc(itName(it))}</span>`); ring(pl.mesh.position, 0xffd870, 2); sfx(up ? 'set' : 'rare');
   if (up) { it.uo = { i: umN(u) - 1, o: upeOffer(it.slot) }; banner(`+${u} · 효과를 고르세요`); }
