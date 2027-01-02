@@ -1575,7 +1575,7 @@ function dialog(lines, end) {
   show();
 }
 /* ---------- 수련장: 사슬에 묶인 괴수로 공격력(기술 8개 다 쓸 때까지 피해 합계)·버티기(점점 세지는 공격) 측정 ---------- */
-const STORE = window.STORE_BUILD === 1 || /[?&]store\b/.test(location.search); if (STORE) document.body.classList.add('store'); // 싱글판(원스토어)
+const MULTI = /[?&](multi|co=join)\b/.test(location.search), /* 방·파티는 숨겨 둠(2027-01-02 사용자: 싱글이니 방 만들기·DIA와 같이 필요 없음). 다시 보려면 ?multi */ STORE = window.STORE_BUILD === 1 || /[?&]store\b/.test(location.search) || !MULTI && !/^\/arpg\//.test(location.pathname); if (STORE || !MULTI) document.body.classList.add('store'); // 싱글판(원스토어)
 /* ---------- 원스토어 앱 ---------- */
 const OS = { on: STORE && (() => { try { return window.top !== window && !window.top.document; } catch (e) { return true; } })(), /* 눕혀 보는 우리 화면(rot.html)은 아님 */ sdk: null, ok: 0, pause: 0, pct: 0, boot: 0, sent: 0 };
 const osTry = f => { try { return f(); } catch (e) { console.warn('os', e); } };
@@ -10187,7 +10187,7 @@ function toTitle() {
 }
 // 고른 캐릭터가 땅을 내리찍고 들어감
 function enterChar() { // 고르면 메인 화면을 다시 보이지 않고 바로 '불러오는 중'
-  if (titleBusy || !P) return; goFull(); /* 이미 로그인돼 있어 입장 버튼을 안 거친 PC 브라우저도 시작하기에서 전체 화면 */ if (NET.on && !NET.room && !STORE) return roomUI(); titleBusy = true; SAVE = slotKey(selSlot);
+  if (titleBusy || !P) return; goFull(); /* 이미 로그인돼 있어 입장 버튼을 안 거친 PC 브라우저도 시작하기에서 전체 화면 */ if (NET.on && !NET.room && MULTI && !STORE) return roomUI(); titleBusy = true; SAVE = slotKey(selSlot);
   const lo = document.createElement('div'); lo.id = 'loadov'; lo.innerHTML = `<div><b>${esc(P.nick || '순례자')}</b><span>불러오는 중…</span></div>`; document.body.appendChild(lo);
   csClose(); $('title').style.display = 'none';
   setTimeout(() => { titleBusy = false; pl.sk = null; start(P); }, 60);
@@ -10254,7 +10254,7 @@ function modeMenu() {
     loginWire(); $('lpv').onclick = e => { e.stopPropagation(); privUI(); }; if (SOLO) $('mSolo').onclick = e => { e.stopPropagation(); soloGo(); };
     setTimeout(() => (lid ? $('lpw') : $('lem')).focus(), 50); return;
   }
-  $('tbtn').innerHTML = `<div class="csb mm"><button class="big" id="mOn">${STORE ? '시작하기' : '온라인'}</button>${SOLO ? '<button class="big" id="mSolo">혼자 하기</button>' : ''}<div class="mm2"><button class="sm" id="mOut">로그아웃</button><button class="sm" id="mPv">개인정보</button><button class="sm" id="mDel">계정 삭제</button><button class="sm adb" id="mCh">▶ 개발자 응원하기</button></div></div><div class="mmu">${esc(idOf(u))}</div>`;
+  $('tbtn').innerHTML = `<div class="csb mm"><button class="big" id="mOn">${STORE || !MULTI ? '시작하기' : '온라인'}</button>${SOLO ? '<button class="big" id="mSolo">혼자 하기</button>' : ''}<div class="mm2"><button class="sm" id="mOut">로그아웃</button><button class="sm" id="mPv">개인정보</button><button class="sm" id="mDel">계정 삭제</button><button class="sm adb" id="mCh">▶ 개발자 응원하기</button></div></div><div class="mmu">${esc(idOf(u))}</div>`;
   $('mOn').onclick = e => { e.stopPropagation(); goFull(); netEnter(); };
   if (SOLO) $('mSolo').onclick = e => { e.stopPropagation(); soloGo(); };
   $('mPv').onclick = e => { e.stopPropagation(); privUI(); }; $('mDel').onclick = e => { e.stopPropagation(); accDel(); }; $('mCh').onclick = e => { e.stopPropagation(); adCheer(); };
@@ -10437,7 +10437,7 @@ function partyHud(dt) {
     PARTY.map(q => { const e = q.ent; return `<div class="pm${e && e.down > 0 ? ' dn' : ''}${e ? '' : ' off'}"><b>${esc(q.nick)}</b><small>${q.lvl}</small>${e ? hp(e.hp, e.maxHp) : hp(0, 1)}</div>`; }).join('');
 }
 let partySel = null;
-function partyPanel(show) { if (STORE) return;
+function partyPanel(show) { if (STORE || !MULTI) return;
   const d = $('partyw'); if (!show) { d.style.display = 'none'; return; } d.style.display = 'grid'; const host = CO.role === 'host';
   const det = q => { const e = q.ent, G = q.eq || {}; if (!e) return '<div class="pd"><p class="pe">들어오는 중…</p></div>';
     const r = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`, sv = e.s || {};
