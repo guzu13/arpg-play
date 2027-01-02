@@ -2338,7 +2338,7 @@ const SK = {
     { id: 'warcry', n: '전투 함성', col: 2, t: 2, act: 1, cd: 16, req: 'iron', d: r => `8초 동안 피해 +${20 + 4 * r}%, 주변 적이 겁을 먹고 달아납니다` },
     { id: 'exec', n: '처형', col: 2, t: 3, req: 'warcry', d: r => `치명타 확률 +${3 * r}%, 치명타 피해 +${20 * r}%` },
     { id: 'thirst', n: '피의 갈증', col: 2, t: 4, req: 'exec', d: r => `생명력 흡수 +${(.3 * r).toFixed(1)}% · 잃은 생명력에 비례해 공격 속도 최대 +${20 + 3 * r}%` },
-    { id: 'berserk', n: '광전사', col: 2, t: 5, act: 1, cd: 60, req: 'thirst', d: r => `${Math.min(15, 8 + r)}초 동안 공격 속도 +${30 + 3 * r}%, 피해 +${25 + 5 * r}%, 생명력 흡수 +3% — 대신 초당 생명력 3%를 잃습니다` }
+    { id: 'berserk', n: '광전사', col: 2, t: 5, act: 1, cd: 60, req: 'thirst', d: r => `${Math.min(15, 8 + r)}초 동안 공격 속도 +${30 + 3 * r}%, 기술 동작 속도 +${Math.round(15 + 1.5 * r)}%, 피해 +${25 + 5 * r}%(기술도), 생명력 흡수 +3% — 대신 초당 생명력 3%를 잃습니다` }
   ],
   mg: [ // col 0 불 · 1 물(얼음) · 2 바람 — 마법 지팡이: 마력탄 두 발 → 터지는 구슬, 멀리서 원소로 싸움 (2026-12-16 사용자: 불·물·바람)
     { id: 'fbolt', n: '불씨탄', col: 0, t: 1, act: 1, cd: 1.5, d: r => `불덩이를 쏩니다. 맞은 자리가 터지고 2초 동안 불길이 남습니다. 피해 ${150 + 18 * r}%` },
@@ -7948,9 +7948,10 @@ function gearCast(k, id, pw, p, face, dx, dz) {
       dropSword(x, z, i % 4 ? .8 : 1.2, .3 + i * .16, () => { aoeHit(x, z, 2.4, M, { stun: 1, kb: 1.4 }); crack(c, 2.2, 3); ring(c, 0xfff2b0, 2.6); burst(c, 0xffd890, 14, { spd: 6, up: 6, y: .5 }); flashAt(c, 0xffe0a0, 4, .3, 3); shakeT = Math.max(shakeT, .3); }); } } });
 }
 // 반환값: false(스킬 없음) / 'move'(이동 허용) / true(정지)
+const bzSk = () => pl.bzT > 0 && curWt() === 'gs' ? 1 + (pl.bzAs || 0) / 2 : 1;
 function skUpdate(dt) {
   const k = pl.sk; if (!k) return false;
-  k.t += dt; if (k.tick) k.tick(dt);
+  dt *= bzSk(); k.t += dt; if (k.tick) k.tick(dt);
   if (k.hit && !k.done && k.t / k.dur >= k.hitAt) { k.done = true; k.hit(); }
   if (k.t >= k.dur) { pl.sk = null; const q = pl.queued; pl.queued = null; if (q && q.t > 0) useSkill(q.i, q.tx, q.tz); return !!pl.sk; }
   if (pl.queued) pl.queued.t -= dt;
