@@ -1669,6 +1669,10 @@ function hexSvg(H) { const P6 = (r, i) => { const a = (-90 + 60 * i) * Math.PI /
     <g class="hxp"><polygon points="${pts(i => H.v[i] * .8)}" fill="url(#hxg)" stroke="#ffd870" stroke-width="2"/>${H.v.map((v, i) => { const [x, y] = P6(v * .8, i); return `<circle cx="${x}" cy="${y}" r="3" fill="#fff2c0"/>`; }).join('')}</g>
     ${H.ax.map((n, i) => { const [x, y] = P6(100, i); return `<text x="${x}" y="${y - 4}" text-anchor="${Math.abs(x) < 5 ? 'middle' : x > 0 ? 'start' : 'end'}">${n}</text><text class="hv" x="${x}" y="${y + 14}" text-anchor="${Math.abs(x) < 5 ? 'middle' : x > 0 ? 'start' : 'end'}">${H.v[i]}</text>`; }).join('')}
     <text class="gr g${H.gr}" x="0" y="12" text-anchor="middle">${H.gr}</text></svg>`; }
+const bigN = n => n >= 1e12 ? (n / 1e12).toFixed(2) + '조' : n >= 1e8 ? (n / 1e8).toFixed(n >= 1e10 ? 0 : 2) + '억' : Math.round(n).toLocaleString();
+function fitTx(el, min = 11) { if (!el) return; el.style.fontSize = ''; el.style.whiteSpace = 'nowrap'; const r = document.createRange(); r.selectNodeContents(el); const c = getComputedStyle(el.parentNode), w = el.parentNode.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), q = r.getBoundingClientRect().width, z = parseFloat(getComputedStyle(el).fontSize); if (w > 0 && q > w) el.style.fontSize = Math.max(min, Math.floor(z * w / q * 9.7) / 10) + 'px'; }
+const fitRep = () => { const d = $('arenaP'); if (!d || d.style.display === 'none') return; d.querySelectorAll('.sg b').forEach(b => fitTx(b)); const n = d.querySelector('.bn[data-v]'); if (n) { const t = n.innerHTML; n.innerHTML = (+n.dataset.d ? (+n.dataset.v).toFixed(+n.dataset.d) : Math.round(+n.dataset.v).toLocaleString()) + (n.dataset.s ? `<small>${n.dataset.s}</small>` : ''); fitTx(n, 16); n.innerHTML = t; } };
+addEventListener('resize', () => setTimeout(fitRep, 60));
 function countUp(el) { if (!el) return; const v = +el.dataset.v, d = +el.dataset.d, sx = el.dataset.s, t0 = performance.now();
   const tk = () => { const k = Math.min(1, (performance.now() - t0) / 1200), e = 1 - Math.pow(1 - k, 3), x = v * e; el.innerHTML = (d ? x.toFixed(d) : Math.round(x).toLocaleString()) + (sx ? `<small>${sx}</small>` : ''); if (k < 1) setTimeout(tk, 30); }; tk(); }
 function arenaUI(show, res) {
@@ -1679,8 +1683,8 @@ function arenaUI(show, res) {
   if (res) { const up = res.prev != null ? res.v - res.prev : null, A = res.k === 'atk', fv = x => A ? f(x) : x.toFixed(1) + '초';
     const ud = up == null ? '<span class="nw">첫 기록</span>' : up > 0 ? `<span class="up">최고 기록 경신 ▲ ${fv(up)}</span>` : up === 0 ? '<span class="nw">최고 기록과 같음</span>' : `<span class="dn">최고 ${fv(res.prev)}보다 ${fv(-up)} 낮음</span>`;
     const box = (n, v) => `<div><small>${n}</small><b>${v}</b></div>`, H = powHex(res.k), dt = new Date();
-    const st = A ? box('초당 피해', f(res.v / 30)) + box('가장 센 한 방', f(res.mx)) + box('치명타', `${res.hits ? Math.round(res.crits / res.hits * 100) : 0}%`) + box('맞힌 횟수', res.hits + '번')
-      : box('받은 공격', (res.tk || 0) + '번') + box('막기', (res.bk || 0) + '번') + box('회피', (res.dg || 0) + '번') + box('마지막 한 방', f(res.D));
+    const st = A ? box('초당 피해', bigN(res.v / 30)) + box('가장 센 한 방', bigN(res.mx)) + box('치명타', `${res.hits ? Math.round(res.crits / res.hits * 100) : 0}%`) + box('맞힌 횟수', res.hits + '번')
+      : box('받은 공격', (res.tk || 0) + '번') + box('막기', (res.bk || 0) + '번') + box('회피', (res.dg || 0) + '번') + box('마지막 한 방', bigN(res.D));
     const past = (R.hist || []).filter(h => h.k === res.k).slice(-6, -1).map(h => fv(h.v)).reverse();
     const srt = H.ax.map((n, i) => [n, H.v[i]]).sort((a, b) => b[1] - a[1]);
     body = `<div class="rpt"><div class="rl">${hexSvg(H)}<div class="pw">${H.pn} <b>${f(H.pow)}</b></div></div><div class="rr">
@@ -1694,7 +1698,7 @@ function arenaUI(show, res) {
     body += `<div class="row"><button data-a="${res.k}">한 번 더</button><button data-a="${A ? 'def' : 'atk'}">${A ? '버티기로' : '공격력으로'}</button><button data-a="rank">랭킹</button><button data-a="out" class="s">나가기</button></div>`;
   } else body = `<h3>수련장</h3><button class="pick" data-a="atk"><b>공격력</b><small>30초 동안 넣은 피해 합계</small></button><button class="pick" data-a="def"><b>버티기</b><small>물약 없이, 점점 세지는 공격을 막기·회피·방어로만</small></button>
     <div class="best">${best}</div><details><summary>최근 5회</summary>${hist}</details><div class="row"><button data-a="rank">랭킹</button><button data-a="x" class="s">둘러보기</button><button data-a="out" class="s">나가기</button></div>`;
-  d.innerHTML = `<div class="ab${res ? ' rep' : ''}">${body}</div>`; if (res) countUp(d.querySelector('.bn[data-v]'));
+  d.innerHTML = `<div class="ab${res ? ' rep' : ''}">${body}</div>`; if (res) { fitRep(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRep); countUp(d.querySelector('.bn[data-v]')); }
   const lk = res ? performance.now() + 1600 : 0; if (res) { const r = d.querySelector('.row'); r.classList.add('lk'); setTimeout(() => r.classList.remove('lk'), 1600); }
   d.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { if (performance.now() < lk) return; const a = b.dataset.a; if (a === 'rank') return rankUI('atk'); arenaUI(false);
     if (a === 'atk' || a === 'def') testStart(a); else if (a === 'menu') arenaUI(true); else if (a === 'out') leaveArena(); });
