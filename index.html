@@ -9710,7 +9710,8 @@ const UPCAP = [10, 20, Infinity], upCap = () => UPCAP[Math.min(2, (P && P.dfo) |
 const UMS = i => i < 2 ? 5 * (i + 1) : 10 * i, umN = u => u < 5 ? 0 : u < 20 ? (u < 10 ? 1 : 2) : Math.floor(u / 10) + 1; // 효과 고르기: +5 +10 +20 +30 …
 const upGet = k => k === 'bag' ? (selIt && selIt.bag && P.inv.includes(selIt.bag) ? selIt.bag : null) : P.eq[k];
 const upLv = sl => { const it = P.eq[sl]; return it ? it.u || 0 : 0; };
-const upCost = it => Math.round(40 * (1 + 2.8 * it.u) * (.6 + .07 * it.u) * Math.pow(1.07, Math.max(0, Math.min(it.u, 90) - 20)) / 10) * 10;
+const upMul = u => Math.min(2, 1 + .14 * Math.max(0, u - 2)); // +3 까지 그대로, 갈수록 올라 +10 부터 2배 (2027-01-02 사용자: 골드가 쌓이네)
+const upCost = it => Math.round(40 * (1 + 2.8 * it.u) * (.6 + .07 * it.u) * upMul(it.u) * Math.pow(1.07, Math.max(0, Math.min(it.u, 90) - 20)) / 10) * 10;
 const upPity = it => { const b = upBase(it.u); return Math.min(b, (it.uf || 0) * b * .1); }, upFeed = it => .2 * (it.fd || 0) + .01 * (it.ad || 0);
 // 숫돌: 다음 강화 1번 확률 배율 (축복 = 반드시 성공)
 const WS = [{ n: '거친 숫돌', m: 1.5, c: 'r1', col: 0x6a9fff }, { n: '고운 숫돌', m: 2, c: 'r2', col: 0xf2d04b }, { n: '축복받은 숫돌', m: 0, c: 'r3', col: 0xff8a30 }];
