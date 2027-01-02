@@ -6808,7 +6808,7 @@ function musSet(k, act = 1) { const kind = k && MUS[k] ? k + act : null;
   if (MUSN && MUSN.kind === kind) { if (!MUSN.ok && MUSN.el.paused && !document.hidden) musPlay(MUSN); return; }
   if (MUSN) { const o = MUSN; MUSN = null; if (!/^(fight|boss)/.test(o.kind) && o.el.currentTime > 1) MPOS[o.kind] = o.el.currentTime; musOff(o.el); }
   if (!kind) return;
-  const el = new Audio(`assets/music/${kind}.mp3?v=2`), at = MPOS[kind]; el.loop = true; el.preload = 'auto'; el.volume = 0; el.muted = SND_OFF; /* 웹 소리 회로를 안 거치고 바로 틂: 무거운 장면에서 지지직 끊김 방지 */
+  const el = new Audio(`assets/music/${kind}.mp3?v=3`), at = MPOS[kind]; el.loop = true; el.preload = 'auto'; el.volume = 0; el.muted = SND_OFF; /* 웹 소리 회로를 안 거치고 바로 틂: 무거운 장면에서 지지직 끊김 방지 */
   if (at) el.addEventListener('loadedmetadata', () => { if (at < el.duration - 5) el.currentTime = at; }, { once: true }); /* 아까 듣던 데부터 이어서 */
   MUSN = { kind, k, el }; musPlay(MUSN);
 }
