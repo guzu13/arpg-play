@@ -816,7 +816,7 @@ const QUESTS = [
   { n: '병동의 열쇠', d: '납골당의 열쇠지기를 쓰러뜨려 병동 열쇠 얻기', map: '납골당', keyer: 1, need: 1, rw: () => mqRw(2),
     done: '묵직한 열쇠다. 닫힌 병동 문에 맞을 것이다.' },
   { n: '닫힌 병동', d: '납골당 너머, 닫힌 병동의 타락한 병원장 쓰러뜨리기', clear: 'b1', sp: 1, done: '병원장이 쓰러지며 중얼거렸다. "군주께서… 너를 기다리신다."' },
-  { n: '마지막 기차', d: '쉼터로 돌아가 창고지기 모르덴과 이야기하기', npc: 'stash', camp: 0, sp: 0, rw: () => actRw(), after: () => campMove(), talk: [
+  { n: '마지막 기차', d: '쉼터로 돌아가 창고지기 모르덴과 이야기하기', npc: 'stash', camp: 0, sp: 0, rw: () => actRw(), after: () => actGate(1), talk: [
     '<b>모르덴</b> 돌아왔군! 병원장이 쓰러졌다는 소문이 벌써 돌았네. 자네가 풀어 준 사람들도 다 여기 왔어.',
     '<b>모르덴</b> 그런데 말일세, 병원장이 쓰러지자 황야 끝에 쇳길이 깔렸어. 연기를 뿜는 쇳덩이가 그 위를 달린다네.',
     '<b>나</b> …기차요? 여기에 기차가 있다고요?',
@@ -842,7 +842,7 @@ const QUESTS = [
     done: '출입증을 얻었다. 용광로 문이 열린다.' },
   { n: '강철 공장장', d: '매연의 공업도시, 강철 용광로의 강철 공장장 쓰러뜨리기', clear: 'b2', sp: 1, done: '…내일 회의 자료, 아직 다 못 만들었는데. 현실의 기억이 조금 돌아왔다.' },
   /* 3막 (2026-12-31) — props = 눌러서 살펴보는 물건 [모델, 크기, 이름표], see = 그때 나오는 말 */
-  { n: '다음 역', d: '기차역의 화물 관리인 오즈월드와 이야기하기', npc: 'stash', camp: 1, sp: 0, rw: () => actRw(), after: () => campMove(2), talk: [
+  { n: '다음 역', d: '기차역의 화물 관리인 오즈월드와 이야기하기', npc: 'stash', camp: 1, sp: 0, rw: () => actRw(), after: () => actGate(2), talk: [
     '<b>오즈월드</b> 다음 열차가 들어왔소. 그런데 이상하군. 행선지가 적혀 있질 않아.',
     '<b>오즈월드</b> 차표에 시각만 찍혀 있소. 월요일 저녁, 7시 40분.',
     '<b>나</b> …7시 40분이요?',
@@ -872,7 +872,7 @@ const QUESTS = [
     done: '관제탑이다. 거기서 시계를 붙잡고 있다.' },
   { n: '관제 소장', d: '관제탑의 관제 소장 쓰러뜨리기', clear: 'b4', sp: 1, done: '화면이 하나씩 꺼지고, 아래로 내려가는 문이 열렸다.' },
   { n: '멈춘 시계', d: '심장부에서 근태 관리 AI 쓰러뜨리기', clear: 'b5', sp: 1, done: '승강기에 없던 버튼이 켜졌다. 1층이다.' },
-  { n: '1층 버튼', d: '옥상 정원의 파수꾼과 이야기하기', npc: 'guard', camp: 2, sp: 0, rw: () => actRw(), after: () => campMove(3), talk: [
+  { n: '1층 버튼', d: '옥상 정원의 파수꾼과 이야기하기', npc: 'guard', camp: 2, sp: 0, rw: () => actRw(), after: () => actGate(3), talk: [
     '<b>옥상 파수꾼</b> 탑 불이 꺼지니까 승강기에 버튼이 하나 켜졌어. 1층이래.',
     '<b>나</b> 올라올 땐 그런 버튼이 없었는데요.',
     '<b>옥상 파수꾼</b> 문틈에서 젖은 아스팔트 냄새가 나. 비 온 날 저녁 냄새.',
@@ -965,28 +965,33 @@ function mqRw(k) { if (RWP) return `골드 · 물약 ${k}개` + (k > 1 ? ' · ' 
 // 2막이 열린 뒤에도 1막 맵에서 돌아오면 순례자의 쉼터, 2막 이후 맵이면 매연의 기차역 (2026-12-17 사용자: "1막 컨텐츠가 안 보이네") — P.town 0 쉼터 · 1 기차역
 const townA = () => !P || !P.camp || P.town === 0 ? 0 : P.town === 3 && P.camp >= 3 ? 3 : P.town >= 2 && P.camp >= 2 ? 2 : 1, TOWNN = ['순례자의 쉼터', '매연의 기차역', '버려진 옥상 정원', '불 켜진 편의점'], TOWNS = ['쉼터', '기차역', '옥상 정원', '편의점'];
 const atSt = () => townA() === 1;
+const goA = () => P && P.goA && (P.goD || 0) === (P.qd || 0) ? P.goA : 0;
+function actGate(c) { P.goA = c; P.goD = P.qd || 0; save(); questHud(); setTimeout(() => goA() && msg(`<span class="rg">준비되면 왼쪽 위 「${c + 1}막으로 가기」를 누르세요.</span>`), 1500); }
+function goAct() { const c = goA(); if (!c || state !== 'play' || zoneLoading || ARENA) return; const t = performance.now();
+  if (drops.some(d => d.kind === 'item' && !d.gone && d.data && d.data.r >= 1) && !(goAct.t > t)) { goAct.t = t + 15000; qPanel(true); return; }
+  goAct.t = 0; qPanel(false); P.goA = 0; P.run = null; P.retFloor = null; P.floor = -1; questHud(); campMove(c); }
 function campMove(c = 1) { P.camp = Math.max(P.camp || 0, c); P.town = c; if (c >= 2) { P.run = null; P.retFloor = null; P.floor = -1; } save(); document.body.classList.add('cine'); msg(`<span class="rg">${c === 3 ? '승강기가 1층으로 내려간다…' : c === 2 ? '기차가 구름 위로 올라간다…' : '증기 기차를 타고 다음 마을로…'}</span>`);
   setTimeout(() => { document.body.classList.remove('cine'); enterFloor(); setTimeout(() => { if (state === 'play') { actCard(TOWNN[c], `제${c + 1}막 · ` + ACTS[c].n, 3600); townCheer(8 + c); if (c >= 2) setTimeout(() => state === 'play' && say(c === 2 ? '높은 건물 옥상이다. 이 도시… 내가 아는 서울이 아니야.' : '…어? 여기는 내가 살던 동네인데?', 5), 3600); } }, 1800); }, 1400); }
 function questHud() {
   const q = curQ(), el = $('quest'); if (!el) return;
   if (!P || state !== 'play') { el.style.display = 'none'; return; }
-  el.style.display = ''; el.innerHTML = (q ? `<b>◆ ${q.n}</b>${qDf()}${qTgt(null) ? '<span class="qgo">▶ 가기</span>' : ''}<br>${q.d}${q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : ''}${(t => t ? `<br><small class="qrw">보상 · ${t}</small>` : '')(qRw(q))}` : P.endw ? '<b>◆ 퇴근</b><br>아이템을 챙기고 쉼터로 돌아가자' : (P.dfo ? `<b>◆ 끝없는 싸움</b><br>${WPN()}에서 더 높은 난이도에 도전하자` : '<b>◆ 돌아가는 길</b><br>심연의 군주를 찾아가자'))
+  el.style.display = ''; el.innerHTML = (goA() ? `<b>◆ 제${goA()}막 완료</b>${qDf()}<span class="qgo">▶ ${goA() + 1}막으로 가기</span><br>챙길 것을 다 챙겼으면 떠나자` : q ? `<b>◆ ${q.n}</b>${qDf()}${qTgt(null) ? '<span class="qgo">▶ 가기</span>' : ''}<br>${q.d}${q.kill || q.need > 1 ? ` <small>(${P.q.n}/${q.kill || q.need})</small>` : ''}${(t => t ? `<br><small class="qrw">보상 · ${t}</small>` : '')(qRw(q))}` : P.endw ? '<b>◆ 퇴근</b><br>아이템을 챙기고 쉼터로 돌아가자' : (P.dfo ? `<b>◆ 끝없는 싸움</b><br>${WPN()}에서 더 높은 난이도에 도전하자` : '<b>◆ 돌아가는 길</b><br>심연의 군주를 찾아가자'))
     + (() => { const M = P.floor !== -1 && curMap(), L = Object.entries(P.sq || {}).filter(([, v]) => v.s === 1 || v.s === 2);
       return M ? L.filter(([id, v]) => v.s === 1 && SQ[id].map === M.n).map(([id, v]) => `<div class="sqh">◇ ${SQ[id].n}<br>${SQ[id].d1}${SQ[id].need ? ` <small>(${v.n}/${SQ[id].need})</small>` : ''}</div>`).join('') : ''; })();
 }
 // 바로 가기: 폰이라 찾아가는 시간은 빼고 그 맵·그 사람 앞으로 곧장 (2026-12-16 사용자)
 const mapIdx = n => MAPS.findIndex(m => m.n === n);
 function qTgt(id) {
-  if (id == null) { const q = curQ(); if (!q) return null;
+  if (id == null) { if (goA()) return { act: goA(), main: 1 }; const q = curQ(); if (!q) return null;
     if (q.npc) return { town: q.npc, camp: q.camp, main: 1 }; if (q.map) return { map: q.map, main: 1 };
     if (q.clear) { const M = MAPS.find(m => m.boss && m.boss.id === q.clear); if (!M) return null; if (M.a === 0) return { map: M.n, main: 1 }; /* 2막부터: 그 막에서 열린 가장 먼 맵으로 (동네를 차례로) */ const g = Math.min(MAPS.indexOf(M), Math.max(MAPS.findIndex(m => m.a === M.a), ((P.wp && P.wp[P.qd || 0]) || 1) - 1)); return { map: MAPS[g].n, main: 1 }; }
     if (q.zone === 'field') return { map: MAPS[0].n, main: 1 }; return null; }
   const st = sqSt(id), Q = SQ[id]; if (!st) return null; return st.s === 1 ? { map: Q.map } : null;
 }
-function qCanGo(T) { if (!T) return false; if (T.town) return true; const g = mapIdx(T.map); return g >= 0 && (T.main || (P.wp && (P.wp[T.df != null ? T.df : P.qd || 0] || 0) > g)); }
+function qCanGo(T) { if (!T) return false; if (T.town || T.act) return true; const g = mapIdx(T.map); return g >= 0 && (T.main || (P.wp && (P.wp[T.df != null ? T.df : P.qd || 0] || 0) > g)); }
 const btyDf = n => P.qd && P.wp && (P.wp[P.qd] || 0) > mapIdx(n) ? P.qd : 0; // 의뢰는 열린 맵이면 지금 난이도로
 function qGo(T) {
-  if (!qCanGo(T) || state !== 'play' || zoneLoading) return; qPanel(false);
+  if (!qCanGo(T) || state !== 'play' || zoneLoading) return; if (T.act) return goAct(); qPanel(false);
   if (T.map) { const M = P.floor !== -1 && curMap(); const gd = T.df != null ? T.df : P.qd || 0; if (M && M.n === T.map && P.run && (P.run.df || 0) === gd) { msg('바로 여기다 — 발밑 화살표를 따라가자'); return; }
     snd('portal'); flashAt(pl.mesh.position, 0x8ab8ff, 5, .4, 1); startMap(gd, mapIdx(T.map)); return; }
   const talk = () => { const n = npcs.find(n => T.town === 'board' ? n.name === '퀘스트 게시판' : n.mode === T.town); if (!n) return; pl.mesh.position.set(n.pos.x + Math.sin(n.mesh.rotation.y) * 1.6, 0, n.pos.z + Math.cos(n.mesh.rotation.y) * 1.6); pl.path = null; pl.moving = false; if (n.use) return n.use(n); talkTo(n); };
@@ -999,9 +1004,9 @@ const qSec = (t, L) => L.length ? `<h4>${t}<i>${L.length}</i></h4>${L.join('')}`
 const qCard = (c, name, d, o = {}) => `<div class="qr ${c}"><div class="qm"><b>${name}</b><span class="qd">${d}</span>${o.need ? `<span class="qp"><i style="width:${Math.min(100, o.n / o.need * 100)}%"></i></span>` : ''}${o.rw ? `<small class="qrw">보상 · ${o.rw}</small>` : ''}${o.note ? `<small>${o.note}</small>` : ''}</div>${o.need ? `<em>${Math.min(o.n, o.need)}<s>/${o.need}</s></em>` : ''}${o.b || ''}</div>`;
 function qPanel(on) {
   const el = $('qlist'); if (!on) { el.style.display = 'none'; return; } const q = curQ(), rows = [];
-  const sub = [], row = (cls, name, d, T, key, o) => (cls === 's' ? sub : rows).push(qCard(cls, name, d, Object.assign({ b: T ? `<button class="go" data-k="${key}" ${qCanGo(T) ? '' : 'disabled'}>${T.town ? '보고하러' : '바로 가기'}</button>` : '' }, o)));
+  const sub = [], row = (cls, name, d, T, key, o) => (cls === 's' ? sub : rows).push(qCard(cls, name, d, Object.assign({ b: T ? `<button class="go" data-k="${key}" ${qCanGo(T) ? '' : 'disabled'}>${T.act ? (goAct.t > performance.now() ? '그래도 가기' : T.act + 1 + '막으로 가기') : T.town ? '보고하러' : '바로 가기'}</button>` : '' }, o)));
   const bg = q && q.clear ? MAPS.findIndex(m => m.boss && m.boss.id === q.clear) : -1, rl = bg >= 0 ? recLv(bg) : 0;
-  if (q) row('', q.n + qDf(), q.d, qTgt(null), 'm', { rw: qRw(q), need: q.kill || (q.need > 1 ? q.need : 0), n: P.q.n, note: rl ? `<span style="color:${P.lvl >= rl ? '#9fd0a0' : '#ff9a7a'}">권장 ${rl}레벨 · 지금 ${P.lvl}</span>` : '' });
+  if (goA()) row('', `제${goA()}막 완료` + qDf(), goAct.t > performance.now() ? '<span style=color:#ff9a7a>바닥에 장비가 남아 있습니다. 떠나면 사라집니다.</span>' : '챙길 것을 다 챙겼으면 떠나자', qTgt(null), 'm', {}); else if (q) row('', q.n + qDf(), q.d, qTgt(null), 'm', { rw: qRw(q), need: q.kill || (q.need > 1 ? q.need : 0), n: P.q.n, note: rl ? `<span style="color:${P.lvl >= rl ? '#9fd0a0' : '#ff9a7a'}">권장 ${rl}레벨 · 지금 ${P.lvl}</span>` : '' });
   Object.entries(P.sq || {}).filter(([id, v]) => SQ[id] && v.s === 1 && (v.b || P.floor !== -1 && curMap() && curMap().n === SQ[id].map)).forEach(([id, v]) => row('s', SQ[id].n, SQ[id].d1, qTgt(id), id, { rw: sqRw(SQ[id]), need: SQ[id].need, n: v.n, note: qCanGo(qTgt(id)) ? '' : '아직 길이 안 열림' }));
   const bn = sqLeft().filter(id => sqAct(id) === townA() && !(sqSt(id) && sqSt(id).b) && qCanGo({ map: SQ[id].map })).length; if (bn) sub.push(qCard('s', '퀘스트 게시판', `골라 할 수 있는 퀘스트 ${bn}개`, { b: '<button class="go" data-t="1">바로 가기</button>' }));
   const hr = HIDDEN.map((h, k) => P.hid && P.hid[k] ? qCard('h', h.n, `${h.from} 아래`, { note: P.hid[k] > 1 ? '보물 챙김' : '', b: `<button class="go" data-h="${k}">바로 가기</button>` }) : '').filter(Boolean);
@@ -1650,6 +1655,7 @@ const arenaBox = () => $('arenaP') || (() => { const d = document.createElement(
 // 측정 종류별 육각형 (레벨 기준 0~100, 기준치에서 50점): 공격력은 때리는 능력, 버티기는 견디는 능력
 const HEXTIP = { atk: { '무기 위력': '더 센 무기·무기 강화', '피해 증가': '피해 %·속성 피해 옵션', '공격 속도': '장갑·반지의 공격 속도', '치명 확률': '치명타 확률 옵션', '치명 피해': '치명타 배율 옵션·전설 힘', 기술: '모든 기술 +N·재사용 단축' },
   def: { 방어도: '갑옷·방어도 옵션', 막기: '방패·막기 옵션', 회피: '회피 옵션', '피해 감소': '피해 감소 옵션', 생명력: '생명력 옵션', 회복: '생명력 흡수·재생 옵션' } };
+function wpScore(w, L) { if (!w || !w.min) return 3; const u = Math.min(upCap(), Math.max(5, Math.round(L * .45))), B = uMain({ ...w, r: Math.max(3, w.r), g: 3, anc: 0 }, u); return B ? Math.max(3, Math.min(100, Math.round(100 * (w.min + w.max) / (B.min + B.max)))) : 3; }
 function powHex(kind) { const s = P.s, L = P.lvl, sat = (x, k) => Math.max(3, Math.min(100, Math.round(100 * x / (x + k)))), cap = x => Math.max(3, Math.min(100, Math.round(x)));
   let ax, v, pow, pn;
   if (kind === 'def') { const red = 1 - 60 / (60 + s.armor);
@@ -1658,8 +1664,8 @@ function powHex(kind) { const s = P.s, L = P.lvl, sat = (x, k) => Math.max(3, Ma
     pow = Math.round(s.maxHp / (1 - red) / (1 - Math.min(.9, (s.dr || 0) / 100)) / (1 - Math.min(.75, (s.block || 0) * .0075)) / (1 - Math.min(.75, (s.dodge || 0) / 100))); pn = '버티는 힘';
   } else { const hit = (s.min + s.max) / 2, aps = 1 / (s.interval || 1), cr = Math.min(1, (s.crit || 0) / 100);
     ax = ['무기 위력', '피해 증가', '공격 속도', '치명 확률', '치명 피해', '기술'];
-    v = [sat(hit, 40 * Math.pow(1.15, L)), sat((s.dmgPct || 0) + (s.fireDmg || 0) * .5, 120), sat(aps, .8), sat(s.crit || 0, 40), sat((s.critMul || 2) - 1, 1.5), sat((s.cdr || 0) + (s.spA || 0) + (s.skl || 0) * 10, 30)];
-    pow = Math.round(hit * (1 + (s.dmgPct || 0) / 100) * aps * (1 + cr * ((s.critMul || 2) - 1))); pn = '기본 공격 초당'; }
+    v = [wpScore(P.eq.weapon, L), sat((s.dmgPct || 0) + (s.fireDmg || 0) * .5, 120), sat(aps, .8), sat(s.crit || 0, 40), sat((s.critMul || 2) - 1, 1.5), sat((s.cdr || 0) + (s.spA || 0) + (s.skl || 0) * 10, 30)];
+    pow = Math.round(hit /* 피해 % 는 이미 들어 있음 */ * aps * (1 + cr * ((s.critMul || 2) - 1))); pn = '기본 공격 초당'; }
   const avg = v.reduce((a, b) => a + b) / 6, gr = avg >= 80 ? 'S' : avg >= 65 ? 'A' : avg >= 50 ? 'B' : avg >= 35 ? 'C' : 'D';
   return { ax, v, gr, pow, pn, tip: HEXTIP[kind === 'def' ? 'def' : 'atk'] }; }
 function hexSvg(H) { const P6 = (r, i) => { const a = (-90 + 60 * i) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r]; }, pts = f => [0, 1, 2, 3, 4, 5].map(i => P6(f(i), i).map(n => n.toFixed(1)).join(',')).join(' ');
@@ -2424,7 +2430,7 @@ const SK = {
     { id: 'artillery', n: '융단 폭격', col: 1, t: 5, act: 1, cd: 45, req: 'napalm', d: r => `앞으로 길게 폭탄이 줄지어 떨어집니다. 폭탄마다 피해 ${440 + 42 * r}%, 기절` },
     { id: 'roll', n: '구르기', col: 2, t: 1, act: 1, cd: 4, d: r => `지점 쪽으로 재빨리 구릅니다. 다음 권총 두 발 피해 +${30 + 5 * r}%` },
     { id: 'mine', n: '지뢰', col: 2, t: 2, act: 1, cd: 8, req: 'roll', d: r => `앞에 지뢰 세 개를 깝니다. 적이 밟으면 피해 ${150 + 18 * r}%, 0.8초 기절` },
-    { id: 'ammo', n: '탄 개조', col: 2, t: 3, req: 'mine', d: r => `공격 속도 +${4 * r}%, 총알이 ${10 + 2 * r}% 확률로 작게 터집니다` },
+    { id: 'ammo', n: '탄 개조', col: 2, t: 3, req: 'mine', d: r => `공격 속도 +${4 * r}%, 총알이 맞으면 ${10 + 2 * r}% 확률로 한 번 더 폭발 (피해 50%, 바로 옆 적도 맞음)` },
     { id: 'turret', n: '포탑 설치', col: 2, t: 4, act: 1, cd: 20, req: 'ammo', d: r => `8초 동안 가까운 적을 쏘는 포탑을 세웁니다. 발마다 피해 ${60 + 7 * r}%` },
     { id: 'overheat', n: '과열', col: 2, t: 5, act: 1, cd: 60, req: 'turret', d: r => `${Math.min(14, 8 + r)}초 동안 공격 속도 +${40 + 4 * r}%, 피해 +${20 + 4 * r}% — 대신 쏠 때마다 생명력 0.4%를 잃습니다` }
   ],
@@ -5872,6 +5878,7 @@ let zoneLoading = false;
 function zoneNb() { const M = curMap() || {}, S = mapSty(), L = new Set(S.mons || (M.a != null && ACTS[M.a].mons) || ['ghoul', 'bat', 'caster', 'brute']); (S.mg || []).forEach(k => L.add(k)); if (S.named) { L.add(S.named.t); if (S.named.min) L.add(S.named.min); } if (indF()) { const I = indF(); (I.mons || []).forEach(k => L.add(k)); if (I.named) { L.add(I.named.t); if (I.named.min) L.add(I.named.min); } } /* 들판의 이름난 적 몸도 미리 */ xNamed().forEach(N => { L.add(N.t); if (N.min) L.add(N.min); else if (N.k === 'summon') L.add('crawler'); }); if (M.boss) L.add('b' + M.boss.id.replace(/^b/, '') + (/^b[45]$/.test(M.boss.id) ? 'n' : '')); if (S.named && S.named.k === 'summon' && !S.named.min) L.add('crawler'); return [...L].map(nbOf).concat(L.has('crawler') ? 'crawler' : '').filter(Boolean); }
 function enterFloor() {
   { const R = P.run; if (P.floor === -1) qNext(); else if (R && !ARENA && !R.trial && !R.rift && R.hid == null && R.g != null) qSwap(R.df); }
+  if (goA() && P.floor !== -1 && !ARENA && P.run && !P.run.trial && !P.run.rift && (P.run.df || 0) === (P.qd || 0)) { const M = curMap(); if (M && M.a >= goA()) { P.camp = Math.max(P.camp || 0, goA()); P.goA = 0; } } // 길잡이로 먼저 넘어간 때
   if (P.camp && P.floor !== -1 && !ARENA) { const M = curMap(); if (M) { const a = Math.min(3, M.a); if (a >= 2 && P.camp < a && !P.run.trial && !P.run.rift && P.run.df < 3) P.camp = a; P.town = Math.min(a, P.camp); } }
   if (CO.play && !CO.wIn) coApart(); /* 같이 하던 친구가 길잡이·마을로 떠나면 따로 다니기(혼자 계산) */
   const list = P.floor === -1 ? ZP.town : isField() ? (indF() ? ZP.ind : ZP.field) : ZP.dungeon.concat(mapSty().props || []), mg = P.floor === -1 ? [] : (mapSty().mg || []).concat((curMap() || {}).a === 1 ? ['miner', 'overseer', 'doll', 'golem', 'chief'] : []).concat(zoneNb());
