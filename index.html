@@ -778,7 +778,7 @@ const QUESTS = [
   { n: '병동의 열쇠', d: '납골당의 열쇠지기를 쓰러뜨려 병동 열쇠 얻기', map: '납골당', keyer: 1, need: 1, rw: () => mqRw(2),
     done: '묵직한 열쇠다. 닫힌 병동 문에 맞을 것이다.' },
   { n: '닫힌 병동', d: '납골당 너머, 닫힌 병동의 타락한 병원장 쓰러뜨리기', clear: 'b1', sp: 1, done: '병원장이 쓰러지며 중얼거렸다. "군주께서… 너를 기다리신다."' },
-  { n: '마지막 기차', d: '쉼터로 돌아가 창고지기 모르덴과 이야기하기', npc: 'stash', camp: 0, sp: 0, after: () => campMove(), talk: [
+  { n: '마지막 기차', d: '쉼터로 돌아가 창고지기 모르덴과 이야기하기', npc: 'stash', camp: 0, sp: 0, rw: () => actRw(), after: () => campMove(), talk: [
     '<b>모르덴</b> 돌아왔군! 병원장이 쓰러졌다는 소문이 벌써 돌았네. 자네가 풀어 준 사람들도 다 여기 왔어.',
     '<b>모르덴</b> 그런데 말일세, 병원장이 쓰러지자 황야 끝에 쇳길이 깔렸어. 연기를 뿜는 쇳덩이가 그 위를 달린다네.',
     '<b>나</b> …기차요? 여기에 기차가 있다고요?',
@@ -804,7 +804,7 @@ const QUESTS = [
     done: '출입증을 얻었다. 용광로 문이 열린다.' },
   { n: '강철 공장장', d: '매연의 공업도시, 강철 용광로의 강철 공장장 쓰러뜨리기', clear: 'b2', sp: 1, done: '…내일 회의 자료, 아직 다 못 만들었는데. 현실의 기억이 조금 돌아왔다.' },
   /* 3막 (2026-12-31) — props = 눌러서 살펴보는 물건 [모델, 크기, 이름표], see = 그때 나오는 말 */
-  { n: '다음 역', d: '기차역의 화물 관리인 오즈월드와 이야기하기', npc: 'stash', camp: 1, sp: 0, after: () => campMove(2), talk: [
+  { n: '다음 역', d: '기차역의 화물 관리인 오즈월드와 이야기하기', npc: 'stash', camp: 1, sp: 0, rw: () => actRw(), after: () => campMove(2), talk: [
     '<b>오즈월드</b> 다음 열차가 들어왔소. 그런데 이상하군. 행선지가 적혀 있질 않아.',
     '<b>오즈월드</b> 차표에 시각만 찍혀 있소. 월요일 저녁, 7시 40분.',
     '<b>나</b> …7시 40분이요?',
@@ -834,7 +834,7 @@ const QUESTS = [
     done: '관제탑이다. 거기서 시계를 붙잡고 있다.' },
   { n: '관제 소장', d: '관제탑의 관제 소장 쓰러뜨리기', clear: 'b4', sp: 1, done: '화면이 하나씩 꺼지고, 아래로 내려가는 문이 열렸다.' },
   { n: '멈춘 시계', d: '심장부에서 근태 관리 AI 쓰러뜨리기', clear: 'b5', sp: 1, done: '승강기에 없던 버튼이 켜졌다. 1층이다.' },
-  { n: '1층 버튼', d: '옥상 정원의 파수꾼과 이야기하기', npc: 'guard', camp: 2, sp: 0, after: () => campMove(3), talk: [
+  { n: '1층 버튼', d: '옥상 정원의 파수꾼과 이야기하기', npc: 'guard', camp: 2, sp: 0, rw: () => actRw(), after: () => campMove(3), talk: [
     '<b>옥상 파수꾼</b> 탑 불이 꺼지니까 승강기에 버튼이 하나 켜졌어. 1층이래.',
     '<b>나</b> 올라올 땐 그런 버튼이 없었는데요.',
     '<b>옥상 파수꾼</b> 문틈에서 젖은 아스팔트 냄새가 나. 비 온 날 저녁 냄새.',
@@ -922,6 +922,7 @@ function sqR(q) {
   let r = rwRoll(q.hard ? 'hard' : 'sub'); if (r === 4 && q.slot && !SETS.pal.p[q.slot]) r = 3; if (r === 3 && q.slot && q.slot !== 'weapon' && !Object.values(ARMLEG).some(A => A.slot === q.slot)) r = 2; return r; }
 const QB2 = () => QUESTS.findIndex(q => q.clear === 'b2'); // 강철 공장장 퀘스트 번호
 const qStage = i => i <= 2 ? i : i <= 7 ? 2 : i <= QB2() ? 3 : Math.max(3, i - 11); // 맵별 메인 퀘스트(2~6) 넣기 전 단계 번호 (마을 사람 말)
+function actRw() { if (RWP) return '골드 · 물약 3개 · ' + rwG(2); P.gold += 120 * Math.max(5, P.lvl); P.potions += 3; rwItem(makeItem(clampLv(P.lvl + 1), 0, null, 2)); return 1; } // 한 막을 마친 보상
 function mqRw(k) { if (RWP) return `골드 · 물약 ${k}개` + (k > 1 ? ' · ' + rwG(1) : ''); P.gold += ri(30, 60) * k * Math.max(1, P.floor); P.potions += k; if (k > 1) rwItem(makeItem(dropLv(P.floor + 1), 0, null, 1)); return 1; }
 // 2막이 열린 뒤에도 1막 맵에서 돌아오면 순례자의 쉼터, 2막 이후 맵이면 매연의 기차역 (2026-12-17 사용자: "1막 컨텐츠가 안 보이네") — P.town 0 쉼터 · 1 기차역
 const townA = () => !P || !P.camp || P.town === 0 ? 0 : P.town === 3 && P.camp >= 3 ? 3 : P.town >= 2 && P.camp >= 2 ? 2 : 1, TOWNN = ['순례자의 쉼터', '매연의 기차역', '버려진 옥상 정원', '불 켜진 편의점'], TOWNS = ['쉼터', '기차역', '옥상 정원', '편의점'];
@@ -5694,7 +5695,7 @@ function spawn(type, x, z, elite, mk) {
     mesh.scale.multiplyScalar(1.35);
     const ring = new T.Mesh(new T.TorusGeometry(.7, .05, 6, 20), new T.MeshBasicMaterial({ color: 0xe8b830 })); ring.rotation.x = -Math.PI / 2; ring.position.y = .06; mesh.add(ring);
   }
-  m.maxHp = m.hp; mesh.userData.ent = m; mons.push(m); return m;
+  m.maxHp = m.hp; mesh.userData.ent = m; mons.push(m); Promise.resolve().then(() => mobFit(m)); return m;
 }
 function namedSkill(m, d) {
   if (A3SK[m.named]) return A3SK[m.named](m, d);
@@ -5742,6 +5743,7 @@ function spawnMonsters() {
   xNamed().forEach((N, k, A) => { const r = rooms[Math.max(1, Math.min(rooms.length - 2, Math.round(rooms.length * (k + 1) / (A.length + 1))))]; if (r) spawnNamed(N, r.cx * TS, r.cy * TS); }); // 하드·헬: 서브 보스 더
   for (let k = 0; k < Math.min(df, 3); k++) { const r = rooms[ri(1, rooms.length - 1)]; if (r) spawnF(pick(types), r.cx * TS, r.cy * TS, true); } // 높은 난이도: 정예 더
 }
+{ const f = T.GLTFLoader.prototype.load; T.GLTFLoader.prototype.load = function (u, ok, x, bad) { return f.call(this, u, g => { const p = g && g.parser; if (p) { g.parser = null; const j = p.json || {}; (j.buffers || []).concat(j.images || []).forEach(b => { if (b.uri) b.uri = ''; }); if (p.cache && p.cache.removeAll) p.cache.removeAll(); p.primitiveCache = {}; p.extensions = {}; } if (ok) ok(g); }, x, bad); }; }
 const MF = { tex: new Set(), geo: new Set(), sk: new Set() };
 { const u = T.Skeleton.prototype.update; T.Skeleton.prototype.update = function () { if (this.boneTexture && !MF.sk.has(this)) MF.sk.add(this); return u.call(this); }; }
 { const f = T.Skeleton.prototype.computeBoneTexture; if (f) T.Skeleton.prototype.computeBoneTexture = function () { MF.sk.add(this); return f.call(this); }; }
@@ -6111,8 +6113,8 @@ function hurtPlayer(dmg, src) {
   const raw = dmg; dmg = dmg * 60 / (60 + P.s.armor) * (1 - (P.s.dr || 0) / 100) * (pl.curseT > 0 ? 1.25 : 1);
   if (src && (src.boss || src.named) && src.dmg) { /* 보스는 레벨이 앞서도 생명력 절반까지 몰고 물약 마시게 (2026-12-16 사용자): 기본 한 대 = 최대 생명력 8%(이름난 적 5%)×기술 배율 + 그 사이 내가 회복하는 양(최대 6%) */
     const k = raw / Math.max(1, (src.dmg[0] + src.dmg[1]) / 2), heal = (P.s.regen || 0) + Math.max(P.dps || 0, basePow()) * (P.s.ls || 0) / 300;
-    const bk = src.boss ? (curMap() && curMap().a === 0 ? .08 : .088) * k * (k > 1.25 ? 1.15 : 1) * (1 + .1 * ((src.ai && src.ai.ph) || 0)) : .07 * k * (k > 1.25 ? 1.3 : 1);
-    dmg = Math.max(dmg, (P.s.maxHp * bk + Math.min(heal * (src.cd || 1.5), P.s.maxHp * .06)) * rnd(.85, 1.15)); dmg = Math.min(dmg, P.s.maxHp * (src.boss ? .34 : curMap() && curMap().a === 0 ? .2 : .28)); }
+    const bk = src.boss ? (curMap() && curMap().a === 0 ? .08 : .088) * k * (k > 1.25 ? 1.15 : 1) * (1 + .1 * ((src.ai && src.ai.ph) || 0)) : .07 * k * (k > 1.25 ? 1.3 : 1), hd = hdf();
+    dmg = Math.max(dmg, (P.s.maxHp * bk * (1 + .4 * hd) + Math.min(heal * (src.cd || 1.5), P.s.maxHp * .06)) * rnd(.85, 1.15)); dmg = Math.min(dmg, P.s.maxHp * ((src.boss ? .34 : curMap() && curMap().a === 0 ? .2 : .28) + .08 * hd)); }
   if (doomK) dmg = P.s.maxHp * doomK;
   if (src && src.mesh && !(pl.act > 0) && !pl.sk) { const q = pl.mesh.position, o = src.mesh.position, l = Math.hypot(q.x - o.x, q.z - o.z) || 1; pl.rcl = { t: 0, x: (q.x - o.x) / l, z: (q.z - o.z) / l, tw: 0, p: src.boss ? .7 : .42 }; }
   dmg = retalHurt(dmg);
@@ -6126,7 +6128,8 @@ function hurtPlayer(dmg, src) {
   dmg = Math.max(1, Math.round(dmg));
   if (pl.sk && (pl.sk.id === 'leap' || pl.sk.id === 'judge' || pl.sk.id === 'g_wings' || pl.sk.id === 'g_blink')) return;
   if (pl.recallT > 0) { pl.recallT = 0; msg('귀환이 끊겼습니다.'); }
-  if (src && (src.boss || src.named) || bossOn()) { const n = gameT(), w = pl.bw || (pl.bw = { t: n, s: 0 }); w.s = Math.max(0, w.s - (n - w.t) * .27); w.t = n; if (!doomK) dmg = Math.max(1, Math.round(Math.min(dmg, Math.max(.015, .4 - w.s) * P.s.maxHp))); w.s = Math.min(.75, w.s + dmg / P.s.maxHp); }
+  if (src && (src.boss || src.named) || bossOn()) { const n = gameT(), w = pl.bw || (pl.bw = { t: n, s: 0 }); w.s = Math.max(0, w.s - (n - w.t) * .27); w.t = n; if (!doomK) dmg = Math.max(1, Math.round(Math.min(dmg, Math.max(.015, .4 + .1 * hdf() - w.s) * P.s.maxHp))); w.s = Math.min(.75, w.s + dmg / P.s.maxHp); }
+  else if (!doomK && P.run && P.floor > 0 && !P.run.rift && !P.run.trial && P.run.df < 3) { const n = gameT(), w = pl.mw || (pl.mw = { t: n, s: 0 }), h = hdf(); w.s = Math.max(0, w.s - Math.max(0, n - w.t) * (.16 + .04 * h)); w.t = n; dmg = Math.max(1, Math.round(Math.min(dmg, Math.max(.008, .36 + .06 * h - w.s) * P.s.maxHp))); w.s += dmg / P.s.maxHp; }
   pl.hp -= dmg; snd('hurt'); flash(pl, 0x661010); num(pl.mesh.position, dmg, '#ff5a4a');
   { const q = pl.mesh.position; if (src && src.mesh) { const s2 = src.mesh.position, dx = q.x - s2.x, dz = q.z - s2.z, d = Math.hypot(dx, dz) || 1;
       pfx('spark', { n: 8, p: q, y: 1.1, spd: [1, 3], v: { x: dx / d * 5, y: 1.5, z: dz / d * 5 }, drag: 3, g: 8, life: [.15, .3], s: [.6, .2], c: [0xffffff, 0xff3020], a: [1, 0], line: true }); }
@@ -6814,6 +6817,14 @@ function dropSword(x, z, sc, fall, onHit) {
 }
 /* ---------- 스킬 실행 ---------- */
 function wdmg(mul) { const s = P.s, crit = Math.random() * 100 < s.crit; return [Math.round(rnd(s.min, s.max + 1 - 1e-6) * mul * (1 + s.fire / 100) * (crit ? s.critMul : 1)), crit]; }
+const hdf = () => { const R = P && P.run; return R && !R.rift && !R.trial && R.df < 3 && P.floor > 0 ? R.df || 0 : 0; }; // 0 노멀 · 1 하드 · 2 헬
+function wallOut(p) { for (let r = .4; r < 14; r += .4) for (let k = 0; k < 20; k++) { const x = p.x + Math.sin(k * .314) * r, z = p.z + Math.cos(k * .314) * r; if (free(x, z, .45)) { p.x = x; p.z = z; return 1; } } return 0; }
+// 잡몹도 내 장비를 어느 만큼 따라옴: 강화한 무기로 너무 빨리 죽거나 거의 안 아프면 모자란 만큼의 3분의 2쯤을 메움 (8레벨 맵부터 서서히, 파티·균열·시련·끝없는 계단은 제 규칙대로)
+const FITT = 1.25, FITD = 5.5; // 보통 적: 평타 몇 초치 · 한 대에 생명력 몇 %
+function mobFit(m) { const R = P && P.run; if (!R || R.rift || R.trial || R.df > 2 || P.floor < 1 || PARTY.length || CO.play || m.boss || m.named || m.clone || m.ally || m.dead || !P.s || m.hp !== m.maxHp) return;
+  const w = Math.min(1, Math.max(0, (P.floor - 6) / 8)); if (!w) return; const e = m.elite ? 1 : 0, c = m.minion ? .5 : 1, k = Math.min(1.8, Math.max(.5, (m.d.hp || 24) / 24));
+  const df = R.df || 0, t = m.maxHp / Math.max(1, basePow()), T0 = (FITT + .25 * df) * w * c * k * (e ? 3.5 : 1); if (t < T0) m.hp = m.maxHp = Math.round(m.maxHp * Math.min(9, Math.pow(T0 / t, .65)));
+  const h = (m.dmg[0] + m.dmg[1]) / 2 * 60 / (60 + P.s.armor) * (1 - (P.s.dr || 0) / 100) / P.s.maxHp * 100, D0 = (FITD + 3 * df) * w * c * (e ? 1.6 : 1); if (h > 0 && h < D0) { const f = Math.min(12, Math.pow(D0 / h, .8 + .06 * df)); m.dmg = m.dmg.map(v => v * f); } }
 function knock(m, dx, dz, k) { const d = Math.hypot(dx, dz) || 1, p = m.mesh.position; for (let i = 0; i < 8; i++) { const nx = p.x + dx / d * k / 8, nz = p.z + dz / d * k / 8; if (!free(nx, nz, m.r * .7)) break; p.x = nx; p.z = nz; } }
 // 원·부채꼴 범위 타격. opt: arc(반각), face, stun, kb, line(길이), w(폭)
 function aoeHit(cx, cz, rad, mul, opt = {}) { if (VR) return 0;
@@ -8110,6 +8121,7 @@ function updatePlayer(dt) {
     mons.forEach(o => { if (o.dead || o.boss) return; const q = o.mesh.position, d = Math.hypot(q.x - p.x, q.z - p.z); if (d < 6.5 && d > 1.4) knock(o, p.x - q.x, p.z - q.z, Math.min(d - 1.2, 3.5 * dt)); }); }
   for (const k in pl.cds) pl.cds[k] -= dt;
   const busy = skUpdate(dt);
+  if (!pl.sk && !walk(tileOf(p.x), tileOf(p.z))) { if ((pl.inWl = (pl.inWl || 0) + dt) > .25) { pl.inWl = 0; wallOut(p); pl.path = null; } } else pl.inWl = 0;
   // 누르고 있기: 손가락(마우스) 화면 위치를 매번 땅으로 다시 바꿔 그 방향으로 계속 걷기
   if (holding && holdScr && !pl.target && !pl.itemTarget && (pl.holdT -= dt) <= 0) {
     pl.holdT = .08; setRay(holdScr); const g = groundPt();
@@ -8575,7 +8587,7 @@ function bossIntro(m) {
    맞으면 최대 생명력의 절반. 대신 붉은 예고가 크게 뜨고 피하는 길이 늘 있음. 끝나면 보스가 지쳐 반격할 틈 */
 var doomK = 0; const DOOMC = 0xff2a22, DOOMT = { b1: '집도를 시작한다', b2: '쇳물에 묻어 주마!', b3: '최종 반려!', b4: '전 구역 폐쇄', b5: '강제 종료' };
 const doomTo = q => Math.atan2(q.x, q.z);
-function doomHit(m, test, k = .5) { if (a3Off(m)) return; const one = f => { doomK = k; try { f(); } finally { doomK = 0; } };
+function doomHit(m, test, k = .5) { if (a3Off(m)) return; const one = f => { doomK = Math.min(.8, k * (1 + .25 * hdf())); try { f(); } finally { doomK = 0; } };
   if (test(pl.mesh.position)) { one(() => hurtPlayer(1, m)); shakeT = Math.max(shakeT, .7); hitStop = Math.max(hitStop, .1); }
   if (CO.role === 'host') PARTY.forEach(q => { if (q.play && !q.apart && q.ent && test(q.ent.mesh.position)) asPM(q, () => one(() => hurtAlly(1, m))); }); }
 // 붉은 예고판: 안이 차오르다 다 차면 터짐. geo 는 세상 자리에 놓일 납작한 모양
@@ -8920,6 +8932,8 @@ function dpQuest() {
   const dn = dpNames(), qo = npcs.filter(n => dn.has(n.name)).sort((a, b) => Math.hypot(a.pos.x - p.x, a.pos.z - p.z) - Math.hypot(b.pos.x - p.x, b.pos.z - p.z))[0];
   if (qo) { talkTo(qo); if (!pl.path) pathTo(pl, qo.pos.x, qo.pos.z, 4000); return; }
   if (MQE && MQE.x != null) { pathTo(pl, MQE.x + 1, MQE.z + 1, 3000); return; }
+  if (P.endw && P.floor === -1) return; /* 쉼터에 왔으면 엔딩을 기다림 */
+  if (P.endw && P.floor !== -1 && !mons.some(o => o.boss && !o.dead) && !drops.some(d => !d.gone && !d._no && d.kind === 'item' && Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < 10)) { if (!zoneLoading && performance.now() - (DP.goT || 0) > 4000) { DP.goT = performance.now(); qGo({ town: 'stash', camp: townA() }); } return; }
   const sd = dpSide(); if (sd === true) return;
   { const q = curQ(), k = q && (q.kname || q.keyer) && mons.find(o => !o.dead && (o.qkey || o.name === q.kname)); if (k && dist(k, pl) > 9) { pathTo(pl, k.mesh.position.x, k.mesh.position.z, 6000); return; } }
   if (dpBty()) return;
@@ -10521,7 +10535,7 @@ function coPlayMsg(m, d, me) { /* 직접 조작하는 친구 쪽: 처리했으�
     (d.b || []).forEach(([k, x, z, ry, mv, a, c, h]) => { if (k === me) return; const q = PARTY.find(q => q.uid === k), e = q && q.ent; if (!e) return; e.tx = x / 10; e.tz = z / 10; e.ry = ry / 100; e.mv = mv; if (a && !(e.act > 0)) { e.act = .01; e.combo = c; } e.hp = h / 100 * e.maxHp; e.down = h <= 0 ? 1 : 0; });
     if (d.x) vxPlay(d.u, d.x); return true; }
   if (m.t === 'p') { if (d.fx && CO.w && d.v === CO.w.v && CO.wReady === d.v) vxPlay(d.u, d.fx); return true; }
-  if (m.t === 'hurt') { if (d.to === me && state === 'play') { doomK = Math.min(.6, +d.k || 0); try { hurtPlayer(+d.d || 1, mons.find(o => o.nid === d.i)); } finally { doomK = 0; } } return true; }
+  if (m.t === 'hurt') { if (d.to === me && state === 'play') { doomK = Math.min(.8, +d.k || 0); try { hurtPlayer(+d.d || 1, mons.find(o => o.nid === d.i)); } finally { doomK = 0; } } return true; }
   if (m.t === 'xp') { gainXp(+m.d || 0); return true; }
   if (m.t === 'fx') { riftFx(d); return true; }
   if (m.t === 'rw') { P.riftMax = Math.max(P.riftMax || 0, d.t | 0); save(); banner(`균열 ${d.t}단계 공략 성공!`); return true; }
