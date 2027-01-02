@@ -1,0 +1,7 @@
+효과음 재료: 모두 CC0(저작권 없음), OpenGameArt.org 에서 받음 (2027-01-02)
+- 20 Sword Sound Effects (StarNinjas) · Impact / Swish bamboo (qubodup, Iwan Gabovitch)
+- 80 CC0 RPG SFX · 100 CC0 SFX · 100 CC0 SFX #2 · 100 CC0 metal and wood SFX · 75 CC0 breaking/falling/hit SFX
+- 25 CC0 bang/firework SFX · 40 CC0 water/splash/slime SFX · 60 CC0 sci-fi SFX · 80 CC0 creature SFX
+- 50 RPG Sound Effects (Kenney) · Thwack Sounds
+- Medieval Sound Effects: Weapon Textures · The Free Firearm Sound Library (Ben Jaszczak, Brian Nelson 등)
+섞는 법: tools/gen/sfx_recipe.py, sfx_real.py
