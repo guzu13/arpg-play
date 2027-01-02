@@ -1949,6 +1949,7 @@ function migrate(s) {
     const U = s.up || {}, M = s.upm || {}, K = k => 1 + .06 * (U[k === 'weapon2' ? 'weapon' : k] || 0); for (const k in s.eq) if (s.eq[k]) itFix(s.eq[k], K(k), M[k === 'weapon2' ? 'weapon' : k]);
     for (const k in U) if (U[k] > 0 && !s.eq[k]) { const b = s.inv.filter(it => it && it.slot === (k === 'ring2' ? 'ring' : k) && it.u == null).sort((a, b) => b.r - a.r || b.ilvl - a.ilvl)[0]; if (b) itFix(b, K(k), M[k]); else s.gold += 200 * (s.lvl || 1) * U[k]; }
     s.upOld = { up: U, upm: M }; s.up = {}; s.upm = {}; s.upf = {}; delete s.upp; s.iu = 1; }
+  [...Object.values(s.eq), ...s.inv, ...s.stash, ...Object.values((s.ally && s.ally.eq) || {})].forEach(it => { if (!it || typeof it !== 'object') return; if (it.um) it.um = it.um.map(x => x === 'mpx' ? 'skx' : x); const o = it.uo && it.uo.o; if (o && o.includes('mpx')) o[o.indexOf('mpx')] = ['skx', 'cdx', 'crj', 'gfx', 'lsj'].find(x => !o.includes(x)); });
   [...Object.values(s.eq), ...s.inv, ...s.stash].forEach(it => itFix(it));
   return s;
 }
@@ -9724,7 +9725,7 @@ const itName = it => (it && it.u ? `+${it.u} ` : '') + itNm(it), itNm = it => { 
 const UPE = {
   w: [{ id: 'cdm', n: '치명타 피해 +30%' }, { id: 'asp', n: '공격 속도 +8%' }, { id: 'lsx', n: '생명력 흡수 +2%' }, { id: 'dmx', n: '피해 +12%' }, { id: 'boom', n: '처치하면 작은 폭발' }, { id: 'crx', n: '치명타 확률 +2%' }],
   a: [{ id: 'hpx', n: '최대 생명력 +8%' }, { id: 'drx', n: '받는 피해 −4%' }, { id: 'thn', n: '맞으면 가시 피해' }, { id: 'mvx', n: '이동 속도 +5%' }, { id: 'rgx', n: '초당 생명력 +3' }, { id: 'arx', n: '방어 +10%' }],
-  j: [{ id: 'skx', n: '스킬 피해 +15%' }, { id: 'cdx', n: '재사용 대기시간 −4%' }, { id: 'gfx', n: '골드 획득 +20%' }, { id: 'mpx', n: '최대 마나 +15%' }, { id: 'crj', n: '치명타 확률 +1.5%' }, { id: 'lsj', n: '생명력 흡수 +1%' }]
+  j: [{ id: 'skx', n: '스킬 피해 +15%' }, { id: 'cdx', n: '재사용 대기시간 −4%' }, { id: 'gfx', n: '골드 획득 +20%' }, { id: 'crj', n: '치명타 확률 +1.5%' }, { id: 'lsj', n: '생명력 흡수 +1%' }]
 };
 const upCat = sl => sl === 'weapon' ? 'w' : ['ring', 'ring2', 'amulet'].includes(sl) ? 'j' : 'a';
 const upeN = id => { for (const c in UPE) { const e = UPE[c].find(x => x.id === id); if (e) return e.n; } return id; };
@@ -9905,7 +9906,7 @@ function renderBag() {
     : `<div class="hd2"><span class="lvb">${P.lvl}</span><span class="nm">${AW ? esc(allyName()) : '방랑 기사'}</span>${allyOn() ? `<span class="who"><b data-who="me" class="${AW ? '' : 'on'}">나</b><b data-who="ally" class="${AW ? 'on' : ''}">동료</b></span>` : `<span class="sub">· ${esc(zoneName(P.floor))}</span>`}</div>
     <div class="sheet"><div class="arch"></div><div class="stage" id="dollv"></div>
       <div class="scol l">${SK_L.map(k => sock(k)).join('')}</div><div class="scol r">${SK_R.map(k => sock(k)).join('')}</div>
-      <div class="bot2">${sock('weapon', 'w')}<div class="med"><div class="md"><small>피해</small><b>${s.min.toLocaleString()}–${s.max.toLocaleString()}</b><span>초당 ${dps.toLocaleString()}</span></div><div class="md"><small>방어</small><b>${s.armor.toLocaleString()}</b><span>피해 −${Math.round(100 - 6000 / (60 + s.armor) * (1 - (s.dr || 0) / 100))}%</span></div><div class="md"><small>생명력</small><b>${s.maxHp.toLocaleString()}</b><span>마나 ${s.maxMp}</span></div></div></div>
+      <div class="bot2">${sock('weapon', 'w')}<div class="med"><div class="md"><small>피해</small><b>${s.min.toLocaleString()}–${s.max.toLocaleString()}</b><span>초당 ${dps.toLocaleString()}</span></div><div class="md"><small>방어</small><b>${s.armor.toLocaleString()}</b><span>피해 −${Math.round(100 - 6000 / (60 + s.armor) * (1 - (s.dr || 0) / 100))}%</span></div><div class="md"><small>생명력</small><b>${s.maxHp.toLocaleString()}</b><span>${AW ? '&nbsp;' : `초당 +${(.4 + s.regen).toFixed(1)}`}</span></div></div></div>
     </div>`;
   const tabs = npc ? '<div class="tabs"><b class="on">소지품</b></div>' : `<div class="tabs">${[['bag', '소지품'], ['stat', '능력치'], ['up', '강화 현황']].map(([k, n]) => `<b class="${invTab === k ? 'on' : ''}" data-itab="${k}">${n}</b>`).join('')}</div>`;
   bagFix(); if (P.stash) bagFix(P.stash);
@@ -9943,7 +9944,7 @@ addEventListener('resize', () => { if (panelOpen) layoutPanel(); });
 function statsHTML2(s) {
   const row = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`, h = t => `<h4>${t}</h4>`;
   const AWs = EQ() !== P.eq; return `<div class="nickh"><b>${AWs ? esc(allyName()) + ' (동료)' : esc(P.nick || '순례자')}</b> · 레벨 ${P.lvl}${P.floor === -1 ? '<button class="sm" id="toTitle">캐릭터 선택</button>' : ''}</div><div class="st3">${h('공격')}${row('피해', `${s.min.toLocaleString()}–${s.max.toLocaleString()}`)}${row('초당 공격', (1 / s.interval).toFixed(2))}${row('치명타 확률', s.crit + '%' + (s.crit >= 100 ? ' <small>최대</small>' : ''))}${row('치명타 피해', '+' + Math.round((s.critMul - 1) * 100) + '%')}${row('스킬 피해', '+' + s.fire + '%')}${row('생명력 흡수', s.ls + '%')}${s.critO > 100 ? `<p class="crn">치명타 확률은 100%가 끝 · 넘은 ${s.critO - 100}%는 효과 없음</p>` : ''}
-  ${h('방어')}${row('방어', s.armor.toLocaleString())}${row('받는 피해', '−' + Math.round(100 - 6000 / (60 + s.armor) * (1 - (s.dr || 0) / 100)) + '%')}${row('최대 생명력', s.maxHp.toLocaleString())}${row('초당 생명력', '+' + (.4 + s.regen).toFixed(1))}${row('회피 확률', (s.dodge || 0) + '%')}${row('막기 확률', s.block + '%')}${row('최대 마나', s.maxMp)}
+  ${h('방어')}${row('방어', s.armor.toLocaleString())}${row('받는 피해', '−' + Math.round(100 - 6000 / (60 + s.armor) * (1 - (s.dr || 0) / 100)) + '%')}${row('최대 생명력', s.maxHp.toLocaleString())}${row('초당 생명력', '+' + (.4 + s.regen).toFixed(1))}${row('회피 확률', (s.dodge || 0) + '%')}${row('막기 확률', s.block + '%')}
   ${h('기타')}${row('재사용 대기', '−' + s.cdr + '%')}${row('이동 속도', '+' + s.speed + '%')}${row('골드 획득', '+' + s.gf + '%')}${row('최고 기록', P.dfo ? DIFF[Math.min(3, P.dfo)] + ' 열림' : '노멀')}</div>`;
 }
 function upHTML() {
