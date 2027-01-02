@@ -9179,7 +9179,7 @@ function dpToggle(on) { DP.on = on == null ? !DP.on : on; document.body.classLis
   if (DP.on) { DP.lv = P ? P.lvl : 0; DP.q = curQ() ? curQ().n : ''; DP.nextT = 0; $('diaLine').textContent = DPN + ': 생각하는 중…'; DP.iv = setInterval(() => { try { dpTick(); } catch (e) { console.warn('DIA 플레이', e); } }, 300); }
   else if (pl) { pl.target = null; pl.autoAtk = false; pl.path = null; } }
 if (STORE) { $('bDia').textContent = '자동'; $('bDia').title = '자동 플레이'; }
-if (DIA_GAME || STORE) { document.body.classList.add('diag'); $('bDia').onclick = e => { e.stopPropagation(); if (state === 'title') return; dpToggle(); }; }
+if (DIA_GAME || STORE && /[?&]auto\b/.test(location.search)) { /* 자동 단추는 뺌(2027-01-02 사용자), 시험용 ?auto */ document.body.classList.add('diag'); $('bDia').onclick = e => { e.stopPropagation(); if (state === 'title') return; dpToggle(); }; }
 function exitDir() {
   if (!stairs || P.floor === -1) return ''; const [x1, y1] = toScreen(pl.mesh.position, 0), [x2, y2] = toScreen({ x: stairs.x, z: stairs.z }, 0), a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
   return ['오른쪽', '오른쪽 아래', '아래쪽', '왼쪽 아래', '왼쪽', '왼쪽 위', '위쪽', '오른쪽 위'][((Math.round(a / 45) % 8) + 8) % 8];
