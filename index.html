@@ -1042,7 +1042,7 @@ function cdxOpen() {
   el.style.display = 'block'; el.querySelector('.qx').onclick = () => qPanel(false); el.querySelector('[data-q]').onclick = e => { e.stopPropagation(); qPanel(true); };
 }
 // 권장 레벨: 병원장 같은 우두머리 맵 앞에서 알려 줌
-const recLv = g => mapLv(0, g) + 1;
+const recLv = (g, df = P.qd || 0) => mapLv(Math.min(2, df), g) + 1;
 // 맵 안 목표 화살표: 다음 할 일(없으면 열린 계단)을 가리킴
 let qArr = null, lblT = 0;
 const QOBJ = () => { const S = new Set(['빛나는 쇳조각', '쓰러진 순례자', '파헤쳐진 무덤', '숨은 아이', '찢긴 장부', '묶인 사람']); QUESTS.forEach(q => { if (q.obj) S.add(q.obj); if (q.props) q.props.forEach(p => S.add(p[2])); }); Object.values(SQ).forEach(q => q.pick && S.add(q.pick)); return S; }; let qobjS = null; // 퀘스트 목록에서 이름을 모음(빠뜨림 없게)
@@ -3095,8 +3095,8 @@ const HIDDEN = [
 const TRIALM = [0, 1, 2].map(a => ({ n: '시련의 문', a, i: 1 })), TRIAL_T = 300;
 const curMap = (R = P && P.run) => !R ? null : R.trial ? TRIALM[R.ta] : R.df === 3 ? ENDLESS[R.i] : R.hid != null ? HIDDEN[R.hid] : MAPS[R.g];
 const mapLv = (df, g) => { const m = MAPS[g], [lo, hi] = LVR[df][m.a]; return Math.round(lo + (hi - lo) * m.i / (ACTS[m.a].maps.length - 1)); };
-const runLv = R => R.trial ? R.lv : R.df === 3 ? 63 + R.t * 2 + R.i : R.hid != null ? mapLv(0, MAPS.findIndex(m => m.n === HIDDEN[R.hid].from)) + 2 : mapLv(R.df, R.g);
-function hidGo(k) { const g = MAPS.findIndex(m => m.n === HIDDEN[k].from); P.hid = P.hid || {}; P.hid[k] = Math.max(P.hid[k] || 0, 1); P.run = { df: 0, g, hid: k }; P.retFloor = null; P.floor = runLv(P.run); enterFloor(); }
+const runLv = R => R.trial ? R.lv : R.df === 3 ? 63 + R.t * 2 + R.i : R.hid != null ? mapLv(Math.min(2, R.df || 0), MAPS.findIndex(m => m.n === HIDDEN[R.hid].from)) + 2 : mapLv(R.df, R.g);
+function hidGo(k) { const g = MAPS.findIndex(m => m.n === HIDDEN[k].from); P.hid = P.hid || {}; P.hid[k] = Math.max(P.hid[k] || 0, 1); const R0 = P.run, hd = Math.min(2, R0 && P.floor !== -1 && R0.g === g && R0.df < 3 && !R0.rift && !R0.trial ? R0.df || 0 : P.qd || 0); P.run = { df: hd, g, hid: k }; P.retFloor = null; P.floor = runLv(P.run); enterFloor(); }
 const curKind = () => P.floor === -1 ? 'town' : (curMap() || {}).k || 'dun';
 const isField = () => curKind() === 'field';
 const bossMap = () => !!(P.run && P.floor !== -1 && curMap() && curMap().boss);
@@ -8259,7 +8259,7 @@ function updatePlayer(dt) {
     else if (P.run && (P.run.trial || P.run.rift)) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
     else if (P.run && P.run.hid != null) { msg('지상으로 돌아갑니다…'); const g = P.run.g; P.run = { df: 0, g }; P.floor = runLv(P.run); enterFloor(); }
     else if (!P.run || P.run.done) { msg('쉼터로 돌아갑니다…'); P.run = null; P.floor = -1; enterFloor(); }
-    else if (P.run.df < 3 && MAPS[P.run.g + 1] && MAPS[P.run.g + 1].boss && P.lvl < recLv(P.run.g + 1) && !P.run.warn) { P.run.warn = 1; arrivedT = 3; pl.path = null; say(`이 너머는 위험하다. 권장 ${recLv(P.run.g + 1)}레벨 — 그래도 가려면 다시 밟자`, 4); }
+    else if (P.run.df < 3 && MAPS[P.run.g + 1] && MAPS[P.run.g + 1].boss && P.lvl < recLv(P.run.g + 1, P.run.df) && !P.run.warn) { P.run.warn = 1; arrivedT = 3; pl.path = null; say(`이 너머는 위험하다. 권장 ${recLv(P.run.g + 1, P.run.df)}레벨 — 그래도 가려면 다시 밟자`, 4); }
     else { msg(nextWord()[1]); nextRunFloor(); }
   } else if (arrivedT <= 0 && stairs.locked && P.floor !== -1 && !bossMap() && Math.hypot(stairs.x - p.x, stairs.z - p.z) < 1.1) { arrivedT = 3; const q = curQ(); say('아직 여기서 할 일이 남았다' + (q ? ' — ' + q.d : ''), 3.5);
   }
